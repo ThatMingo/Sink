@@ -2,8 +2,6 @@
 // and Sink keeping it running. Real Squid, asked from inside a real Workspace box, is in the Docker image check.
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import type { AddressInfo } from 'node:net';
-import net from 'node:net';
 import os from 'node:os';
 import path from 'node:path';
 import { after, afterEach, before, describe, it } from 'node:test';
@@ -17,6 +15,7 @@ import {
   squidConfig,
 } from '../src/internet-gateway.js';
 import { INTERNET_PORT, setCoreLink } from '../src/two-boxes.js';
+import { freePort } from './free-port.js';
 
 const read = (typed: string): NetworkAddress => {
   const address = checkNetworkAddress(typed);
@@ -200,10 +199,7 @@ describe('Sink keeps the internet gateway running', () => {
 
   before(async () => {
     tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'sink-internet-'));
-    const server = net.createServer();
-    await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve));
-    port = (server.address() as AddressInfo).port;
-    await new Promise<void>((resolve) => server.close(() => resolve()));
+    port = await freePort();
   });
   afterEach(() => gateway.stop());
   after(() => fs.rmSync(tmp, { recursive: true, force: true }));

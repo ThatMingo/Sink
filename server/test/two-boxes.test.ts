@@ -19,6 +19,7 @@ import {
   twoBoxesFromEnv,
 } from '../src/two-boxes.js';
 import { healthy, setCoreHealth } from '../src/workspace/host.js';
+import { freePort } from './free-port.js';
 
 const OWN = [
   { address: '127.0.0.1', device: 'lo' },
@@ -94,6 +95,36 @@ function answers(host: string, port: number): Promise<boolean> {
   });
 }
 
+/**
+ * Every address this test's own process listens on at that port. Asking whether anything answers there isn't enough
+ * for a "no": the system may give the same port, on another address, to a test running at the same time.
+ */
+function listening(port: number): string[] {
+  const own = new Set<string>();
+  for (const fd of fs.readdirSync('/proc/self/fd')) {
+    try {
+      const inode = /^socket:\[(\d+)\]$/.exec(fs.readlinkSync(`/proc/self/fd/${fd}`));
+      if (inode) own.add(inode[1]);
+    } catch {
+      // Closed since the folder was read (the folder itself is one).
+    }
+  }
+  const found: string[] = [];
+  for (const table of ['/proc/net/tcp', '/proc/net/tcp6']) {
+    if (!fs.existsSync(table)) continue; // No IPv6 here.
+    for (const line of fs.readFileSync(table, 'utf8').trim().split('\n').slice(1)) {
+      const [, local, , state, , , , , , inode] = line.trim().split(/\s+/);
+      const [address, hexPort] = local.split(':');
+      if (state !== '0A' || parseInt(hexPort, 16) !== port || !own.has(inode)) continue;
+      // An IPv4 address is one number, lowest byte first; an IPv6 one stays as Linux writes it.
+      found.push(
+        address.length === 8 ? [...Buffer.from(address, 'hex')].reverse().join('.') : address,
+      );
+    }
+  }
+  return found.sort();
+}
+
 // Linux answers on all of 127.0.0.0/8, so these stand for the box's networks; a Mac has only 127.0.0.1.
 describe('Listening on chosen addresses', { skip: !linux }, () => {
   it('answers on each of them at one port, not on another, and stops on all', async () => {
@@ -102,24 +133,29 @@ describe('Listening on chosen addresses', { skip: !linux }, () => {
     const { port } = server.address() as AddressInfo;
     for (const host of ['127.0.0.1', '127.0.0.2'])
       assert.equal(await (await fetch(`http://${host}:${port}/`)).text(), `hello ${host}`);
-    assert.equal(await answers('127.0.0.3', port), false);
+    assert.deepEqual(listening(port), ['127.0.0.1', '127.0.0.2']);
     stop();
     await new Promise<void>((resolve) => {
       server.close(() => resolve());
       server.closeAllConnections();
     });
-    assert.equal(await answers('127.0.0.1', port), false);
-    assert.equal(await answers('127.0.0.2', port), false);
+    assert.deepEqual(listening(port), []);
   });
 
   it('says when one is taken, and leaves none open', async () => {
     const taken = net.createServer();
-    await new Promise<void>((resolve) => taken.listen(0, '127.0.0.2', resolve));
-    const { port } = taken.address() as AddressInfo;
-    const server = http.createServer();
-    await assert.rejects(listenOn(server, port, ['127.0.0.1', '127.0.0.2']), /EADDRINUSE/);
-    assert.equal(await answers('127.0.0.1', port), false);
-    taken.close();
+    const port = await freePort(); // Free on 127.0.0.1, so the second address is the one that is taken.
+    await new Promise<void>((resolve) => taken.listen(port, '127.0.0.2', resolve));
+    try {
+      const server = http.createServer();
+      await assert.rejects(
+        listenOn(server, port, ['127.0.0.1', '127.0.0.2']),
+        /EADDRINUSE.*127\.0\.0\.2/,
+      );
+      assert.deepEqual(listening(port), ['127.0.0.2'], 'only the one that was there before');
+    } finally {
+      taken.close();
+    }
   });
 });
 
@@ -141,9 +177,9 @@ describe('What the agents may use of Core', () => {
         assert.ok(m, text);
         assert.ok(!text.includes('secret-token'));
         const port = Number(m[1]);
-        return [await answers('127.0.0.5', port), await answers('127.0.0.1', port)];
+        return { answers: await answers('127.0.0.5', port), listening: listening(port) };
       });
-      assert.deepEqual(seen, [true, false]);
+      assert.deepEqual(seen, { answers: true, listening: ['127.0.0.5'] });
     },
   );
 

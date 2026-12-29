@@ -25,6 +25,25 @@ The first run of all browser tests on GitHub's own machines: 150 of 151 passed. 
 - **Tests:** new `web/test/live-settings.test.ts` (4). `server-stats-edit-row` failed 12 of 12 times with only cause 2 fixed, failed with only cause 1 fixed, and passed 6 of 6 with both. 12 more browser tests around settings and Server Stats pass. **Not tested:** two real devices at once.
 - **Seen, not changed:** `usage-sources` passed only at its second try there: it read the Usage Panel while that still said "Loading usage…".
 
+## Three sentences that promised too much (2026-12-29)
+
+Found while checking the owner's first public post against the code of 0.1.0. **Docs only, no code changed.**
+
+- **"No tracking"** is true for Sink, not for every harness: Claude Code and Codex send usage data to their makers by default (both makers' docs, read 2026-12-29). Sink leaves that as it is; it passes on the settings files where people can turn it off. The README says so now.
+- **Undo turn** takes back the agent's own file edits, not what a command wrote. That was decided from the start (`DECISIONS.md`), but the README, the help page and `CHAT.md` could be read otherwise.
+- **Context window, Max output and Auto-compact** don't reach every harness. The help page now says which: Codex gets no Max output, Pi and dsh no Auto-compact, added agents none of the three.
+- **Local models:** nothing changes, only the help page. **Functionality removed:** none. **Tests removed or weakened:** none.
+
+## Unit tests that could fail by chance (2026-12-29)
+
+A pull request with only notes turned red on ARM: "GitHub for Git listens on the agents' network only" (`server/test/two-boxes.test.ts`). **The test was wrong, not Sink**, which listened only where it should.
+
+- **Cause, proven:** the test checked that nothing at all answers at the same port on the computer's own address. The unit tests run side by side, and the system may give that port there to another test. With 50 ports held open, that happened in 36 of 4,000 tries; with 7,000 held, the old test failed 4 of 4 times, the new one 0 of 6.
+- **Now** the test reads from Linux on which addresses its own process listens at that port. That is stricter: any extra address fails it. Four faults put in on purpose are all caught.
+- **Same weakness in nine other places** (a port opened, closed again and then counted on): a server that is off uses a port nobody is ever given (`CLOSED_PORT`), a program that starts later a port the system doesn't hand out (`freePort`), both in `server/test/free-port.ts`. Use these in new tests.
+- **Left as it is:** in `server/test/workspace-client.test.ts` a stand-in takes over the port of a service that just stopped. In those few milliseconds another test could get it. Very unlikely, and the service picks that port itself.
+- **Local models:** nothing changes. **Functionality removed:** none. **Tests removed or weakened:** none.
+
 ## Old work notes removed (2026-12-29)
 
 The owner said yes to removing the old notes listed in [`AUDIT-LEFTOVERS-2026-12-29.md`](docs/WORK/AUDIT-LEFTOVERS-2026-12-29.md), "Old notes": 114 files, among them `PROGRESS.md`, `AUDIT-QWEN.md` and `design-qa.md`. They were outdated and could mislead new people and their agents. **Docs only, no code changed.**

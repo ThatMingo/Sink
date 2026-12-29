@@ -14,11 +14,11 @@ Claude Code, Codex and Pi normally run in a terminal. Sink gives them a real cha
 
 - **Several agents, one look:** Claude Code, Codex, Pi and dsh, and others that speak ACP. They can also ask each other: "let Codex check this".
 - **Your own models:** a Claude or ChatGPT plan, a key from a service such as OpenRouter, or a model server at home. Local models work without any account.
-- **A chat made for agents:** what they did is folded into one line, they can ask you before a step, and one turn's changes can be undone.
+- **A chat made for agents:** what they did is folded into one line, they can ask you before a step, and you can undo the file edits of one turn.
 - **The tools around it:** files, a code editor, a terminal, Git, running and testing, and a preview of the web page you are building. Move them where you want them, or turn them off.
 - **On the phone too:** start something at the desk, answer the agent from the sofa.
 - **Agents in a box of their own:** they work apart from Sink's passwords and keys, and reach your home network only where you allow it.
-- **Yours:** no Sink account and no tracking. Your chats stay on your machine, apart from what goes to the models you choose.
+- **Yours:** no Sink account, and Sink doesn't track you. It keeps your chats on your machine. What you write goes to the model you choose, and the agents are programs of their own: [Claude Code](https://code.claude.com/docs/en/data-usage) and [Codex](https://learn.chatgpt.com/docs/config-file/config-advanced), for example, send usage data to their makers unless you turn that off in their own settings.
 
 <img src="docs/images/phone.png" alt="The same chat on a phone" width="260">
 
