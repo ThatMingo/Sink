@@ -4,6 +4,17 @@ Read this first in any new chat about Sink. It says where things stand, what com
 
 **Keep this file up to date:** every change to the work (built, fixed, decided, parked) updates this file in the same step, including the "Parked for later" list.
 
+## The window moves wherever its top row is empty (owner, 2026-12-29)
+
+In Sink installed as an app, dragging the empty top row moved the window only about 2 of 6 times, and a double-click there did nothing.
+
+- **Cause:** every button, link and row of the page said "don't move the window here", and everything inside a Panel took that over. The browser counts an element's whole box, also where a list cuts it off. So a chat scrolled up behind the top row made most of the row dead, as wide as the chat.
+- **Now only what stands on the window says so:** the show/hide buttons, the Panels in the Top Bar, Floatings, menus and dialogs. Nothing inside them takes it over (`web/src/styles/title-strip.css`).
+- **Double-click** is the computer's own doing: the browser hands it over wherever the window can be moved (Chromium's source, `bridged_content_view.mm`, read 2026-12-29). It failed for the same reason. What it does on a Mac is set in the Mac's System Settings, Desktop & Dock. Sink adds nothing of its own.
+- **Local models:** nothing changes. **Functionality removed:** none. **Tests removed or weakened:** none.
+- **Tests:** a really installed app in Chrome 159 on Linux, 24 drags at 6 places and 4 scroll positions of a chat. Before: 8 moved the window. After: 20, and the other 4 were on the Transfers button. A double-click did nothing before; now it fills the screen, and the next one brings the size back. New in `title-strip-browser.mjs` (2 checks): scrolls every list and looks for such dead places; it fails without the fix.
+- **Not tested:** a real Mac.
+
 ## The screen could keep older settings (issue 1, 2026-12-29)
 
 The first run of all browser tests on GitHub's own machines: 150 of 151 passed. `server-stats-edit-row` failed every time, on another machine too, because of two faults in Sink, not in the test.

@@ -77,6 +77,8 @@ Looked up on 2026-12-28: Caddy 2.11.9 ([automatic HTTPS](https://caddyserver.com
 - **Breadcrumb and View may take half of the Top Bar** instead of 384 px. Not all of it: some empty space must stay to move the window by.
 - **While a dialog is open, `theme-color` is the page's color with the dimming over it.**
 - **What stands in the row is 3 px lower than a Mac's buttons.** Exactly in line, the Top Bar's Panels would touch the window's edge or be cut off.
+- **Only boxes that stand on the window say "don't move it here"** (2026-12-29), never buttons, links or rows in general, and nothing takes it over from the box around it. The browser takes the whole box of whatever says so, also where a list cuts it off, so scrolled content made dead places in the row. In Chrome 159 the value for "nothing said" is `initial`: `app-region: none` is read as `no-drag`.
+- **A double-click on the row is left to the computer** (2026-12-29). The browser hands it over; a web page can't zoom its window itself, and Sink doesn't imitate it.
 - **A bar that shows by itself keeps 8 px of the window's edge free,** because the pointer reaches nothing in a place that moves the window.
 
 ## Git watches the whole repository (2026-12-27)

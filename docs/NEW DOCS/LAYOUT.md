@@ -174,7 +174,7 @@ These signs show on a Panel's tab and on the Panel's icon:
 
 ### Window
 
-- Sink's window has no title bar. The window is moved by dragging any empty space at its top.
+- Sink's window has no title bar. The window is moved by dragging any empty space at its top. A double-click there does what the computer does with a double-click on a title bar.
 - The window buttons (close, minimize, full screen) are always usable.
 - The top row runs across the window, in the page background's color, 44 points high. The window buttons, the show/hide buttons, the Top Bar and the browser's own buttons stand in it, in its middle. Everything else starts under it, at one height, and nothing in it moves when a bar is hidden. It is the same in a browser tab and in Sink installed as an app. With the Top Bar Off, the row stays only where the window's own buttons need it; elsewhere the show/hide buttons sit at the top of the Sidebar, or of the main area while the Sidebar is hidden, and those leave room for them (owner, 2026-12-28).
 - While the Top Bar is Off, the window can still be moved by the empty space around the window buttons.
