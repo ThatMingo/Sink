@@ -67,7 +67,14 @@ Before M3 each provider had its own Claude Code role list (Opus, Sonnet, Haiku, 
 
 **Important:** a new stack gets new, empty volumes (no projects, no chats). To change something, change the existing one.
 
-**If the redeploy says it can't download the image** ("denied", "unauthorized" or "not found"): Dockhand still has an old login for `ghcr.io` that ran out (**Settings** → **Registries**: remove it, public images need none), or the **Docker image** check on `master` hasn't finished yet.
+**If the redeploy says it can't download the image** ("denied", "unauthorized" or "not found"), it is one of these:
+
+- **"not found":** the **Docker image** check on `master` most likely hasn't finished yet.
+- **"denied" or "unauthorized":** Dockhand still sends an old login for `ghcr.io` that ran out or was deleted. Public images need none. Remove it under **Settings** → **Registries**. Dockhand keeps a second copy in its own container, so also type this on the server (`dockhand` is the container's name), and redeploy:
+
+  ```sh
+  docker exec dockhand docker --config /home/dockhand/.docker logout ghcr.io
+  ```
 
 **If it says "no matching manifest for linux/arm64"**: the image was built without the ARM version your VPS needs. Fixed on 2026-12-07; it should not come back (a test guards it). What happened, the measured build times and the planned speed-up: `docs/IMAGE-BUILDS.md`.
 
