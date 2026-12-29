@@ -68,6 +68,44 @@ A pull request with only notes turned red on ARM: "one process of a program is s
 
 489 (report on leftovers), 490 (report on ease of use), 491 (license, README, notices) and 492 (version numbers, releases) are joined into 488 (public cleanup), so that the owner merges once. Joined with merge commits: each can still be read by itself. Each has its own part below. The complete list, with everything removed and every edit made only because of the joining, is in the description of 488.
 
+## The window moves wherever its top row is empty (owner, 2026-12-29)
+
+In Sink installed as an app, dragging the empty top row moved the window only about 2 of 6 times, and a double-click there did nothing.
+
+- **Cause:** every button, link and row of the page said "don't move the window here", and everything inside a Panel took that over. The browser counts an element's whole box, also where a list cuts it off. So a chat scrolled up behind the top row made most of the row dead, as wide as the chat.
+- **Now only what stands on the window says so:** the show/hide buttons, the Panels in the Top Bar, Floatings, menus and dialogs. Nothing inside them takes it over (`web/src/styles/title-strip.css`).
+- **Double-click** is the computer's own doing: the browser hands it over wherever the window can be moved (Chromium's source, `bridged_content_view.mm`, read 2026-12-29). It failed for the same reason. What it does on a Mac is set in the Mac's System Settings, Desktop & Dock. Sink adds nothing of its own.
+- **Local models:** nothing changes. **Functionality removed:** none. **Tests removed or weakened:** none.
+- **Tests:** a really installed app in Chrome 159 on Linux, 24 drags at 6 places and 4 scroll positions of a chat. Before: 8 moved the window. After: 20, and the other 4 were on the Transfers button. A double-click did nothing before; now it fills the screen, and the next one brings the size back. New in `title-strip-browser.mjs` (2 checks): scrolls every list and looks for such dead places; it fails without the fix.
+- **Not tested:** a real Mac.
+
+### Four smaller things of the same day
+
+Each has its own pull request; they are told here together, so that the five don't conflict in this file. In all four nothing changes for local models, no functionality is removed and no test is removed or weakened.
+
+**The View Panel is a little less tall (owner, 2026-12-29)**
+
+- **34 px instead of 38,** about 10% (the owner asked for 5 to 10%). In the 44 px top row it had 3 px above and below; now it has 5. Its buttons are as big as before; only the rim around them is thinner.
+- **The same everywhere,** also in a Container, a Floating, and with 4 or more Floatings.
+- **Tests:** `title-strip-browser.mjs` checks that it is 34 tall and in the middle of the row.
+
+**The scroll bar in Settings stands at the edge (owner, 2026-12-29)**
+
+- **It stood 16 px from the edge of the window's page and 4 px from the switches and buttons.** Now it is 4 from the edge and 16 from them. The same for the list of sections at the left, in a low window. Nothing else in Settings moved.
+- **Looked at the others:** in the Chat and Files the bar is at the Panel's edge already. In the other Panels it is 10 from the edge, the Panel's own padding, and stands right beside the rows. That isn't changed.
+- **Tests:** two more checks in `settings-window-browser.mjs`, with a scroll bar that takes room, as with a mouse.
+
+**Find and Close at the Chat's top are the same size (owner, 2026-12-29)**
+
+- **Find had a circle of 26 px, the x beside it one of 30.** Both have 30 now, at one height. The circle shows only while text passes behind them.
+- **Checked the other Panels:** in the Terminal, Code Editor and Preview the buttons next to the x already have its size. Nowhere else does such a pair lie over text.
+- **Tests:** one more check in `chat-edge-fade-browser.mjs`: the same size and height.
+
+**"Tell me about new versions" is now "Check for updates" (owner, 2026-12-29)**
+
+- **Only the name of the switch** in Settings → General, in the help pages and the docs. What it does is the same: On, Sink asks GitHub about once a day; it never updates itself. The line under it says so.
+- **Seen, not changed:** Settings → Harnesses has a button with the same name. That one checks the harnesses, at once.
+
 ## Public cleanup: private things out, checks on GitHub's machines (2026-12-29)
 
 Part of step 14 of "Going public". The owner's steps for the move itself: [`PUBLIC-MOVE.md`](docs/WORK/PUBLIC-MOVE.md). License and README, releases and two reports have their own parts below.

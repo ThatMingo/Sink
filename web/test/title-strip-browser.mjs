@@ -285,6 +285,62 @@ try {
   found = await wrong(strips.mac);
   check('the narrowest Sidebar', found.length === 0, found.join('; '));
   if (shots) await page.screenshot({ path: `${shots}/mac-narrow.png` });
+
+  // What is scrolled out of sight. The browser takes the whole box of whatever says "no-drag", also where a list cuts it
+  // off, so a button up there in the Chat would keep the window from moving, at some places and after some scrolling.
+  await page.setViewportSize({ width: 1440, height: 420 });
+  const write = page.locator('[data-sink-composer-input="true"]');
+  for (let n = 1; n <= 3; n += 1) {
+    await write.fill(`hello ${n}`);
+    await page.keyboard.press('Enter');
+    await page.getByText(`hello ${n}`, { exact: true }).first().waitFor();
+    await page
+      .getByRole('button', { name: 'Copy reply' })
+      .nth(n - 1)
+      .waitFor({ state: 'attached' });
+  }
+  const scrolled = await page.evaluate(async () => {
+    const row = document.querySelector('.sink-window-drag').getBoundingClientRect();
+    const inRow = (r) =>
+      r.width > 0 && r.top < row.bottom - 1 && r.bottom > row.top + 1 && r.left < row.right;
+    /** The part of its box that shows: cut off by every list and Panel around it. */
+    const shown = (el) => {
+      const r = el.getBoundingClientRect();
+      let [top, bottom] = [r.top, r.bottom];
+      for (let up = el.parentElement; up; up = up.parentElement) {
+        if (getComputedStyle(up).overflowY === 'visible') continue;
+        const cut = up.getBoundingClientRect();
+        top = Math.max(top, cut.top);
+        bottom = Math.min(bottom, cut.bottom);
+      }
+      return { left: r.left, right: r.right, width: r.width, top, bottom };
+    };
+    const lists = [...document.querySelectorAll('[data-section-id] *')].filter(
+      (el) =>
+        /auto|scroll/.test(getComputedStyle(el).overflowY) &&
+        el.scrollHeight > el.clientHeight + 100,
+    );
+    const holes = new Set();
+    let passed = 0;
+    for (const list of lists)
+      for (let at = 0; at <= list.scrollHeight - list.clientHeight; at += 16) {
+        list.scrollTop = at;
+        await new Promise(requestAnimationFrame);
+        for (const el of list.querySelectorAll('*')) {
+          if (!inRow(el.getBoundingClientRect()) || inRow(shown(el))) continue;
+          if (el.matches('button, a')) passed += 1;
+          if (getComputedStyle(el).getPropertyValue('-webkit-app-region') === 'no-drag')
+            holes.add(el.getAttribute('aria-label') || el.textContent.trim().slice(0, 30));
+        }
+      }
+    return { lists: lists.length, passed, holes: [...holes] };
+  });
+  check('buttons were scrolled under the row', scrolled.passed > 0, JSON.stringify(scrolled));
+  check(
+    'what is scrolled out of sight doesn’t keep the window from moving',
+    scrolled.holes.length === 0,
+    scrolled.holes.join('; '),
+  );
 } finally {
   await b.close();
 }
