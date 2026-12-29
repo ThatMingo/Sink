@@ -8,6 +8,7 @@ import { describe, it } from 'node:test';
 import type { Provider, ProviderCheck } from '@sink/shared';
 import { checkProviderListed } from '../src/provider-checks.js';
 import { ProviderModels } from '../src/provider-models.js';
+import { freePort } from './free-port.js';
 
 // Local-model recovery, PR 9 (item #2): a provider that answers, but whose model list fails for a passing reason (no
 // answer in time, the server's own error), keeps its last list, marked as kept. A refused key, a list that answers
@@ -252,9 +253,11 @@ describe('local-model recovery PR 9: a model list that fails for now keeps its l
       res.writeHead(answer?.status ?? 200, { 'content-type': 'application/json' });
       res.end(JSON.stringify(answer?.body ?? { error: 'no' }));
     });
-    await new Promise<void>((r) => server.listen(0, '127.0.0.1', r));
+    // Off later in this test, so not a port the system may give to another test then.
+    const port = await freePort();
+    await new Promise<void>((r) => server.listen(port, '127.0.0.1', r));
     const dir = tmp();
-    const url = `http://127.0.0.1:${(server.address() as AddressInfo).port}/v1`;
+    const url = `http://127.0.0.1:${port}/v1`;
     const at = (n: number): Provider => ({
       ...provider(url, n),
       formats: ['openai'],
@@ -352,8 +355,10 @@ describe('local-model recovery PR 9: a model list that fails for now keeps its l
         ),
       );
     });
-    await new Promise<void>((r) => server.listen(0, '127.0.0.1', r));
-    const url = `http://127.0.0.1:${(server.address() as AddressInfo).port}/v1`;
+    // Off later in this test, so not a port the system may give to another test then.
+    const port = await freePort();
+    await new Promise<void>((r) => server.listen(port, '127.0.0.1', r));
+    const url = `http://127.0.0.1:${port}/v1`;
     const at = (n: number): Provider => ({ ...provider(url, n), manualModels: ['o1'] });
     let p = at(1);
     const models = service(dir, () => [p]);

@@ -4,6 +4,7 @@ import net from 'node:net';
 import type { AddressInfo } from 'node:net';
 import { after, before, describe, it } from 'node:test';
 import { type GatewayProvider, ModelGateway, PASS_HEADER } from '../src/model-gateway.js';
+import { CLOSED_PORT } from './free-port.js';
 
 // M3a (docs/WORK/M3-PLAN.md): the model gateway on its own, against stand-in providers.
 
@@ -423,12 +424,10 @@ describe('model gateway', () => {
       anthropic: [{ name: 'qwen' }],
       google: [{ name: 'models/gemini' }],
     };
-    const closed = await standIn((_req, res) => json(res, 200, {}));
-    await closed.close();
     const off = {
       id: 'off',
       name: 'PC',
-      address: closed.url,
+      address: `http://127.0.0.1:${CLOSED_PORT}`,
       key: 'k-off-1',
       models,
       offline: true,

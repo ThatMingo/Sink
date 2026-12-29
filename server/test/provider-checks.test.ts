@@ -12,6 +12,7 @@ import {
   openAIBase,
 } from '../src/provider-checks.js';
 import { INTERNET_PORT, setCoreLink } from '../src/two-boxes.js';
+import { CLOSED_PORT } from './free-port.js';
 
 // PROVIDERS.md "Status", "What a provider offers", "Models", "Keys and sign-ins"; going public, step 3. Stand-in
 // servers for each format: Sink asks the formats' standard paths, reads whole lists, reports what answered, never
@@ -86,15 +87,6 @@ const provider = (over: Partial<Provider>): Provider => ({
   localModels: true,
   ...over,
 });
-
-/** A port nothing listens on: the computer answers, but refuses the port. */
-async function closedPort(): Promise<number> {
-  const s = net.createServer();
-  await new Promise<void>((r) => s.listen(0, '127.0.0.1', r));
-  const port = (s.address() as AddressInfo).port;
-  await new Promise<void>((r) => s.close(() => r()));
-  return port;
-}
 
 describe('provider addresses', () => {
   it('adds /v1 to an OpenAI-compatible address that is only a computer and port', () => {
@@ -236,7 +228,7 @@ describe('provider checks', () => {
   });
 
   it('tells Not running (port refused) from Offline (no answer)', async () => {
-    const port = await closedPort();
+    const port = CLOSED_PORT;
     const notRunning = await checkProvider(provider({ address: `http://127.0.0.1:${port}` }), null);
     assert.equal(notRunning.status, 'not_running');
     assert.match(notRunning.message ?? '', /refused the connection/);
@@ -338,7 +330,7 @@ describe('provider checks', () => {
         await cloud.close();
       }
     }
-    const port = await closedPort();
+    const port = CLOSED_PORT;
     const gone = await checkProvider(
       provider({ type: 'cloud', address: `http://127.0.0.1:${port}/v1` }),
       'k',
@@ -438,7 +430,7 @@ describe('provider checks', () => {
     const numbers = await standIn({
       'GET /stats': () => ({ status: 200, body: { tps: 4 } }),
     });
-    const port = await closedPort();
+    const port = CLOSED_PORT;
     try {
       const check = await checkProvider(
         provider({

@@ -1,7 +1,6 @@
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import fs from 'node:fs';
-import net from 'node:net';
 import os from 'node:os';
 import path from 'node:path';
 import { after, before, describe, it } from 'node:test';
@@ -15,6 +14,7 @@ import {
 } from '@sink/shared';
 import { readWorkspaceConfig } from '../src/config.js';
 import { TOKEN, startService, type Running } from './helpers.js';
+import { freePort } from '../../server/test/free-port.js';
 
 // M1 (SINK-ARCHITECTURE.md, sections 5.2 and 5.6): every request needs the workspace token and the same protocol
 // number; anything else gets no work and a plain answer.
@@ -152,12 +152,7 @@ describe('Workspace service: its settings', () => {
 
   it('starts as a program, and refuses to start without a token', async () => {
     const main = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'src', 'main.ts');
-    const port = await new Promise<number>((resolve) => {
-      const probe = net.createServer().listen(0, '127.0.0.1', () => {
-        const p = (probe.address() as net.AddressInfo).port;
-        probe.close(() => resolve(p));
-      });
-    });
+    const port = await freePort();
     const run = (env: Record<string, string>) =>
       spawn(process.execPath, ['--import', 'tsx', main], {
         env: { PATH: process.env.PATH ?? '', ...env },

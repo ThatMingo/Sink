@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict';
 import http from 'node:http';
-import net from 'node:net';
 import type { AddressInfo } from 'node:net';
 import { after, before, describe, it } from 'node:test';
 import type { Provider } from '@sink/shared';
 import { readLiveNumbers } from '../src/live-numbers.js';
+import { CLOSED_PORT } from './free-port.js';
 
 // LOCAL-MODELS.md "Local model servers"; going public, step 12: Server Stats reads only standard addresses, the same
 // for every server: the numbers address (Prometheus text or JSON, `/metrics` when none is typed) and Ollama's /api/ps.
@@ -438,11 +438,7 @@ describe('Server Stats live numbers from standard addresses', () => {
   });
 
   it('tells apart a server that is off and one that answers without numbers', async () => {
-    const off = net.createServer();
-    await new Promise<void>((r) => off.listen(0, '127.0.0.1', r));
-    const port = (off.address() as AddressInfo).port;
-    await new Promise<void>((r) => off.close(() => r()));
-    const down = await readLiveNumbers(provider(`http://127.0.0.1:${port}`), null, {
+    const down = await readLiveNumbers(provider(`http://127.0.0.1:${CLOSED_PORT}`), null, {
       timeoutMs: 1500,
     });
     assert.equal(down.state, 'not_running');
