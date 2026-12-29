@@ -67,6 +67,7 @@ Tried to break it the way the M2 reviews did, across the whole class rather than
 - The same after the program itself ended and Core forgot it; at shutdown; for a run to its end (Git) that left them; for one that timed out; for one Core gave up waiting for.
 - A program starting new processes as fast as it can: ended at once, no race.
 - One process stopped on its own: refused when it isn't the program's, ended before the answer when it is, the others keep running.
+- "Ended" means ended for good (`workspace/test/really-ended.test.ts`, 2026-12-29). Linux shows two signs too early: a program with several threads looks ended once its first thread is, and an ending process leaves its group's list, and the group counts as empty, a moment before its end is complete. So Stop also looks at each process it told to end (`hasEnded` in `workspace/src/programs/processes.ts`) and answers only when that one holds nothing any more, its port included.
 - A program whose group can't be made: refused, nothing of it runs. A program that isn't there or may not run: refused as before.
 - The environment: exactly the one given, also with and without `PWD`.
 - The service killed by force with four escaping helpers running: all gone within 0.1 seconds, before the new service answered (real Docker 29, control groups version 2, Sink as `sink` with its four powers, agents as `agent`, the same settings as `compose.playground.yaml`).

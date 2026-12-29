@@ -13,6 +13,7 @@ import {
 } from '@sink/shared';
 import { WorkspaceError } from '../http.js';
 import type { Containment, Holder, Launched } from './containment.js';
+import { hasEnded } from './processes.js';
 import { collectRun, type RunSpec } from './run.js';
 
 /**
@@ -656,11 +657,12 @@ export class ProgramRegistry {
       }
     };
     if (!send('SIGTERM')) return;
-    const gone = async () => !(await holder.has(pid));
+    // Linux takes an ending process off its group's list before it has closed its ports and files: both must be true.
+    const gone = async () => !(await holder.has(pid)) && hasEnded(pid);
     for (const until = Date.now() + graceMs; Date.now() < until; await pause(20))
       if (await gone()) return;
     // Still one of the program's: the same process (a number is given out again only after millions of others).
-    if (!(await holder.has(pid)) || !send('SIGKILL')) return;
+    if ((await holder.has(pid)) && !send('SIGKILL')) return;
     for (const until = Date.now() + KILL_WAIT_MS; Date.now() < until; await pause(20))
       if (await gone()) return;
     throw new WorkspaceError(
