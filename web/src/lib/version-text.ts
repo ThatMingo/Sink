@@ -4,15 +4,22 @@ import type { DiagnosticsReport } from '@sink/shared';
 const short = (build: string | null): string =>
   !build || build === 'dev' ? 'a development copy' : build.slice(0, 7);
 
-/** Settings → General, Version: Sink's version number, and which build runs in its box and in the agents' box. */
+/**
+ * Settings → General, Version: the number alone for a release, and with its build for anything else, because `edge`
+ * keeps the number of the last release. Sink's box and the agents' box are named one by one when they differ, also in a
+ * release (owner, 2026-12-29).
+ */
 export function versionText({
   sinkVersion,
+  released,
   build,
   workspaceBuild,
-}: Pick<DiagnosticsReport, 'sinkVersion' | 'build' | 'workspaceBuild'>): string {
+}: Pick<DiagnosticsReport, 'sinkVersion' | 'released' | 'build' | 'workspaceBuild'>): string {
   const sink = short(build);
-  if (!workspaceBuild) return `${sinkVersion}. Sink: ${sink}. Workspace: it hasn’t answered yet.`;
+  const which = build && build !== 'dev' ? `build ${sink}` : sink;
+  const version = released ? sinkVersion : `${sinkVersion} (${which})`;
+  if (!workspaceBuild) return `${version}. Workspace: it hasn’t answered yet.`;
   const workspace = short(workspaceBuild);
-  const both = `${sinkVersion}. Sink: ${sink}. Workspace: ${workspace}.`;
-  return sink === workspace ? both : `${both} They differ: update both to the same version.`;
+  if (sink === workspace) return version;
+  return `${sinkVersion}. Sink: ${sink}. Workspace: ${workspace}. They differ: update both to the same version.`;
 }

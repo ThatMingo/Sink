@@ -1,0 +1,1 @@
+- Changed: Settings → General shows just the version number, such as "0.1.1". Only a Sink that isn't a release, such as `edge`, shows its build too.

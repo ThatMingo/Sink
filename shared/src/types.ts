@@ -884,6 +884,8 @@ export interface ModelAbilities {
 export interface DiagnosticsReport {
   generatedAt: string;
   sinkVersion: string;
+  /** Sink runs from a released image, so its version number alone says which one it is. */
+  released: boolean;
   /** The commit Sink's image was built from; null in a copy that isn't from an image. */
   build: string | null;
   /** The same of the workspace service (the agents' box) that answered last; null before its first answer. */

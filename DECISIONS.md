@@ -66,6 +66,12 @@ Looked up on 2026-12-28: Caddy 2.11.9 ([automatic HTTPS](https://caddyserver.com
 - **An older Sink's marks are read once,** to keep the provider's id and to copy its key only for an address that had its yes. After that they are gone from the saved settings.
 - **Reset all settings keeps providers as they are,** also this one.
 
+## Which Sink is a release (2026-12-29)
+
+- **The name of the image says it, not the image.** A release builds nothing: the image of `edge` gets the names `latest` and `1.4.0` too, so inside it nothing differs. The compose file hands Sink the name it used. Only the Release button gives out those two names.
+- **Not by asking GitHub** which commit a version has: that needs the internet and the switch for updates.
+- **Not known means the build is shown.** Never the other way round.
+
 ## Sink in the title strip (2026-12-28)
 
 - **Window Controls Overlay,** the browsers' own way for this (`display_override` in the web manifest; MDN and Chrome's docs, read 2026-12-28). Only Chrome and Edge have it, and only the user can switch it on. No package.

@@ -128,6 +128,14 @@ The cleanup part of review D: [`docs/WORK/AUDIT-LEFTOVERS-2026-12-29.md`](docs/W
 - **What blocks going public** (2026-12-29): only something private or a password becoming public, a license or rule against it, lost work or agents reaching what they shouldn't, or a stranger who can't install Sink or get a first answer.
 - **Local models:** nothing changes. **Functionality removed:** none. **Tests removed or weakened:** none.
 
+## A shorter version line (owner, 2026-12-29)
+
+- **Settings → General → Version says just "0.1.0" in a release,** and "0.1.0 (build b4bc3ae)" in any other build, such as `edge`, which keeps the number of the last release. Before: "0.1.0. Sink: b4bc3ae. Workspace: b4bc3ae.". Both boxes are named when they run different builds, also in a release. The same on the phone.
+- **How Sink knows it runs a release:** from the name the compose file took the image by (`SINK_IMAGE_NAME`, `server/src/released.ts`). Not known (an older compose file, an image of one's own): it shows the build.
+- The Diagnostics report has the build in every case.
+- **Local models:** nothing changes. **Functionality removed:** none. **Tests removed or weakened:** none: `version-text.test.ts` now checks each text word by word; new `released.test.ts` (3).
+- **Not tested:** a real released image with the new compose file; the first is the next release.
+
 ## How easy Sink is: report only (review D, 2026-12-29)
 
 - **Report:** [`docs/WORK/EASE-OF-USE.md`](docs/WORK/EASE-OF-USE.md), with pictures. **Nothing in Sink was changed.** The owner picks what gets fixed.
