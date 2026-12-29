@@ -161,7 +161,7 @@ check('its harness programs are closed', programs.length === 0, JSON.stringify(p
 await page.getByRole('button', { name: 'Settings', exact: true }).first().click();
 await page.getByRole('button', { name: 'General', exact: true }).first().click();
 const version = page.locator('#setting-general-version');
-check('Settings shows the version', await sees(version.getByText(/Sink: .+ Workspace: .+/)));
+check('Settings shows the version', await sees(version.getByText(/^\d+\.\d+\.\d+\S* \(.+\)$/)));
 await version.scrollIntoViewIfNeeded();
 await page.screenshot({ path: '/tmp/close-harness-version.png' });
 

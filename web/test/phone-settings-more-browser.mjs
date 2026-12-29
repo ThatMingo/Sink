@@ -107,7 +107,12 @@ try {
     await button('Back').click();
 
     await button('General').click();
-    await page.getByText(/^0\.1\.0-fake\. Sink: a development copy/).waitFor();
+    // The fake agents' box names no build.
+    await page
+      .getByText('0.1.0-fake (a development copy). Workspace: it hasn’t answered yet.', {
+        exact: true,
+      })
+      .waitFor();
     await page.getByText('This phone', { exact: true }).waitFor();
     await fits('General');
     await shot('general');

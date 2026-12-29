@@ -127,6 +127,7 @@ Web only (owner, 2026-12-24 and 2026-12-27).
 - Without an answer from GitHub, Sink says nothing and tries again later.
 - Sink never updates itself: that would need control over Docker.
 - A copy of Sink that doesn't run in Docker doesn't ask, and has no such setting.
+- **Version** reads "0.1.0 (build b4bc3ae)". Only when Sink's box and the agents' box run different builds, it names both and says to update them (owner, 2026-12-29).
 
 ## Storage
 

@@ -80,6 +80,11 @@ The cleanup part of review D: [`docs/WORK/AUDIT-LEFTOVERS-2026-12-29.md`](docs/W
 - **What blocks going public** (2026-12-29): only something private or a password becoming public, a license or rule against it, lost work or agents reaching what they shouldn't, or a stranger who can't install Sink or get a first answer.
 - **Local models:** nothing changes. **Functionality removed:** none. **Tests removed or weakened:** none.
 
+## A shorter version line (owner, 2026-12-29)
+
+- **Settings → General → Version says "0.1.0 (build b4bc3ae)"** instead of "0.1.0. Sink: b4bc3ae. Workspace: b4bc3ae.". Both boxes are named only when they run different builds, with what to do. The same on the phone.
+- **Local models:** nothing changes. **Functionality removed:** none. **Tests removed or weakened:** none: `version-text.test.ts` now checks each of the four texts word by word.
+
 ## How easy Sink is: report only (review D, 2026-12-29)
 
 - **Report:** [`docs/WORK/EASE-OF-USE.md`](docs/WORK/EASE-OF-USE.md), with pictures. **Nothing in Sink was changed.** The owner picks what gets fixed.
