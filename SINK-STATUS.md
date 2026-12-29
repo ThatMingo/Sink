@@ -15,6 +15,33 @@ In Sink installed as an app, dragging the empty top row moved the window only ab
 - **Tests:** a really installed app in Chrome 159 on Linux, 24 drags at 6 places and 4 scroll positions of a chat. Before: 8 moved the window. After: 20, and the other 4 were on the Transfers button. A double-click did nothing before; now it fills the screen, and the next one brings the size back. New in `title-strip-browser.mjs` (2 checks): scrolls every list and looks for such dead places; it fails without the fix.
 - **Not tested:** a real Mac.
 
+### Four smaller things of the same day
+
+Each has its own pull request; they are told here together, so that the five don't conflict in this file. In all four nothing changes for local models, no functionality is removed and no test is removed or weakened.
+
+**The View Panel is a little less tall (owner, 2026-12-29)**
+
+- **34 px instead of 38,** about 10% (the owner asked for 5 to 10%). In the 44 px top row it had 3 px above and below; now it has 5. Its buttons are as big as before; only the rim around them is thinner.
+- **The same everywhere,** also in a Container, a Floating, and with 4 or more Floatings.
+- **Tests:** `title-strip-browser.mjs` checks that it is 34 tall and in the middle of the row.
+
+**The scroll bar in Settings stands at the edge (owner, 2026-12-29)**
+
+- **It stood 16 px from the edge of the window's page and 4 px from the switches and buttons.** Now it is 4 from the edge and 16 from them. The same for the list of sections at the left, in a low window. Nothing else in Settings moved.
+- **Looked at the others:** in the Chat and Files the bar is at the Panel's edge already. In the other Panels it is 10 from the edge, the Panel's own padding, and stands right beside the rows. That isn't changed.
+- **Tests:** two more checks in `settings-window-browser.mjs`, with a scroll bar that takes room, as with a mouse.
+
+**Find and Close at the Chat's top are the same size (owner, 2026-12-29)**
+
+- **Find had a circle of 26 px, the x beside it one of 30.** Both have 30 now, at one height. The circle shows only while text passes behind them.
+- **Checked the other Panels:** in the Terminal, Code Editor and Preview the buttons next to the x already have its size. Nowhere else does such a pair lie over text.
+- **Tests:** one more check in `chat-edge-fade-browser.mjs`: the same size and height.
+
+**"Tell me about new versions" is now "Check for updates" (owner, 2026-12-29)**
+
+- **Only the name of the switch** in Settings → General, in the help pages and the docs. What it does is the same: On, Sink asks GitHub about once a day; it never updates itself. The line under it says so.
+- **Seen, not changed:** Settings → Harnesses has a button with the same name. That one checks the harnesses, at once.
+
 ## The screen could keep older settings (issue 1, 2026-12-29)
 
 The first run of all browser tests on GitHub's own machines: 150 of 151 passed. `server-stats-edit-row` failed every time, on another machine too, because of two faults in Sink, not in the test.
