@@ -1,5 +1,7 @@
 # The move to the public repository: exact steps for the owner
 
+**Done on 2026-12-29,** all six parts. Kept as a record; nothing here is left to do. What went differently: "What we learned" at the end of part 6.
+
 Written on 2026-12-29. Do the steps in this order, one at a time. Everything happens on GitHub's website, except parts 5 and 6. About 45 minutes, most of it waiting.
 
 **What happens:** the repository of today becomes a private archive with a new name. A new, public one takes the name **Sink**. It starts with today's files and one single commit, so nothing of the old history is in it.
@@ -93,6 +95,13 @@ git clone https://github.com/ThatMingo/Sink.git
 The first line makes the old folder point at the private archive, so a push by mistake can't reach the public one. The second makes a fresh folder **Sink**. Open that one in Codex from now on.
 
 **Agents' chats from before the move** have the old history too. Start a new thread for new work on Sink; don't let an old one push.
+
+### What we learned
+
+- **GitHub's `./config.sh remove` answered 404.** Most likely the runner still had the repository's old address, which now belongs to the new one. **Force remove** on GitHub's page of runners took it off the list instead.
+- **Never stop programs by their user's number on a machine with Docker.** The runner's user had the number 1001, and so do programs inside Sink's box. To the machine they look like the same user, so "end everything of this user" (`pkill -u`, `killall -u`) would have stopped the real Sink too. Look at each program first (`ps -o pid,user,cgroup,args`): one in a box has `docker` in its `cgroup`.
+- **The sync in Dockhand worked** although the repository started anew.
+- **The browser tests started by hand are all of them,** about 20 minutes, not the few of a pull request.
 
 ## If you change your mind
 
