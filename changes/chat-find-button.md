@@ -1,0 +1,1 @@
+- Fixed: the search button and the x at the top of the Chat are the same size.
