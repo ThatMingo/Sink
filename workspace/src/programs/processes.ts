@@ -19,6 +19,31 @@ export interface ProcessInfo {
 }
 
 /**
+ * Linux: whether a process in this state has ended for good, also when nobody collected it yet. A program with several
+ * threads (Node has several) is shown as ended (`Z`) as soon as its first thread is; until the last one is, it still
+ * runs or still holds its ports, files and memory.
+ */
+function endedForGood(pid: number | string, state: string): boolean {
+  if (state === 'X') return true;
+  if (state !== 'Z') return false;
+  try {
+    return fs.readdirSync(`/proc/${pid}/task`).length <= 1;
+  } catch {
+    return true; // Collected meanwhile.
+  }
+}
+
+/**
+ * Whether this process has ended for good: it holds nothing any more. Elsewhere than on Linux always true: there, a
+ * process that `ps` no longer shows in its group has ended.
+ */
+export function hasEnded(pid: number): boolean {
+  if (process.platform !== 'linux') return true;
+  const now = stateAndGroup(pid);
+  return now === null || endedForGood(pid, now.state);
+}
+
+/**
  * Linux: one process, from `/proc/<pid>`. Null when it is gone, or ended and only waits for its parent to collect it.
  */
 export function describeProcess(pid: number): ProcessInfo | null {
@@ -32,7 +57,7 @@ export function describeProcess(pid: number): ProcessInfo | null {
   const close = stat.lastIndexOf(')');
   const fields = stat.slice(close + 2).split(' ');
   const state = fields[0] ?? '';
-  if (state === 'Z' || state === 'X') return null;
+  if (endedForGood(pid, state)) return null;
   let command = '';
   try {
     command = fs
@@ -76,12 +101,13 @@ function stateAndGroup(pid: number | string): { state: string; pgid: number } | 
  * without an init nobody may ever collect it) doesn't count. Reads only what it needs: it is asked often during a Stop.
  */
 export function groupRuns(pgid: number): boolean {
-  const runs = (s: { state: string; pgid: number } | null) =>
-    s !== null && s.pgid === pgid && s.state !== 'Z' && s.state !== 'X';
+  const runs = (pid: number | string) => {
+    const now = stateAndGroup(pid);
+    return now !== null && now.pgid === pgid && !endedForGood(pid, now.state);
+  };
   // Usually the program that started the group still runs.
-  if (runs(stateAndGroup(pgid))) return true;
-  for (const name of fs.readdirSync('/proc'))
-    if (/^\d+$/.test(name) && runs(stateAndGroup(name))) return true;
+  if (runs(pgid)) return true;
+  for (const name of fs.readdirSync('/proc')) if (/^\d+$/.test(name) && runs(name)) return true;
   return false;
 }
 
