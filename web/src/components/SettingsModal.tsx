@@ -1069,6 +1069,9 @@ export function SettingsModal(props: SettingsModalProps) {
               display: 'flex',
               flexDirection: 'column',
               gap: 4,
+              // As on the right: 4 from the Panel's edge.
+              marginRight: -6,
+              paddingRight: 6,
             }}
           >
             {search.trim() ? (
@@ -1256,7 +1259,9 @@ export function SettingsModal(props: SettingsModalProps) {
               display: 'flex',
               flexDirection: 'column',
               gap: 4,
-              paddingRight: 4,
+              // The scroll bar stands 4 from the Panel's edge, clear of the rows, which end 16 from it.
+              marginRight: -12,
+              paddingRight: 16,
             }}
           >
             {/* ================= HARNESSES ================= */}
