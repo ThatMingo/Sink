@@ -367,7 +367,7 @@ Tabs: the Sidebar tab strip, the View entries, the segmented choice, the Code Ed
 - Icons only in tabs.
 - Sidebar: 50 × 24 tabs on a surface-1 track, padding 3, 2 apart (owner, 2026-12-27: less tall, for more room). The same strip is used wherever Panels share a place. In the Files Panel's toolbar such tabs stay 28 tall, padding 4, beside the other buttons.
 - In a Sidebar or Right Bar the tab track has 4 above it; in a Tile or Floating 8.
-- View: 30 tall entries on a surface-2 track, padding 4, 4 apart; a shown Tile is icon + name, a hidden Tile icon only.
+- View: 30 tall entries on a surface-2 track, padding 4, 4 apart; a shown Tile is icon + name, a hidden Tile icon only. In the View Panel the track's padding is 2, so it is 34 tall and stays clear of the window's edge (owner, 2026-12-29).
 - Segmented (view, surface panel): track surface-1, padding 2, segments 26, label style.
 - File strip and the Terminal and Run strips: 30 tall; the unsaved dot and close buttons sit in the entry.
 

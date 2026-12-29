@@ -15,6 +15,13 @@ The first run of all browser tests on GitHub's own machines: 150 of 151 passed. 
 - **Tests:** new `web/test/live-settings.test.ts` (4). `server-stats-edit-row` failed 12 of 12 times with only cause 2 fixed, failed with only cause 1 fixed, and passed 6 of 6 with both. 12 more browser tests around settings and Server Stats pass. **Not tested:** two real devices at once.
 - **Seen, not changed:** `usage-sources` passed only at its second try there: it read the Usage Panel while that still said "Loading usage…".
 
+## The View Panel is a little less tall (owner, 2026-12-29)
+
+- **34 px instead of 38,** about 10% (the owner asked for 5 to 10%). In the 44 px top row it had 3 px above and below; now it has 5. Its buttons are as big as before; only the rim around them is thinner.
+- **The same everywhere,** also in a Container, a Floating, and with 4 or more Floatings.
+- **Local models:** nothing changes. **Functionality removed:** none. **Tests removed or weakened:** none.
+- **Tests:** `title-strip-browser.mjs` checks that it is 34 tall and in the middle of the row.
+
 ## Three sentences that promised too much (2026-12-29)
 
 Found while checking the owner's first public post against the code of 0.1.0. **Docs only, no code changed.**
