@@ -186,6 +186,15 @@ try {
     }
     await settle();
   };
+  const view = await page
+    .getByRole('tablist', { name: 'Visible floatings and tiles' })
+    .first()
+    .boundingBox();
+  check(
+    'the View Panel is 34 tall, in the middle of the row',
+    view.height === 34 && view.y === 5,
+    JSON.stringify(view),
+  );
   check('there is a layout', Boolean(layout?.containers), JSON.stringify(layout).slice(0, 80));
 
   const strips = {

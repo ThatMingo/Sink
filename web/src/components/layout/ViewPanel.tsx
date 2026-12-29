@@ -29,6 +29,9 @@ export interface ViewPanelProps {
   sizingOnly?: boolean;
 }
 
+/** Around the 30 tall entries: the whole is 34 tall, clear of the window's edge above it (owner, 2026-12-29). */
+const TRACK_PAD = 2;
+
 function buildEntrySigns(
   panelIds: PanelId[],
   isHidden: boolean,
@@ -183,7 +186,7 @@ export function ViewPanel({
     return (
       <div
         style={{
-          height: 38,
+          height: 34,
           padding: '0 12px',
           borderRadius: 'var(--radius-pill)',
           background: 'var(--surface-2)',
@@ -216,7 +219,8 @@ export function ViewPanel({
           style={{
             display: 'inline-flex',
             alignItems: 'center',
-            padding: tabItems.length > 0 ? '4px 0 4px 4px' : 4,
+            padding:
+              tabItems.length > 0 ? `${TRACK_PAD}px 0 ${TRACK_PAD}px ${TRACK_PAD}px` : TRACK_PAD,
             background: 'var(--surface-2)',
             borderRadius: 'var(--radius-pill)',
             gap: 2,
@@ -238,7 +242,9 @@ export function ViewPanel({
             }}
           />
           {tabItems.length > 0 ? (
-            <span style={{ display: 'inline-flex', margin: '-4px 0', minWidth: 0, flex: 1 }}>
+            <span
+              style={{ display: 'inline-flex', margin: `-${TRACK_PAD}px 0`, minWidth: 0, flex: 1 }}
+            >
               <SinkTabs
                 kind="view"
                 ariaLabel="Visible tiles"
@@ -246,8 +252,13 @@ export function ViewPanel({
                 fill={!intrinsic && !inPopup}
                 style={
                   intrinsic || !inPopup
-                    ? undefined
-                    : { maxWidth: '100%', overflowX: 'auto', scrollbarWidth: 'none' }
+                    ? { padding: TRACK_PAD }
+                    : {
+                        padding: TRACK_PAD,
+                        maxWidth: '100%',
+                        overflowX: 'auto',
+                        scrollbarWidth: 'none',
+                      }
                 }
                 onSelect={handleSelectTab}
               />
@@ -262,8 +273,8 @@ export function ViewPanel({
           fill={!intrinsic && !inPopup}
           style={
             intrinsic || !inPopup
-              ? undefined
-              : { maxWidth: '100%', overflowX: 'auto', scrollbarWidth: 'none' }
+              ? { padding: TRACK_PAD }
+              : { padding: TRACK_PAD, maxWidth: '100%', overflowX: 'auto', scrollbarWidth: 'none' }
           }
           onSelect={handleSelectTab}
         />
