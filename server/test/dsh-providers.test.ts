@@ -1,8 +1,6 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import net from 'node:net';
 import path from 'node:path';
-import type { AddressInfo } from 'node:net';
 import { describe, it } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { getSinkGeneratedDir } from '../src/agents/paths.js';
@@ -10,6 +8,7 @@ import { buildDshOverlay, createDshConnector, DSH_PACKAGE } from '../src/connect
 import type { HarnessProvider, LiteLLMRuntimeConfig } from '../src/connectors/types.js';
 import { ModelGateway } from '../src/model-gateway.js';
 import { createTestWorkspace, defaultLiteLLMRuntime } from './test-helpers.js';
+import { freePort } from './free-port.js';
 
 // Going public, step 7c (PROVIDERS.md "Harnesses and providers"): dsh gets every OpenAI-compatible provider in
 // Settings → Providers as its own dsh provider. Real dsh 0.2.2 was checked with two stand-in servers: each got its own
@@ -99,10 +98,7 @@ describe("step 7c: dsh's providers", () => {
       `#!/bin/sh\nexec "${process.execPath}" "${path.join(here, 'fake-dsh.mjs')}" "$@"\n`,
       { mode: 0o755 },
     );
-    const server = net.createServer();
-    await new Promise<void>((r) => server.listen(0, '127.0.0.1', r));
-    const port = (server.address() as AddressInfo).port;
-    await new Promise((r) => server.close(r));
+    const port = await freePort();
 
     // One gateway for the whole run, as Sink has (its address is in the overlay).
     let providers: HarnessProvider[] = [box];

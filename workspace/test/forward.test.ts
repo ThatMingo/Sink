@@ -14,6 +14,7 @@ import {
   type WorkspaceErrorBody,
 } from '@sink/shared';
 import { TOKEN, startService, type Running } from './helpers.js';
+import { CLOSED_PORT } from '../../server/test/free-port.js';
 
 // M1 part 3 (SINK-ARCHITECTURE.md, section 5.1): `/forward/<port>/…` reaches a program's port inside the Workspace,
 // live connections included, for Preview and dsh. Proof from section 9c: a real dev server's live reload works through it.
@@ -124,13 +125,7 @@ describe('Workspace service: forwarding to a port', () => {
       },
     });
     assert.equal(noToken.status, 401, 'a forwarded address takes the token only in its own header');
-    const free = await new Promise<number>((resolve) => {
-      const s = http.createServer().listen(0, '127.0.0.1', () => {
-        const p = (s.address() as AddressInfo).port;
-        s.close(() => resolve(p));
-      });
-    });
-    const nobody = await fetch(`${ws.base}/forward/${free}/`, { headers: forwardHeaders });
+    const nobody = await fetch(`${ws.base}/forward/${CLOSED_PORT}/`, { headers: forwardHeaders });
     assert.equal(nobody.status, 502);
     assert.equal(((await nobody.json()) as WorkspaceErrorBody).error.kind, 'port_closed');
     for (const bad of ['/forward/0/', '/forward/70000/', '/forward/abc/', '/forward/']) {
