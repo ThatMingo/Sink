@@ -47,6 +47,12 @@ The owner said yes to removing the old notes listed in [`AUDIT-LEFTOVERS-2026-12
 
 489 (report on leftovers), 490 (report on ease of use), 491 (license, README, notices) and 492 (version numbers, releases) are joined into 488 (public cleanup), so that the owner merges once. Joined with merge commits: each can still be read by itself. Each has its own part below. The complete list, with everything removed and every edit made only because of the joining, is in the description of 488.
 
+## "Tell me about new versions" is now "Check for updates" (owner, 2026-12-29)
+
+- **Only the name of the switch** in Settings → General, in the help pages and the docs. What it does is the same: On, Sink asks GitHub about once a day; it never updates itself. The line under it says so.
+- **Seen, not changed:** Settings → Harnesses has a button with the same name. That one checks the harnesses, at once.
+- **Local models:** nothing changes. **Functionality removed:** none. **Tests removed or weakened:** none (`new-version-browser.mjs` looks for the new name).
+
 ## Public cleanup: private things out, checks on GitHub's machines (2026-12-29)
 
 Part of step 14 of "Going public". The owner's steps for the move itself: [`PUBLIC-MOVE.md`](docs/WORK/PUBLIC-MOVE.md). License and README, releases and two reports have their own parts below.

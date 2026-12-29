@@ -8,8 +8,8 @@ import { SettingRow } from './SettingParts';
 export const NEW_VERSIONS_SEARCH_ITEM = {
   id: 'general-new-versions',
   section: 'general',
-  label: 'Tell me about new versions',
-  keywords: 'update release notes available github newest upgrade',
+  label: 'Check for updates',
+  keywords: 'new versions release notes available github newest upgrade automatic',
 } as const;
 
 /**

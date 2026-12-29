@@ -21,7 +21,7 @@ How the Settings window is laid out, how settings apply, and what Settings → S
 
 The sections, in this order:
 
-- **General:** **Open at login** and **Show menu bar icon** (see `LAYOUT.md`), **Keep Mac awake while agents work**, **Detailed log** (see `APP-BASICS.md`), **Log in to GitHub** (see `GIT.md`), **Signed-in devices** with **Sign out other devices** (web only), **Log out**, which ends the Sink login in this browser while agents keep working (web only; owner, 2026-12-26), **Version**: Sink's version number, and which build of Sink and of the Workspace runs (web only), **Tell me about new versions** (web only, see "New versions"), **Reset all settings**, **Export settings** and **Import settings**.
+- **General:** **Open at login** and **Show menu bar icon** (see `LAYOUT.md`), **Keep Mac awake while agents work**, **Detailed log** (see `APP-BASICS.md`), **Log in to GitHub** (see `GIT.md`), **Signed-in devices** with **Sign out other devices** (web only), **Log out**, which ends the Sink login in this browser while agents keep working (web only; owner, 2026-12-26), **Version**: Sink's version number, and which build of Sink and of the Workspace runs (web only), **Check for updates** (web only, see "New versions"), **Reset all settings**, **Export settings** and **Import settings**.
 - **Appearance:** **Appearance**, **Light theme**, **Dark theme**, **Load theme** and the loaded themes (see `APP-BASICS.md`).
 - **Chat:** the Chat text size, what Enter does, **Show context in composer**, **Steps shown while working**, **Steps shown after a turn** and **Thinking open**, **Wrap code** (see `CHAT.md`), and **Group by harness** (see `PROJECTS-SESSIONS.md`).
 - **Notifications:** agent finished, agent failed, agent needs approval, and **Also notify for the session in view** (see `CHAT.md`). **Notify when a Module fails** (see `MODULES.md`).
@@ -123,7 +123,7 @@ Web only (owner, 2026-12-24 and 2026-12-27).
 
 - When a newer version of Sink is released, a notification says **Sink 1.4.0 is available**, with a link to what is new and **Copy update command**. Dismissed, it doesn't come back in that browser until there is another version.
 - Settings → General shows the same under **Version**, with the command and **Copy**, until Sink is updated.
-- **Tell me about new versions** is On by default. Sink asks GitHub at most once a day, and only while Sink is open in a browser. The question holds nothing about the user; GitHub sees the internet address of the server. Off: Sink never asks and says nothing.
+- **Check for updates** is On by default. Sink asks GitHub at most once a day, and only while Sink is open in a browser. The question holds nothing about the user; GitHub sees the internet address of the server. Off: Sink never asks and says nothing.
 - Without an answer from GitHub, Sink says nothing and tries again later.
 - Sink never updates itself: that would need control over Docker.
 - A copy of Sink that doesn't run in Docker doesn't ask, and has no such setting.

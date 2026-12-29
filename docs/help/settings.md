@@ -22,5 +22,5 @@ The gear at the bottom left. The search field above the list finds a setting by 
 - **Restore defaults** in a section shows what will change and asks first. It never removes providers, projects or anything else you added.
 - **Moving settings to another Sink:** General → **Export settings** and **Import settings**. Keys are never in the file.
 - **Signed-in devices:** a browser stays signed in until Sink wasn't used in it for a year. **General** lists them, and **Sign out other devices** ends all but this one. **Log out** ends this one.
-- **A new version of Sink:** Sink says so in a notification, and General shows how to update under **Version**. Sink never updates itself. **Tell me about new versions** turns this off.
+- **A new version of Sink:** Sink says so in a notification, and General shows how to update under **Version**. Sink never updates itself. **Check for updates** turns this off.
 - **Sink's own name and password** are not in Settings. They are set where Sink is installed (`SINK_USER` and `SINK_PASS`).
