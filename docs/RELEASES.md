@@ -11,9 +11,19 @@ A merged pull request is not a release. It changes only `edge`, the version for 
 
 Which one a Sink runs: `SINK_VERSION` in its `.env` (in Dockhand: in the stack's environment).
 
+## When to release
+
+The owner doesn't have to keep track (agreed with the owner, 2026-12-29): agents collect the notes in [`changes/`](../changes/README.md), say when a release makes sense, and prepare it. The owner presses the button.
+
+- **Right away:** something is broken for people, work could get lost, or it is about security.
+- **About once a week:** small fixes, collected.
+- **When it is ready:** a new feature worth showing.
+
+**First a day at the owner's:** the owner's own Sink runs `edge`, so it gets every merge first. What ran well there for about a day can go out. Only "right away" doesn't wait. The button always takes everything merged so far, so on that last day merge nothing else but the pull request with the version.
+
 ## The steps
 
-1. **Ask an agent for the next version:** "Prepare the next release of Sink, see `docs/RELEASES.md`." It opens a pull request with the number and the notes.
+1. **An agent prepares the next version** when it is time, or when you ask: "Prepare the next release of Sink, see `docs/RELEASES.md`." It opens a pull request with the number and the notes.
 2. **Read the notes in it** (`CHANGELOG.md`). Everybody sees them. Merge it when they are right.
 3. **Wait for two green ticks** on `master`: **Checks** and **Docker image**.
 4. **Press the button:** on GitHub, **Actions** → **Release** → **Run workflow** → **Run workflow**. With **Only check** ticked it says whether everything is ready and publishes nothing.
@@ -39,7 +49,7 @@ The button takes the newest commit on `master`. It builds nothing: it gives the 
    - middle number up (`1.4.0` → `1.5.0`): something new;
    - first number up (`1.4.0` → `2.0.0`): people must do something by hand when they update, or something they used is gone. Say in the notes what to do.
 2. **Set it:** `npm version 1.5.0 --no-git-tag-version` in the repository's main folder. Only that `package.json` counts; the numbers in `server/`, `web/`, `shared/` and `workspace/` mean nothing.
-3. **Write the notes** in `CHANGELOG.md`, under a new heading `## 1.5.0` above the older ones. GitHub lists what was merged since the last release:
+3. **Write the notes** in `CHANGELOG.md`, under a new heading `## 1.5.0` above the older ones. Take them from the files in [`changes/`](../changes/README.md), and delete those files in the same pull request, all but its `README.md`. Then check that nothing is missing. GitHub lists what was merged since the last release:
 
    ```sh
    gh api repos/ThatMingo/Sink/releases/generate-notes -f tag_name=v1.5.0 -f target_commitish=master --jq .body

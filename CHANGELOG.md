@@ -1,6 +1,6 @@
 # Changes
 
-What is new in each version of Sink, in plain words. How a version is released: [`docs/RELEASES.md`](docs/RELEASES.md).
+What is new in each version of Sink, in plain words. What is coming in the next one: [`changes/`](changes/). How a version is released: [`docs/RELEASES.md`](docs/RELEASES.md).
 
 ## 0.1.0
 
