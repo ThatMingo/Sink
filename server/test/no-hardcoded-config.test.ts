@@ -70,7 +70,7 @@ describe('No hard-coded addresses or secrets in source', () => {
 
   it('no file names a home folder of a real person (the repository is public)', () => {
     // Made-up names and those of machines and boxes. Anything else is somebody's own computer.
-    const MADE_UP = /^(you|me|user|u|agent|node|sink|github-runner|claude|name|sample)$/i;
+    const MADE_UP = /^(you|me|user|u|agent|node|sink|github-runner|dockhand|claude|name|sample)$/i;
     const own = path.relative(root, fileURLToPath(import.meta.url));
     const listed = execFileSync('git', ['ls-files', '-z'], { cwd: root, encoding: 'utf8' });
     const hits: string[] = [];
