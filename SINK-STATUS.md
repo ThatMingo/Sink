@@ -43,6 +43,13 @@ The owner said yes to removing the old notes listed in [`AUDIT-LEFTOVERS-2026-12
 - **Lines that named the removed files** are corrected, here and in `AGENTS.md`. Older parts of this file that tell what happened may still speak of them.
 - **Local models:** nothing changes; `docs/WORK/local-models/` stays. **Functionality removed:** none. **Tests removed or weakened:** none.
 
+## Find and Close at the Chat's top are the same size (owner, 2026-12-29)
+
+- **Find had a circle of 26 px, the x beside it one of 30.** Both have 30 now, at one height. The circle shows only while text passes behind them.
+- **Checked the other Panels:** in the Terminal, Code Editor and Preview the buttons next to the x already have its size. Nowhere else does such a pair lie over text.
+- **Local models:** nothing changes. **Functionality removed:** none. **Tests removed or weakened:** none.
+- **Tests:** one more check in `chat-edge-fade-browser.mjs`: the same size and height.
+
 ## The last round before Sink is public, in one pull request (2026-12-29)
 
 489 (report on leftovers), 490 (report on ease of use), 491 (license, README, notices) and 492 (version numbers, releases) are joined into 488 (public cleanup), so that the owner merges once. Joined with merge commits: each can still be read by itself. Each has its own part below. The complete list, with everything removed and every edit made only because of the joining, is in the description of 488.
