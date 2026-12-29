@@ -34,6 +34,13 @@ A pull request with only notes turned red on ARM: "GitHub for Git listens on the
 - **Left as it is:** in `server/test/workspace-client.test.ts` a stand-in takes over the port of a service that just stopped. In those few milliseconds another test could get it. Very unlikely, and the service picks that port itself.
 - **Local models:** nothing changes. **Functionality removed:** none. **Tests removed or weakened:** none.
 
+## The scroll bar in Settings stands at the edge (owner, 2026-12-29)
+
+- **It stood 16 px from the edge of the window's page and 4 px from the switches and buttons.** Now it is 4 from the edge and 16 from them. The same for the list of sections at the left, in a low window. Nothing else in Settings moved.
+- **Looked at the others:** in the Chat and Files the bar is at the Panel's edge already. In the other Panels it is 10 from the edge, the Panel's own padding, and stands right beside the rows. That isn't changed.
+- **Local models:** nothing changes. **Functionality removed:** none. **Tests removed or weakened:** none.
+- **Tests:** two more checks in `settings-window-browser.mjs`, with a scroll bar that takes room, as with a mouse.
+
 ## Old work notes removed (2026-12-29)
 
 The owner said yes to removing the old notes listed in [`AUDIT-LEFTOVERS-2026-12-29.md`](docs/WORK/AUDIT-LEFTOVERS-2026-12-29.md), "Old notes": 114 files, among them `PROGRESS.md`, `AUDIT-QWEN.md` and `design-qa.md`. They were outdated and could mislead new people and their agents. **Docs only, no code changed.**

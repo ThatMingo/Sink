@@ -680,6 +680,7 @@ Board: `Settings-Dark`. Behavior: `SETTINGS.md`.
 
 - The Settings window is `surface-0` with padding 6. The section list Panel and the content Panel sit 6 apart.
 - The section list Panel is 212 wide: the window buttons, a SinkTextField search, then the sections as SinkRow tree rows, 37 tall and 4 apart, the chosen section on `surface-4`.
+- The scroll bars of the section list and of the content stand 4 from their Panel's edge, not against the rows (owner, 2026-12-29).
 - Search results in the section list are 29 tall tree rows, with the chosen result selected.
 - With its 13 sections, the section list is 627 tall, and every Settings window is at least 639 tall.
 - Settings → Providers' section icon is `layers`.

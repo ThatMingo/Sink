@@ -13,6 +13,8 @@ const check = (name, ok, detail = '') => {
 const browser = await chromium.launch({
   executablePath: process.env.CHROME_PATH ?? '/usr/bin/google-chrome',
   args: ['--no-sandbox'],
+  // Scroll bars that take room, as with a mouse.
+  ignoreDefaultArgs: ['--hide-scrollbars'],
 });
 
 try {
@@ -67,6 +69,36 @@ try {
       JSON.stringify(wrong),
     );
   }
+
+  // In a low window both lists scroll. Both scroll bars stand near their Panel's edge, and what scrolls keeps clear of them.
+  await page.setViewportSize({ width: 1280, height: 500 });
+  await dialog.getByRole('button', { name: 'Models', exact: true }).first().click();
+  await page.waitForTimeout(150);
+  const bars = await dialog.evaluate((overlay) =>
+    [...overlay.firstElementChild.children].map((panel) => {
+      const list = panel.querySelector(':scope > .sink-soft-edges');
+      const box = list.getBoundingClientRect();
+      const bar = list.offsetWidth - list.clientWidth;
+      const rows = [...list.querySelectorAll('button, input')].map((el) =>
+        el.getBoundingClientRect(),
+      );
+      return {
+        bar,
+        toEdge: panel.getBoundingClientRect().right - box.right,
+        toRows: Math.min(...rows.map((r) => box.right - bar - r.right)),
+      };
+    }),
+  );
+  check(
+    'the scroll bars are 4 from the edge',
+    bars.every((b) => b.bar > 0 && b.toEdge === 4),
+    JSON.stringify(bars),
+  );
+  check(
+    'and not against the rows',
+    bars[0].toRows >= 6 && bars[1].toRows >= 16,
+    JSON.stringify(bars),
+  );
 } finally {
   await browser.close();
 }
