@@ -15,6 +15,15 @@ The first run of all browser tests on GitHub's own machines: 150 of 151 passed. 
 - **Tests:** new `web/test/live-settings.test.ts` (4). `server-stats-edit-row` failed 12 of 12 times with only cause 2 fixed, failed with only cause 1 fixed, and passed 6 of 6 with both. 12 more browser tests around settings and Server Stats pass. **Not tested:** two real devices at once.
 - **Seen, not changed:** `usage-sources` passed only at its second try there: it read the Usage Panel while that still said "Loading usage…".
 
+## Three sentences that promised too much (2026-12-29)
+
+Found while checking the owner's first public post against the code of 0.1.0. **Docs only, no code changed.**
+
+- **"No tracking"** is true for Sink, not for every harness: Claude Code and Codex send usage data to their makers by default (both makers' docs, read 2026-12-29). Sink leaves that as it is; it passes on the settings files where people can turn it off. The README says so now.
+- **Undo turn** takes back the agent's own file edits, not what a command wrote. That was decided from the start (`DECISIONS.md`), but the README, the help page and `CHAT.md` could be read otherwise.
+- **Context window, Max output and Auto-compact** don't reach every harness. The help page now says which: Codex gets no Max output, Pi and dsh no Auto-compact, added agents none of the three.
+- **Local models:** nothing changes, only the help page. **Functionality removed:** none. **Tests removed or weakened:** none.
+
 ## Old work notes removed (2026-12-29)
 
 The owner said yes to removing the old notes listed in [`AUDIT-LEFTOVERS-2026-12-29.md`](docs/WORK/AUDIT-LEFTOVERS-2026-12-29.md), "Old notes": 114 files, among them `PROGRESS.md`, `AUDIT-QWEN.md` and `design-qa.md`. They were outdated and could mislead new people and their agents. **Docs only, no code changed.**

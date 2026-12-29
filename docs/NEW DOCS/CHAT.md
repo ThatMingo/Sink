@@ -261,10 +261,10 @@ How the Chat shows a session, how the composer talks to the agent, and how Sink 
 
 - **Undo turn** reverses one agent turn.
 - Where the harness has its own undo, **Undo turn** uses the harness's undo and follows the harness's rules. The harness's undo may also take back part of the conversation.
-- Where the harness has its own undo, Sink's own undo also reverses the turn's file changes that the harness's undo didn't reverse, such as files that a command wrote.
+- Where the harness has its own undo, Sink's own undo also reverses the turn's file changes that the harness's undo didn't reverse, as far as Sink tracked them for sure (below).
 - Where the harness has no undo of its own, **Undo turn** uses Sink's own undo.
-- Sink's own undo reverses every file change of the turn.
-- Sink's own undo covers only changes Sink tracked for sure, and never touches files that Git ignores.
+- Sink's own undo reverses the file changes that Sink tracked for sure: those the harness reports as its agent's own edits.
+- Sink's own undo leaves a file that a command wrote alone, because Sink can't tell it from the user's own work (`DECISIONS.md`, "What counts as changed by the agent"). It never touches files that Git ignores.
 - Sink's own undo brings back files the turn deleted, and removes files the turn created.
 - Sink's own undo never discards unrelated work, such as the user's own edits made since.
 - **Undo turn** also puts each branch that the turn moved back where the branch was before the turn, from the turn's branch record.

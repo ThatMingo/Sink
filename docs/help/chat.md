@@ -10,7 +10,7 @@
 - **Write while it works:** the message waits in a list above the box and goes when the turn ends. **Steer** sends it at once, into the running turn. Click a waiting message to edit it.
 - **Approvals:** the hand in the message box chooses between asking you first and going on alone. What each mode allows is up to the harness. A request shows above the message box and waits. What you filled in stays while you look at another chat. Keyboard shortcuts answer only a request you can see. The buttons are the harness's own. In Claude Code, **Always allow** remembers what the card lists. In Pi, **Allow for this session** covers exactly this command, and **Allow commands starting with "…"** all such commands, for this chat.
 - **What the agent did** is folded into one line, such as "Read 4 files, ran 2 commands". Click to open it. How much shows is in Settings → **Chat**. **Thinking open** set to **Never** keeps all thinking closed.
-- **Undo turn,** in a reply's list of changed files, takes back what that turn changed.
+- **Undo turn,** in a reply's list of changed files, takes back the agent's own file edits, not what its commands changed.
 - **How full the context is:** the ring in the message box. Click it for the numbers. When nearly full, the harness replaces older messages with a summary (compacting). `/compact` does it now, in Claude Code and Pi.
 - **Usage:** the Usage Panel shows how much of a plan is left, where the service says so. Sink never estimates.
 - **Notifications** when an agent finishes, fails or needs an answer: Settings → **Notifications**. They are off at first.
