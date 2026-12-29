@@ -79,7 +79,7 @@ try {
   check('Copy in Settings copies it', (await copied()) === COMMAND);
   await page.screenshot({ path: `${shots}/2-settings.png` });
 
-  const toggle = page.getByRole('switch', { name: 'Tell me about new versions' });
+  const toggle = page.getByRole('switch', { name: 'Check for updates' });
   await toggle.click();
   await box.waitFor({ state: 'detached' });
   check('turned off, Settings no longer says it', true);

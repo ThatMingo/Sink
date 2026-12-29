@@ -220,7 +220,7 @@ These go into `.env`, then `docker compose up -d`. Copy the names from here: Doc
 
 **Docker's logs:** Sink's compose file keeps at most about 50 MB for each box, and Docker deletes the oldest lines by itself.
 
-**What Sink fetches by itself:** at each start the agents' box gets the newest list of Debian's programs from Debian's server, so that `sudo apt install` works right away. With sudo off it doesn't. About once a day, while Sink is open in a browser, it asks GitHub for its newest version. GitHub sees the internet address Sink runs at; the question itself holds nothing about you. Settings → General → **Tell me about new versions** turns it off. Sink sends nothing about you or your use to anyone.
+**What Sink fetches by itself:** at each start the agents' box gets the newest list of Debian's programs from Debian's server, so that `sudo apt install` works right away. With sudo off it doesn't. About once a day, while Sink is open in a browser, it asks GitHub for its newest version. GitHub sees the internet address Sink runs at; the question itself holds nothing about you. Settings → General → **Check for updates** turns it off. Sink sends nothing about you or your use to anyone.
 
 **An agents' box of your own.** For Debian programs the list in Settings → Workspace is enough. When you need more, build your own box on top of Sink's. Put two files next to `compose.yaml`:
 
