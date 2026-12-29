@@ -1164,19 +1164,19 @@ export function ChatPanel({
         </div>
       ) : null}
 
-      {/* Quiet Find trigger button in top-right when turns exist & Find is closed */}
+      {/* Quiet Find trigger button in top-right when turns exist & Find is closed. As big as the Tile's x beside it. */}
       {!phone && showFindButton ? (
         <div
           style={{
             position: 'absolute',
-            top: 12,
+            top: 10,
             right: `calc(10px + ${CLOSE_ROOM})`,
             zIndex: 5,
           }}
         >
           <SinkIconButton
             icon="search"
-            size="S"
+            size="M"
             tone="quiet"
             className="sink-over-text"
             label={labelWithShortcut('Find in chat', settings, 'find')}

@@ -2,7 +2,16 @@
  * Moving the window by the empty space at its top, where Sink fills the window's title strip (title-strip.ts). The
  * browser reads these in the page's order, so the areas come first and what stands on them after. Without such a strip
  * a browser ignores all of this.
+ *
+ * The browser takes an element's whole box, also where a list cuts it off, and the elements inside take the value over.
+ * So a long chat, scrolled out of sight above its Tile, made a hole in the row, and the window couldn't be moved there.
+ * That is why nothing takes the value over, and only boxes that stand on the window are named below, never what scrolls
+ * inside them (buttons, links, rows). ("initial", because the browser reads "none" as "no-drag"; Chrome 159.)
  */
+* {
+  app-region: initial;
+}
+
 .sink-window-drag {
   position: absolute;
   app-region: drag;
@@ -26,10 +35,7 @@
 [role='listbox'],
 [role='separator'],
 [role='dialog']:not(.sink-overlay),
-button,
-input,
-textarea,
-select,
-a {
+.sink-sign-in > form,
+#sink-launch button {
   app-region: no-drag;
 }

@@ -66,6 +66,7 @@ const topEdge = (page) =>
           const r = b.getBoundingClientRect();
           const hit = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2);
           return {
+            place: [r.top, r.width, r.height].join(' '),
             bottom: r.bottom,
             onTop: b.contains(hit),
             backing: getComputedStyle(b).backgroundColor !== 'rgba(0, 0, 0, 0)',
@@ -192,6 +193,11 @@ try {
           await page.waitForTimeout(200);
           let t = await topEdge(page);
           check(`${at}: Find and the x are there`, t.buttons.length === 2, JSON.stringify(t));
+          check(
+            `${at}: Find and the x are the same size, at one height`,
+            t.buttons[0]?.place === t.buttons[1]?.place,
+            JSON.stringify(t),
+          );
           check(
             `${at}: the text goes up to the Chat's top edge`,
             Math.abs(t.boxTop - t.chatTop) <= 1,

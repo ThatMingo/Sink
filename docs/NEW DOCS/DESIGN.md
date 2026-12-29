@@ -367,7 +367,7 @@ Tabs: the Sidebar tab strip, the View entries, the segmented choice, the Code Ed
 - Icons only in tabs.
 - Sidebar: 50 × 24 tabs on a surface-1 track, padding 3, 2 apart (owner, 2026-12-27: less tall, for more room). The same strip is used wherever Panels share a place. In the Files Panel's toolbar such tabs stay 28 tall, padding 4, beside the other buttons.
 - In a Sidebar or Right Bar the tab track has 4 above it; in a Tile or Floating 8.
-- View: 30 tall entries on a surface-2 track, padding 4, 4 apart; a shown Tile is icon + name, a hidden Tile icon only.
+- View: 30 tall entries on a surface-2 track, padding 4, 4 apart; a shown Tile is icon + name, a hidden Tile icon only. In the View Panel the track's padding is 2, so it is 34 tall and stays clear of the window's edge (owner, 2026-12-29).
 - Segmented (view, surface panel): track surface-1, padding 2, segments 26, label style.
 - File strip and the Terminal and Run strips: 30 tall; the unsaved dot and close buttons sit in the entry.
 
@@ -611,7 +611,7 @@ Boards: `Chat-Dark`, `ChatSteps-Dark`, `ChatStates-Dark`. Behavior: `CHAT.md`.
 - In a read-only session, the composer shows the reason as its placeholder in `text-3`, and its bottom row at `opacity-dim`.
 - The New messages marker is "New messages" in list-title style, `text-1`, with a 1-wide `line-marker` line on each side.
 - Jump to latest is a secondary S button with the arrowDown icon, centered, 12 above the composer box.
-- Find in the Chat sits at the Chat's top: the field, the count ("2 of 4"), previous, next and close.
+- Find in the Chat sits at the Chat's top: the field, the count ("2 of 4"), previous, next and close. The button that opens it is a quiet icon button M, as big as the Tile's x and in line with it, 4 beside it (owner, 2026-12-29).
 - A Find match sits on `surface-4`, radius-match. The current match has the `outline-focus` inner outline.
 - A subagent's name is a 20 tall tag on `surface-3`, radius-6, list-title style, `text-2`, after the step's icon. The subagent's text has the same tag before it.
 - On a subagent's own card the rows have no name tag: the step row above names the subagent. The card starts with "Prompt ›" and ends with "Report ›", in list-title style, `text-3`; each opens its text in an inset box.
@@ -680,6 +680,7 @@ Board: `Settings-Dark`. Behavior: `SETTINGS.md`.
 
 - The Settings window is `surface-0` with padding 6. The section list Panel and the content Panel sit 6 apart.
 - The section list Panel is 212 wide: the window buttons, a SinkTextField search, then the sections as SinkRow tree rows, 37 tall and 4 apart, the chosen section on `surface-4`.
+- The scroll bars of the section list and of the content stand 4 from their Panel's edge, not against the rows (owner, 2026-12-29).
 - Search results in the section list are 29 tall tree rows, with the chosen result selected.
 - With its 13 sections, the section list is 627 tall, and every Settings window is at least 639 tall.
 - Settings → Providers' section icon is `layers`.

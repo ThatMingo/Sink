@@ -4,6 +4,16 @@ Read this first in any new chat about Sink. It says where things stand, what com
 
 **Keep this file up to date:** every change to the work (built, fixed, decided, parked) updates this file in the same step, including the "Parked for later" list.
 
+## Sink is public (2026-12-29)
+
+The move of [`PUBLIC-MOVE.md`](docs/WORK/PUBLIC-MOVE.md) is done. **Docs only, no code changed.**
+
+- **Release 0.1.0 is out.** It was installed by the words of `docs/INSTALL.md`, without any login, on fresh GitHub machines, ARM and Intel/AMD: both boxes healthy, signing in works, Pi, Claude Code and Codex install, and the first screen opens in Chrome (Intel/AMD). **Not tried there:** a Mac or Windows, a real key or subscription, a chat with an agent, `https://`.
+- **The owner's Sink** follows `edge`. Syncing its stack worked after the repository's new start. Later, with the old image login's token deleted, a sync said "denied": Dockhand keeps a second copy of that login. The fix is in `docs/DEPLOY.md`, "If the redeploy says it can't download the image".
+- **The owner's two runners are gone,** and the old repository is archived. What went differently than written is in part 6 of the plan.
+- **Only Checks may be required** in the rule for `master` (both processors): the others don't run for pull requests with only notes, which could then never be merged.
+- **Local models:** nothing changes. **Functionality removed:** none. **Tests removed or weakened:** none.
+
 ## The screen could keep older settings (issue 1, 2026-12-29)
 
 The first run of all browser tests on GitHub's own machines: 150 of 151 passed. `server-stats-edit-row` failed every time, on another machine too, because of two faults in Sink, not in the test.
@@ -57,6 +67,44 @@ A pull request with only notes turned red on ARM: "one process of a program is s
 ## The last round before Sink is public, in one pull request (2026-12-29)
 
 489 (report on leftovers), 490 (report on ease of use), 491 (license, README, notices) and 492 (version numbers, releases) are joined into 488 (public cleanup), so that the owner merges once. Joined with merge commits: each can still be read by itself. Each has its own part below. The complete list, with everything removed and every edit made only because of the joining, is in the description of 488.
+
+## The window moves wherever its top row is empty (owner, 2026-12-29)
+
+In Sink installed as an app, dragging the empty top row moved the window only about 2 of 6 times, and a double-click there did nothing.
+
+- **Cause:** every button, link and row of the page said "don't move the window here", and everything inside a Panel took that over. The browser counts an element's whole box, also where a list cuts it off. So a chat scrolled up behind the top row made most of the row dead, as wide as the chat.
+- **Now only what stands on the window says so:** the show/hide buttons, the Panels in the Top Bar, Floatings, menus and dialogs. Nothing inside them takes it over (`web/src/styles/title-strip.css`).
+- **Double-click** is the computer's own doing: the browser hands it over wherever the window can be moved (Chromium's source, `bridged_content_view.mm`, read 2026-12-29). It failed for the same reason. What it does on a Mac is set in the Mac's System Settings, Desktop & Dock. Sink adds nothing of its own.
+- **Local models:** nothing changes. **Functionality removed:** none. **Tests removed or weakened:** none.
+- **Tests:** a really installed app in Chrome 159 on Linux, 24 drags at 6 places and 4 scroll positions of a chat. Before: 8 moved the window. After: 20, and the other 4 were on the Transfers button. A double-click did nothing before; now it fills the screen, and the next one brings the size back. New in `title-strip-browser.mjs` (2 checks): scrolls every list and looks for such dead places; it fails without the fix.
+- **Not tested:** a real Mac.
+
+### Four smaller things of the same day
+
+Each has its own pull request; they are told here together, so that the five don't conflict in this file. In all four nothing changes for local models, no functionality is removed and no test is removed or weakened.
+
+**The View Panel is a little less tall (owner, 2026-12-29)**
+
+- **34 px instead of 38,** about 10% (the owner asked for 5 to 10%). In the 44 px top row it had 3 px above and below; now it has 5. Its buttons are as big as before; only the rim around them is thinner.
+- **The same everywhere,** also in a Container, a Floating, and with 4 or more Floatings.
+- **Tests:** `title-strip-browser.mjs` checks that it is 34 tall and in the middle of the row.
+
+**The scroll bar in Settings stands at the edge (owner, 2026-12-29)**
+
+- **It stood 16 px from the edge of the window's page and 4 px from the switches and buttons.** Now it is 4 from the edge and 16 from them. The same for the list of sections at the left, in a low window. Nothing else in Settings moved.
+- **Looked at the others:** in the Chat and Files the bar is at the Panel's edge already. In the other Panels it is 10 from the edge, the Panel's own padding, and stands right beside the rows. That isn't changed.
+- **Tests:** two more checks in `settings-window-browser.mjs`, with a scroll bar that takes room, as with a mouse.
+
+**Find and Close at the Chat's top are the same size (owner, 2026-12-29)**
+
+- **Find had a circle of 26 px, the x beside it one of 30.** Both have 30 now, at one height. The circle shows only while text passes behind them.
+- **Checked the other Panels:** in the Terminal, Code Editor and Preview the buttons next to the x already have its size. Nowhere else does such a pair lie over text.
+- **Tests:** one more check in `chat-edge-fade-browser.mjs`: the same size and height.
+
+**"Tell me about new versions" is now "Check for updates" (owner, 2026-12-29)**
+
+- **Only the name of the switch** in Settings → General, in the help pages and the docs. What it does is the same: On, Sink asks GitHub about once a day; it never updates itself. The line under it says so.
+- **Seen, not changed:** Settings → Harnesses has a button with the same name. That one checks the harnesses, at once.
 
 ## Public cleanup: private things out, checks on GitHub's machines (2026-12-29)
 
@@ -118,6 +166,7 @@ The owner wants Sink public today. This is the license part of the public cleanu
 Until now every merge was at once the newest Sink for everyone. Now people get what the owner releases.
 
 - **The first public version is 0.1.0** (owner, 2026-12-29): early, use it, but expect faults and changes. The rules for the numbers are in `docs/RELEASES.md`.
+- **When to release is written down there too** (owner, 2026-12-29): right away for something broken or about security, small fixes about once a week, a new feature when it is ready; first about a day on the owner's own Sink. Agents keep the notes for the next version, one small file per change in `changes/`, and say when it is time; the owner only presses the button. The notes for what was merged since 0.1.0 are there.
 - **One button on GitHub releases:** Actions → Release → Run workflow. It gives the images of the newest merge, already built and checked, their number and the name `latest`, and publishes the release with the notes from the new `CHANGELOG.md`, GitHub's list of pull requests, and the compose file. It stops before it changes anything when a check isn't green, an image is missing, or the number or the notes aren't there. **Only check** tries it without publishing.
 - **A merge now publishes only `edge` and `sha-…`, no longer `latest`.** **The owner's own Sink needs `SINK_VERSION=edge`** in Dockhand to get every merge as before (when: part 5 of `docs/WORK/PUBLIC-MOVE.md`).
 - **`SINK_VERSION`** in `.env` chooses the version for all boxes at once. The install and update guides download the compose file of the newest release.
@@ -3050,6 +3099,9 @@ The owner added a server and its tab never came: the switch was only on the serv
   - (6) **Add provider** works with an empty key, and then says "Key not valid" instead of that the key is missing.
   - (8) When a model server is off, Pi's "Retrying" lines show program text.
   - (11) **New project** and **Clone repository** say "your Sink projects directory" instead of "the projects folder".
+- **Terminal helpers that stayed behind** (seen 2026-12-29 on the server that ran the checks; to look into, nothing changed yet). Twelve small programs (`python3 -u -c … pty …` with `/bin/sh -i`) still ran 10 to 12 days after their test runs had ended, and two `npm test` runs had hung for 4 days. It is the same helper that Sink's own Terminal starts (`server/src/terminal.ts`), so the question is: only the tests, or can Sink leave some behind too?
+  - **A lead, not tried:** the helper goes on on purpose when the program that started it is gone, because terminals outlive a restart of Sink. A test run that is cut off then has nobody left to end them. In Docker, Sink keeps each program in a group of its own and can end the whole group; on a machine without that it can't.
+  - **Also find out** why the two test runs hung: each test has a limit of 60 seconds, the whole run has none.
 - **Claude Code in Sink's Terminal shows a red "Auto-update failed"** (seen by the owner, 2026-12-29). Nothing is broken: Claude Code tries to update itself, and in Sink it is updated in Settings → **Harnesses**. Small: start it with `DISABLE_AUTOUPDATER=1` in the Terminal too, plus one sentence on the help page about harnesses. Look the setting up in Anthropic's docs first.
 - **The computer's Usage Panel says "No subscriptions yet" when Sink can't be reached** while it opens (found 2026-12-28, an old fault). Small: `useUsage` already knows that it failed, and the phone says so.
 - **Files in the Bottom Bar, Columns view:** in a folder with many files the mouse wheel doesn't bring the last file into view (found 2026-12-27, an old fault: `files-panel-scroll-browser.mjs` fails the same on `master`). Small. The phone test `phone-ui-polish-browser.mjs` also stops on `master`, at "Jump to latest" (tried in Chrome).
@@ -3099,7 +3151,7 @@ The owner added a server and its tab never came: the switch was only on the serv
 - **A "typing" cursor while an agent works** (owner's idea, 2026-12-09; not built): while an agent works, the Chat's typing cursor blinks, then types a short phrase, pauses, deletes it and starts again (timings to tune). The phrases mostly match the current step ("running commands", "checking the files", "searching the web"); now and then a phrase is an obvious joke, such as "should I apt upgrade && update or rm -rf?", or "they are in the walls" followed by "nobody will believe you". A setting turns the jokes off. Jokes show only now and then, on long waits such as a long stretch of code writing (owner, 2026-12-09).
 - **Check every screen's fields against DESIGN.md's surface rule** (found 2026-12-09 with the Providers fix): a field sits on `surface-3`, or `surface-4` (popup surface) in a popup or on a card. The Providers screen broke it because it copied the old Inference screen; other Settings sections (Server Stats rows, Models) weren't checked. Read-only check first, fixes after the owner picks.
 - **Ask the owner for the rest of their thoughts on Server Stats' settings** (owner, 2026-12-09, after seeing the step 3 screenshots): asked with the step 12 part 2 screenshots (2026-12-15); fold the answer into a follow-up.
-- **When Sink goes public: switch Checks and Docker image back to GitHub's machines before anything else** (owner, 2026-12-09): **done 2026-12-29**; removing the two runners is part 6 of `docs/WORK/PUBLIC-MOVE.md`. As written then: The runner on the VPS must never run code from strangers' pull requests. Steps: `docs/CI-RUNNER.md` "Switching back" and "Removing the runner" (both runners). Intel/AMD is built again since 2026-12-18; on GitHub's machines it runs on `ubuntu-latest`.
+- **When Sink goes public: switch Checks and Docker image back to GitHub's machines before anything else** (owner, 2026-12-09): **done 2026-12-29**, and both runners are removed (`docs/WORK/PUBLIC-MOVE.md`, part 6). As written then: The runner on the VPS must never run code from strangers' pull requests. Steps: `docs/CI-RUNNER.md` "Switching back" and "Removing the runner" (both runners). Intel/AMD is built again since 2026-12-18; on GitHub's machines it runs on `ubuntu-latest`.
 - **Old build tags in the registry** (2026-12-18): each merge leaves `build-<commit>-arm64` and `build-<commit>-amd64` next to `latest`. Harmless, but they pile up; clean up old ones now and then (GitHub → Packages), or add a clean-up step later.
 - **Report the upload library's background folder bug upstream, then remove Sink's workaround** (owner OK'd the workaround, 2026-12-09, PR 112). `@tus/file-store` (2.1.2, the newest) starts making its folder in the background when it is created and throws from there if that fails, which nothing can catch. Sink skips that step (`UploadFileStore` in `server/src/uploads.ts`). Next: report it to the tus-node-server project (owner's OK needed before posting anything there); once a release fixes it, update the package and delete `UploadFileStore`. The test in `server/test/uploads.test.ts` fails if an update brings the step back, so it shows when to look.
 - **A late harness event can mark a finished turn as running again** (found 2026-12-09 while fixing PR 111, not looked into further): text, thinking and step events set the turn to "running". If one arrives after the harness said "completed" (before the turn is closed), the saved turn says "running" while it already has an end time. No harness was seen doing this; every connector checked sends "completed" last.
