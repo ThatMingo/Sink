@@ -75,6 +75,7 @@ import {
 import { getSystemTheme, subscribeToSystemTheme } from '../lib/system-theme';
 import type { ToastItem, ToastTone } from '../components/ToastBanner';
 import { LayoutSync } from './layout-sync';
+import { LiveSettings } from './live-settings';
 import {
   ApiError,
   api,
@@ -309,6 +310,7 @@ export function SinkProvider({ children }: { children: ReactNode }) {
   const [packageQuestions, setPackageQuestions] = useState<PackageQuestion[]>([]);
   const [settingAsks, setSettingAsks] = useState<SettingAsks>(NO_SETTING_ASKS);
   const [settings, setSettings] = useState<SinkSettings>(DEFAULT_SETTINGS);
+  const [liveSettings] = useState(() => new LiveSettings(setSettings));
   const phoneTheme = useSyncExternalStore(subscribeToPhoneTheme, getPhoneTheme);
   const isPhone = phoneTheme !== null;
   const firstConnectedPhoneHarness = isPhone
@@ -1027,7 +1029,7 @@ export function SinkProvider({ children }: { children: ReactNode }) {
           break;
 
         case 'settings_updated':
-          setSettings(ev.settings);
+          liveSettings.changed(ev.settings);
           break;
 
         case 'themes_updated':
@@ -1134,6 +1136,7 @@ export function SinkProvider({ children }: { children: ReactNode }) {
       drafts,
       fireBrowserOrToastNotification,
       layoutSync,
+      liveSettings,
       pushToast,
       resyncBootstrap,
       updateLayout,
@@ -1931,17 +1934,16 @@ export function SinkProvider({ children }: { children: ReactNode }) {
     [refreshHarnesses, harnesses, pushToast],
   );
 
-  const updateSettings = useCallback(async (patch: UpdateSettingsRequest) => {
-    const updated = await api.updateSettings(patch);
-    setSettings(updated);
-    return updated;
-  }, []);
+  const updateSettings = useCallback(
+    async (patch: UpdateSettingsRequest) => {
+      return liveSettings.save(() => api.updateSettings(patch));
+    },
+    [liveSettings],
+  );
 
   const resetSettings = useCallback(async () => {
-    const updated = await api.resetSettings();
-    setSettings(updated);
-    return updated;
-  }, []);
+    return liveSettings.save(() => api.resetSettings());
+  }, [liveSettings]);
 
   const stopAllWork = useCallback(async () => {
     const result = await api.stopAllWork();

@@ -2,6 +2,11 @@
 
 Per `SINK-WEB.md` §7, every gap or macOS-to-web adaptation not explicitly decided in the product docs is recorded below (one line each: what was decided and why).
 
+## The newest settings win (2026-12-29)
+
+- **When a save's answer and the live connection disagree, the live connection wins:** it keeps the order in which Sink saved. The answer is shown only when no change came in while the save was running, so a save also shows without a live connection.
+- **No number on every saved version of the settings:** it would change what is saved and exported, and the live connection's order is enough.
+
 ## Licenses (2026-12-29)
 
 - **The notices are made from what the build really puts into the page,** and from everything those packages need, because some (Mammoth) come with others' code already inside. A list kept by hand would go out of date.

@@ -348,18 +348,6 @@ export function ServerStatsSettingsSection({
   const savedRows = saved ?? ready;
   const rows = draft && draft.serverId === serverId ? draft.rows : savedRows;
 
-  // A saved change that matches the draft ends the draft.
-  useEffect(() => {
-    if (
-      draft &&
-      draft.serverId === serverId &&
-      JSON.stringify(draft.rows) === JSON.stringify(savedRows)
-    )
-      // Only that draft: typing that came in just before this ran is a newer one and stays.
-      setDraft((now) => (now === draft ? null : now));
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [savedRows]);
-
   useEffect(
     () => () => {
       if (saveTimer.current) clearTimeout(saveTimer.current);
@@ -372,7 +360,14 @@ export function ServerStatsSettingsSection({
     setDraft({ serverId, rows: next });
     if (saveTimer.current) clearTimeout(saveTimer.current);
     const id = serverId;
-    const save = () => saveSetting(onUpdateSettings, { serverStats: { rows: { [id]: next } } });
+    // The answer to a save ends its draft, so what another device saves next shows here too. Kept: a newer draft, and one
+    // with a part that has no field yet, which Sink leaves out of what it saves (cleanStatsRow).
+    const update = async (patch: UpdateSettingsRequest) => {
+      const answer = await onUpdateSettings(patch);
+      if (JSON.stringify(answer.serverStats.rows[id]) === JSON.stringify(next))
+        setDraft((now) => (now?.rows === next ? null : now));
+    };
+    const save = () => saveSetting(update, { serverStats: { rows: { [id]: next } } });
     if (now) save();
     else saveTimer.current = setTimeout(save, 350);
   };
