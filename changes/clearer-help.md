@@ -1,0 +1,1 @@
+- Changed: the help pages say more exactly what Undo takes back, and which agents use the numbers in Settings → Models.
