@@ -5,7 +5,13 @@ import path from 'node:path';
 import type { Duplex } from 'node:stream';
 import type { WorkspaceSignal } from '@sink/shared';
 import { WorkspaceError } from '../http.js';
-import { allProcesses, groupRuns, describeProcess, type ProcessInfo } from './processes.js';
+import {
+  allProcesses,
+  describeProcess,
+  groupRuns,
+  hasEnded,
+  type ProcessInfo,
+} from './processes.js';
 import { runTool } from './tools.js';
 
 /**
@@ -226,10 +232,16 @@ export function populated(dir: string): boolean {
 }
 
 class CgroupHolder implements Holder {
+  /** Processes that got a signal and hadn't ended for good when last looked at. */
+  private ending = new Set<number>();
+
   constructor(readonly dir: string) {}
 
+  // The kernel calls a group empty a moment before its last process has ended for good, so those that were told to
+  // end are looked at too.
   alive(): boolean {
-    return populated(this.dir);
+    for (const pid of this.ending) if (hasEnded(pid)) this.ending.delete(pid);
+    return populated(this.dir) || this.ending.size > 0;
   }
 
   async members(): Promise<ProcessInfo[]> {
@@ -253,6 +265,7 @@ class CgroupHolder implements Holder {
     for (const pid of pids) {
       try {
         process.kill(pid, signal);
+        this.ending.add(pid);
       } catch (err) {
         if ((err as NodeJS.ErrnoException).code !== 'ESRCH')
           problem ??= `${signal} refused: ${errorText(err)}`;
@@ -263,6 +276,11 @@ class CgroupHolder implements Holder {
 
   kill(): string | null {
     try {
+      for (const pid of procsIn(this.dir)) this.ending.add(pid);
+    } catch {
+      // Not listed: the group's own word that it is empty is enough then.
+    }
+    try {
       fs.writeFileSync(path.join(this.dir, 'cgroup.kill'), '1');
       return null;
     } catch (err) {
@@ -272,7 +290,7 @@ class CgroupHolder implements Holder {
   }
 
   waitEmpty(ms: number): Promise<boolean> {
-    return waitUntil(() => !populated(this.dir), ms);
+    return waitUntil(() => !this.alive(), ms);
   }
 
   release(): void {

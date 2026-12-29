@@ -33,6 +33,17 @@ The owner said yes to removing the old notes listed in [`AUDIT-LEFTOVERS-2026-12
 - **Lines that named the removed files** are corrected, here and in `AGENTS.md`. Older parts of this file that tell what happened may still speak of them.
 - **Local models:** nothing changes; `docs/WORK/local-models/` stays. **Functionality removed:** none. **Tests removed or weakened:** none.
 
+## Stopped means ended for good (2026-12-29)
+
+A pull request with only notes turned red on ARM: "one process of a program is stopped only while it is one of the program's" (`workspace/test/programs.test.ts`). **The test was right: Sink said "stopped" a moment too early.**
+
+- **What someone could have noticed:** you stop one process of a program that uses a lot of memory in Running Processes, start it again at once, and it says its port is still in use. A moment later it works. With a Node program holding 1.5 GB, the port was still taken after Sink's answer 24 of 25 times, for some hundredths of a second; with a small one (50 MB) 0 of 25. Stopping a whole program never showed it (0 of 50).
+- **Cause:** Linux takes an ending process off its control group's list before it has closed its ports and given back its memory. And a program with several threads, as every Node program, looks ended once its first thread is.
+- **Now** Sink answers only once the process has ended for good: 0 of 25. The same for stopping a whole program, where Linux calls the group empty a moment (0.1 milliseconds measured) too early.
+- **Found beside it:** a program whose first thread ended while others work on was missing in Running Processes, and where Sink has no control groups (Linux without Docker) Stop left it running. Repaired. Rare: no known program people run in Sink does this.
+- **Looked at, nothing to change:** the other places that stop programs wait for the system's own word that a program ended (Node's `exit`, `waitpid` in the terminal helper), or, when Core clears away an old Workspace, for its group to be empty: every port was free by then (40 of 40).
+- **Local models:** nothing changes. **Functionality removed:** none. **Tests removed or weakened:** none. New: `workspace/test/really-ended.test.ts` (4), all red without the repair.
+
 ## The last round before Sink is public, in one pull request (2026-12-29)
 
 489 (report on leftovers), 490 (report on ease of use), 491 (license, README, notices) and 492 (version numbers, releases) are joined into 488 (public cleanup), so that the owner merges once. Joined with merge commits: each can still be read by itself. Each has its own part below. The complete list, with everything removed and every edit made only because of the joining, is in the description of 488.
