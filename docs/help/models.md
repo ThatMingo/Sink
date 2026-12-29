@@ -19,7 +19,11 @@ The button at the right of the message box. A long list has a search field. **Ch
 
 Settings → **Models**, in the provider's fold-out. For a cloud provider, search for the model first.
 
-- **Context window, Max output, Auto-compact:** click a number to change it. **Reset** goes back to what the provider reports.
+- **Context window, Max output, Auto-compact:** click a number to change it. **Reset** goes back to what the provider reports. Not every harness uses all three:
+  - **Context window:** Claude Code, Codex, Pi and dsh.
+  - **Max output:** Claude Code, Pi and dsh.
+  - **Auto-compact:** Claude Code and Codex. Pi and dsh don't get this number from Sink.
+  - Agents you add yourself use their own numbers.
 - **Thinks** and **Levels:** whether the model thinks, and which levels the model picker offers. Claude Code has no Off: it shows the other levels you ticked.
 - **Sees images:** at **No**, Sink refuses pictures for this model before sending.
 - **Not set** uses what the provider reports, if it says anything. Your own setting always wins.
