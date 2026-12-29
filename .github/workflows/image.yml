@@ -1,0 +1,253 @@
+# The Docker images Sink runs from. They are built on GitHub's own machines (docs/CI-RUNNER.md), free for a public
+# repository. Each processor builds natively, with no emulator: ARM (arm64) and Intel/AMD (amd64, "x64").
+#
+# - Pull request: on each processor, build both images (docs/WORK/M4-PLAN.md: Sink's own box and the agents' box) and
+#   start the real two boxes from compose.playground.yaml with them. .github/ci/two-boxes.mjs then uses Sink as a
+#   person would, and tries to break out of the agents' box, as an agent and as root in it. Nothing is published.
+#   The small optional https box (Caddy) is built, checked and published with them.
+#   Not for a pull request that changes only notes (.md files): none of them goes into the images, but the help pages
+#   (docs/help/) do, so those count.
+# - Merge to master: the same, then each processor pushes the images it just checked under
+#   a build tag (build-<commit>-arm64, build-<commit>-amd64), and when both are done the
+#   last job joins the two halves into one name in GitHub's container registry (Docker
+#   then downloads the half that fits the computer by itself):
+#     ghcr.io/<owner>/sink:edge            and :sha-<commit>
+#     ghcr.io/<owner>/sink-workspace:edge  and :sha-<commit>
+#     ghcr.io/<owner>/sink-https:edge      and :sha-<commit>
+#   A release (release.yml, docs/RELEASES.md) gives them their version number and :latest, the ones
+#   compose.playground.yaml uses unless SINK_VERSION says another.
+#
+# The check stack can also be run by hand on a computer that runs a real Sink, so it keeps apart from it: its own
+# project name (sinkcheck), so its own networks and volumes, and its own ports on 127.0.0.1 only. Nothing here removes
+# images, containers or volumes that aren't its own.
+name: Docker image
+
+on:
+  pull_request:
+    # One other file in the pull request is enough and the whole workflow runs. Checks always runs: tests read notes.
+    # The help pages (docs/help/) are the only notes that go into an image, so they count as code here.
+    paths: ['**', '!**/*.md', 'docs/help/**']
+  push:
+    branches: [master]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: image-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  image:
+    name: Build and check (${{ matrix.name }})
+    strategy:
+      # One failing processor doesn't stop the other: both results are worth seeing.
+      fail-fast: false
+      matrix:
+        include:
+          - name: ARM
+            runner: ubuntu-26.04-arm
+            platform: linux/arm64
+            tag: arm64
+          - name: Intel/AMD
+            runner: ubuntu-26.04
+            platform: linux/amd64
+            tag: amd64
+    # Not `ubuntu-latest`: Sink needs Docker 29 or newer (docs/CI-RUNNER.md, "The machines").
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 60
+    permissions:
+      contents: read
+      packages: write
+    env:
+      PUBLISH: ${{ github.event_name != 'pull_request' && github.ref == 'refs/heads/master' }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+
+      - uses: docker/setup-buildx-action@v4
+
+      - name: Build Sink's own box
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          target: core
+          build-args: SINK_BUILD=${{ github.sha }}
+          platforms: ${{ matrix.platform }}
+          load: true
+          tags: sink-check:local
+
+      - name: Build the agents' box
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          target: workspace
+          build-args: SINK_BUILD=${{ github.sha }}
+          platforms: ${{ matrix.platform }}
+          load: true
+          tags: sink-workspace-check:local
+
+      - name: Build the https box
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          target: https
+          platforms: ${{ matrix.platform }}
+          load: true
+          tags: sink-https-check:local
+
+      # Clears first what an interrupted earlier check left, and at the end what it made itself.
+      - name: Start the two boxes, use them, and try to break out
+        timeout-minutes: 30
+        env:
+          SINK_IMAGE: sink-check:local
+          SINK_WORKSPACE_IMAGE: sink-workspace-check:local
+          SINK_HTTPS_IMAGE: sink-https-check:local
+        run: node .github/ci/two-boxes.mjs
+
+      # Publishing, on master only. The same builder and cache as above, so this reuses the
+      # layers just built and checked: nothing is built a second time. Only this processor's
+      # build tag; the `publish` job below gives both halves the real names.
+      - name: Image names and tags
+        if: env.PUBLISH == 'true'
+        id: meta
+        uses: docker/metadata-action@v6
+        with:
+          images: ghcr.io/${{ github.repository_owner }}/sink
+          tags: |
+            type=raw,value=build-${{ github.sha }}-${{ matrix.tag }}
+
+      - name: Workspace image names and tags
+        if: env.PUBLISH == 'true'
+        id: meta_workspace
+        uses: docker/metadata-action@v6
+        with:
+          images: ghcr.io/${{ github.repository_owner }}/sink-workspace
+          tags: |
+            type=raw,value=build-${{ github.sha }}-${{ matrix.tag }}
+
+      - name: https image names and tags
+        if: env.PUBLISH == 'true'
+        id: meta_https
+        uses: docker/metadata-action@v6
+        with:
+          images: ghcr.io/${{ github.repository_owner }}/sink-https
+          tags: |
+            type=raw,value=build-${{ github.sha }}-${{ matrix.tag }}
+
+      - name: Log in to GitHub's container registry
+        if: env.PUBLISH == 'true'
+        uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Publish Sink's own box (${{ matrix.tag }} half)
+        if: env.PUBLISH == 'true'
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          target: core
+          build-args: SINK_BUILD=${{ github.sha }}
+          platforms: ${{ matrix.platform }}
+          push: true
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+
+      - name: Publish the agents' box (${{ matrix.tag }} half)
+        if: env.PUBLISH == 'true'
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          target: workspace
+          build-args: SINK_BUILD=${{ github.sha }}
+          platforms: ${{ matrix.platform }}
+          push: true
+          tags: ${{ steps.meta_workspace.outputs.tags }}
+          labels: ${{ steps.meta_workspace.outputs.labels }}
+
+      - name: Publish the https box (${{ matrix.tag }} half)
+        if: env.PUBLISH == 'true'
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          target: https
+          platforms: ${{ matrix.platform }}
+          push: true
+          tags: ${{ steps.meta_https.outputs.tags }}
+          labels: ${{ steps.meta_https.outputs.labels }}
+
+  # Master only, after both processors built, checked and pushed their halves: one name for
+  # both, ghcr.io/<owner>/sink:edge and :sha-<commit> (the same for sink-workspace and sink-https). Nothing
+  # is built here; the registry only gets a list that points to the two halves.
+  publish:
+    name: Publish both processors under one name
+    needs: image
+    # Master only, never for a pull request (so never for a fork's code either).
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/master'
+    runs-on: ubuntu-26.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - name: Image names and tags
+        id: meta
+        uses: docker/metadata-action@v6
+        with:
+          images: ghcr.io/${{ github.repository_owner }}/sink
+          tags: |
+            type=raw,value=edge
+            type=sha,format=short
+
+      - name: Workspace image names and tags
+        id: meta_workspace
+        uses: docker/metadata-action@v6
+        with:
+          images: ghcr.io/${{ github.repository_owner }}/sink-workspace
+          tags: |
+            type=raw,value=edge
+            type=sha,format=short
+
+      - name: https image names and tags
+        id: meta_https
+        uses: docker/metadata-action@v6
+        with:
+          images: ghcr.io/${{ github.repository_owner }}/sink-https
+          tags: |
+            type=raw,value=edge
+            type=sha,format=short
+
+      - name: Log in to GitHub's container registry
+        uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Join the arm64 and amd64 halves under one name
+        shell: bash
+        env:
+          SINK_TAGS: ${{ steps.meta.outputs.tags }}
+          WORKSPACE_TAGS: ${{ steps.meta_workspace.outputs.tags }}
+          HTTPS_TAGS: ${{ steps.meta_https.outputs.tags }}
+        run: |
+          set -euo pipefail
+          # The registry wants the owner's name in small letters.
+          owner="${GITHUB_REPOSITORY_OWNER,,}"
+          join() {
+            local image="$1" tags="$2" args=()
+            for t in $tags; do args+=(-t "$t"); done
+            docker buildx imagetools create "${args[@]}" \
+              "ghcr.io/$owner/$image:build-$GITHUB_SHA-arm64" \
+              "ghcr.io/$owner/$image:build-$GITHUB_SHA-amd64"
+            docker buildx imagetools inspect "ghcr.io/$owner/$image:edge"
+          }
+          join sink "$SINK_TAGS"
+          join sink-workspace "$WORKSPACE_TAGS"
+          join sink-https "$HTTPS_TAGS"

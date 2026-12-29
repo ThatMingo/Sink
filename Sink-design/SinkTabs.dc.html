@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Sink piece — Tabs</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap">
+<style>body{margin:0}</style>
+</helmet>
+<div role="tablist" style="display:flex;width:max-content;align-items:center;box-sizing:border-box;font-family:'Inter', system-ui, sans-serif;line-height:1;{{s.track}}"><sc-for list="{{items}}" as="t" hint-placeholder-count="3"><span role="tab" aria-selected="{{t.sel}}" aria-label="{{t.label}}" style="position:relative;display:flex;align-items:center;justify-content:center;box-sizing:border-box;flex-shrink:0;border-radius:999px;white-space:nowrap;{{t.s}}"><sc-if value="{{t.hasDot}}" hint-placeholder-val="{{false}}"><span aria-hidden="true" style="width:6px;height:6px;border-radius:50%;background:#4BD08A"></span></sc-if><sc-if value="{{t.hasIcon}}" hint-placeholder-val="{{true}}"><dc-import name="SinkIcon" icon="{{t.icon}}" size="{{t.isz}}" color="{{t.ic}}" hint-size="17px,17px"></dc-import></sc-if><sc-if value="{{t.hasText}}" hint-placeholder-val="{{false}}"><span style="{{t.ts}}">{{t.text}}</span></sc-if><sc-if value="{{t.hasCount}}" hint-placeholder-val="{{false}}"><span style="font-size:11px;font-weight:700">{{t.count}}</span></sc-if><sc-for list="{{t.signs}}" as="sg" hint-placeholder-count="1"><dc-import name="SinkSign" kind="{{sg}}" hint-size="12px,12px"></dc-import></sc-for><sc-if value="{{t.hasUnsaved}}" hint-placeholder-val="{{false}}"><span role="img" aria-label="Unsaved changes" style="width:7px;height:7px;border-radius:50%;background:#EDEDED"></span></sc-if><sc-if value="{{t.hasClose}}" hint-placeholder-val="{{false}}"><dc-import name="SinkIcon" icon="x" size="12" color="#9A9A9A" hint-size="12px,12px"></dc-import></sc-if><sc-if value="{{t.hasWait}}" hint-placeholder-val="{{false}}"><span role="img" aria-label="Waiting approval" style="position:absolute;top:4px;right:6px;width:7px;height:7px;border-radius:50%;background:#F0B44C"></span></sc-if></span></sc-for></div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"kind": {"editor": "enum", "options": ["sidebar", "view", "file"], "default": "sidebar"}, "surface": {"editor": "enum", "options": ["popup", "panel"], "default": "popup"}, "items": {"editor": null}, "$preview": {"width": 300, "height": 48}}'>
+
+function hx(h){h=(h||'#A391FF').replace('#','');if(h.length===3){h=h[0]+h[0]+h[1]+h[1]+h[2]+h[2];}return [parseInt(h.slice(0,2),16),parseInt(h.slice(2,4),16),parseInt(h.slice(4,6),16)];}
+function mix(a,b,t){var x=hx(a),y=hx(b);return 'rgb('+Math.round(y[0]+(x[0]-y[0])*t)+','+Math.round(y[1]+(x[1]-y[1])*t)+','+Math.round(y[2]+(x[2]-y[2])*t)+')';}
+function tint(h){return mix(h,'#181818',0.16);}
+function P(v,d){return (v===undefined||v===null||v==='')?d:v;}
+
+class Component extends DCLogic {
+  renderVals() {
+    var p = this.props;
+    var kind = P(p.kind, 'sidebar');
+    var D = { sidebar: [{ icon: 'layers', label: 'Project–Sessions', sel: true, wait: true }, { icon: 'folder', label: 'File Explorer' }, { icon: 'branch', label: 'Git', count: '3' }],
+      view: [{ icon: 'chat', text: 'Chat', sel: true }, { icon: 'code', label: 'Code Editor' }, { icon: 'eye', label: 'Preview' }, { icon: 'terminal', label: 'Terminal' }],
+      file: [{ text: 'Nav.tsx', sel: true }, { text: 'Header.tsx', unsaved: true }, { text: 'nav.css' }] };
+    var items = (p.items || D[kind] || D.sidebar).map(function (t) {
+      var sel = !!t.sel, fg = sel ? '#EDEDED' : '#9A9A9A', s, ts = '';
+      if (kind === 'sidebar') { s = 'width:50px;height:28px;gap:4px;'; }
+      else if (kind === 'view' && p.surface === 'panel') { s = 'height:26px;padding:0 12px;gap:6px;'; ts = 'font-size:13px;font-weight:600;'; }
+      else if (kind === 'view') { s = t.text ? 'height:30px;padding:0 12px 0 10px;gap:8px;' : 'width:34px;height:30px;'; ts = 'font-size:14px;font-weight:600;'; }
+      else { s = 'height:30px;gap:8px;padding:0 ' + (sel ? '8px' : '12px') + ' 0 12px;'; ts = 'font-size:13px;' + (sel ? 'font-weight:600;' : ''); }
+      s += 'background:' + (sel ? '#2C2C2C' : 'transparent') + ';color:' + fg + ';';
+      if (t.ghost) { s += 'border:2px dashed rgba(237,237,237,0.22);'; }
+      return { sel: sel ? 'true' : 'false', label: t.label || t.text || '', s: s, ts: ts, hasIcon: !!t.icon && !t.ghost, icon: t.icon || 'plus', isz: t.isz || (kind === 'view' ? 16 : 17), fg: fg, ic: t.iconColor || fg,
+        hasText: !!t.text, text: t.text || '', hasCount: !!t.count, count: t.count || '', hasUnsaved: !!t.unsaved, hasClose: kind === 'file' && (sel || !!t.close), hasWait: !!t.wait, hasDot: !!t.dot, signs: t.signs || [] };
+    });
+    var track = kind === 'sidebar' ? 'padding:4px;gap:2px;border-radius:999px;background:#141414;' : (kind === 'view' ? (p.surface === 'panel' ? 'padding:2px;gap:2px;border-radius:999px;background:#141414;' : 'padding:4px;gap:4px;border-radius:999px;background:#181818;') : 'gap:4px;');
+    return { items: items, s: { track: track } };
+  }
+}
+</script>
+</body>
+</html>

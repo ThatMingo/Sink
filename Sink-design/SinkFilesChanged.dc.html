@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Sink piece — Files changed</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap">
+<style>body{margin:0}</style>
+</helmet>
+<div style="display:flex;flex-direction:column;gap:2px;box-sizing:border-box;padding:8px 12px;border-radius:12px;background:#222222;font-family:'Inter', system-ui, sans-serif;color:#EDEDED;font-size:13px;line-height:1.5;{{s.root}}"><div style="display:flex;align-items:center;gap:8px;height:28px;margin-bottom:2px"><span style="font-weight:700">Files changed</span><span style="font-size:13px;color:#9A9A9A">{{meta}}</span><span style="font-size:12px;font-weight:600;color:#7CDCA4">{{add}}</span><span style="font-size:12px;font-weight:600;color:#FF9A9A">{{del}}</span><span style="flex:1"></span><sc-if value="{{canUndo}}" hint-placeholder-val="{{true}}"><dc-import name="SinkButton" kind="secondary" size="S" surface="popup" icon="undo" label="Undo turn" hint-size="100px,28px"></dc-import></sc-if><sc-if value="{{undone}}" hint-placeholder-val="{{false}}"><span style="font-size:13px;color:#9A9A9A">Turn undone</span></sc-if></div><sc-for list="{{rows}}" as="r" hint-placeholder-count="3"><div style="display:flex;align-items:center;gap:8px;height:28px;min-width:0"><dc-import name="SinkIcon" icon="file" size="15" color="#9A9A9A" hint-size="15px,15px"></dc-import><span style="flex:0 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-family:'JetBrains Mono', ui-monospace, monospace;font-size:12px;{{r.ls}}"><span style="color:#9A9A9A">{{r.dir}}</span>{{r.name}}</span><sc-if value="{{r.hasNote}}" hint-placeholder-val="{{false}}"><span style="font-size:13px;color:#9A9A9A">{{r.note}}</span></sc-if><span style="font-size:12px;font-weight:600;color:#7CDCA4">{{r.add}}</span><span style="font-size:12px;font-weight:600;color:#FF9A9A">{{r.del}}</span></div></sc-for><sc-if value="{{hasMore}}" hint-placeholder-val="{{false}}"><div style="display:flex;align-items:center;gap:8px;height:28px;color:#9A9A9A"><span>{{more}}</span><dc-import name="SinkIcon" icon="chevD" size="12" color="#9A9A9A" hint-size="12px,12px"></dc-import></div></sc-if></div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"files": {"editor": null}, "more": {"editor": "int", "default": 0}, "totalAdd": {"editor": "int"}, "totalDel": {"editor": "int"}, "state": {"editor": "enum", "options": ["done", "undone"], "default": "done"}, "width": {"editor": "text", "default": "620px"}, "$preview": {"width": 640, "height": 180}}'>
+
+function hx(h){h=(h||'#A391FF').replace('#','');if(h.length===3){h=h[0]+h[0]+h[1]+h[1]+h[2]+h[2];}return [parseInt(h.slice(0,2),16),parseInt(h.slice(2,4),16),parseInt(h.slice(4,6),16)];}
+function mix(a,b,t){var x=hx(a),y=hx(b);return 'rgb('+Math.round(y[0]+(x[0]-y[0])*t)+','+Math.round(y[1]+(x[1]-y[1])*t)+','+Math.round(y[2]+(x[2]-y[2])*t)+')';}
+function tint(h){return mix(h,'#181818',0.16);}
+function P(v,d){return (v===undefined||v===null||v==='')?d:v;}
+
+class Component extends DCLogic {
+  renderVals() {
+    var p = this.props;
+    var files = p.files || [
+      { path: 'Sources/Sink/Layout/TopBarLayout.swift', add: 40, del: 27 },
+      { path: 'Sources/Sink/Layout/TopBarItem.swift', add: 3, del: 3 },
+      { path: 'scripts/build.sh', add: 0, del: 2 }];
+    var more = Number(P(p.more, 0)), undone = p.state === 'undone';
+    var ta = 0, td = 0;
+    var rows = files.map(function (f) {
+      var i = f.path.lastIndexOf('/');
+      ta += f.add || 0; td += f.del || 0;
+      var del = f.status === 'deleted';
+      return { dir: i >= 0 ? f.path.slice(0, i + 1) : '', name: i >= 0 ? f.path.slice(i + 1) : f.path,
+        ls: 'color:' + (undone ? '#9A9A9A' : '#EDEDED') + ';' + (del ? 'text-decoration:line-through;' : ''),
+        hasNote: f.status === 'new' || del, note: del ? 'deleted' : 'new',
+        add: '+' + (f.add || 0), del: '−' + (f.del || 0) };
+    });
+    var n = files.length + more;
+    if (P(p.totalAdd, '') !== '') { ta = Number(p.totalAdd); td = Number(p.totalDel); }
+    return { rows: rows, meta: '· ' + n + ' file' + (n === 1 ? '' : 's'), add: '+' + ta, del: '−' + td,
+      hasMore: more > 0, more: 'Show ' + more + ' more file' + (more === 1 ? '' : 's'), canUndo: !undone, undone: undone,
+      s: { root: 'width:' + P(p.width, '100%') + ';' } };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Sink piece — Approval card</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap">
+<style>body{margin:0}</style>
+</helmet>
+<div style="display:flex;flex-direction:column;box-sizing:border-box;font-family:'Inter', system-ui, sans-serif;color:#EDEDED;font-size:14px;line-height:1.5;{{s.root}}"><sc-if value="{{isPanel}}" hint-placeholder-val="{{true}}"><div style="display:flex;align-items:center;gap:8px"><dc-import name="SinkSign" kind="badge" size="s" text="{{badge}}" harness="{{harness}}" hint-size="20px,20px"></dc-import><span style="min-width:0;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{session}}</span><span style="flex:1;min-width:0;font-size:12px;color:#9A9A9A;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{project}}</span><span style="font-size:12px;color:#9A9A9A;white-space:nowrap">{{wait}}</span></div><span style="font-size:15px;font-weight:700">{{title}}</span></sc-if><sc-if value="{{isDocked}}" hint-placeholder-val="{{false}}"><div style="display:flex;align-items:baseline;gap:10px"><span style="font-size:15px;font-weight:700">{{title}}</span><span style="font-size:13px;color:#9A9A9A">{{who}}</span></div></sc-if><sc-if value="{{hasReason}}" hint-placeholder-val="{{false}}"><span><span style="color:#9A9A9A">Agent: </span>{{reason}}</span></sc-if><sc-if value="{{isDiff}}" hint-placeholder-val="{{false}}"><div style="font-family:'JetBrains Mono', ui-monospace, monospace;font-size:12px;line-height:20px;background:rgba(0,0,0,0.28);border-radius:12px;overflow:hidden;padding:6px 0"><div style="padding:0 12px 4px;color:#9A9A9A">src/styles/nav.css</div><div style="display:flex;padding:0 12px;background:#3A1818;color:#FF9A9A;white-space:pre"><span style="width:16px;flex-shrink:0">−</span>  position: absolute;</div><div style="display:flex;padding:0 12px;background:#12301E;color:#7CDCA4;white-space:pre"><span style="width:16px;flex-shrink:0">+</span>  position: static;</div></div></sc-if><sc-if value="{{isMono}}" hint-placeholder-val="{{true}}"><div style="font-family:'JetBrains Mono', ui-monospace, monospace;font-size:12px;padding:8px 12px;background:rgba(0,0,0,0.28);border-radius:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{code}}</div></sc-if><span style="font-size:13px;color:#9A9A9A">{{detail}}</span><sc-if value="{{hasBlocked}}" hint-placeholder-val="{{false}}"><span style="display:flex;align-items:center;gap:6px;font-size:12px;color:#F0B44C"><dc-import name="SinkIcon" icon="retry" size="12" color="#F0B44C" weight="1.6" hint-size="12px,12px"></dc-import>{{blocked}}</span></sc-if><div style="display:flex;flex-wrap:wrap;justify-content:flex-end;gap:12px;{{s.btns}}"><sc-for list="{{buttons}}" as="b" hint-placeholder-count="3"><dc-import name="SinkButton" kind="{{b.kind}}" size="{{size}}" harness="{{harness}}" label="{{b.label}}" hint-size="90px,34px"></dc-import></sc-for></div></div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"kind": {"editor": "enum", "options": ["command", "file", "sandbox"], "default": "command"}, "place": {"editor": "enum", "options": ["panel", "docked"], "default": "panel"}, "harness": {"editor": "color", "default": "#A391FF"}, "target": {"editor": "enum", "options": ["no", "yes"], "default": "no"}, "btn": {"editor": "enum", "options": ["", "T", "L", "M"], "default": ""}, "edge": {"editor": "enum", "options": ["no", "yes"], "default": "no"}, "badge": {"editor": "text", "default": "Pi"}, "session": {"editor": "text", "default": "Fix nav on mobile"}, "project": {"editor": "text", "default": "sink-site"}, "wait": {"editor": "text", "default": "2m"}, "who": {"editor": "text", "default": "Pi \u00b7 waiting 14s"}, "blocked": {"editor": "text", "default": ""}, "reason": {"editor": "text", "default": ""}, "width": {"editor": "text", "default": "400px"}, "$preview": {"width": 420, "height": 240}}'>
+
+function hx(h){h=(h||'#A391FF').replace('#','');if(h.length===3){h=h[0]+h[0]+h[1]+h[1]+h[2]+h[2];}return [parseInt(h.slice(0,2),16),parseInt(h.slice(2,4),16),parseInt(h.slice(4,6),16)];}
+function mix(a,b,t){var x=hx(a),y=hx(b);return 'rgb('+Math.round(y[0]+(x[0]-y[0])*t)+','+Math.round(y[1]+(x[1]-y[1])*t)+','+Math.round(y[2]+(x[2]-y[2])*t)+')';}
+function tint(h){return mix(h,'#181818',0.16);}
+function P(v,d){return (v===undefined||v===null||v==='')?d:v;}
+
+class Component extends DCLogic {
+  renderVals() {
+    var p = this.props;
+    var kind = P(p.kind, 'command'), place = P(p.place, 'panel'), h = P(p.harness, '#A391FF');
+    var docked = place === 'docked';
+    var titles = { command: 'Run command', file: 'Edit file', sandbox: 'Sandbox blocked a write' };
+    var btns = kind === 'file' ? [{ kind: 'destructive', label: 'Deny' }, { kind: 'harness', label: 'Approve' }]
+      : (kind === 'sandbox' ? [{ kind: 'destructive', label: 'Deny' }, { kind: 'harness', label: 'Allow this session' }]
+      : [{ kind: 'destructive', label: 'Deny' }, { kind: 'tinted', label: 'Allow this session' }, { kind: 'harness', label: 'Approve' }]);
+    var root = docked ? 'gap:8px;padding:12px 20px 0 20px;' : 'gap:8px;padding:12px;border-radius:16px;background:' + tint(h) + ';';
+    if (p.target === 'yes') { root += 'box-shadow:inset 0 0 0 2px rgba(237,237,237,0.6);'; }
+    root += 'width:' + P(p.width, '400px') + ';';
+    return { isPanel: !docked, isDocked: docked, isDiff: kind === 'file', isMono: kind !== 'file', harness: h, badge: P(p.badge, 'Pi'),
+      session: P(p.session, 'Fix nav on mobile'), project: P(p.project, 'sink-site'), wait: P(p.wait, '2m'), who: P(p.who, 'Pi · waiting 14s'),
+      title: titles[kind], hasReason: kind !== 'sandbox' && !!p.reason, reason: P(p.reason, ''), code: kind === 'sandbox' ? '~/.npmrc' : P(p.code, 'git push origin fix/mobile-nav'),
+      detail: kind === 'sandbox' ? 'The write has already failed. Allowing opens this file, with write access, from the next turn.' : (kind === 'file' ? 'in ~/Projects/sink-site' : 'in ~/Projects/sink-site'),
+      hasBlocked: kind === 'sandbox' && !!p.blocked, blocked: P(p.blocked, 'Blocked again · 2 times'), buttons: btns, size: P(p.btn, docked ? 'L' : 'M'),
+      s: { root: root, btns: (p.edge === 'yes' ? (docked ? 'margin:4px -20px 0;' : 'margin:2px -12px 0;') : (docked ? 'margin-top:4px;' : 'margin-top:2px;')) + (btns.length > 2 && (p.edge === 'yes' || !docked) ? 'justify-content:center;' : '') } };
+  }
+}
+</script>
+</body>
+</html>

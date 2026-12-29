@@ -1,0 +1,5 @@
+import {chromium,ctx,metrics} from './lib.mjs';const phone=process.argv[2]==='1',base='http://127.0.0.1:3111',b=await chromium.launch(),c=await ctx(b,base,phone),p=await c.newPage(),cdp=await c.newCDPSession(p);await cdp.send('Performance.enable');await p.goto(base);
+const pr=p.getByRole('button',{name:/proj-00/}).first();await pr.waitFor();await p.waitForTimeout(800);const heap=async l=>{await cdp.send('HeapProfiler.collectGarbage');const m=await metrics(cdp);console.log(phone?'phone':'computer',l,'heap MB',(m.JSHeapUsedSize/1e6).toFixed(1),'nodes',m.Nodes,'listeners',m.JSEventListeners)};
+const show=async()=>{const r=p.getByRole('button',{name:/LONG chat/}).first();if(!await r.isVisible())await pr.click();await r.waitFor()};await show();
+for(let k=0;k<3;k++){for(let i=0;i<8;i++){for(const t of ['LONG','SHORT']){await p.getByRole('button',{name:new RegExp(t+' chat')}).first().click();await p.waitForTimeout(phone?500:450);if(phone){await p.goBack().catch(()=>0);await p.waitForTimeout(250);}}}await heap((k+1)*16+' chat switches')}
+await b.close();

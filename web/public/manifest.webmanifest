@@ -1,0 +1,23 @@
+{
+  "id": "/",
+  "name": "Sink",
+  "short_name": "Sink",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "display_override": ["window-controls-overlay"],
+  "theme_color": "#181818",
+  "background_color": "#181818",
+  "icons": [
+    {
+      "src": "/icons/sink-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/icons/sink-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

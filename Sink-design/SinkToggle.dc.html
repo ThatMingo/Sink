@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Sink piece — Toggle</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+
+<style>body{margin:0}</style>
+</helmet>
+<span role="switch" aria-checked="{{on}}" aria-label="{{label}}" style="position:relative;display:block;width:34px;height:20px;flex-shrink:0;border-radius:999px;{{s.track}}"><span style="position:absolute;top:2px;width:16px;height:16px;border-radius:50%;{{s.knob}}"></span></span>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"on": {"editor": "enum", "options": ["yes", "no"], "default": "yes"}, "disabled": {"editor": "enum", "options": ["no", "yes"], "default": "no"}, "label": {"editor": "text", "default": "Phone access"}, "$preview": {"width": 60, "height": 40}}'>
+
+function hx(h){h=(h||'#A391FF').replace('#','');if(h.length===3){h=h[0]+h[0]+h[1]+h[1]+h[2]+h[2];}return [parseInt(h.slice(0,2),16),parseInt(h.slice(2,4),16),parseInt(h.slice(4,6),16)];}
+function mix(a,b,t){var x=hx(a),y=hx(b);return 'rgb('+Math.round(y[0]+(x[0]-y[0])*t)+','+Math.round(y[1]+(x[1]-y[1])*t)+','+Math.round(y[2]+(x[2]-y[2])*t)+')';}
+function tint(h){return mix(h,'#181818',0.16);}
+function P(v,d){return (v===undefined||v===null||v==='')?d:v;}
+
+class Component extends DCLogic {
+  renderVals() {
+    var p = this.props;
+    var on = P(p.on, 'yes') === 'yes', dis = p.disabled === 'yes';
+    var track = on ? '#4BD08A' : '#3A3A3A', knob = on ? '#FFFFFF' : '#9A9A9A';
+    if (dis) { track = '#2C2C2C'; knob = '#666666'; }
+    return { on: on ? 'true' : 'false', label: P(p.label, 'Switch'), s: { track: 'background:' + track + ';', knob: (on ? 'right:2px;' : 'left:2px;') + 'background:' + knob + ';' } };
+  }
+}
+</script>
+</body>
+</html>

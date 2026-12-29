@@ -1,0 +1,13 @@
+/* A button that the Panel's text can pass behind (Find in the Chat, a Tile's x). In the Panel's own color, so it shows
+ * only while something is behind it. */
+.sink-icon-btn.sink-over-text {
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--surface-2) 82%, transparent);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+}
+[data-reduced-transparency='true'] .sink-icon-btn.sink-over-text {
+  background: var(--surface-2);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}

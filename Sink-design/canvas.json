@@ -1,0 +1,651 @@
+{
+  "artboards": [
+    {
+      "file": "Chat-Dark.dc.html",
+      "x": 2900,
+      "y": 0,
+      "w": 1440,
+      "h": 900,
+      "title": "Chat — dark, built from Components"
+    },
+    {
+      "file": "ChatSteps-Dark.dc.html",
+      "x": 9060,
+      "y": 0,
+      "w": 1440,
+      "h": 900,
+      "title": "Chat with the Steps Panel placed — dark"
+    },
+    {
+      "file": "Popups-Dark.dc.html",
+      "x": 2900,
+      "y": 1020,
+      "w": 6040,
+      "h": 518,
+      "title": "Composer popups — dark, built from Components"
+    },
+    {
+      "file": "Usage-Popup.dc.html",
+      "x": 2900,
+      "y": 1680,
+      "w": 1000,
+      "h": 600,
+      "title": "Usage as an icon, popup open — dark, built from Components"
+    },
+    {
+      "file": "EditLayout-Dark.dc.html",
+      "x": 4440,
+      "y": 0,
+      "w": 1440,
+      "h": 900,
+      "title": "Edit Layout mode, dragging Git — dark"
+    },
+    {
+      "file": "AddPanel-Dark.dc.html",
+      "x": 9020,
+      "y": 1020,
+      "w": 1000,
+      "h": 860,
+      "title": "Add Panel list — dark"
+    },
+    {
+      "file": "EditLayout-TopBar.dc.html",
+      "x": 5980,
+      "y": 0,
+      "w": 1440,
+      "h": 900,
+      "title": "Edit Layout mode, dropping into the Top Bar — dark"
+    },
+    {
+      "file": "EditLayout-Sidebar.dc.html",
+      "x": 7520,
+      "y": 0,
+      "w": 1440,
+      "h": 900,
+      "title": "Edit Layout mode, dropping into the Sidebar — dark"
+    },
+    {
+      "file": "Floatings-Dark.dc.html",
+      "x": 10120,
+      "y": 1020,
+      "w": 1440,
+      "h": 900,
+      "title": "Floating over the Chat — dark"
+    },
+    {
+      "file": "Floatings-Small.dc.html",
+      "x": 11640,
+      "y": 1020,
+      "w": 1440,
+      "h": 900,
+      "title": "Floating too small: Panels as icons — dark"
+    },
+    {
+      "file": "Floatings-Hidden.dc.html",
+      "x": 13160,
+      "y": 1020,
+      "w": 1440,
+      "h": 900,
+      "title": "Floating hidden, its View entry — dark"
+    },
+    {
+      "file": "Floatings-Edit.dc.html",
+      "x": 14680,
+      "y": 1020,
+      "w": 1440,
+      "h": 900,
+      "title": "Floating in Edit Layout mode — dark"
+    },
+    {
+      "file": "Floatings-Many.dc.html",
+      "x": 16200,
+      "y": 1020,
+      "w": 1440,
+      "h": 900,
+      "title": "Four Floatings folded in the View Panel — dark"
+    },
+    {
+      "file": "IconPopups-Dark.dc.html",
+      "x": 17720,
+      "y": 1020,
+      "w": 1440,
+      "h": 900,
+      "title": "Panel as an icon: popup from the Top Bar — dark"
+    },
+    {
+      "file": "IconPopups-Left.dc.html",
+      "x": 19240,
+      "y": 1020,
+      "w": 1440,
+      "h": 900,
+      "title": "Popup from the Sidebar — dark"
+    },
+    {
+      "file": "IconPopups-Right.dc.html",
+      "x": 20760,
+      "y": 1020,
+      "w": 1440,
+      "h": 900,
+      "title": "Popup from the Right Bar — dark"
+    },
+    {
+      "file": "IconPopups-Bottom.dc.html",
+      "x": 22280,
+      "y": 1020,
+      "w": 1440,
+      "h": 900,
+      "title": "Popup from the Bottom Bar — dark"
+    },
+    {
+      "file": "Breadcrumb-Dark.dc.html",
+      "x": 23800,
+      "y": 1020,
+      "w": 1328,
+      "h": 510,
+      "title": "Breadcrumb: lists and states — dark"
+    },
+    {
+      "file": "EmptyStates-Dark.dc.html",
+      "x": 25208,
+      "y": 1020,
+      "w": 1396,
+      "h": 1336,
+      "title": "Empty states — dark"
+    },
+    {
+      "file": "Tiles-Dark.dc.html",
+      "x": 2900,
+      "y": 2380,
+      "w": 1600,
+      "h": 1000,
+      "title": "All Tiles shown: Code Editor, Chat, Preview, Terminal — dark"
+    },
+    {
+      "file": "Sessions-Dark.dc.html",
+      "x": 4580,
+      "y": 2380,
+      "w": 1012,
+      "h": 528,
+      "title": "Project–Sessions — dark, built from Components"
+    },
+    {
+      "file": "FileExplorer-Dark.dc.html",
+      "x": 5672,
+      "y": 2380,
+      "w": 2236,
+      "h": 740,
+      "title": "File Explorer — dark, built from Components"
+    },
+    {
+      "file": "CodeEditor-Dark.dc.html",
+      "x": 7988,
+      "y": 2380,
+      "w": 4496,
+      "h": 648,
+      "title": "Code Editor Panel — dark, built from Components"
+    },
+    {
+      "file": "Terminal-Dark.dc.html",
+      "x": 12564,
+      "y": 2380,
+      "w": 3936,
+      "h": 508,
+      "title": "Terminal Panel — dark, built from Components"
+    },
+    {
+      "file": "Preview-Dark.dc.html",
+      "x": 16580,
+      "y": 2380,
+      "w": 4496,
+      "h": 648,
+      "title": "Preview Panel — dark, built from Components"
+    },
+    {
+      "file": "ChatStates-Dark.dc.html",
+      "x": 21156,
+      "y": 2380,
+      "w": 6040,
+      "h": 678,
+      "title": "Chat states — dark, built from Components"
+    },
+    {
+      "file": "QuitDialog-Dark.dc.html",
+      "x": 27276,
+      "y": 2380,
+      "w": 1884,
+      "h": 678,
+      "title": "Quit dialog — dark, built from Components"
+    },
+    {
+      "file": "Git-Dark.dc.html",
+      "x": 2900,
+      "y": 3500,
+      "w": 2856,
+      "h": 800,
+      "title": "Git Panel — dark, built from Components"
+    },
+    {
+      "file": "Usage-Dark.dc.html",
+      "x": 2900,
+      "y": 4420,
+      "w": 1496,
+      "h": 520,
+      "title": "Usage Panel — dark, built from Components"
+    },
+    {
+      "file": "PanelIcons-Dark.dc.html",
+      "x": 4476,
+      "y": 4420,
+      "w": 1160,
+      "h": 808,
+      "title": "Panel icons — dark, built from Components"
+    },
+    {
+      "file": "Approvals-Dark.dc.html",
+      "x": 2900,
+      "y": 5360,
+      "w": 896,
+      "h": 860,
+      "title": "Approvals Panel — dark, built from Components"
+    },
+    {
+      "file": "ChangedFiles-Dark.dc.html",
+      "x": 3876,
+      "y": 5360,
+      "w": 696,
+      "h": 330,
+      "title": "Changed Files Panel — dark, built from Components"
+    },
+    {
+      "file": "Plan-Dark.dc.html",
+      "x": 4652,
+      "y": 5360,
+      "w": 696,
+      "h": 430,
+      "title": "Plan Panel — dark, built from Components"
+    },
+    {
+      "file": "AgentActivity-Dark.dc.html",
+      "x": 2900,
+      "y": 6320,
+      "w": 776,
+      "h": 880,
+      "title": "Agent Activity Panel — dark, built from Components"
+    },
+    {
+      "file": "Run-Dark.dc.html",
+      "x": 3756,
+      "y": 6320,
+      "w": 1136,
+      "h": 520,
+      "title": "Run Panel — dark, built from Components"
+    },
+    {
+      "file": "Test-Dark.dc.html",
+      "x": 4972,
+      "y": 6320,
+      "w": 1856,
+      "h": 500,
+      "title": "Test Panel — dark, built from Components"
+    },
+    {
+      "file": "RunningProcesses-Dark.dc.html",
+      "x": 6908,
+      "y": 6320,
+      "w": 1716,
+      "h": 480,
+      "title": "Running Processes Panel — dark, built from Components"
+    },
+    {
+      "file": "LocalModelMonitor-Dark.dc.html",
+      "x": 2900,
+      "y": 7320,
+      "w": 1236,
+      "h": 756,
+      "title": "Server Stats Panel — dark, built from Components"
+    },
+    {
+      "file": "PhoneRemote-Dark.dc.html",
+      "x": 2900,
+      "y": 8100,
+      "w": 1456,
+      "h": 620,
+      "title": "Phone Remote Panel — dark, built from Components"
+    },
+    {
+      "file": "PhonePage-Dark.dc.html",
+      "x": 4436,
+      "y": 8100,
+      "w": 3552,
+      "h": 978,
+      "title": "Phone page — dark, built from Components"
+    },
+    {
+      "file": "Settings-Dark.dc.html",
+      "x": 2900,
+      "y": 9180,
+      "w": 6456,
+      "h": 2932,
+      "title": "Settings window — dark"
+    },
+    {
+      "file": "Components-Dark.dc.html",
+      "x": 2900,
+      "y": 12290,
+      "w": 2400,
+      "h": 1443,
+      "title": "Components — dark: 1 Basics"
+    },
+    {
+      "file": "Components-Small-Dark.dc.html",
+      "x": 5380,
+      "y": 12290,
+      "w": 3096,
+      "h": 1580,
+      "title": "Components — dark: 2 Small pieces"
+    },
+    {
+      "file": "Components-Assembled-Dark.dc.html",
+      "x": 8556,
+      "y": 12290,
+      "w": 3774,
+      "h": 2318,
+      "title": "Components — dark: 3 Assembled pieces"
+    },
+    {
+      "file": "Components-Exceptions-Dark.dc.html",
+      "x": 12410,
+      "y": 12290,
+      "w": 2400,
+      "h": 722,
+      "title": "Components — dark: 4 Exceptions"
+    },
+    {
+      "file": "SinkIcon.dc.html",
+      "x": 2900,
+      "y": 21110,
+      "w": 48,
+      "h": 48,
+      "title": "Piece — Icon"
+    },
+    {
+      "file": "SinkIconButton.dc.html",
+      "x": 3028,
+      "y": 21110,
+      "w": 48,
+      "h": 48,
+      "title": "Piece — Icon button"
+    },
+    {
+      "file": "SinkButton.dc.html",
+      "x": 3156,
+      "y": 21110,
+      "w": 140,
+      "h": 48,
+      "title": "Piece — Button"
+    },
+    {
+      "file": "SinkPill.dc.html",
+      "x": 3376,
+      "y": 21110,
+      "w": 220,
+      "h": 40,
+      "title": "Piece — Pill"
+    },
+    {
+      "file": "SinkSign.dc.html",
+      "x": 3676,
+      "y": 21110,
+      "w": 48,
+      "h": 48,
+      "title": "Piece — Sign"
+    },
+    {
+      "file": "SinkToggle.dc.html",
+      "x": 3804,
+      "y": 21110,
+      "w": 60,
+      "h": 40,
+      "title": "Piece — Toggle"
+    },
+    {
+      "file": "SinkSlider.dc.html",
+      "x": 3944,
+      "y": 21110,
+      "w": 280,
+      "h": 60,
+      "title": "Piece — Slider"
+    },
+    {
+      "file": "SinkTextField.dc.html",
+      "x": 4304,
+      "y": 21110,
+      "w": 280,
+      "h": 70,
+      "title": "Piece — Text field"
+    },
+    {
+      "file": "SinkRow.dc.html",
+      "x": 4664,
+      "y": 21110,
+      "w": 300,
+      "h": 50,
+      "title": "Piece — Row"
+    },
+    {
+      "file": "SinkPopupItem.dc.html",
+      "x": 5044,
+      "y": 21110,
+      "w": 300,
+      "h": 60,
+      "title": "Piece — Popup item"
+    },
+    {
+      "file": "SinkPopup.dc.html",
+      "x": 5424,
+      "y": 21110,
+      "w": 320,
+      "h": 240,
+      "title": "Piece — Popup shell"
+    },
+    {
+      "file": "SinkPanelHeader.dc.html",
+      "x": 5824,
+      "y": 21110,
+      "w": 320,
+      "h": 60,
+      "title": "Piece — Panel header"
+    },
+    {
+      "file": "SinkDialog.dc.html",
+      "x": 6224,
+      "y": 21110,
+      "w": 400,
+      "h": 240,
+      "title": "Piece — Dialog"
+    },
+    {
+      "file": "SinkApprovalCard.dc.html",
+      "x": 6704,
+      "y": 21110,
+      "w": 440,
+      "h": 280,
+      "title": "Piece — Approval card"
+    },
+    {
+      "file": "SinkComposer.dc.html",
+      "x": 7224,
+      "y": 21110,
+      "w": 640,
+      "h": 130,
+      "title": "Piece — Composer"
+    },
+    {
+      "file": "SinkMenu.dc.html",
+      "x": 7944,
+      "y": 21110,
+      "w": 270,
+      "h": 340,
+      "title": "Piece — Menu"
+    },
+    {
+      "file": "SinkTabs.dc.html",
+      "x": 8294,
+      "y": 21110,
+      "w": 300,
+      "h": 48,
+      "title": "Piece — Tabs"
+    },
+    {
+      "file": "SinkTooltip.dc.html",
+      "x": 8674,
+      "y": 21110,
+      "w": 120,
+      "h": 48,
+      "title": "Piece — Tooltip"
+    },
+    {
+      "file": "SinkProgress.dc.html",
+      "x": 8874,
+      "y": 21110,
+      "w": 260,
+      "h": 40,
+      "title": "Piece — Progress bar"
+    },
+    {
+      "file": "SinkEmptyState.dc.html",
+      "x": 9214,
+      "y": 21110,
+      "w": 320,
+      "h": 160,
+      "title": "Piece — Empty state"
+    },
+    {
+      "file": "SinkThinking.dc.html",
+      "x": 9614,
+      "y": 21110,
+      "w": 640,
+      "h": 200,
+      "title": "Piece — Thinking"
+    },
+    {
+      "file": "SinkSteps.dc.html",
+      "x": 10334,
+      "y": 21110,
+      "w": 640,
+      "h": 260,
+      "title": "Piece — Steps"
+    },
+    {
+      "file": "SinkFilesChanged.dc.html",
+      "x": 11054,
+      "y": 21110,
+      "w": 640,
+      "h": 180,
+      "title": "Piece — Files changed"
+    },
+    {
+      "file": "SinkWorkLine.dc.html",
+      "x": 11774,
+      "y": 21110,
+      "w": 640,
+      "h": 40,
+      "title": "Piece — Work line"
+    },
+    {
+      "file": "SinkChecklist.dc.html",
+      "x": 12494,
+      "y": 21110,
+      "w": 300,
+      "h": 140,
+      "title": "Piece — Checklist"
+    },
+    {
+      "file": "SinkActivityCard.dc.html",
+      "x": 12874,
+      "y": 21110,
+      "w": 340,
+      "h": 150,
+      "title": "Piece — Activity card"
+    },
+    {
+      "file": "SinkStepper.dc.html",
+      "x": 13294,
+      "y": 21110,
+      "w": 120,
+      "h": 40,
+      "title": "Piece — Stepper"
+    },
+    {
+      "file": "SinkKeycap.dc.html",
+      "x": 13494,
+      "y": 21110,
+      "w": 60,
+      "h": 40,
+      "title": "Piece — Keycap"
+    },
+    {
+      "file": "SinkCheckbox.dc.html",
+      "x": 13634,
+      "y": 21110,
+      "w": 40,
+      "h": 40,
+      "title": "Piece — Checkbox"
+    },
+    {
+      "file": "PhoneChat-Dark.dc.html",
+      "x": 8068,
+      "y": 8100,
+      "w": 2226,
+      "h": 978,
+      "title": "Phone page chat — dark, built from Components"
+    },
+    {
+      "file": "Chat-Light.dc.html",
+      "x": 2900,
+      "y": 21570,
+      "w": 1440,
+      "h": 900,
+      "title": "Chat — light, check board"
+    },
+    {
+      "file": "Components-Light.dc.html",
+      "x": 4420,
+      "y": 21570,
+      "w": 2400,
+      "h": 1443,
+      "title": "Components — light: 1 Basics, check board"
+    },
+    {
+      "file": "Settings-Light.dc.html",
+      "x": 6900,
+      "y": 21570,
+      "w": 4616,
+      "h": 2932,
+      "title": "Settings window — light, check board"
+    }
+  ],
+  "annotations": [
+    {
+      "id": "titleV2",
+      "x": 2900,
+      "y": -260,
+      "w": 240,
+      "maxW": 1440,
+      "text": "Second pass — dark",
+      "kind": "title1"
+    },
+    {
+      "id": "titlePieces",
+      "x": 2900,
+      "y": 20850,
+      "w": 240,
+      "maxW": 8000,
+      "text": "Pieces — mounted by the boards",
+      "kind": "title1"
+    }
+  ],
+  "launch": {
+    "view": "canvas"
+  }
+}

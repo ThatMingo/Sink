@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Sink piece — Slider</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+
+<style>body{margin:0}</style>
+</helmet>
+<div role="slider" aria-label="{{label}}" aria-valuenow="{{stop}}" style="position:relative;flex-shrink:0;{{s.track}}"><div style="position:absolute;left:0;top:0;bottom:0;{{s.fill}}"></div><sc-for list="{{dots}}" as="dt" hint-placeholder-count="4"><span aria-hidden="true" style="position:absolute;border-radius:50%;{{dt.s}}"></span></sc-for><span aria-hidden="true" style="position:absolute;box-sizing:border-box;border-radius:50%;background:#FFFFFF;{{s.knob}}"></span><sc-if value="{{hasWord}}" hint-placeholder-val="{{false}}"><span style="position:absolute;top:0;font-family:'Inter', system-ui, sans-serif;font-size:14px;font-weight:700;white-space:nowrap;{{s.word}}">{{word}}</span></sc-if></div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"stop": {"editor": "int", "default": 1}, "stops": {"editor": "int", "default": 4}, "size": {"editor": "enum", "options": ["M", "S", "L"], "default": "M"}, "width": {"editor": "int", "default": 260}, "state": {"editor": "enum", "options": ["rest", "drag", "disabled"], "default": "rest"}, "track": {"editor": "enum", "options": ["mac", "tint", "phone"], "default": "mac"}, "word": {"editor": "text", "default": ""}, "harness": {"editor": "color", "default": "#A391FF"}, "label": {"editor": "text", "default": "Effort"}, "$preview": {"width": 280, "height": 60}}'>
+
+function hx(h){h=(h||'#A391FF').replace('#','');if(h.length===3){h=h[0]+h[0]+h[1]+h[1]+h[2]+h[2];}return [parseInt(h.slice(0,2),16),parseInt(h.slice(2,4),16),parseInt(h.slice(4,6),16)];}
+function mix(a,b,t){var x=hx(a),y=hx(b);return 'rgb('+Math.round(y[0]+(x[0]-y[0])*t)+','+Math.round(y[1]+(x[1]-y[1])*t)+','+Math.round(y[2]+(x[2]-y[2])*t)+')';}
+function tint(h){return mix(h,'#181818',0.16);}
+function P(v,d){return (v===undefined||v===null||v==='')?d:v;}
+
+class Component extends DCLogic {
+  renderVals() {
+    var p = this.props;
+    var w = Number(P(p.width, 260)), n = Number(P(p.stops, 4)), i = Number(P(p.stop, 1)), st = P(p.state, 'rest'), h = P(p.harness, '#A391FF');
+    var H = { S: 34, M: 40, L: 44 }[P(p.size, 'M')] || 40, ds = 6, inset = 3;
+    var on = st === 'disabled' ? '#666666' : h;
+    var trackBg = p.track === 'phone' ? mix(h, '#181818', 0.26) : (p.track === 'tint' ? 'rgba(255,255,255,0.10)' : '#2C2C2C');
+    var cx = function (k) { return H / 2 + k * (w - H) / (n - 1); };
+    var ks = (H - 2 * inset) + (st === 'drag' ? 4 : 0);
+    var wl = p.word ? String(p.word).length * 8 + 8 : 0, wleft = cx(i) < w / 2;
+    var under = function (x) { return wl && (wleft ? x > w - 16 - wl : x < 16 + wl); };
+    var dots = [];
+    for (var k = 0; k < n; k++) { if (k === i || under(cx(k))) { continue; } dots.push({ s: 'width:' + ds + 'px;height:' + ds + 'px;top:' + ((H - ds) / 2) + 'px;left:' + (cx(k) - ds / 2) + 'px;background:' + (k < i ? 'rgba(10,10,10,0.45)' : '#666666') + ';' }); }
+    return { label: P(p.label, 'Effort'), stop: i, dots: dots, hasWord: !!p.word, word: P(p.word, ''),
+      s: { track: 'width:' + w + 'px;height:' + H + 'px;border-radius:' + (H / 2) + 'px;background:' + trackBg + ';',
+        fill: 'border-radius:' + (H / 2) + 'px;width:' + Math.min(w, cx(i) + H / 2) + 'px;background:' + on + ';',
+        knob: 'left:' + (cx(i) - ks / 2) + 'px;top:' + ((H - ks) / 2) + 'px;width:' + ks + 'px;height:' + ks + 'px;border:3px solid ' + on + ';',
+        word: 'line-height:' + H + 'px;' + (wleft ? 'right:16px;color:#EDEDED;' : 'left:16px;color:#0A0A0A;') } };
+  }
+}
+</script>
+</body>
+</html>

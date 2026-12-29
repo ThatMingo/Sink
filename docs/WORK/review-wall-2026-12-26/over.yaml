@@ -1,0 +1,4 @@
+services:
+  workspace:
+    environment:
+      - SINK_WORKSPACE_CONTAINMENT=here-only

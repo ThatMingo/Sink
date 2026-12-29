@@ -1,0 +1,76 @@
+# Checks on every pull request (and on master after a merge): install exactly what
+# package-lock.json says, check the formatting (Prettier), build, typecheck, lint (ESLint) and run the unit tests. The browser tests
+# have their own workflow (browser-tests.yml).
+# Runs twice, on GitHub's own machines (docs/CI-RUNNER.md), free for a public repository: ARM (arm64) and
+# Intel/AMD (x64). Both must pass: Sink runs on both kinds of processor.
+name: Checks
+
+on:
+  pull_request:
+  push:
+    branches: [master]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: checks-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    name: Formatting, build, typecheck, lint, unit tests (${{ matrix.name }})
+    strategy:
+      # One failing processor doesn't stop the other: both results are worth seeing.
+      fail-fast: false
+      matrix:
+        include:
+          - name: ARM
+            runner: ubuntu-26.04-arm
+          - name: Intel/AMD
+            runner: ubuntu-26.04
+    # Not `ubuntu-latest`: the unit tests need Docker 29 or newer (docs/CI-RUNNER.md, "The machines").
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install packages
+        run: npm ci --no-audit --no-fund
+
+      - name: Formatting
+        run: npm run format:check
+
+      - name: Build
+        run: npm run build
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      # After the build: the lint rules that read TypeScript's types need shared/'s built types.
+      - name: Lint
+        run: npm run lint
+
+      # In a container started the way Sink's own is (compose.playground.yaml: its own control groups, writable, an
+      # init), as the runner's user: the runner itself may not make control groups, and without them the tests of what
+      # only they promise (Stop ends what got away, docs/WORK/STOPPING-PROGRAMS.md) would be skipped.
+      # SINK_WORKSPACE_CONTAINMENT=required makes missing control groups an error, never a skip.
+      # A test that hangs is stopped after 15 minutes, so it doesn't hold up the other pull requests (the whole job
+      # normally takes 5 to 7, 12 at most).
+      - name: Unit tests
+        timeout-minutes: 15
+        run: |
+          docker run --rm --name sink-unit-tests --init --cgroupns=private --security-opt writable-cgroups=true \
+            -v "$PWD:$PWD" -w "$PWD" -e CI -e SINK_WORKSPACE_CONTAINMENT=required \
+            node:24-trixie sh .github/ci/in-cgroup-box.sh "$(id -u)" "$(id -g)" npm test
+
+      # Stopping the step ends only the `docker` command for sure, not the container behind it.
+      - name: Leave no test container behind
+        if: always()
+        run: docker rm --force sink-unit-tests 2>/dev/null || true

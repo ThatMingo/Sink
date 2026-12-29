@@ -1,0 +1,27 @@
+/* Settings → Server Stats: the preview beside the chosen row, and above it once there isn't room for both. */
+.sink-stats-settings {
+  display: flex;
+  gap: 16px;
+  align-items: flex-start;
+  min-width: 0;
+}
+.sink-stats-settings-preview {
+  position: sticky;
+  /* Clear of the soft edge. */
+  top: 20px;
+  width: 300px;
+  flex-shrink: 0;
+}
+.sink-stats-settings-editor {
+  flex: 1;
+}
+@container (max-width: 620px) {
+  .sink-stats-settings {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .sink-stats-settings-preview {
+    position: static;
+    width: 100%;
+  }
+}

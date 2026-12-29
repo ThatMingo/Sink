@@ -1,0 +1,42 @@
+/* Dockview inside Sink: Sink draws every surface itself; Dockview only places them. */
+.sink-dock-host {
+  position: relative;
+  flex: 1;
+  display: flex;
+  min-width: 0;
+  min-height: 0;
+}
+.sink-dock-host > .dv-dockview,
+.sink-dock-host > div {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+}
+.sink-dockview {
+  --dv-group-view-background-color: transparent;
+  --dv-tabs-and-actions-container-background-color: transparent;
+  --dv-separator-border: transparent;
+  --dv-paneview-header-border-color: transparent;
+  --dv-sash-color: transparent;
+  --dv-active-sash-color: var(--outline-dash, rgba(237, 237, 237, 0.22));
+  --dv-background-color: transparent;
+  --dv-border-radius: 0px;
+  background: transparent;
+}
+.sink-dockview .dv-groupview,
+.sink-dockview .dv-content-container {
+  background: transparent;
+  overflow: visible;
+}
+.sink-dock-leaf {
+  position: relative;
+  display: flex;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+}
+/* A divider that can't move (next to a hidden Tile, or while locked) takes no room and no pointer. */
+.sink-dockview .dv-sash.dv-disabled {
+  pointer-events: none;
+}

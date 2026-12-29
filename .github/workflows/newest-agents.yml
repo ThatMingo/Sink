@@ -1,0 +1,67 @@
+# Every night: does Sink still work with the newest Claude Code, Codex, Pi and dsh? No AI and no account is used: the
+# real agents talk to a stand-in model server (server/real-agents/). Quiet when all is well. When a new version breaks
+# Sink, it opens one GitHub issue that names the agent and the version (.github/ci/newest-agents-report.mjs).
+# docs/CI-RUNNER.md, "The nightly check of the newest agents".
+#
+# Runs on one of GitHub's ARM machines only: the agents are the same programs on both processors. They are downloaded
+# and run in a throwaway container that gets a read-only copy of the code and no key or token.
+# A run that is cut off opens no issue: the report comes only after every agent was checked.
+name: Newest agents
+
+on:
+  schedule:
+    - cron: '23 2 * * *' # 2:23 at night, UTC
+  workflow_dispatch:
+  # Only when the check itself changes. Then it opens no issues.
+  pull_request:
+    paths:
+      - .github/workflows/newest-agents.yml
+      - .github/ci/newest-agents-report.mjs
+      - .github/ci/github-issues.mjs
+      - server/real-agents/**
+
+permissions:
+  contents: read
+
+concurrency:
+  group: newest-agents
+  cancel-in-progress: false
+
+jobs:
+  newest-agents:
+    name: Sink with the newest agents
+    runs-on: ubuntu-26.04-arm
+    timeout-minutes: 45
+    permissions:
+      contents: read
+      issues: write
+    env:
+      BOX: sink-newest-agents
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+
+      # dsh wants a recent Node 24.
+      - name: Newest Node image
+        run: |
+          mkdir "$RUNNER_TEMP/newest-agents"
+          docker pull --quiet node:24-trixie
+
+      - name: Check each agent
+        run: >-
+          docker run --rm --name "$BOX" --init --cgroupns=private --security-opt writable-cgroups=true
+          --memory 6g --cpus 2
+          -v "$PWD:/src:ro" -v "$RUNNER_TEMP/newest-agents:/out"
+          node:24-trixie sh /src/.github/ci/in-cgroup-box.sh "$(id -u)" "$(id -g)"
+          sh -c 'cp -r /src /tmp/sink && cd /tmp/sink && npm ci --no-audit --no-fund && npm run build:shared
+          && node --import tsx server/real-agents/run.ts /out'
+
+      - name: Report
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: node .github/ci/newest-agents-report.mjs "$RUNNER_TEMP/newest-agents/result.json"

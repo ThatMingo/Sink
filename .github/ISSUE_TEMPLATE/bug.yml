@@ -1,0 +1,57 @@
+name: Something doesn't work
+description: Tell us about a fault in Sink.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: Everyone can read what you send here. Please leave out passwords and keys, also in screenshots.
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: A screenshot helps. You can drop one here.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What did you expect?
+    validations:
+      required: true
+  - type: textarea
+    id: repeat
+    attributes:
+      label: How can we make it happen again?
+      description: Step by step, from opening Sink. If it happened only once, say so.
+  - type: input
+    id: version
+    attributes:
+      label: Which version of Sink?
+      description: Settings → General → Version. On a phone it is in Phone Settings.
+  - type: dropdown
+    id: used-on
+    attributes:
+      label: Where did you use Sink?
+      multiple: true
+      options:
+        - Browser on a computer
+        - Browser on a phone or tablet
+        - Installed as an app
+  - type: dropdown
+    id: runs-on
+    attributes:
+      label: Where does your Sink run?
+      options:
+        - Mac
+        - Windows with WSL 2
+        - Linux computer or server
+        - I don't know
+  - type: textarea
+    id: report
+    attributes:
+      label: Diagnostics report
+      description: |
+        On a computer: Settings → General → Diagnostics report → **Copy**, and paste it here.
+
+        **Read it first.** It lists your harnesses with their versions, and Sink's last error messages. Those can hold addresses of your own servers, and names of folders, files and projects. Sink takes out the keys it knows, but look for others too. Replace what you don't want to show.
+      render: json

@@ -1,0 +1,84 @@
+/* Settings → Models: a model's row (ModelLimitsTable.tsx, ModelAbilities.tsx). Everything stands in one row; the levels
+   of a model that thinks are a line below. Where the table is too narrow for that, the switches go under the numbers. */
+.sink-model-limits {
+  container-type: inline-size;
+}
+
+.sink-model-limits-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 160px 160px 96px 88px 96px 56px;
+  gap: 8px;
+}
+
+.sink-model-abilities {
+  display: contents;
+}
+
+.sink-model-ability {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  min-width: 0;
+}
+
+/* The column heading says it. */
+.sink-model-ability-name {
+  display: none;
+}
+
+.sink-model-ability-report {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Only one of the two is reported: the other keeps the empty line, so both switches stand at the same height. */
+.sink-model-abilities:has(.sink-model-ability-report)
+  .sink-model-ability:not(:has(.sink-model-ability-report))::after {
+  content: '\00a0';
+  font-size: 11px;
+}
+
+.sink-model-levels {
+  grid-column: 1 / -1;
+  order: 2;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+@container (max-width: 919px) {
+  .sink-model-limits-grid {
+    grid-template-columns: minmax(0, 1fr) 112px 104px 112px 68px;
+  }
+
+  .sink-model-ability-heading {
+    display: none;
+  }
+
+  .sink-model-abilities {
+    grid-column: 1 / -1;
+    order: 1;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 18px;
+  }
+
+  .sink-model-ability {
+    flex-direction: row;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .sink-model-ability-name {
+    display: inline;
+  }
+
+  .sink-model-abilities .sink-model-ability::after {
+    display: none;
+  }
+}

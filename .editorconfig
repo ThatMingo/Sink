@@ -1,0 +1,14 @@
+# Spacing rules every editor and agent follows (https://editorconfig.org).
+# They match how the code is already written, so nothing needs reformatting.
+root = true
+
+[*]
+charset = utf-8
+end_of_line = lf
+indent_style = space
+indent_size = 2
+insert_final_newline = true
+
+[*.md]
+# Two spaces at a line's end are a line break in Markdown: keep them.
+trim_trailing_whitespace = false

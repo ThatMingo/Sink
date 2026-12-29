@@ -1,0 +1,5 @@
+# Agents and the Terminal may install programs and change this box (docs/WORK/M4-PLAN.md). It holds none of Sink's
+# secrets, and its only way out is through Sink. SINK_WORKSPACE_SUDO=off turns this off (workspace/start.sh).
+agent ALL=(ALL:ALL) NOPASSWD: ALL
+# What root's own programs need to find the internet gateway.
+Defaults:agent env_keep += "HTTP_PROXY HTTPS_PROXY NO_PROXY http_proxy https_proxy no_proxy NODE_USE_ENV_PROXY JAVA_TOOL_OPTIONS"

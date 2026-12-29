@@ -1,0 +1,47 @@
+// Helper chats in the session list (docs/WORK/ASK-ANY-AGENT-PLAN.md, part 4): they stand under the chat whose agent
+// asked, behind one row that is closed until the owner opens it. The desktop's tree and the phone's both ask here.
+import type { Session } from '@sink/shared';
+import { works } from './session-works';
+
+export interface SessionsWithHelpers {
+  /** The chats that stand in the list themselves, in the order they were given. */
+  chats: Session[];
+  /** By the id of the chat that asked, in the order they were given. */
+  helpers: Map<string, Session[]>;
+}
+
+/** A helper chat whose asking chat isn't in the list (deleted, for example) stands in the list like any chat. */
+export function splitHelpers(sessions: readonly Session[]): SessionsWithHelpers {
+  const bosses = new Set(sessions.filter((s) => !s.helperOf).map((s) => s.id));
+  const chats: Session[] = [];
+  const helpers = new Map<string, Session[]>();
+  for (const session of sessions) {
+    const boss = session.helperOf?.sessionId;
+    if (!boss || !bosses.has(boss)) {
+      chats.push(session);
+      continue;
+    }
+    const own = helpers.get(boss);
+    if (own) own.push(session);
+    else helpers.set(boss, [session]);
+  }
+  return { chats, helpers };
+}
+
+/** Under which name a tree remembers that the helpers of this chat are shown. */
+export const helpersRowKey = (bossId: string): string => `helpers:${bossId}`;
+
+export function helperCount(helpers: readonly Session[]): string {
+  return helpers.length === 1 ? '1 helper chat' : `${helpers.length} helper chats`;
+}
+
+/** What the row over the helpers says: how many there are, and how many of them work now. */
+export function helpersRowLabel(helpers: readonly Session[]): string {
+  const working = helpers.filter((s) => works(s)).length;
+  return working ? `${helperCount(helpers)} · ${working} working` : helperCount(helpers);
+}
+
+/** The helper chats that go too when the owner deletes this chat and says so: those whose harness can delete one. */
+export function deletableHelpers(sessions: readonly Session[], bossId: string): Session[] {
+  return sessions.filter((s) => s.helperOf?.sessionId === bossId && s.supportsDelete !== false);
+}

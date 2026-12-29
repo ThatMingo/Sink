@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Sink piece — Checklist</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap">
+<style>body{margin:0}</style>
+</helmet>
+<div style="display:flex;flex-direction:column;gap:2px;box-sizing:border-box;font-family:'Inter', system-ui, sans-serif;font-size:14px;line-height:1.5;{{s.root}}"><sc-for list="{{items}}" as="it" hint-placeholder-count="4"><div style="display:flex;align-items:flex-start;gap:8px;padding:6px 8px;border-radius:10px;{{it.row}}"><span style="display:inline-flex;flex-shrink:0;width:16px;height:16px;margin-top:3px"><sc-if value="{{it.done}}" hint-placeholder-val="{{true}}"><span role="img" aria-label="Done" style="width:16px;height:16px;border-radius:50%;background:#2C2C2C;display:inline-flex;align-items:center;justify-content:center"><dc-import name="SinkIcon" icon="check" size="12" color="#9A9A9A" hint-size="12px,12px"></dc-import></span></sc-if><sc-if value="{{it.doing}}" hint-placeholder-val="{{false}}"><span role="img" aria-label="In progress" style="display:inline-flex"><dc-import name="SinkIcon" icon="spin" size="16" color="{{harness}}" hint-size="16px,16px"></dc-import></span></sc-if><sc-if value="{{it.todo}}" hint-placeholder-val="{{false}}"><span role="img" aria-label="To do" style="width:16px;height:16px;box-sizing:border-box;border-radius:50%;border:2px solid #666666"></span></sc-if></span><span style="min-width:0;{{it.text}}">{{it.label}}</span></div></sc-for></div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"items": {"editor": null}, "harness": {"editor": "color", "default": "#A391FF"}, "width": {"editor": "text", "default": "280px"}, "$preview": {"width": 300, "height": 140}}'>
+
+function hx(h){h=(h||'#A391FF').replace('#','');if(h.length===3){h=h[0]+h[0]+h[1]+h[1]+h[2]+h[2];}return [parseInt(h.slice(0,2),16),parseInt(h.slice(2,4),16),parseInt(h.slice(4,6),16)];}
+function mix(a,b,t){var x=hx(a),y=hx(b);return 'rgb('+Math.round(y[0]+(x[0]-y[0])*t)+','+Math.round(y[1]+(x[1]-y[1])*t)+','+Math.round(y[2]+(x[2]-y[2])*t)+')';}
+function tint(h){return mix(h,'#181818',0.16);}
+function P(v,d){return (v===undefined||v===null||v==='')?d:v;}
+
+class Component extends DCLogic {
+  renderVals() {
+    var p = this.props;
+    var items = p.items || [{ label: 'Find why the menu covers the logo', state: 'done' }, { label: 'Push fix/mobile-nav', state: 'doing' }, { label: 'Check the menu on a phone width', state: 'todo' }];
+    return { harness: P(p.harness, '#A391FF'), items: items.map(function (it) {
+      var st = it.state || 'todo';
+      return { label: it.label, done: st === 'done', doing: st === 'doing', todo: st === 'todo',
+        row: st === 'doing' ? 'background:#222222;' : '',
+        text: st === 'done' ? 'color:#9A9A9A;text-decoration:line-through;' : (st === 'doing' ? 'color:#EDEDED;font-weight:600;' : 'color:#CACACA;') };
+    }), s: { root: 'width:' + P(p.width, '280px') + ';' } };
+  }
+}
+</script>
+</body>
+</html>

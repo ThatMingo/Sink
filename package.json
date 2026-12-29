@@ -1,0 +1,47 @@
+{
+  "name": "sink-web",
+  "version": "0.1.0",
+  "private": true,
+  "license": "Apache-2.0",
+  "type": "module",
+  "engines": {
+    "node": ">=22.19.0"
+  },
+  "workspaces": [
+    "shared",
+    "server",
+    "web",
+    "workspace"
+  ],
+  "scripts": {
+    "dev:server": "npm run dev --workspace=@sink/server",
+    "dev:web": "npm run dev --workspace=@sink/web",
+    "build:shared": "npm run build --workspace=@sink/shared",
+    "build:server": "npm run build --workspace=@sink/server",
+    "build:web": "npm run build --workspace=@sink/web",
+    "build:workspace": "npm run build --workspace=@sink/workspace",
+    "build": "npm run build:shared && npm run build:server && npm run build:web && npm run build:workspace",
+    "typecheck:shared": "npm run typecheck --workspace=@sink/shared",
+    "typecheck:server": "npm run typecheck --workspace=@sink/server",
+    "typecheck:web": "npm run typecheck --workspace=@sink/web",
+    "typecheck:workspace": "npm run typecheck --workspace=@sink/workspace",
+    "typecheck": "npm run build:shared && npm run typecheck:shared && npm run typecheck:server && npm run typecheck:web && npm run typecheck:workspace",
+    "test": "npm run build:shared && node --import tsx --import ./server/test/workspace-for-tests.ts --test --test-timeout=60000 'shared/test/**/*.test.ts' 'server/test/**/*.test.ts' 'web/test/**/*.test.ts' 'workspace/test/**/*.test.ts'",
+    "start": "npm run start --workspace=@sink/server",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "lint": "eslint ."
+  },
+  "devDependencies": {
+    "@earendil-works/pi-coding-agent": "latest",
+    "@eslint/js": "10.0.1",
+    "@pi-kit/permissions": "^0.5.0",
+    "@tintinweb/pi-subagents": "latest",
+    "eslint": "10.16.0",
+    "eslint-plugin-react-hooks": "7.1.1",
+    "globals": "17.15.0",
+    "prettier": "3.10.2",
+    "typescript": "^5.8.0",
+    "typescript-eslint": "8.75.0"
+  }
+}

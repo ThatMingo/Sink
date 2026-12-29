@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Sink piece — Pill</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap">
+<style>body{margin:0}</style>
+</helmet>
+<span style="display:flex;width:max-content;align-items:center;box-sizing:border-box;border-radius:999px;white-space:nowrap;flex-shrink:0;font-family:'Inter', system-ui, sans-serif;line-height:1;{{s.root}}"><sc-if value="{{hasIcon}}" hint-placeholder-val="{{false}}"><dc-import name="SinkIcon" icon="{{icon}}" size="{{isz}}" color="{{ic}}" hint-size="12px,12px"></dc-import></sc-if><sc-if value="{{hasSigns}}" hint-placeholder-val="{{false}}"><span style="display:flex;align-items:center;gap:4px;flex:1;min-width:0;overflow:hidden"><sc-for list="{{signs}}" as="sg" hint-placeholder-count="2"><dc-import name="SinkSign" kind="badge" size="s" text="{{sg.t}}" harness="{{sg.c}}" hint-size="20px,20px"></dc-import></sc-for></span></sc-if><sc-if value="{{hasLabel}}" hint-placeholder-val="{{true}}"><span style="white-space:nowrap;{{s.label}}">{{label}}</span></sc-if><sc-if value="{{hasSecond}}" hint-placeholder-val="{{false}}"><span style="white-space:nowrap;{{s.second}}">{{second}}</span></sc-if><sc-if value="{{isPicker}}" hint-placeholder-val="{{false}}"><dc-import name="SinkIcon" icon="chevD" size="10" color="{{chev}}" hint-size="10px,10px"></dc-import></sc-if><sc-if value="{{isDrop}}" hint-placeholder-val="{{false}}"><dc-import name="SinkIcon" icon="{{chevIcon}}" size="12" color="{{chev}}" hint-size="12px,12px"></dc-import></sc-if></span>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"kind": {"editor": "enum", "options": ["status", "tag", "picker", "dropdown"], "default": "status"}, "width": {"editor": "text", "default": ""}, "label": {"editor": "text", "default": "Pairing open"}, "second": {"editor": "text", "default": ""}, "icon": {"editor": "text", "default": ""}, "state": {"editor": "enum", "options": ["rest", "hover", "open", "disabled"], "default": "rest"}, "mono": {"editor": "enum", "options": ["no", "yes"], "default": "no"}, "textSize": {"editor": "text", "default": ""}, "fit": {"editor": "enum", "options": ["no", "yes"], "default": "no"}, "limit": {"editor": "int", "default": 0}, "height": {"editor": "int", "default": 30}, "opens": {"editor": "enum", "options": ["up", "down"], "default": "up"}, "signs": {"editor": "text", "default": ""}, "$preview": {"width": 160, "height": 40}}'>
+
+function hx(h){h=(h||'#A391FF').replace('#','');if(h.length===3){h=h[0]+h[0]+h[1]+h[1]+h[2]+h[2];}return [parseInt(h.slice(0,2),16),parseInt(h.slice(2,4),16),parseInt(h.slice(4,6),16)];}
+function mix(a,b,t){var x=hx(a),y=hx(b);return 'rgb('+Math.round(y[0]+(x[0]-y[0])*t)+','+Math.round(y[1]+(x[1]-y[1])*t)+','+Math.round(y[2]+(x[2]-y[2])*t)+')';}
+function tint(h){return mix(h,'#181818',0.16);}
+function P(v,d){return (v===undefined||v===null||v==='')?d:v;}
+
+class Component extends DCLogic {
+  renderVals() {
+    var p = this.props;
+    var kind = P(p.kind, 'status'), st = P(p.state, 'rest');
+    var mono = p.mono === 'yes' ? "font-family:'JetBrains Mono', ui-monospace, monospace;font-size:12px;" : '';
+    var r = { hasIcon: !!p.icon, icon: P(p.icon, 'branch'), label: P(p.label, 'Pill'), second: P(p.second, ''), hasSecond: !!p.second, isPicker: kind === 'picker', isDrop: false, chevIcon: 'chevD', chev: '#9A9A9A' };
+    if (kind === 'dropdown') {
+      r.isPicker = false; r.isDrop = true; r.chevIcon = st === 'open' ? (P(p.opens, 'up') === 'up' ? 'chevU' : 'chevD') : 'chevR'; r.chev = '#CACACA'; r.isz = 15; r.ic = '#CACACA';
+      r.s = { root: 'height:' + P(p.height, 34) + 'px;width:' + P(p.width, '100%') + ';padding:0 16px;gap:8px;background:' + (st === 'open' ? 'rgba(255,255,255,0.16)' : 'rgba(255,255,255,0.10)') + ';color:#EDEDED;', label: 'flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;font-size:14px;font-weight:600;', second: '' };
+    } else if (kind === 'tag') {
+      r.isz = 10; r.ic = '#9A9A9A';
+      r.s = { root: 'height:20px;padding:0 8px;gap:4px;background:#222222;color:#9A9A9A;', label: 'font-size:11px;font-weight:500;' + mono, second: '' };
+    } else if (kind === 'picker') {
+      var bg = (st === 'hover' || st === 'open') ? '#3A3A3A' : '#2C2C2C', fg = '#EDEDED';
+      if (st === 'disabled') { bg = '#222222'; fg = '#666666'; r.chev = '#666666'; }
+      r.isz = 15; r.ic = '#CACACA';
+      var fit = p.fit === 'yes', fw = !!p.width;
+      r.s = { root: 'height:' + P(p.height, 30) + 'px;padding:0 12px 0 16px;gap:8px;background:' + bg + ';color:' + fg + ';' + (fw ? 'width:' + p.width + ';' : '') + (fit ? 'flex-shrink:1;min-width:0;max-width:' + (p.limit ? p.limit + 'px' : '100%') + ';' : ''), label: 'font-size:' + P(p.textSize, '13') + 'px;font-weight:600;' + mono + (fit || fw ? (fw ? 'flex:1;' : '') + 'min-width:0;overflow:hidden;text-overflow:ellipsis;' : ''), second: 'font-size:13px;font-weight:500;color:' + (st === 'disabled' ? '#666666' : '#9A9A9A') + ';' };
+    } else {
+      r.isz = 11; r.ic = '#CACACA';
+      r.s = { root: 'height:22px;padding:0 10px;gap:4px;background:#2C2C2C;color:#CACACA;', label: 'font-size:11px;font-weight:700;', second: '' };
+    }
+    var sg = p.signs ? String(p.signs).split(',').map(function (x) { var a = x.split(':'); return { t: a[0], c: a[1] || '#A391FF' }; }) : [];
+    r.signs = sg; r.hasSigns = sg.length > 0; r.hasLabel = !(sg.length > 0 && !p.label);
+    return r;
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,72 @@
+# Opens Sink in real browsers (Chromium, and WebKit, Safari's engine) and clicks through it as a person would, on the
+# computer and on the phone. Each test gets a fake Sink of its own: no AI, no account, never the live Sink.
+# - Every pull request, except one with only notes: the most important tests, a few minutes. Red when one fails twice.
+# - Every night: all of them. When some fail, it opens one GitHub issue (.github/ci/browser-tests-report.mjs).
+# web/test/run-browser-tests.mjs runs them and holds both lists. docs/CI-RUNNER.md, "The browser tests".
+#
+# Runs on one of GitHub's Intel/AMD machines only: a screen doesn't depend on the processor. The browsers and the tests
+# run in a throwaway container without internet that can only read the code.
+name: Browser tests
+
+on:
+  pull_request:
+    paths: ['**', '!**/*.md', 'docs/help/**']
+  schedule:
+    - cron: '23 3 * * *' # 3:23 at night, UTC
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: browser-tests-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  browser-tests:
+    name: Sink in a real browser
+    runs-on: ubuntu-26.04
+    timeout-minutes: 75
+    permissions:
+      contents: read
+      issues: write
+    env:
+      BOX: sink-browser-tests
+      # The most important ones on a pull request, all of them at night and by hand.
+      WHICH: ${{ github.event_name == 'pull_request' && '--most-important' || '' }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install packages
+        run: npm ci --no-audit --no-fund
+
+      - name: Build
+        run: npm run build
+
+      # About 4 GB, downloaded for every run: each run gets a fresh machine.
+      - name: The box with the browsers
+        run: |
+          mkdir "$RUNNER_TEMP/browser-tests"
+          docker build --tag sink-browser-tests - < .github/ci/browser-tests.Dockerfile
+
+      # --init and --ipc=host as Playwright asks for its image (https://playwright.dev/docs/docker).
+      - name: Run the tests
+        run: >-
+          docker run --rm --name "$BOX" --init --ipc=host --network none
+          --user "$(id -u):$(id -g)" -e HOME=/tmp
+          -v "$PWD:$PWD:ro" -w "$PWD" -v "$RUNNER_TEMP/browser-tests:/tmp/browser-tests"
+          sink-browser-tests node web/test/run-browser-tests.mjs $WHICH
+
+      # Also when tests failed; a run that was cut off has no result and opens no issue.
+      - name: Report
+        if: ${{ !cancelled() && hashFiles('web/dist/index.html') != '' }}
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: node .github/ci/browser-tests-report.mjs "$RUNNER_TEMP/browser-tests/result.json"

@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Sink piece — Dialog</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap">
+<style>body{margin:0}</style>
+</helmet>
+<div role="dialog" aria-label="{{title}}" style="{{s.w}}box-sizing:border-box;display:flex;flex-direction:column;gap:12px;padding:20px 20px 16px 20px;background:#222222;border-radius:20px;font-family:'Inter', system-ui, sans-serif;color:#EDEDED;font-size:14px;line-height:1.5"><span style="font-size:16px;font-weight:700">{{title}}</span><sc-if value="{{hasBody}}" hint-placeholder-val="{{true}}"><span style="color:#CACACA">{{body}}</span></sc-if><sc-if value="{{hasRows}}" hint-placeholder-val="{{false}}"><div style="display:flex;flex-direction:column;margin-left:-26px"><sc-for list="{{rows}}" as="r" hint-placeholder-count="2"><dc-import name="SinkRow" kind="tree" icon="{{r.icon}}" label="{{r.label}}" detail="{{r.detail}}" width="100%" hint-size="100%,29px"></dc-import></sc-for></div></sc-if><sc-if value="{{hasChanges}}" hint-placeholder-val="{{false}}"><div style="display:flex;flex-direction:column;gap:2px;padding:6px 12px;background:#2C2C2C;border-radius:12px;font-size:13px"><sc-for list="{{changes}}" as="c" hint-placeholder-count="3"><div style="display:flex;align-items:center;gap:12px;min-height:28px"><span style="flex:1;min-width:0"><span style="color:#9A9A9A">{{c.section}} · </span><span style="color:#EDEDED">{{c.setting}}</span></span><sc-if value="{{c.hasArrow}}" hint-placeholder-val="{{true}}"><span style="flex-shrink:0;display:flex;align-items:center;gap:6px;white-space:nowrap"><span style="color:#9A9A9A">{{c.old}}</span><dc-import name="SinkIcon" icon="chevR" size="10" color="#9A9A9A" hint-size="10px,10px"></dc-import><span style="color:#EDEDED;font-weight:600">{{c.new}}</span></span></sc-if><sc-if value="{{c.hasNote}}" hint-placeholder-val="{{false}}"><span style="flex-shrink:0;white-space:nowrap;{{c.ns}}">{{c.note}}</span></sc-if><sc-if value="{{c.hasToggle}}" hint-placeholder-val="{{false}}"><span style="flex-shrink:0;display:flex;align-items:center;gap:8px;color:#CACACA;white-space:nowrap">{{c.toggleLabel}}<dc-import name="SinkToggle" on="{{c.toggle}}" label="{{c.toggleLabel}}" hint-size="34px,20px"></dc-import></span></sc-if></div></sc-for></div></sc-if><sc-if value="{{hasFoot}}" hint-placeholder-val="{{false}}"><span style="font-size:13px;line-height:18px;color:#9A9A9A">{{foot}}</span></sc-if><sc-if value="{{hasField}}" hint-placeholder-val="{{false}}"><dc-import name="SinkTextField" kind="field" state="{{fieldState}}" value="{{fieldValue}}" placeholder="{{fieldPlaceholder}}" error="{{fieldError}}" clear="no" surface="popup" width="100%" hint-size="100%,32px"></dc-import></sc-if><sc-if value="{{hasWarning}}" hint-placeholder-val="{{false}}"><div style="display:flex;align-items:flex-start;gap:8px;padding:10px 12px;background:#2C2C2C;border-radius:12px"><span style="display:inline-flex;margin-top:2px"><dc-import name="SinkSign" kind="warning" hint-size="15px,15px"></dc-import></span><span>{{warning}}</span></div></sc-if><div style="display:flex;justify-content:flex-end;gap:12px;margin-top:4px"><dc-import name="SinkButton" kind="secondary" surface="popup" size="M" label="{{cancel}}" hint-size="80px,34px"></dc-import><dc-import name="SinkButton" kind="{{okKind}}" size="M" state="{{okState}}" label="{{ok}}" hint-size="120px,34px"></dc-import></div></div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"kind": {"editor": "enum", "options": ["confirm", "delete", "field", "changes"], "default": "confirm"}, "width": {"editor": "text", "default": "380px"}, "danger": {"editor": "enum", "options": ["no", "yes"], "default": "no"}, "foot": {"editor": "text", "default": ""}, "title": {"editor": "text", "default": "Turn Off Phone access?"}, "body": {"editor": "text", "default": "Paired phones disconnect. They stay paired."}, "warning": {"editor": "text", "default": ""}, "cancel": {"editor": "text", "default": "Cancel"}, "ok": {"editor": "text", "default": "Turn Off"}, "okState": {"editor": "enum", "options": ["rest", "disabled"], "default": "rest"}, "fieldState": {"editor": "enum", "options": ["focus", "filled", "error", "empty"], "default": "focus"}, "fieldValue": {"editor": "text", "default": ""}, "fieldPlaceholder": {"editor": "text", "default": ""}, "fieldError": {"editor": "text", "default": ""}, "rows": {"editor": null}, "$preview": {"width": 380, "height": 200}}'>
+
+function hx(h){h=(h||'#A391FF').replace('#','');if(h.length===3){h=h[0]+h[0]+h[1]+h[1]+h[2]+h[2];}return [parseInt(h.slice(0,2),16),parseInt(h.slice(2,4),16),parseInt(h.slice(4,6),16)];}
+function mix(a,b,t){var x=hx(a),y=hx(b);return 'rgb('+Math.round(y[0]+(x[0]-y[0])*t)+','+Math.round(y[1]+(x[1]-y[1])*t)+','+Math.round(y[2]+(x[2]-y[2])*t)+')';}
+function tint(h){return mix(h,'#181818',0.16);}
+function P(v,d){return (v===undefined||v===null||v==='')?d:v;}
+
+class Component extends DCLogic {
+  renderVals() {
+    var p = this.props;
+    var kind = P(p.kind, 'confirm');
+    var r = { title: P(p.title, 'Turn Off Phone access?'), body: P(p.body, ''), hasBody: !!p.body, hasRows: false, rows: [], hasField: kind === 'field',
+      fieldState: P(p.fieldState, 'focus'), fieldValue: P(p.fieldValue, 'fix/mobile-nav'), fieldPlaceholder: P(p.fieldPlaceholder, 'Branch name'), fieldError: P(p.fieldError, ''),
+      hasWarning: !!p.warning, warning: P(p.warning, ''), cancel: P(p.cancel, 'Cancel'), ok: P(p.ok, 'OK'), okKind: (kind === 'delete' || p.danger === 'yes') ? 'destructive' : 'main', okState: P(p.okState, 'rest'), hasFoot: !!p.foot, foot: P(p.foot, ''), hasChanges: false, changes: [], s: { w: 'width:' + P(p.width, '380px') + ';' } };
+    if (kind === 'changes') { r.hasChanges = true; r.changes = (p.rows || [{ section: 'Chat', setting: 'Enter key', old: 'New line', new: 'Send' }]).map(function (c) { var t = c.tone === 'warn' ? 'color:#F0B44C;' : 'color:#9A9A9A;'; return { section: c.section || '', setting: c.setting || '', old: c.old || '', new: c.new || '', hasArrow: c.new !== undefined, hasNote: !!c.note, note: c.note || '', ns: t, hasToggle: !!c.toggle, toggle: c.toggle || 'yes', toggleLabel: c.toggleLabel || '' }; }); }
+    if (kind === 'delete') { r.hasRows = true; r.rows = (p.rows || [{ label: 'Header.tsx', detail: 'src/components' }, { label: 'Logo.tsx', detail: 'src/components' }]).map(function (x) { return { label: x.label || '', detail: x.detail || '', icon: x.icon || 'file' }; }); }
+    return r;
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Sink piece — Panel header</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap">
+<style>body{margin:0}</style>
+</helmet>
+<div style="display:flex;flex-direction:column;gap:2px;box-sizing:border-box;padding:2px 2px 4px 8px;font-family:'Inter', system-ui, sans-serif;line-height:1.4;{{s.root}}"><div style="display:flex;align-items:center;gap:8px;height:30px"><span style="flex:1;min-width:0;display:flex;align-items:center;gap:8px"><span style="min-width:0;font-size:19px;line-height:30px;font-weight:800;color:#EDEDED;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{title}}</span><sc-if value="{{hasChev}}" hint-placeholder-val="{{false}}"><dc-import name="SinkIcon" icon="chevD" size="12" color="#9A9A9A" hint-size="12px,12px"></dc-import></sc-if><sc-if value="{{hasCount}}" hint-placeholder-val="{{false}}"><span style="font-size:13px;line-height:30px;font-weight:700;color:#9A9A9A">{{count}}</span></sc-if></span><sc-if value="{{hasContext}}" hint-placeholder-val="{{false}}"><span style="flex-shrink:0;font-size:13px;color:#9A9A9A;white-space:nowrap">{{context}}</span></sc-if><sc-if value="{{hasPill}}" hint-placeholder-val="{{false}}"><dc-import name="SinkPill" kind="status" label="{{pill}}" hint-size="90px,22px"></dc-import></sc-if><sc-if value="{{hasToggle}}" hint-placeholder-val="{{false}}"><dc-import name="SinkToggle" on="{{toggle}}" label="{{toggleLabel}}" hint-size="34px,20px"></dc-import></sc-if><sc-if value="{{hasButtons}}" hint-placeholder-val="{{false}}"><span style="display:flex;align-items:center;gap:2px;flex-shrink:0"><sc-for list="{{buttons}}" as="b" hint-placeholder-count="3"><dc-import name="SinkIconButton" icon="{{b.icon}}" size="M" state="{{b.state}}" icon-size="{{iconSize}}" label="{{b.icon}}" hint-size="30px,30px"></dc-import></sc-for></span></sc-if><sc-if value="{{hasAction}}" hint-placeholder-val="{{false}}"><dc-import name="SinkButton" kind="secondary" surface="panel" size="S" label="{{action}}" hint-size="120px,28px"></dc-import></sc-if></div><sc-if value="{{hasSub}}" hint-placeholder-val="{{false}}"><span style="font-size:13px;color:#9A9A9A">{{sub}}</span></sc-if></div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"title": {"editor": "text", "default": "sink-site"}, "count": {"editor": "text", "default": ""}, "context": {"editor": "text", "default": ""}, "sub": {"editor": "text", "default": ""}, "chevron": {"editor": "enum", "options": ["no", "yes"], "default": "no"}, "buttons": {"editor": "text", "default": "search,filePlus,folderPlus,collapse"}, "open": {"editor": "text", "default": ""}, "pill": {"editor": "text", "default": ""}, "toggle": {"editor": "text", "default": ""}, "toggleLabel": {"editor": "text", "default": ""}, "action": {"editor": "text", "default": ""}, "iconSize": {"editor": "float", "default": 0}, "width": {"editor": "text", "default": "300px"}, "$preview": {"width": 320, "height": 60}}'>
+
+function hx(h){h=(h||'#A391FF').replace('#','');if(h.length===3){h=h[0]+h[0]+h[1]+h[1]+h[2]+h[2];}return [parseInt(h.slice(0,2),16),parseInt(h.slice(2,4),16),parseInt(h.slice(4,6),16)];}
+function mix(a,b,t){var x=hx(a),y=hx(b);return 'rgb('+Math.round(y[0]+(x[0]-y[0])*t)+','+Math.round(y[1]+(x[1]-y[1])*t)+','+Math.round(y[2]+(x[2]-y[2])*t)+')';}
+function tint(h){return mix(h,'#181818',0.16);}
+function P(v,d){return (v===undefined||v===null||v==='')?d:v;}
+
+class Component extends DCLogic {
+  renderVals() {
+    var p = this.props;
+    var btns = p.buttons ? String(p.buttons).split(',') : [];
+    var open = P(p.open, '');
+    return { title: P(p.title, 'Panel'), hasChev: p.chevron === 'yes', hasCount: !!p.count, count: P(p.count, ''), hasContext: !!p.context, context: P(p.context, ''),
+      hasPill: !!p.pill, pill: P(p.pill, ''), hasToggle: !!p.toggle, toggle: P(p.toggle, 'yes'), toggleLabel: P(p.toggleLabel, 'Switch'),
+      hasButtons: btns.length > 0, buttons: btns.map(function (b) { return { icon: b, state: b === open ? 'open' : 'rest' }; }),
+      hasAction: !!p.action, action: P(p.action, ''), hasSub: !!p.sub, sub: P(p.sub, ''), iconSize: P(p.iconSize, 0), s: { root: 'width:' + P(p.width, '100%') + ';' } };
+  }
+}
+</script>
+</body>
+</html>

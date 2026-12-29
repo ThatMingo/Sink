@@ -1,0 +1,13 @@
+node_modules/
+dist/
+.sink-data/
+.sink-projects/
+.audit/
+.DS_Store
+*.log
+*.tsbuildinfo
+output/
+.playwright-cli/
+.claude/launch.json
+__pycache__/
+*.bundle

@@ -1,0 +1,15 @@
+# Projects and sessions
+
+The Projects Panel lists projects and the sessions (chats) in them.
+
+- **New project, Clone repository, Open folder:** the **+** at the top of the Panel. **Open folder** takes a folder inside the folder of all projects, not that folder itself.
+- **New session:** point at a project, press its **+**, then choose one of the installed harnesses.
+- **Right-click a project:** copy its path, change its icon, or **Remove from Sink**. Removing asks first, leaves the folder where it is, and asks whether to keep Sink's own data about it.
+- **Right-click a session:** rename, pin, export as Markdown, delete. While its harness program runs, there is also **Close** with the harness's name. Some harnesses can't delete a chat.
+- **A lock on a session** means that it can only be read. The Chat says why, for example that its harness isn't signed in.
+- **The dot at a harness icon** is green while that session's harness program runs.
+- **Order:** drag projects. Sessions are sorted by last use, pinned ones first.
+- **Group by harness:** Settings → **Chat**. A harness gets its row in a project with its first session there.
+- **Chats started outside Sink,** such as in the Terminal, show up too when the harness keeps them for that folder.
+
+Projects are folders under `/projects` on the server. Copying a big one there: with Git, by dropping the folder on File Explorer, or with rsync.

@@ -1,0 +1,38 @@
+**Hold release.** A fake key reached saved Chat, and a model name shared by two servers can change where the next message goes.  
+Of the 16 original findings, 8 are fixed and 8 are partly fixed on master `806d816` (12 December 2026).  
+Fix secret handling and keep each chat tied to its chosen provider first. All 28 Review B tests passed, but extra checks found the gaps below.
+
+## Original findings
+
+Paths start in `server/src/` unless marked otherwise. The examples use fake programs and stand-in keys.
+
+1. **Fixed.** Pi checks the address, key and models before reusing a program. It refuses a removed provider when the name is unambiguous. See 12 for the exception. `connectors/pi/processes.ts:63–85,583–595`, `connectors/pi/connector.ts:652–655,673–699`.
+2. **Fixed.** A busy Codex finishes its reply. The next chat gets a new program with the changed settings. The two-chat key test passed. `connectors/codex/processes.ts:86–113`, `connectors/codex/notifications.ts:59–66`.
+3. **Partly fixed.** Ordinary errors, Pi’s diagnostic output and Git’s proposed message hide the key. I sent a fake key in two pieces of a chat reply. The browser received it and the saved answer contained the whole key. `sessions/turn-events.ts:255–265,303–308,507–509`, `connectors/pi/processes.ts:224–231`, `commit-message-model.ts:71`.
+4. **Partly fixed.** Two simultaneous Log ins start one program. Cancel releases the place before the program stops. I held the first program open during Cancel and a second Log in reached the waiting screen. Keep the place until shutdown finishes. `harness-sign-ins.ts:111–125,201–211`.
+5. **Partly fixed.** A full pasted code is hidden. I made fake Codex repeat its short device code in a failure. The code stayed on the card after sign-in ended. The cleaner only receives the pasted code. `connectors/codex/sign-in.ts:90–96,107–108`, `harness-sign-ins.ts:132,160,237,250–255`.
+6. **Fixed.** Claude Code gets time to close, then Sink forces it to stop and waits for it to end. Cancel passed with a stubborn program. Expiry uses the same stop path. `connectors/claude/sign-in.ts:103–114,131–141`, `harness-sign-ins.ts:136–138,201–208`.
+7. **Fixed.** Sink ignores an account check started before Log out. The delayed-answer test passed. See 20 for a different problem with a fresh answer. `harness-sign-ins.ts:95–103,177–184`.
+8. **Partly fixed.** With 8,192 tokens of space, the output limit is capped. With no known size, my fake provider’s 99,999-token limit still reached the harness settings. Pi and dsh then write it. `provider-models.ts:384–392`, `shared/src/providers.ts:559–567`, `connectors/pi-models-config.ts:35–39`, `connectors/dsh.ts:88–91`. This breaks `docs/NEW DOCS/PROVIDERS.md:80`.
+9. **Partly fixed.** Two direct providers share the smaller size. Codex still gets one description per name. I gave LiteLLM and a direct provider the same name with sizes 65,536 and 8,192. Codex got 65,536. A matching subscription description is also skipped. `connectors/codex-rpc.ts:700–712,724–731,739–743`.
+10. **Partly fixed.** Exact address matching works. Sink remembers the list address but leaves out the target model. I switched a name from a large to a small model on the same server. When the list request failed, Sink still reported 65,536. `litellm-backends.ts:29–45`, `litellm.ts:707–720`.
+11. **Partly fixed.** Both pickers request fresh checks. I changed only the key. Until the new check finished, the harness still got the first account’s models beside the new key. It checks only the address and formats here. `web/src/components/Composer.tsx:204`, `web/src/lib/commit-message-models.ts:61–89`, `provider-models.ts:114–125,157–167`.
+12. **Partly fixed.** Pi switches back when short names match. A full name can still mean two things. With LiteLLM also listing `sink-box-1/llama`, the same saved choice resolved to the direct provider before removal and to LiteLLM afterwards. I verified the destination selection without sending a real chat. `connectors/pi/connector.ts:860–875`, `connectors/harness-providers.ts:73–81`, `connectors/codex/connector.ts:1053–1058`.
+13. **Fixed.** Claude Code keeps subscription names separate and hides them when own sign-in is off. `connectors/claude/turn-state.ts:334–345`, `connectors/claude/models.ts:339–346`.
+14. **Fixed.** A working direct provider can keep the card Connected when LiteLLM fails. See 19 for the reverse problem. `connectors/pi/connector.ts:200–201`, `connectors/codex/connector.ts:108–111`, `connectors/claude/connector.ts:153–172`, `sessions/harnesses.ts:236–252`.
+15. **Fixed.** Both firewall lists accept spaces and commas. `firewall.ts:60–65`.
+16. **Fixed.** Pi names the provider in model errors. Codex’s picker includes the provider’s answer, shortened to 200 characters. `connectors/pi/rpc-events.ts:304–315,764–776`, `provider-models.ts:402–404`, `connectors/codex/capabilities.ts:98–102`.
+
+## New findings
+
+18. **High. Removing a provider during a reply can expose its old key.** I removed the provider before the fake harness returned an error containing its key. The saved error showed the key. Keep the keys given to that turn available for cleaning until it ends. `provider-store.ts:121–123,386–395`, `store.ts:2351–2354`, `sessions/turn-events.ts:507–509`.
+19. **Medium. A refused key can count as Connected.** With a model added by name and a check saying “Key refused”, the new connection check returned true. Require a successful check. `provider-models.ts:178–190`, `shared/src/providers.ts:461–466`, `connectors/harness-providers.ts:88–98`, `connectors/pi/connector.ts:200–201`.
+20. **Medium. Log out can claim success while the account is still signed in.** My fake program finished Log out, then a fresh check said signed in. The card reported both at once. Confirm the result before announcing success. `harness-sign-ins.ts:66–78,177–184`.
+21. **Low. The warning for an added harness can arrive late.** Twice, “Removed provider” appeared before the warning that the harness would use its own settings. The same check passed after a five-second wait. I could not establish when this began. `web/src/components/settings/AcpProviderPicker.tsx:25`, `connectors/acp.ts:822–828`, `web/test/acp-provider-browser.mjs:102–110`.
+
+## Tests and what I couldn’t check
+
+- `npm ci`, `npm run build`, `npm run typecheck` and `npm run lint` passed. Installation reported two low-severity dependency warnings.
+- `npm test` on Node 26 and 24 reported 679 passed, 4 failed and 53 skipped each. I stopped the stuck LiteLLM test process to let each run finish. Three tests needed a second local address unavailable on this Mac. One rejected the Mac’s temporary folder. A separate run without the machine tests also had an attachment path failure. Both file test groups passed all 17 checks using `/private/tmp`. All 28 Review B tests passed separately on Node 24.
+- **12 browser tests passed** with fake Sink. These covered Providers, provider models, Pi, Codex, Claude Code, sign-in, Git Write message, LiteLLM keys and list failure, the firewall, the context meter and Phone Settings. Providers passed 44/44 at normal timing after two count failures with faster checks. Phone Settings passed all 12 combinations using an installed WebKit version. The added-harness test failed as described in 21. Both versions of the two-machine LiteLLM test were blocked by the missing second local address.
+- I used fake accounts, programs and keys. I did not test live services, real sign-ins, a deployed server or Docker. The extra examples show what Sink did with simulated replies. They do not establish that anyone’s real key or chat was exposed.

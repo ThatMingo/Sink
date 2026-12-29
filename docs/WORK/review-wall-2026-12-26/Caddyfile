@@ -1,0 +1,13 @@
+{
+	local_certs
+	skip_install_trust
+}
+sink.test {
+	reverse_proxy 127.0.0.1:4200
+}
+sink.test:8443 {
+	reverse_proxy 127.0.0.1:4202
+}
+sink.test:8444 {
+	reverse_proxy 127.0.0.1:4201
+}

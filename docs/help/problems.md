@@ -1,0 +1,23 @@
+# When something doesn't work
+
+- **"No models yet"** on a harness: no provider has a model in a format that this harness uses, and it isn't signed in. See the formats in [harnesses.md](harnesses.md), and the provider's status in Settings → **Providers**.
+- **"Codex didn't start. Codex said: …"**: the words after it are Codex's own reason. On an older Sink the card says "Codex app-server exited (code=1…)" when there is no provider yet: update Sink, or first add a provider.
+- **A provider is Offline or Not running:** *Offline*: nothing answers at that address. *Not running*: the computer answers, but not at that port. **Key refused** or **Key not valid**: enter the key again.
+- **"… is offline, so … can't answer":** that model's server is off. The message says what uses it: this chat, or a Claude Code role. Turn the server on, or choose another model: in the model picker for a chat, in Settings → **Models** for a role. Claude Code's web page reading (Fetch) uses the **Haiku** role.
+- **A model isn't in the picker:** look at the provider's card. **Only models starting with** may hide it. If the server doesn't list it, add it by name.
+- **"not offered now" beside a chosen model:** the server answers, but doesn't list that model now. Until it does, a Claude Code role uses Claude Code's own choice. **"provider removed"**: choose another model.
+- **Codex doesn't offer a provider's models:** the server has no Responses API. The provider's card says so.
+- **No thinking levels for a model:** Settings → **Models**, set **Thinks** to Yes and tick the levels it takes. Behind LiteLLM, Claude Code's level can get lost; [DEPLOY.md](https://github.com/ThatMingo/Sink/blob/master/docs/DEPLOY.md) explains the fix.
+- **A picture is refused:** the model is set to **Sees images: No** in Settings → **Models**.
+- **"This chat has filled the model's context window":** start a new session, or raise **Context window** in Settings → **Models** if the model and your server allow more. In a window below about 40,000 tokens, Pi often can't compact the chat by itself.
+- **"Git needs a name and an email address":** log in to GitHub in Settings → **General**, or type the two lines from the message in the Terminal.
+- **The agent stopped answering:** press Stop and send again. If that doesn't help, right-click the session → **Close** with the harness's name, then send again.
+- **"This reply is not saved yet" or "This draft is not saved yet":** the disk is probably full. Make room; Sink then saves it by itself. Don't restart Sink or close the page before that.
+- **"Sink did not confirm this message":** send it again as it is; Sink takes it only once.
+- **"The agents' box doesn't answer":** Settings → **Workspace** → **Restart Workspace**. **"Didn't start":** [agents-box.md](agents-box.md).
+- **An agent can't reach an address at home:** Settings → **Network**. See [agents-box.md](agents-box.md).
+- **An agent can't push to GitHub:** **Allow agents** in the Git Panel. See [git.md](git.md).
+- **Fetch, Pull or Push says that Sink doesn't use your GitHub login for a remote yet:** if you know the remote, press **Allow agents** under it in the Git Panel. If you don't, an agent may have added it: remove it.
+- **A program is gone after an update:** it was installed with `apt`. Put it on the list. See [agents-box.md](agents-box.md).
+- **Preview stays empty:** the web page's program must run inside Sink, on the port in the address.
+- **To tell someone what is wrong:** Settings → **General** → **Diagnostics report**, and **Version** says which Sink this is.

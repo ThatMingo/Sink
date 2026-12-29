@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Sink piece — Row</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap">
+<style>body{margin:0}</style>
+</helmet>
+<div style="position:relative;display:flex;align-items:center;box-sizing:border-box;font-family:'Inter', system-ui, sans-serif;font-size:14px;line-height:1.5;min-width:0;{{s.root}}"><sc-if value="{{hasBar}}" hint-placeholder-val="{{false}}"><span style="position:absolute;left:2px;display:inline-flex;{{s.barPos}}"><dc-import name="SinkSign" kind="bar" harness="{{harness}}" hint-size="3px,15px"></dc-import></span></sc-if><sc-if value="{{hasDot}}" hint-placeholder-val="{{false}}"><span style="display:inline-flex;margin-left:-16px"><dc-import name="SinkSign" kind="{{dotKind}}" hint-size="7px,7px"></dc-import></span></sc-if><sc-if value="{{chevSlot}}" hint-placeholder-val="{{false}}"><span style="display:inline-flex;flex-shrink:0;justify-content:center;{{s.chev}}"><sc-if value="{{hasChev}}" hint-placeholder-val="{{false}}"><dc-import name="SinkIcon" icon="chevR" size="{{chevSize}}" color="#9A9A9A" hint-size="10px,10px"></dc-import></sc-if></span></sc-if><sc-if value="{{hasAvatar}}" hint-placeholder-val="{{false}}"><span style="width:24px;height:24px;flex-shrink:0;border-radius:6px;background:#2C2C2C;display:inline-flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;{{s.avatar}}">{{letter}}</span></sc-if><sc-if value="{{hasDotB}}" hint-placeholder-val="{{false}}"><span style="display:inline-flex;margin-right:-4px"><dc-import name="SinkSign" kind="{{dotKind}}" hint-size="7px,7px"></dc-import></span></sc-if><sc-if value="{{hasBadge}}" hint-placeholder-val="{{false}}"><dc-import name="SinkSign" kind="badge" size="m" text="{{badgeText}}" harness="{{harness}}" dim="{{dim}}" hint-size="21px,21px"></dc-import></sc-if><sc-if value="{{hasIcon}}" hint-placeholder-val="{{false}}"><dc-import name="SinkIcon" icon="{{icon}}" size="{{iconSize}}" color="{{iconColor}}" hint-size="15px,15px"></dc-import></sc-if><sc-if value="{{hasPin}}" hint-placeholder-val="{{false}}"><span style="display:inline-flex;margin-right:-4px"><dc-import name="SinkSign" kind="pin" hint-size="12px,12px"></dc-import></span></sc-if><span style="flex:1;min-width:0;display:flex;{{s.lwrap}}"><span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;{{s.label}}">{{label}}</span><sc-if value="{{hasChip}}" hint-placeholder-val="{{false}}"><dc-import name="SinkPill" kind="tag" icon="branch" label="{{chip}}" hint-size="80px,20px"></dc-import></sc-if><sc-if value="{{hasDetail}}" hint-placeholder-val="{{false}}"><span style="font-size:12px;color:#9A9A9A;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{detail}}</span></sc-if></span><sc-if value="{{hasActionsMid}}" hint-placeholder-val="{{false}}"><sc-for list="{{actions}}" as="ac" hint-placeholder-count="2"><dc-import name="SinkIconButton" icon="{{ac}}" size="S" label="{{ac}}" hint-size="26px,26px"></dc-import></sc-for></sc-if><sc-if value="{{hasTime}}" hint-placeholder-val="{{false}}"><span style="flex-shrink:0;font-size:11px;{{s.time}}">{{time}}</span></sc-if><sc-if value="{{hasNote}}" hint-placeholder-val="{{false}}"><span style="flex-shrink:0;font-size:12px;{{s.note}}">{{note}}</span></sc-if><sc-if value="{{hasCounts}}" hint-placeholder-val="{{false}}"><span style="flex-shrink:0;display:flex;gap:6px;font-size:12px;font-weight:600"><span style="{{s.add}}">{{add}}</span><span style="{{s.del}}">{{del}}</span></span></sc-if><sc-if value="{{hasMark}}" hint-placeholder-val="{{false}}"><dc-import name="SinkSign" kind="{{mark}}" hint-size="12px,12px"></dc-import></sc-if><sc-if value="{{hasMark2}}" hint-placeholder-val="{{false}}"><dc-import name="SinkSign" kind="{{mark2}}" hint-size="12px,12px"></dc-import></sc-if><sc-if value="{{hasActionsEnd}}" hint-placeholder-val="{{false}}"><span style="display:flex;margin-left:-6px"><sc-for list="{{actions}}" as="ac" hint-placeholder-count="2"><dc-import name="SinkIconButton" icon="{{ac}}" size="S" label="{{ac}}" hint-size="26px,26px"></dc-import></sc-for></span></sc-if></div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"kind": {"editor": "enum", "options": ["tree", "session", "project", "harness", "twoline"], "default": "tree"}, "state": {"editor": "enum", "options": ["rest", "hover", "selected", "target", "dimmed"], "default": "rest"}, "label": {"editor": "text", "default": "Nav.tsx"}, "detail": {"editor": "text", "default": ""}, "icon": {"editor": "text", "default": "file"}, "depth": {"editor": "int", "default": 0}, "chevron": {"editor": "enum", "options": ["none", "closed", "open"], "default": "none"}, "harness": {"editor": "color", "default": "#A391FF"}, "badgeText": {"editor": "text", "default": "Pi"}, "badge": {"editor": "enum", "options": ["yes", "no"], "default": "yes"}, "dot": {"editor": "enum", "options": ["on", "off", "none"], "default": "on"}, "letter": {"editor": "text", "default": "S"}, "time": {"editor": "text", "default": ""}, "mark": {"editor": "text", "default": ""}, "mark2": {"editor": "text", "default": ""}, "bar": {"editor": "enum", "options": ["no", "yes"], "default": "no"}, "actions": {"editor": "text", "default": ""}, "pin": {"editor": "enum", "options": ["no", "yes"], "default": "no"}, "height": {"editor": "int", "default": 0}, "showActions": {"editor": "enum", "options": ["no", "yes"], "default": "no"}, "chip": {"editor": "text", "default": ""}, "add": {"editor": "text", "default": ""}, "del": {"editor": "text", "default": ""}, "note": {"editor": "text", "default": ""}, "width": {"editor": "text", "default": "260px"}, "$preview": {"width": 280, "height": 48}}'>
+
+function hx(h){h=(h||'#A391FF').replace('#','');if(h.length===3){h=h[0]+h[0]+h[1]+h[1]+h[2]+h[2];}return [parseInt(h.slice(0,2),16),parseInt(h.slice(2,4),16),parseInt(h.slice(4,6),16)];}
+function mix(a,b,t){var x=hx(a),y=hx(b);return 'rgb('+Math.round(y[0]+(x[0]-y[0])*t)+','+Math.round(y[1]+(x[1]-y[1])*t)+','+Math.round(y[2]+(x[2]-y[2])*t)+')';}
+function tint(h){return mix(h,'#181818',0.16);}
+function P(v,d){return (v===undefined||v===null||v==='')?d:v;}
+
+class Component extends DCLogic {
+  renderVals() {
+    var p = this.props;
+    var kind = P(p.kind, 'tree'), st = P(p.state, 'rest'), depth = Number(P(p.depth, 0));
+    var dimmed = st === 'dimmed', sel = st === 'selected' || st === 'target';
+    var bg = st === 'hover' ? '#222222' : (sel ? '#2C2C2C' : 'transparent');
+    var ring = st === 'target' ? 'box-shadow:inset 0 0 0 2px rgba(237,237,237,0.6);' : '';
+    var fg = dimmed ? '#666666' : (sel ? '#EDEDED' : '#CACACA');
+    var r = { label: P(p.label, 'Nav.tsx'), detail: P(p.detail, ''), hasDetail: !!p.detail, harness: P(p.harness, '#A391FF'),
+      hasBar: p.bar === 'yes', hasDot: false, dotKind: 'dotOn', chevSlot: false, hasChev: false, chevSize: 10, hasAvatar: false, letter: P(p.letter, 'S'),
+      hasBadge: false, badgeText: P(p.badgeText, 'Pi'), dim: dimmed ? 'yes' : 'no', hasIcon: false, icon: P(p.icon, 'file'), iconSize: 15, iconColor: dimmed ? '#666666' : '#9A9A9A',
+      hasActions: (st === 'hover' || p.showActions === 'yes') && !!p.actions, actions: p.actions ? String(p.actions).split(',') : [], hasDotB: false, hasPin: p.pin === 'yes', hasChip: !!p.chip, chip: P(p.chip, ''), hasTime: !!p.time, time: P(p.time, ''), hasMark: !!p.mark, mark: P(p.mark, ''), hasMark2: !!p.mark2, mark2: P(p.mark2, '') };
+    var chev = P(p.chevron, 'none');
+    var s = { barPos: 'top:7px;', avatar: 'color:' + (dimmed ? '#666666' : '#CACACA') + ';', chev: '', time: 'color:' + (sel ? '#9A9A9A' : (dimmed ? '#666666' : '#9A9A9A')) + ';' };
+    if (kind === 'tree') {
+      r.chevSlot = true; r.hasChev = chev !== 'none'; r.hasIcon = true;
+      s.chev = 'width:10px;' + (chev === 'open' ? 'transform:rotate(90deg);' : '');
+      s.root = 'height:29px;gap:8px;padding:0 10px 0 ' + (8 + 16 * depth) + 'px;border-radius:10px;';
+      s.label = 'color:' + fg + ';';
+    } else if (kind === 'session') {
+      r.hasDot = P(p.dot, 'on') !== 'none'; r.dotKind = P(p.dot, 'on') === 'off' ? 'dotOff' : 'dotOn'; r.hasBadge = p.badge !== 'no';
+      s.root = 'height:37px;gap:10px;padding:0 12px 0 ' + (p.badge === 'no' ? 40 : 28) + 'px;border-radius:12px;';
+      s.label = 'color:' + fg + ';' + (sel ? 'font-weight:600;' : '');
+    } else if (kind === 'harness') {
+      r.chevSlot = true; r.hasChev = chev !== 'none'; r.hasBadge = true;
+      r.hasDotB = P(p.dot, 'on') !== 'none'; r.dotKind = P(p.dot, 'on') === 'off' ? 'dotOff' : 'dotOn';
+      s.chev = 'width:10px;' + (chev === 'open' ? 'transform:rotate(90deg);' : '');
+      s.root = 'height:37px;gap:8px;padding:0 6px 0 20px;border-radius:12px;';
+      s.label = 'font-weight:600;color:' + (dimmed ? '#666666' : '#CACACA') + ';';
+    } else if (kind === 'project') {
+      r.chevSlot = true; r.hasChev = true; r.chevSize = 11; r.hasAvatar = true;
+      s.chev = 'width:11px;' + (chev === 'open' ? 'transform:rotate(90deg);' : '');
+      s.root = 'height:37px;gap:10px;padding:0 ' + (r.hasActions ? 6 : 12) + 'px 0 8px;border-radius:12px;';
+      s.label = 'font-size:15px;font-weight:600;color:' + (dimmed ? '#666666' : '#EDEDED') + ';';
+    } else {
+      r.hasIcon = true; r.iconSize = 16;
+      s.root = 'min-height:42px;gap:10px;padding:4px 6px 4px 8px;border-radius:10px;';
+      s.label = 'font-weight:600;color:' + (dimmed ? '#666666' : '#EDEDED') + ';';
+    }
+    r.hasNote = !!p.note; r.note = P(p.note, ''); r.hasCounts = P(p.add, '') !== '' || P(p.del, '') !== '';
+    r.add = '+' + P(p.add, 0); r.del = '−' + P(p.del, 0);
+    s.note = 'color:' + (dimmed ? '#666666' : '#9A9A9A') + ';'; s.add = 'color:' + (dimmed ? '#666666' : '#7CDCA4') + ';'; s.del = 'color:' + (dimmed ? '#666666' : '#FF9A9A') + ';';
+    if (p.note === 'deleted') { s.label += 'text-decoration:line-through;'; }
+    r.hasActionsMid = r.hasActions && kind === 'twoline'; r.hasActionsEnd = r.hasActions && kind !== 'twoline';
+    s.lwrap = kind === 'twoline' ? 'flex-direction:column;' : 'flex-direction:row;align-items:' + (r.hasChip ? 'center' : 'baseline') + ';gap:8px;';
+    s.root += 'background:' + bg + ';' + ring + 'width:' + P(p.width, '100%') + ';';
+    r.s = s;
+    if (p.height) { s.root = String(s.root).replace(/height:\d+px/, 'height:' + p.height + 'px'); }
+    return r;
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,11 @@
+const b='http://127.0.0.1:4210'; let c='';
+const raw=async(m,p,d,h={})=>{const r=await fetch(b+p,{method:m,redirect:'manual',headers:{origin:b,cookie:c,'content-type':'application/json',...h},body:d&&JSON.stringify(d)});const k=r.headers.getSetCookie()[0];if(k)c=k.split(';')[0];return r;};
+const js=async(...a)=>(await raw(...a)).json();
+let r=await raw('POST','/api/auth/login',{username:'ci',password:'made-up-password-123456'}); if(r.status!==200){console.log('login',r.status,await r.text());}
+const {project}=await js('POST','/api/projects',{mode:'new',name:'f'+Date.now()});
+const cmd=`printf '<svg xmlns="http://www.w3.org/2000/svg"><script>alert(1)</script></svg>' > a.svg; printf '<script>alert(1)</script>' > a.html; cp a.html a.pdf; cp a.html a.png; cp a.html 'b.html.png'; ln -s /etc/passwd link.png; ln -s /etc link; mkfifo pipe.png; ln -s /dev/zero zero.png; cp a.html "$(printf 'x\\r\\nSet-Cookie: a=b.png')"; ls -b`;
+const {execution}=await js('POST','/api/run/start',{projectId:project.id,command:cmd}); await new Promise(r=>setTimeout(r,2500));
+console.log((await js('GET',`/api/run/${execution.id}/output`)).output.split('\n').slice(1).join(' '));
+for (const f of ['a.svg','a.html','a.pdf','a.png','b.html.png','link.png','link/passwd','pipe.png','zero.png','../../etc/passwd','/etc/passwd','x\r\nSet-Cookie: a=b.png','a.png\0.html'])
+ for (const k of ['raw','download']) { try { const t=Date.now(); const r=await fetch(`${b}/api/projects/${project.id}/fs/${k}?path=${encodeURIComponent(f)}`,{headers:{cookie:c},signal:AbortSignal.timeout(4000)}); const body=await r.text(); console.log(JSON.stringify(f),k,r.status,r.headers.get('content-type'),'| csp',r.headers.get('content-security-policy'),'|',r.headers.get('content-disposition'),'| nosniff',r.headers.get('x-content-type-options'),'| set',r.headers.get('set-cookie'),body.length); } catch(e){console.log(JSON.stringify(f),k,'ERR',e.name)} }
+c=''; for (const p of ['/assets/..%2f..%2fserver%2fpackage.json','/assets/%2e%2e/index.html','/assets/x.js','/assets/..js','/api/projects','/api/github','/api/help','/assets/%00.js','/assets/%ff.js']) { const r=await raw('GET',p); const t=await r.text(); console.log('no sign-in',p,r.status,r.headers.get('content-type'),t.slice(0,50).replace(/\n/g,' ')); }

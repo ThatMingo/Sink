@@ -1,0 +1,15 @@
+# Once a month, GitHub opens a pull request when one of the tools the workflows in
+# .github/workflows use (checkout, setup-node, Docker build steps) has a new version.
+# Only those: Sink's own npm packages already follow "latest" on purpose (SINK-STATUS.md,
+# "How the owner wants to work"), and a pull request per npm package would be noise.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    commit-message:
+      prefix: 'GitHub Actions'
+    groups:
+      actions:
+        patterns: ['*']

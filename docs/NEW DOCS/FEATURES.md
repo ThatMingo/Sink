@@ -1,0 +1,744 @@
+# Sink — Features
+
+Every feature of Sink, one feature per line. Each line starts with the feature's scope, S1 to S6 (see `SINK.md`), or with Idea for a feature in no scope. Terms are defined in `TERMS.md`.
+
+## Projects and sessions (see `PROJECTS-SESSIONS.md`)
+- [S1] Many projects in one window.
+- [S2] Each project can have its own icon.
+- [S1] New Project: creates an empty folder and links it as a project.
+- [S1] Open Folder: links an existing folder as a project.
+- [S1] Remove from Sink: forgets a project without touching its folder.
+- [S1] Remove from Sink asks whether to keep or delete Sink's own data for the project.
+- [S2] Adding a removed project's folder again brings back the project's kept data.
+- [S1] Remove from Sink lists the running work it stops and the unsaved files.
+- [S1] A folder inside another project's folder can be its own project.
+- [S2] Locate Folder: relinks a project whose folder is missing.
+- [S2] A renamed or moved folder stays the same project.
+- [S2] Reveal in Finder for a project.
+- [S2] Copy Path for a project.
+- [S2] Projects are ordered by dragging.
+- [S1] Switching projects never stops running work or loses unsaved changes.
+- [S1] Several sessions can run at the same time.
+- [S2] Rename a session.
+- [S2] Pin a session.
+- [S2] Every session action the harness offers.
+- [S2] Export a session as a Markdown file.
+- [S2] Group by harness: a setting that groups each project's sessions by harness.
+- [S1] A default harness, used by the New Session keyboard shortcut.
+- [S1] Sink reopens the last session at launch.
+- [S1] The Project–Sessions Panel shows a tree: projects, and the sessions inside them.
+- [S1] Clicking a session opens it in the Chat, with its project and harness.
+- [S1] There is one Chat. It shows the active session.
+- [S1] Sessions started outside Sink show up and can be continued in Sink.
+- [S1] Sink keeps a session copy of every session, readable even after its harness is uninstalled.
+- [S1] A session copy is deleted only when the session's deletion is certain.
+- [S1] The approval sign on session rows.
+- [S1] The working sign on session rows.
+- [S2] The working outside Sink sign on session rows.
+- [S1] The failed sign on session rows.
+- [S1] The new messages sign on session rows.
+- [S1] A session row shows every session sign that applies.
+- [S1] A closed row shows every session sign of the rows inside it.
+- [S1] The new messages sign stays until the session is in view or the messages are read on the phone.
+- [S1] The working signs spin, and stand still with Reduce motion.
+- [S2] Clicking a session row with the approval sign brings the oldest waiting approval into view.
+- [S1] The Project–Sessions tree updates by itself when sessions change outside Sink.
+- [S1] A green or hollow harness dot shows whether a session's harness is on.
+- [S2] Pinned sessions show a pin.
+- [S1] Read-only sessions show dimmed, with a lock.
+- [S2] A project whose folder is missing shows dimmed, with a warning sign.
+
+## Layout (see `LAYOUT.md`)
+- [S1] One window: a main area of Tiles, and four Containers (Sidebar, Top Bar, Right Bar, Bottom Bar).
+- [S1] Every feature shows through Panels.
+- [S3] Panels can be placed anywhere.
+- [S1] Panels fill their place and adjust to its size.
+- [S1] Empty Panels say what shows there, and offer the action that fills them.
+- [S3] Panels can share a section as tabs.
+- [S3] Tabs show icons only, with the Panel's name on hover.
+- [S3] Tiles form rows, columns and grids, split to any depth.
+- [S3] Full-width rows and full-height columns, by dropping a Panel on an outer edge of the main area.
+- [S3] Showing or hiding a Tile at the edge grows or shrinks the window on that side.
+- [S2] Containers can be turned On or Off.
+- [S2] Containers can be fixed in place, with no hiding.
+- [S2] Containers can hide by themselves and come back when the mouse reaches their edge.
+- [S1] Show/hide buttons for the Containers, next to the window buttons.
+- [S2] A setting hides all show/hide buttons.
+- [S1] Panels turn into icons when their place is too small.
+- [S1] Clicking a Panel's icon opens the Panel in a popup.
+- [S2] Popups can be resized and remember their size.
+- [S4] Floatings: movable places above the Tiles and Containers.
+- [S4] A Floating moves by its edge or by the empty top row of its sections.
+- [S4] Close (x) on every Tile and every Floating: it hides, and keeps the place and size. Remove Floating in Edit Layout.
+- [S1] Spacers: empty space in Containers. In the Top Bar, space for moving the window.
+- [S3] Edit Layout mode, with Save and Exit.
+- [S3] Drop zones on Tiles: center for a tab, the four sides for a new Tile.
+- [S3] Drop markers on all four sides of the sections in the Container or Floating under the pointer.
+- [S3] Edge markers on the main area's outer edges while a Panel is dragged over the main area.
+- [S3] Edit Layout mode holds no memory while it's off.
+- [S3] Panels keep their last picture while a Panel is being dragged.
+- [S3] Hidden Tiles show, marked as hidden, while Edit Layout mode is on.
+- [S3] The Code Editor, Terminal and Preview redraw once when a resize ends.
+- [S3] Add Panel: places a Panel in the layout.
+- [S3] In Edit Layout mode, Panel options open from an options button or a right-click.
+- [S3] Remove from layout: a Panel option.
+- [S4] Show in Floating: a Panel option.
+- [S3] Remove Tile, in Edit Layout mode.
+- [S3] A whole Tile is moved by dragging, in Edit Layout mode.
+- [S3] Tabs are reordered by dragging, in Edit Layout mode.
+- [S3] Dragging the border between Tiles resizes them, at any time.
+- [S1] Dragging a Container's edge resizes the Container, at any time.
+- [S4] The Composer can be its own Panel.
+- [S3] The Steps Panel: the active session's steps, for every turn (see `CHAT.md`).
+- [S3] The Steps Panel follows the newest step (see `CHAT.md`).
+- [S4] The Approvals Panel shows waiting approvals from all sessions and projects.
+- [S1] Opening a session shows the Panel it opens in.
+- [S3] Opening a file or document shows the Panel it opens in.
+- [S1] The Breadcrumb Panel shows the active project and session.
+- [S4] The Breadcrumb Panel shows the active session's worktree.
+- [S2] The Breadcrumb opens a list of projects to switch the active project.
+- [S2] The Breadcrumb opens a list of the active project's sessions to switch sessions.
+- [S3] The View Panel shows and hides Tiles and Floatings.
+- [S3] The View Panel shows a shown Tile's icon and name, and only the icon of a hidden Tile.
+- [S4] The View Panel lists Floatings before Tiles, each by its first Panel and the number of other Panels.
+- [S4] With 4 or more Floatings, the View Panel folds them into one entry that opens a list.
+- [S1] The Settings Panel opens the Settings window.
+- [S1] The layout is saved and restored.
+- [S3] Reset Layout returns to the default layout.
+- [S1] No title bar. The window is moved by empty space at its top.
+- [S1] Closing the window keeps Sink and its agents running.
+- [S1] Sink quits only from the menu bar icon's menu, the Dock icon's menu or the app menu (⌘Q).
+- [S1] Quitting asks first while there's running work or unsaved changes, and lists what will stop.
+- [S2] A menu bar icon with Open Sink and Quit Sink.
+- [S2] The menu bar icon's menu opens Settings.
+- [S2] The menu bar icon's menu lists the running harness programs, each with Close harness.
+- [S2] The menu bar icon changes while an agent works or an approval waits.
+- [S2] A setting hides the menu bar icon.
+- [S1] The Dock icon shows how many approvals are waiting.
+- [S1] The Dock icon bounces once when a new approval arrives while Sink isn't in front.
+- [S4] The Approvals Panel's tab and icon show the number of waiting approvals.
+- [S1] The Project–Sessions Panel's tab and icon show the session signs of all sessions.
+- [S3] The Code Editor Panel's tab and icon show the unsaved dot.
+- [S3] The Steps Panel's tab and icon show the working sign.
+- [S3] An Unavailable Panel's tab and icon show the failed sign.
+- [S2] Open at login: a setting.
+
+## Harnesses (see `HARNESSES.md`)
+- [S1] Pi support.
+- [S1] Codex support.
+- [S3] Claude Code support.
+- [S1] Finds installed harnesses by itself, with no setup.
+- [S1] With no harness installed, or none that can work, the Blank Chat says the next missing step, with a button to it.
+- [S1] With no harness installed, Settings → Harnesses grays out the default harness and the harness idle time, and says why.
+- [S1] Refresh: looks for installed harnesses again.
+- [S1] Settings → Harnesses shows a card only for a harness that Sink found or offers to install.
+- [S1] Harness cards in Settings → Harnesses open and close with a click.
+- [S3] Install: Sink installs a supported open-source harness when the user asks.
+- [S3] A harness Sink installed shows in Storage and can be deleted there.
+- [S3] Uninstall: removes a harness that Sink installed, from its card in Settings → Harnesses.
+- [S3] Sink's copy and the user's own copy of a harness show as two harnesses, the user's own marked External.
+- [S3] Update: a button per harness, never automatic.
+- [S1] At first launch, the default harness is the first connected harness: Pi, then Codex, then Claude Code.
+- [S1] Each harness shows whether it's connected, and why not.
+- [S2] Harness color: the user picks one color per harness.
+- [S1] Log in: a button that starts the harness's own login.
+- [S4] Use own sign-in: Claude Code and Codex can use their own harness sign-in, such as a subscription.
+- [S4] Settings → Harnesses says that every agent on one Sink can read every harness sign-in.
+- [S1] A harness program starts only when one of the harness's sessions needs it.
+- [S1] Sessions share a harness program only when they work in the same session folder with the same allowed work from What agents reach.
+- [S1] Opening a session never starts its harness program.
+- [S1] Idle harness programs close after a set time.
+- [S2] Close harness: closes a running harness program by hand.
+- [S2] In Settings → Harnesses, running harness programs show on their harness's card.
+- [S1] Controls follow each harness's capabilities.
+- [S2] Compare capabilities: opens a capability table in Settings → Harnesses, with a column for each harness.
+- [S1] Reconnects after an interruption, without sending anything twice.
+- [S1] After a lost connection every Panel shows what happened meanwhile, without a reload.
+- [S2] After a crash, an interrupted turn is shown as interrupted.
+- [S1] The harness's own settings, plugins and hooks keep working.
+- [S1] Harness programs get none of Sink's macOS permissions.
+- [S1] Agent processes keep running when their harness program closes.
+- [S1] Sink stops every agent process it can find when Sink quits.
+- [S2] At launch, Sink asks before stopping processes left from before.
+- [S1] Sink's Pi extension: loaded only when Sink starts Pi.
+- [S1] In Ask mode, Pi asks before every command that isn't read-only.
+- [S1] Allow this session in Pi covers commands with the same program and subcommand, such as `git commit`.
+- [S2] A harness newer than the tested version says "Tested up to …" in its card's details, not as a warning.
+- [S2] Settings → Harnesses says when Pi may ask twice because another Pi extension also asks before commands.
+- [S6] What agents reach: work agents always do, do only after the user allows it, and never do.
+- [S6] Add folder: gives one session an extra folder outside the project, read-only or read and write.
+- [S6] Added folders: a session's added folders, each with Remove.
+
+## Harness accounts (see `HARNESSES.md`)
+- [Idea] More than one account per harness; Claude Code starts with Claude account 1, Claude account 2 and Local models.
+- [Idea] Pick the account when starting a session; the default account otherwise.
+- [Idea] Each account's usage as its own row in the Usage Panel (built for one account per harness sign-in, 2026-12-20; several accounts per harness wait for Harness accounts).
+- [Idea] Switch account: the same session goes on under another account, between turns.
+- [Idea] At 80% of a limit, the Chat offers Switch account; never automatic.
+
+## Sandbox (see `SANDBOX.md`)
+- [S6] The sandbox walls in each whole harness program and everything it starts.
+- [S6] The sandbox switch: On or Off, in Settings → Sandbox, On at first launch.
+- [S6] Turning the sandbox Off asks first.
+- [S6] The Chat and the phone page show when the sandbox is Off.
+- [S6] A harness program never starts without its wall while the sandbox is On.
+- [S6] Sandbox approvals: Allow this session or Deny, for blocked work that agents do only after the user allows it.
+- [S6] Allow this session on a sandbox approval opens exactly what was blocked.
+- [S6] After Allow this session, a queued message asks the agent to check and try again.
+- [S6] Each blocked thing asks once per session.
+- [S6] Sandbox notes for blocked things that agents never reach.
+- [S6] A sandbox note with Add folder when Sink can't tell what was blocked.
+- [S6] Run in Terminal: runs a blocked whole-Mac install in the Terminal Panel, outside the sandbox.
+- [S6] Run in Terminal is grayed out on the phone page where sandbox approvals are available.
+- [S6] After access is removed, a list of the running processes that keep the older access, with Stop and Stop all.
+- [S6] Agents' Swift builds work inside the sandbox.
+- [S6] Codex's MCP sign-ins work inside the sandbox.
+- [S6] The never-list: ports agents never reach, in Settings → Sandbox.
+
+## Modules (see `MODULES.md`)
+- [S3] Modules: built-in features turned On or Off in Settings.
+- [S3] Core: everything that isn't a Module, always on.
+- [S3] Module On/Off is global and remembered across launches.
+- [S3] Turning a Module Off never stops agents.
+- [S3] Turning a Module Off asks first when the Module has running work or unsaved changes.
+- [S3] A Module that's Off or not in use holds no memory and does no work.
+- [S3] An action that needs a Module that's Off is grayed out and says which Module to turn on.
+- [S3] A failing Module never freezes the window.
+- [S3] A failed Module can be restarted on its own.
+- [S3] A macOS notification when a Module fails out of view, with a setting to turn it off.
+- [S2] After a crash, the last active session and the layout come back.
+- [S3] After a crash, unsaved changes come back.
+
+## Chat (see `CHAT.md`)
+- [S1] The Chat works with every supported harness.
+- [S1] The harness runs in the background, with no terminal window.
+- [S1] Start a new session in a project, choosing its harness.
+- [S1] The Chat shows a Blank Chat while the active project has no sessions, and after the user starts a new session.
+- [S1] Sending a message in a Blank Chat starts a session with the Blank Chat's harness.
+- [S1] A new session gets its row in the Project–Sessions Panel only when its first message is sent.
+- [S1] Transcript on top, composer at the bottom.
+- [S1] The user's messages on the right, the agent's on the left.
+- [S1] Replies stream in as the agent writes them.
+- [S1] Markdown formatting in messages.
+- [S1] Syntax colors in code blocks.
+- [S2] Images in messages, shown inline.
+- [S2] Find in the current conversation (⌘F).
+- [S1] Auto-scroll that follows new output only at the bottom.
+- [S1] Jump to latest.
+- [S1] Sending a message returns the transcript to the bottom.
+- [S2] Each session remembers its scroll position.
+- [S2] A New messages marker where the user left off.
+- [S2] Chat text size: a setting, also changed with ⌘+ and ⌘−.
+- [S1] Every state the harness reports is shown.
+- [S2] Log in from the Chat of a session that is read-only because its harness isn't logged in.
+- [S2] Reply times: start, end and elapsed.
+- [S1] The reply shows when the harness is starting.
+- [S1] A reply in the order it happened: Work, message, Work, message, then the answer. One Work block for each stretch of thinking and steps.
+- [S1] Every message the agent writes to the user stays visible; only thinking and steps fold.
+- [S1] The same order after the chat is loaded again, for every harness.
+- [S1] The Work block's left line in the harness's color.
+- [S1] What the agent is doing now is always at the bottom of the reply.
+- [S1] Thinking open and live while the agent works.
+- [S1] Thinking folds to one line once the agent moves on.
+- [S2] Thinking open: a setting with Never (all thinking closed, also the newest), While thinking and Always.
+- [S1] A Work block folds to its top line when the agent goes on after it, and when the turn ends.
+- [S1] The Work block's top line names what the agent is doing now while it works.
+- [S2] A finished Work block's top line sums up its steps by kind, with its own time and failed steps.
+- [S2] Steps shown after a turn: a setting, Folded or All.
+- [S2] Steps shown while working: a setting, Folded, Last 10 or All.
+- [S1] A Work block opened after its turn shows every item.
+- [S1] One row per tool call.
+- [S1] Last 10 steps shown while working, earlier ones one click away.
+- [S1] Each row opens to the tool call's details, including file changes in color.
+- [S1] Failed tool calls open by themselves.
+- [S2] Option-click opens or closes every row of the Work block.
+- [S2] Live progress on a running command: elapsed time and latest output line.
+- [S3] The number of steps in the Work block while the Steps Panel shows the steps.
+- [S3] Clicking the number of steps shows those steps in the Steps Panel.
+- [S2] The agent's plan or to-do list as a live checklist.
+- [S4] The Plan Panel: the active session's plan or to-do list.
+- [S4] The Plan Panel shows how many of its items are done.
+- [S2] Subagent names on their messages and tool calls.
+- [S1] Copy a whole reply.
+- [S1] Copy a sent message, exactly as it was sent (owner, 2026-12-26).
+- [S1] Reply: quote a message, or the words marked in the chat, in the next message (owner, 2026-12-26).
+- [S1] Copy a single code block.
+- [S5] Wrap long lines in code blocks, On or Off from any code block or Settings → Chat (owner, 2026-12-09).
+- [S3] File links open at the right line, using only Modules that are On.
+- [S1] Web links open in the default browser.
+- [S1] Links in the harness's color, with a file or web icon in front.
+- [S3] File paths in step rows open as file links.
+- [S1] Model picker.
+- [S1] Effort picker.
+- [S1] The model list opens above the model and effort picker, with the effort still shown.
+- [S1] The model list opens at the chosen model.
+- [S1] The model and effort pickers show what the harness last reported. They never start its harness program, except to ask Claude Code for the effort levels of a model it hasn't reported yet.
+- [S2] Context fullness in the composer.
+- [S2] Context details, opened by clicking the context fullness.
+- [S2] Show context in composer: a setting that hides the context fullness.
+- [S1] The harness's own commands, such as slash commands.
+- [S2] Command list in the composer, opened by typing `/`.
+- [S2] The command list shows what the harness last reported, and never starts its harness program.
+- [S2] @-mention files and folders in the composer.
+- [S2] Prompt history with ↑ and ↓.
+- [S1] Attachments by drag and drop, pasting or the **+** button.
+- [S1] Image previews for attachments.
+- [S2] Clicking an attached image's preview enlarges the image, before and after sending.
+- [S1] Remove an attachment before sending.
+- [S2] Cards for attached files and long pasted text.
+- [S2] Markdown list shortcuts in the composer.
+- [S2] A setting for what Enter does: send, or new line.
+- [S2] Long pasted text shows collapsed in the composer.
+- [S2] A sent message shows its pasted text in full; a very long one with **Show more**.
+- [S2] Drafts survive quitting and crashes.
+- [S1] Send.
+- [S1] Stop: end the current turn.
+- [S1] Queue: send when the turn ends.
+- [S1] Edit or delete a queued message.
+- [S1] Queue takes Stop's place while the composer holds a message.
+- [S1] Queued messages show in a list above the composer.
+- [S1] Steer: a queued message's button that sends the message to the agent right away.
+- [S2] Queued messages survive quitting and crashes.
+- [S2] Edit a sent message, where the harness has it.
+- [S2] Retry a turn, where the harness has it.
+- [S1] Approval mode per session: Ask or Auto.
+- [S1] Approvals answered in the Chat.
+- [S4] Approvals answered in the Approvals Panel.
+- [S1] Waiting approvals never scroll the transcript.
+- [S1] Approvals show exactly what will run or change.
+- [S2] Approvals show the agent's own description of the action, when the harness sends one.
+- [S1] The harness's own approval options, such as allowing an action for the rest of the session.
+- [S2] Questions from harness add-ons, answered in the Chat.
+- [S2] Keyboard shortcuts for Approve and Deny.
+- [S5] The Chat shows when an approval was answered on the phone.
+- [S1] A macOS notification when an agent finishes.
+- [S1] A macOS notification when an agent fails.
+- [S1] A macOS notification when an agent needs approval.
+- [S2] Notifications for answered, canceled or expired approvals are removed by themselves.
+- [S1] Clicking a notification opens its session.
+- [S2] A setting to also notify for the session in view.
+- [S2] Settings → Notifications says when macOS doesn't allow Sink's notifications.
+- [S2] When a rate limit is reached, the Chat shows when the limit resets.
+- [S4] Queue a message until a rate limit resets.
+- [S4] Usage info when the harness reports it.
+- [S4] One Usage card per subscription (each harness sign-in, each provider whose service reports its plan), never per harness.
+- [S4] The Usage Panel shows when each card's numbers were last reported.
+- [S4] Opening the Usage Panel, or its Refresh, asks a running harness chat for its plan's limits; never on a timer, never starts one.
+- [S4] Codex's ChatGPT plan limits (5-hour, weekly) in the Usage Panel.
+- [S4] In the Usage Panel, a limit's bar turns amber from 80% and red at 100%.
+- [S4] A provider added as OpenCode Go shows how much of its plan is left in the Usage Panel (5-hour, weekly, monthly), asked only on opening or Refresh.
+- [S4] Each Usage card shows the tokens its chats used in Sink today and over the last 7 days; a provider without a plan service (a local model) gets a card for its tokens.
+- [S1] Files changed at the bottom of each reply when the turn ends, with the turn's totals.
+- [S1] A reply's first 3 changed files shown, the rest one click away.
+- [S4] Undo turn on a reply's list of changed files.
+- [S3] The Changed Files Panel.
+- [S3] A deleted file in a list of changed files shows its last content, read-only.
+- [S3] While the Changed Files Panel is in the layout and its place is shown, replies in the Chat have no Files changed list.
+- [S4] Undo turn: reverse one agent turn, with the harness's own undo where the harness has one.
+- [S4] Undo turn also reverses file changes that the harness's own undo missed.
+- [S4] Undo turn also puts the branches that the turn moved back where they were.
+- [S4] Undo turn skips branches that moved again since the turn.
+- [S4] Undo turn skips branches whose old commit no longer exists.
+- [S4] Hand off a task to a new session with another harness.
+- [S4] A handed-off session and its original session link to each other.
+- [S4] Agent Activity: every working session across all projects, and what's waiting for the user.
+- [S4] Agent Activity shows the files each turn has changed so far.
+
+## File Explorer (see `FILE-EXPLORER.md`)
+- [S3] The working folder's files and folders, as a tree.
+- [S3] The tree updates by itself when files change.
+- [S3] Hidden files are shown, with an option to hide them.
+- [S3] Files Git ignores show dimmed.
+- [S3] Each working folder remembers its open folders.
+- [S3] Collapse all.
+- [S3] Open a file with a double-click.
+- [S3] Open in Code Editor and Open in Preview, on right-click, whatever the file type.
+- [S3] Open in default app.
+- [S4] Quick Look with Space.
+- [S3] Reveal in File Explorer, from the Code Editor and Changed Files.
+- [S3] The unsaved dot on files in File Explorer.
+- [S3] Marks on files the active session's agent changed.
+- [S3] New File.
+- [S3] New Folder.
+- [S3] Rename.
+- [S3] Copy and paste files.
+- [S3] Cut and paste files.
+- [S4] Duplicate.
+- [S3] Move by dragging.
+- [S4] Act on several items at once.
+- [S3] Delete to the Trash.
+- [S3] Never overwrites: a copy gets "copy" in its name.
+- [S3] Reveal in Finder.
+- [S3] Copy Path.
+- [S4] Copy Relative Path.
+- [S4] Drop files in from Finder.
+- [S4] Drag files out to Finder and other apps.
+- [S4] Drag a file into the composer as an `@` reference.
+- [S3] Find file by name.
+
+## Code Editor (see `CODE-EDITOR.md`)
+- [S3] Open and edit code files.
+- [S3] Syntax colors in the Code Editor.
+- [S3] Each working folder keeps its own open files.
+- [S3] File strip: several open files, reordered by dragging.
+- [S3] The unsaved dot on unsaved files in the file strip.
+- [S4] Back and Forward through recently viewed places.
+- [S4] Split right: two files side by side.
+- [S4] Split down: two files one above the other.
+- [S3] Binary files and files over a size limit show a message instead of their content.
+- [S3] Open in Preview, for Markdown, HTML and CSV files.
+- [S3] Save.
+- [S3] Save All.
+- [S3] Closing an unsaved file asks first.
+- [S3] Keeps each file's encoding and line endings.
+- [S3] The bottom bar shows the cursor's line and column, the encoding, the line endings and the language.
+- [S4] Auto save: a Code Editor Module option.
+- [S3] Open files reload by themselves when they change on disk.
+- [S4] Reload changed files: a Code Editor Module option.
+- [S3] Keep my changes or Load from disk when a file with unsaved changes changes on disk.
+- [S3] Files deleted or renamed outside Sink keep their content as unsaved.
+- [S3] Automatic indenting.
+- [S4] Automatic closing brackets and quotes.
+- [S3] Find and replace, with match case, whole words and regular expressions.
+- [S4] Multiple cursors.
+- [S4] Code folding.
+- [S3] Go to line.
+- [S4] Comment lines with a shortcut.
+- [S3] Line numbers.
+- [S3] Word wrap.
+- [S4] Indent guides.
+- [S4] Visible whitespace.
+- [S3] Text size: a Code Editor Module option.
+- [S4] Font: a Code Editor Module option, with any font installed on the Mac.
+- [S4] Code Editor options, also in the Code Editor's bottom bar.
+- [S3] Changes shown in color, from Changed Files, the Git Panel and History.
+- [S3] Search in all files.
+- [S3] Quick open.
+- [S3] Ask Agent: send a selection to the composer with its file and lines.
+
+## Git (see `GIT.md`)
+- [S3] Works on the working folder's repository.
+- [S3] Changes made outside Sink, such as a branch switched in another app, show by themselves.
+- [S3] Initialize repository.
+- [S3] Remotes listed with their names and addresses.
+- [S3] Add a remote.
+- [S4] The number of commits waiting shows next to Pull and Push.
+- [S4] Clone repository: a new project from a repository's address.
+- [S4] Change a remote's address.
+- [S4] Remove a remote.
+- [S3] Current branch and changed files, with staged and unstaged files apart.
+- [S3] The number of changed files on the Git Panel, its tab and its icon.
+- [S3] Git letters on changed files in File Explorer.
+- [S3] Stage and unstage.
+- [S3] Commit.
+- [S3] Write message: the active session's agent writes the commit message.
+- [S4] Write commit messages with a provider's model: a Git Module option.
+- [S3] Create a branch.
+- [S3] Switch branches.
+- [S4] Find branch: a search field in the branch list.
+- [S4] Switching to a remote branch makes a local branch linked to it.
+- [S3] Switching branches while an agent works in the folder asks first.
+- [S3] Pulling or merging while an agent works in the folder asks first.
+- [S3] Discard changes to a file.
+- [S3] Fetch.
+- [S3] Pull.
+- [S3] Push.
+- [S4] Set up GitHub: makes the user's own GitHub App through GitHub's filled-in form, and removes it from Sink.
+- [S4] Log in to GitHub: one GitHub login, kept encrypted on the server.
+- [S4] Remove the GitHub login.
+- [S4] Fetch, Pull and Push use the GitHub login for the project's agent remotes.
+- [S4] Create on GitHub: makes a new GitHub repository and adds it as a remote.
+- [S6] Agents use GitHub with the GitHub login, without ever seeing it.
+- [S6] Agents reach only the project's agent remotes with the GitHub login.
+- [S6] An agent's first push of a branch links the branch to its remote branch.
+- [S6] Allow agents: lets agents use a GitHub remote that the user didn't add in the Git Panel.
+- [S4] Stash.
+- [S4] Apply or delete a stash.
+- [S4] Merge another branch into the current branch.
+- [S4] History of commits.
+- [S3] Merge conflicts resolved in the Code Editor.
+- [S3] Abort a merge, pull or stash apply with conflicts.
+- [S3] Conflicts Sink can't resolve say to use the Terminal Panel.
+- [S4] Show worktrees: a Git Module option.
+- [S4] New session in a worktree.
+- [S4] Session rows show the worktree a session works in.
+- [S4] The Git Panel lists the project's worktrees, including worktrees made by agents.
+- [S4] Merge a worktree back into its branch.
+- [S4] Merge asks which branch to merge into when Sink doesn't know the worktree's original branch.
+- [S4] Delete a worktree.
+- [S4] Reveal in Finder for a worktree.
+- [S4] After a merge, Sink offers to delete the worktree.
+- [S4] Remove from Sink offers to delete the worktrees Sink made for the project (see `PROJECTS-SESSIONS.md`).
+
+## Terminal (see `TERMINAL.md`)
+- [S3] A shell in the working folder, using the user's default shell.
+- [S3] New shell: a shell starts only when the user asks.
+- [S3] Several shells per working folder.
+- [S3] Shell names: each shell's entry shows its running command, or the shell's name while no command runs.
+- [S3] Idle shells close after a set time.
+- [S3] Closing a shell that runs a command asks first.
+- [S3] Clickable file paths in the output.
+- [S3] Clickable web links in the output.
+- [S4] Find in a shell's output.
+- [S3] Text size: a Terminal Module option.
+- [S3] Output limit per shell: a Terminal Module option.
+- [S3] Open in Terminal app: opens the working folder in the user's terminal app.
+- [S4] Choose the terminal app: a Terminal Module option.
+
+## Preview (see `PREVIEW.md`)
+- [S3] Shows Markdown.
+- [S3] Shows PDF.
+- [S4] Shows Word (.docx) files.
+- [S4] Shows rich text (.rtf) files.
+- [S3] Shows CSV files as a table.
+- [S3] Shows images.
+- [S3] Shows plain text.
+- [S3] Shows other text-based code files as plain text.
+- [S3] Documents update by themselves when they change on disk.
+- [S3] Open in Code Editor, for Markdown, HTML, CSV and files shown as plain text.
+- [S3] Ask Agent: send a selection to the composer with its file.
+- [S3] Shows the web app being built.
+- [S3] Shows HTML files, the same way as web pages.
+- [S3] Address field for local addresses.
+- [S3] Reload.
+- [S3] Page sizes for web pages and HTML files: Fit, Phone, Tablet, Desktop and Custom.
+- [S3] Auto reload: a Preview Module option.
+- [S3] Zoom for documents: a Preview Module option, from 50% to 200%.
+- [S4] Zoom menu in the Preview toolbar for documents, showing the zoom.
+- [S4] Close document: back to the web page or the address field.
+
+## Run, Test and Running Processes (see `RUN.md`)
+- [S4] Run: a list of saved commands per project, in the Run Panel.
+- [S4] A default command, run by Start.
+- [S4] Commands found in the project are offered.
+- [S4] Start runs a command.
+- [S4] Stop a running command.
+- [S4] Restart a running command.
+- [S4] Each running command stays tied to the folder it started in.
+- [S4] Several commands running at the same time.
+- [S4] Run output with clickable file paths and web links.
+- [S4] Run text size: a Run Module option.
+- [S4] Test: run the project's test command.
+- [S4] Stop a test run.
+- [S4] Pass or fail for the whole test run.
+- [S4] The time a test run ended and how long it took.
+- [S4] Ask Agent on a failed test run.
+- [S4] Test text size: a Test Module option.
+- [S4] Running Processes: every process Sink started and can find, with its port and RAM use.
+- [S4] Stop a running process.
+- [S6] Never let agents reach this: adds a running process's port to the never-list.
+- [S4] Open in Preview, next to local addresses.
+- [S4] Open on iPhone: a QR button next to local addresses.
+
+## Providers (see `PROVIDERS.md`)
+- [S4] Providers: a list in Settings → Providers.
+- [S4] Two provider types, picked by the user: Cloud and Your own server.
+- [S4] Formats: OpenAI-compatible, Anthropic, Google (Gemini API) and Ollama; more than one per provider, except Google's, which stands alone.
+- [S4] Cloud: a ready-made list of services plus Custom; the service's sign-in first, a key otherwise.
+- [S4] Your own server: name, address, key when needed, formats, and an optional "Only models starting with" filter per format.
+- [S4] Status of an own server: Online, Offline, Not running or Key refused, from Sink's own direct check.
+- [S4] Status of a cloud provider: Connected, Key not valid, Out of credit, Rate limited or Can't reach.
+- [S4] The provider's own error message, word for word.
+- [S4] What a provider offers: Sink asks the standard addresses and shows what answered and what didn't.
+- [S4] Each provider lists its own models, read in full; no model names built in.
+- [S4] Add model by name, for a model the provider's list doesn't show.
+- [S4] Local models: a provider setting, On for own servers by default, for harness settings that only fit local models.
+- [S4] The model picker groups models by provider.
+- [S4] Model limits in Settings → Models: the user's number, else the provider's, else none.
+- [S4] Settings → Models has one fold-out per provider, own servers first, the cloud providers together in one Cloud fold-out at the end; a cloud provider's lists only the models with the user's own settings, and finds others by name.
+- [S4] One or many providers per session, per harness; switching provider in a "one" harness says so first.
+- [S4] Claude Code's model roles: optional, from the main model's provider.
+- [S4] Model machines: shown only while an own server exists.
+- [S4] Provider keys sent only to their own provider's address.
+- [S4] Sink tells each harness its providers, without editing the user's own harness files.
+
+## Local models (see `LOCAL-MODELS.md`)
+- [S4] Server Stats On or Off for each own server, with an optional numbers address and dashboard address.
+- [S4] Settings → Server Stats names the servers with Server Stats Off, with a link to Providers, and says why a server shows no numbers.
+- [S4] Settings → Server Stats lists every number the server reports, by a readable name with its description and live value, to tick.
+- [S4] Server Stats reads Prometheus `/metrics`, Ollama's loaded models, a known server's own address, or a JSON address the user types.
+- [S4] Ready-made Stats rows for the model servers Sink knows, as a start the user can change.
+- [S4] Server Stats follow the model llama-swap has loaded, without loading one or keeping it loaded.
+- [S4] Numbers key: none, the server's key or its own, for numbers at another port of the server's computer.
+- [S4] Server Stats: live numbers from running local model servers.
+- [S4] Server Stats shows one local model server at a time, with a server picker.
+- [S4] Auto: Server Stats follows the working server by itself, without jumping back and forth.
+- [S4] Each server has its own Stats rows.
+- [S4] A line above the rows names a chat that is compacting on the server.
+- [S4] The user's own Stats rows: name, value, extra values, format, style and scale.
+- [S4] A Stats row can show its text, such as the server's state, in place of its name, in color.
+- [S4] Bars, Gauges and Graphs turn amber past their marker and red at their maximum.
+- [S4] Row styles: Number, Bar, Gauge, Graph and Activity (states the user adds).
+- [S4] Show and hide Stats rows.
+- [S4] Reorder Stats rows.
+- [S4] Stats rows are edited in Settings → Server Stats, next to a live preview of the whole Panel.
+- [S4] Click a row in the preview to edit it.
+- [S4] Drag rows in the preview to reorder them.
+- [S4] Add row at the end of the preview.
+- [S4] Hidden rows listed under the preview.
+- [S4] Value and extra values list the server's fields with their current values.
+- [S4] Open dashboard: opens the server's own dashboard.
+- [S4] A number the server doesn't report shows as not available, never as zero.
+
+## Other Modules
+- [S4] Diagrams: Mermaid code blocks drawn as diagrams, in the Chat and Preview (see `CHAT.md`).
+- [S4] Each diagram can switch to its code and back (see `CHAT.md`).
+
+## Settings (see `SETTINGS.md`)
+- [S1] Settings in a separate window, with a list of sections.
+- [S2] Settings → General.
+- [S4] Settings → Appearance.
+- [S2] Settings → Chat.
+- [S1] Settings → Notifications.
+- [S1] Settings → Harnesses.
+- [S4] Settings → Providers.
+- [S4] Settings → Models: model limits, Claude Code's model roles and Model machines.
+- [S6] Settings → Sandbox.
+- [S3] Settings → Modules: each Module's On/Off and options.
+- [S4] Settings → Server Stats.
+- [S2] Settings → Layout.
+- [S2] Settings → Keyboard.
+- [S6] Settings → Network: the addresses agents may reach besides the public internet, and whether the internet gateway runs.
+- [S6] Settings → Workspace: the system packages Sink keeps installed in the agents' box, and those installed by hand.
+- [S6] `sink-install <name>`: an agent, or you in the Terminal, asks for a program; Allow installs it and puts it on the list.
+- [S6] `sink-settings`: an agent asks to change Sink's text sizes, appearance, corners or theme, or to load a theme file; the card shows old and new, with Allow and Deny, and Undo afterwards.
+- [S6] Restart Workspace: restarts the agents' box, also a frozen one, after naming what runs there; a notification while the box starts or doesn't answer.
+- [S3] Settings → Storage: what Sink keeps on disk, each item with its size and Delete.
+- [S3] Storage sizes are worked out only while Storage is shown.
+- [S1] Changes apply at once, with no Save button, apart from settings whose doc says otherwise.
+- [S1] Settings are the same in every project.
+- [S2] Keep Mac awake while agents work: a setting, On by default.
+- [S2] Search in Settings.
+- [S2] Restore defaults for each section, apart from Providers, Server Stats, Network, Workspace and Storage.
+- [S2] Reset all settings.
+- [S4] Export settings to a file.
+- [S4] Import settings from a file, with a list of every change.
+- [S6] Import settings warns when it turns the sandbox Off.
+
+## App basics (see `APP-BASICS.md`)
+- [S2] Find, text size and Close act on the Panel with keyboard focus.
+- [S3] The Chat, Code Editor, Terminal, Run and Test each have their own text size, in points.
+- [S3] Preview has its own zoom.
+- [S2] Bigger, Smaller and Default Size.
+- [S1] Default keyboard shortcuts for Sink's commands.
+- [S2] Change or remove every keyboard shortcut in Settings → Keyboard.
+- [S2] Keyboard Shortcuts list in the Help menu.
+- [S1] Standard macOS menus with Sink's commands.
+- [S1] A Session menu.
+- [S1] About Sink.
+- [S1] No welcome screen or setup wizard at first launch.
+- [S1] macOS permissions asked for only when a feature needs them.
+- [S1] Dark appearance.
+- [S4] Light appearance.
+- [S4] Appearance: a setting, System, Light or Dark.
+- [S4] With Appearance set to System, Sink follows the macOS light and dark appearance.
+- [S4] Light theme and Dark theme: a setting each, listing the themes of that kind.
+- [S4] Built-in themes: one light and one dark, both named Default.
+- [S4] Load theme: adds a theme from a theme file.
+- [S4] Remove a loaded theme.
+- [S4] A theme can set the text font and the code font.
+- [S4] A theme can set the corner style: Rounded, Soft or Square.
+- [S4] A theme with text that's hard to read shows a warning.
+- [S1] Follows Reduce motion.
+- [S2] Follows Reduce transparency.
+- [S2] Follows Increase contrast.
+- [S1] Signs never open anything by themselves, move focus or answer anything.
+- [S1] Hovering over a sign says what it means.
+- [S1] No sounds of its own.
+- [S1] English interface.
+- [S1] Dates, times and numbers in the Mac's region format.
+- [S2] A local log of Sink's own events, never sent anywhere.
+- [S2] Detailed log: a setting, Off by default.
+- [S2] Diagnostics report in the Help menu, with Copy.
+- [S2] Show log in Finder, from the Diagnostics report.
+- [S2] After an unexpected quit, Sink offers the Diagnostics report.
+
+## Phone page (see `PHONE-REMOTE.md`)
+- [S5] The same Sink web app on the phone, reached over WireGuard and protected by the Sink login.
+- [S5] The phone page works in Safari and from the iPhone Home Screen.
+- [S5] Sink serves the phone page and its fonts. The page can use fonts already on the phone.
+- [S5] The phone page fills the available screen. In the Home Screen app, the frosted chat title bar reaches behind the clock. Controls stay clear of the clock, the Dynamic Island and the home indicator.
+- [S5] Projects and the session screen both say when the phone can't reach Sink.
+- [S5] The transcript opens at the latest messages, loads older messages on scroll, and keeps its scroll position when the user returns from Projects.
+- [S5] Messages show formatted text, code and inline images served by Sink.
+- [S5] Projects and sessions with their signs, on the phone.
+- [S5] Approvals from all sessions, on the phone.
+- [S5] The first answer to an approval counts, from the desktop or a phone. A late phone answer is reported.
+- [S5] Read a session's transcript on the phone. The transcript scrolls behind the stationary, frosted title bar, including behind the clock in the Home Screen app.
+- [S5] The Home Screen app keeps the title bar and whole message box visible with the on-screen keyboard. The landscape message field and buttons share one row. Safari can leave too little room in landscape when its bars and keyboard are visible.
+- [S5] Messages and Work blocks on the phone, with the same rules and settings as the Chat.
+- [S5] Web links on the phone in the harness's color, with the web icon.
+- [S5] File links, including file paths in step rows, open for viewing on the phone.
+- [S5] An open session's waiting approval shows on the phone above the message box.
+- [S5] Copy a whole reply on the phone.
+- [S5] Copy a sent message on the phone.
+- [S5] Reply to a message, or to marked words, on the phone.
+- [S5] Copy a single code block on the phone.
+- [S5] Model picker on the phone.
+- [S5] The phone's model list fills the picker, with a back arrow.
+- [S5] Effort picker on the phone.
+- [S5] Context fullness on the phone.
+- [S5] Send from the phone. The round Send button sits evenly inside the corner of the message box.
+- [S5] Phone drafts survive reloads. Confirmation clears only the accepted message and keeps new typing.
+- [S5] A retry from the phone never sends the same message twice, including the first message of a new session.
+- [S5] Stop from the phone applies only to the turn shown when tapped.
+- [S5] Steer from the phone.
+- [S5] Queue from the phone.
+- [S5] Swipe a queued message to delete it on the phone.
+- [S5] Tap a queued message to edit it on the phone.
+- [S5] Attach photos and files from the phone.
+- [S5] Switch a session between Ask and Auto from the phone.
+- [S5] Start a new session from the phone with a chosen harness.
+- [S5] Create a project from the phone.
+- [S5] Opening or reading a session on the phone leaves the desktop's active project, active session, layout and failed sign as they were.
+- [S5] Reading on the phone clears the new messages sign and **New messages** marker for those messages everywhere.
+- [S5] Phone Settings offers the default harness and model, notifications, Light or Dark appearance, text size and Log out.
+- [S5] Claude Code's model roles in Phone Settings, the same list as in Settings → Models.
+- [S5] Phone Settings → Chat: how steps and thinking show, and Wrap code.
+- [S5] A harness's own sign-in in Phone Settings, the same as in Settings → Harnesses.
+- [S5] Model machines on the phone.
+- [S5] Stop all running work, Restart Workspace, the signed-in devices and the version on the phone.
+- [S5] Phone notifications when a turn finishes, fails or needs approval, each with its own switch. On iPhone they require the Home Screen app over HTTPS.
+- [S5] Read-only Git status on the phone.
+- [S5] Read-only Server Stats on the phone.
+- [S5] Usage on the phone, with the Usage Panel's cards.
+- [S5] The Plan Panel on the phone as a read-only checklist.
+- [S5] Project file uploads and downloads from the phone through Transfers.
+
+## Computer Use and images (see `COMPUTER-USE.md`)
+- [S1] Agents can look at images, where the harness supports it.
+- [S2] Screenshots from tool calls show in the tool call's output.
+- [S5] Computer Use through the harness's own Computer Use, where the harness has it.
+- [S5] Browser control by harness add-ons counts as Computer Use.
+- [S5] Test browsers that agents start by themselves don't count as Computer Use.
+- [S5] The Computer Use icon in the menu bar, also while the menu bar icon is hidden.
+- [S5] Clicking the Computer Use icon stops Computer Use.
+- [S5] Stop from the Dock icon while an agent uses the computer.
+
+## Ideas
+- [Idea] Language features in the Code Editor: autocomplete, error underlines and go to definition.
+- [Idea] Read a reply aloud.
+- [Idea] Debug: stop the code at a line, see the values, and step through it.
+- [Idea] Tabs for open sessions in the Chat.
+- [Idea] Live resizing for the Code Editor, Terminal and Preview.
+- [Idea] Coordination between agents: one agent handing work to others.
+- [Idea] Manage each harness's instruction files (such as CLAUDE.md, AGENTS.md and skills folders).
+- [Idea] A Terminal on the phone page.
+- [Idea] Run failed tests again: run only the tests that failed in the last test run.
+
+## Transfers (web only, see `SINK-WEB.md` section 9)
+- [S1] The Transfers Panel: every download with its progress, speed and time left, Cancel, Retry and Clear.
+- [S1] The Transfers Panel's signs: working while a transfer runs, failed while a failed one is listed.
+- [S1] Download as zip for a folder and for the working folder, made while it downloads.
+- [S1] The Download as zip dialog: a tick box for each skipped folder, remembered.
+- [S1] Resumable uploads: a drop on File Explorer goes up in pieces, shows as one row in the Transfers Panel, and carries on where it stopped after a dropped connection or a reload.
+
+## Files Panel (web only, see `SINK-WEB.md` section 10)
+- [S1] The Files Panel: Projects and Storage, with a places list, by default in a hidden Floating shown from the View Panel.
+- [S1] Icons, List and Columns views; sorting by name, date, size and kind; hidden files on or off.
+- [S1] Thumbnails for images and PDFs, made only for files on screen.
+- [S1] Search in the open folder and the folders below.
+- [S1] Quick Look for images, PDFs and text files.
+- [S1] New Folder, Rename, Move by dragging, Delete, Copy Path, Upload, Download and Download as zip, through Transfers.
+- [S1] Sink's private files and sign-in folders are never shown or touched; Delete, and Rename or Move outside a project, ask first with full paths.
+

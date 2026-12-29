@@ -1,0 +1,63 @@
+import type { HarnessStatus, HelperMark, Session, Turn } from '@sink/shared';
+import { type ReactNode, useContext, useMemo, useRef } from 'react';
+import { askerOf, type HelperLinks, HelperLinksContext, runningAsks } from '../lib/helper-links';
+import { BackToChatHeader } from './BackToChatHeader';
+
+type Helper = Session & { helperOf: HelperMark };
+
+/** Lets the steps of a chat open the helper chats they asked. `open` is how this screen shows a chat. */
+export function HelperLinksProvider({
+  sessions,
+  turns,
+  harnesses,
+  open,
+  children,
+}: {
+  sessions: readonly Session[];
+  /** The replies of each chat, as far as this screen has them. */
+  turns: Readonly<Record<string, Turn[]>>;
+  harnesses: readonly HarnessStatus[];
+  open: HelperLinks['open'];
+  children: ReactNode;
+}) {
+  const names = new Map(harnesses.map((h) => [h.id, h.displayName]));
+  const helpers = sessions
+    .filter((s): s is Helper => Boolean(s.helperOf))
+    .map((s) => ({ ...s, harnessName: names.get(s.harnessId) }));
+  // Chats change many times a second while agents work; the steps only need to know when a helper came, went or was
+  // asked again, and what the chat that asked is called.
+  const asked = new Set(helpers.map((h) => h.helperOf.sessionId));
+  const askers = sessions.filter((s) => asked.has(s.id));
+  const asks = askers.flatMap((s) => runningAsks(turns[s.id] ?? []));
+  const same = JSON.stringify([
+    helpers.map((h) => [h.id, h.helperOf, h.harnessName]),
+    asks,
+    askers.map((s) => [s.id, s.customLabel, s.title]),
+  ]);
+  const latest = useRef({ helpers, askers, asks, open });
+  latest.current = { helpers, askers, asks, open };
+  const links = useMemo<HelperLinks>(
+    () => ({
+      helpers: latest.current.helpers,
+      askers: latest.current.askers,
+      asks: latest.current.asks,
+      open: (projectId, sessionId) => latest.current.open(projectId, sessionId),
+    }),
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- `same` stands for the helpers, see above
+    [same],
+  );
+  return <HelperLinksContext.Provider value={links}>{children}</HelperLinksContext.Provider>;
+}
+
+/** The way back from a helper chat to the chat that asked (desktop); null for any other chat. */
+export function useBackToAsker(session: Session | null): ReactNode {
+  const links = useContext(HelperLinksContext);
+  const asker = links && askerOf(session, links.askers);
+  if (!asker) return null;
+  return (
+    <BackToChatHeader
+      title={`Asked by ${asker.customLabel || asker.title}`}
+      onBack={() => links.open(asker.projectId, asker.id)}
+    />
+  );
+}

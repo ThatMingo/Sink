@@ -1,0 +1,194 @@
+.sink-phone-views-trigger {
+  display: flex;
+  flex: none;
+}
+
+.sink-phone-readonly {
+  position: fixed;
+  inset: 0;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  max-height: none;
+  margin: 0;
+  padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) 0
+    env(safe-area-inset-left, 0px);
+  overflow: hidden;
+  border: 0;
+  color: var(--text-1);
+  background: var(--surface-2);
+}
+
+.sink-phone-readonly[open] {
+  display: flex;
+  flex-direction: column;
+}
+
+.sink-phone-readonly-header {
+  display: flex;
+  align-items: center;
+  flex: none;
+  gap: 8px;
+  padding-inline: 12px;
+}
+
+.sink-phone-readonly-header h1 {
+  flex: 1;
+  margin: 0;
+  font-size: clamp(19px, 1.15em, 24px);
+  line-height: 1.3;
+  white-space: nowrap;
+}
+
+.sink-phone-readonly-header h1:focus {
+  outline: none;
+}
+
+.sink-phone-readonly-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+
+.sink-phone-readonly-content {
+  box-sizing: border-box;
+  width: min(100%, 680px);
+  margin-inline: auto;
+  --phone-title-gap: var(--space-12);
+  padding-inline: var(--space-16);
+  padding-block-end: max(16px, env(safe-area-inset-bottom, 0px));
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  font-size: var(--phone-text-size);
+  overflow-wrap: anywhere;
+}
+
+.sink-phone-readonly-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.sink-phone-readonly-toolbar > div {
+  min-width: 0;
+}
+
+.sink-phone-readonly-sub {
+  margin: 0;
+  color: var(--text-3);
+}
+
+.sink-phone-git-branch,
+.sink-phone-git-file {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.sink-phone-git-branch svg {
+  flex: none;
+  align-self: center;
+}
+
+.sink-phone-readonly-section {
+  display: grid;
+  gap: 8px;
+  padding: 12px;
+  border-radius: var(--radius-12);
+  background: var(--surface-3);
+}
+
+.sink-phone-readonly-section :is(h2, h3, p, ul) {
+  margin: 0;
+}
+
+.sink-phone-readonly-section h2 {
+  font-size: 1em;
+}
+
+.sink-phone-readonly-section h3 {
+  font-size: 0.875em;
+  color: var(--text-2);
+}
+
+.sink-phone-readonly-section ul {
+  padding: 0;
+  list-style: none;
+}
+
+.sink-phone-readonly-section li {
+  padding-block: 6px;
+}
+
+.sink-phone-readonly-section:not(.sink-phone-stats-models) li + li {
+  border-top: 1px solid var(--surface-4);
+}
+
+.sink-phone-readonly-section li strong {
+  display: block;
+  font-weight: 600;
+}
+
+.sink-phone-readonly-section li > small,
+.sink-phone-readonly-section li > strong + span {
+  font-size: 0.85em;
+  color: var(--text-3);
+}
+
+.sink-phone-git-file > span {
+  flex: 1;
+  min-width: 0;
+}
+
+.sink-phone-server-picker {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: center;
+  flex: 0 1 auto;
+  max-width: 148px;
+  min-width: 0;
+  min-height: 44px;
+}
+
+.sink-phone-server-picker > :is(.sink-pill, .sink-phone-server-picker-size) {
+  grid-area: 1 / 1;
+}
+
+.sink-phone-server-picker-size {
+  visibility: hidden;
+  overflow: hidden;
+  padding-inline: 16px 30px;
+  font: 600 13px/1 var(--font-sans);
+  white-space: nowrap;
+}
+
+.sink-phone-server-picker > .sink-pill {
+  position: relative;
+}
+
+/* Keep the standard picker height and extend its touch target to 44px. */
+.sink-phone-server-picker > .sink-pill::before {
+  content: '';
+  position: absolute;
+  inset: -7px 0;
+}
+
+.sink-phone-stats-card {
+  padding: 12px;
+  border-radius: var(--radius-16);
+  background: var(--surface-3);
+}
+
+/* One card per subscription, side by side where the phone is wide enough. The cards' text follows the phone's text size. */
+.sink-phone-usage {
+  --usage-text: 1em;
+  --usage-small: 0.85em;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
+  align-items: start;
+  gap: 12px;
+}

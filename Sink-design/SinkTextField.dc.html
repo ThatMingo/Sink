@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Sink piece — Text field</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap">
+<style>body{margin:0}</style>
+</helmet>
+<div style="display:flex;flex-direction:column;gap:6px;font-family:'Inter', system-ui, sans-serif;font-size:14px;line-height:1.5;{{s.wrap}}"><div style="position:relative;display:flex;align-items:center;box-sizing:border-box;{{s.box}}"><sc-if value="{{hasIcon}}" hint-placeholder-val="{{false}}"><dc-import name="SinkIcon" icon="{{icon}}" size="15" color="#9A9A9A" weight="1.5" hint-size="15px,15px"></dc-import></sc-if><sc-if value="{{isArea}}" hint-placeholder-val="{{false}}"><textarea aria-label="{{label}}" readonly="" placeholder="{{placeholder}}" style="flex:1;min-width:0;align-self:stretch;resize:none;border:none;outline:none;background:transparent;padding:0;margin:0;font:inherit;{{s.input}}">{{value}}</textarea></sc-if><sc-if value="{{isLine}}" hint-placeholder-val="{{true}}"><input aria-label="{{label}}" readonly="" value="{{value}}" placeholder="{{placeholder}}" style="flex:1;min-width:0;border:none;outline:none;background:transparent;padding:0;margin:0;font:inherit;{{s.input}}"></sc-if><sc-if value="{{hasClear}}" hint-placeholder-val="{{false}}"><dc-import name="SinkIconButton" icon="x" size="S" tone="quiet" icon-size="12" label="Clear" hint-size="26px,26px"></dc-import></sc-if><sc-if value="{{isArea}}" hint-placeholder-val="{{false}}"><span style="align-self:flex-end;display:flex;margin:-4px -6px -4px 0"><dc-import name="SinkIconButton" icon="sparkle" size="S" tone="quiet" label="Write message" hint-size="26px,26px"></dc-import></span></sc-if></div><sc-if value="{{isError}}" hint-placeholder-val="{{false}}"><span style="padding:0 12px;font-size:12px;color:#FF6E6E">{{error}}</span></sc-if></div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"kind": {"editor": "enum", "options": ["field", "inline", "area"], "default": "field"}, "state": {"editor": "enum", "options": ["empty", "filled", "focus", "disabled", "error"], "default": "filled"}, "value": {"editor": "text", "default": "nav"}, "placeholder": {"editor": "text", "default": "Find file"}, "icon": {"editor": "text", "default": "search"}, "clear": {"editor": "enum", "options": ["yes", "no"], "default": "yes"}, "mono": {"editor": "enum", "options": ["no", "yes"], "default": "no"}, "width": {"editor": "text", "default": "240px"}, "surface": {"editor": "enum", "options": ["panel", "popup"], "default": "panel"}, "error": {"editor": "text", "default": ""}, "label": {"editor": "text", "default": ""}, "$preview": {"width": 260, "height": 60}}'>
+
+function hx(h){h=(h||'#A391FF').replace('#','');if(h.length===3){h=h[0]+h[0]+h[1]+h[1]+h[2]+h[2];}return [parseInt(h.slice(0,2),16),parseInt(h.slice(2,4),16),parseInt(h.slice(4,6),16)];}
+function mix(a,b,t){var x=hx(a),y=hx(b);return 'rgb('+Math.round(y[0]+(x[0]-y[0])*t)+','+Math.round(y[1]+(x[1]-y[1])*t)+','+Math.round(y[2]+(x[2]-y[2])*t)+')';}
+function tint(h){return mix(h,'#181818',0.16);}
+function P(v,d){return (v===undefined||v===null||v==='')?d:v;}
+
+class Component extends DCLogic {
+  renderVals() {
+    var p = this.props;
+    var kind = P(p.kind, 'field'), st = P(p.state, 'filled');
+    var val = st === 'empty' ? '' : P(p.value, 'nav');
+    var fg = st === 'disabled' ? '#666666' : '#EDEDED';
+    var up = P(p.surface, 'panel') === 'popup';
+    var bg = kind === 'inline' ? (up ? '#3A3A3A' : '#2C2C2C') : (up ? '#2C2C2C' : '#222222');
+    var ring = st === 'focus' ? 'box-shadow:inset 0 0 0 2px rgba(237,237,237,0.6);' : (st === 'error' ? 'box-shadow:inset 0 0 0 2px #FF6E6E;' : '');
+    var mono = p.mono === 'yes' ? "font-family:'JetBrains Mono', ui-monospace, monospace;font-size:12px;" : '';
+    var box;
+    if (kind === 'inline') { box = 'height:23px;padding:0 8px;border-radius:6px;'; }
+    else if (kind === 'area') { box = 'min-height:64px;flex-direction:column;align-items:stretch;padding:10px 12px;border-radius:12px;'; }
+    else { box = 'height:32px;gap:8px;padding:0 ' + (val && st !== 'disabled' && p.clear !== 'no' ? '3px' : '12px') + ' 0 12px;border-radius:999px;'; }
+    return { isArea: kind === 'area', isLine: kind !== 'area', hasIcon: kind === 'field' && !!p.icon, icon: P(p.icon, 'search'),
+      hasClear: kind === 'field' && !!val && st !== 'disabled' && p.clear !== 'no', isError: st === 'error',
+      error: P(p.error, 'That name is already taken.'), value: val, placeholder: P(p.placeholder, 'Find file'), label: P(p.label, P(p.placeholder, 'Field')),
+      s: { wrap: 'width:' + P(p.width, '240px') + ';', box: box + 'background:' + bg + ';' + ring, input: 'color:' + fg + ';' + mono } };
+  }
+}
+</script>
+</body>
+</html>

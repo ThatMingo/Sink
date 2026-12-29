@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Sink piece — Sign</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap">
+<style>body{margin:0}</style>
+</helmet>
+<span role="img" aria-label="{{aria}}" style="display:flex;align-items:center;justify-content:center;flex-shrink:0;box-sizing:border-box;font-family:'Inter', system-ui, sans-serif;line-height:1;{{s}}">{{text}}<sc-if value="{{hasIcon}}" hint-placeholder-val="{{false}}"><dc-import name="SinkIcon" icon="{{icon}}" size="{{isz}}" color="{{ic}}" weight="{{wt}}" hint-size="12px,12px"></dc-import></sc-if></span>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"kind": {"editor": "enum", "options": ["badge", "letter", "dotOn", "dotOff", "approval", "failed", "working", "outside", "new", "unsaved", "folder", "tabdot", "M", "A", "U", "D", "bar", "count", "warning", "lock", "pin"], "default": "badge"}, "size": {"editor": "enum", "options": ["xs", "s", "m", "l", "xl"], "default": "m"}, "text": {"editor": "text", "default": "Pi"}, "harness": {"editor": "color", "default": "#A391FF"}, "dim": {"editor": "enum", "options": ["no", "yes"], "default": "no"}, "color": {"editor": "color", "default": "#CACACA"}, "aria": {"editor": "text", "default": ""}, "$preview": {"width": 40, "height": 40}}'>
+
+function hx(h){h=(h||'#A391FF').replace('#','');if(h.length===3){h=h[0]+h[0]+h[1]+h[1]+h[2]+h[2];}return [parseInt(h.slice(0,2),16),parseInt(h.slice(2,4),16),parseInt(h.slice(4,6),16)];}
+function mix(a,b,t){var x=hx(a),y=hx(b);return 'rgb('+Math.round(y[0]+(x[0]-y[0])*t)+','+Math.round(y[1]+(x[1]-y[1])*t)+','+Math.round(y[2]+(x[2]-y[2])*t)+')';}
+function tint(h){return mix(h,'#181818',0.16);}
+function P(v,d){return (v===undefined||v===null||v==='')?d:v;}
+
+class Component extends DCLogic {
+  renderVals() {
+    var p = this.props;
+    var k = P(p.kind, 'badge'), h = P(p.harness, '#A391FF');
+    var r = { text: '', hasIcon: false, icon: 'x', isz: 10, ic: '#0A0A0A', wt: 0, aria: P(p.aria, k), s: '' };
+    var done = function () { if (!/width:/.test(r.s)) { r.s = 'width:max-content;' + r.s; } return r; };
+    if (k === 'badge') {
+      var B = { xs: [19, 6, 9], s: [20, 6, 9], m: [21, 6, 10], l: [23, 6, 10], xl: [26, 10, 11] }[P(p.size, 'm')] || [21, 6, 10];
+      r.text = P(p.text, 'Pi'); r.aria = P(p.aria, r.text);
+      r.s = 'width:' + B[0] + 'px;height:' + B[0] + 'px;border-radius:' + B[1] + 'px;font-size:' + B[2] + 'px;font-weight:800;background:' + h + ';color:#0A0A0A;' + (p.dim === 'yes' ? 'opacity:0.4;' : '');
+    } else if (k === 'letter') {
+      r.text = P(p.text, 'S'); r.aria = P(p.aria, r.text);
+      r.s = 'width:20px;height:20px;border-radius:6px;font-size:11px;font-weight:800;background:#3A3A3A;color:#CACACA;';
+    } else if (k === 'dotOn') { r.s = 'width:7px;height:7px;border-radius:50%;background:#4BD08A;'; r.aria = 'Connected'; }
+    else if (k === 'dotOff') { r.s = 'width:7px;height:7px;border-radius:50%;border:2px solid #9A9A9A;'; r.aria = 'Not connected'; }
+    else if (k === 'approval') { r.text = '!'; r.s = 'width:17px;height:17px;border-radius:50%;background:#F0B44C;color:#1A1206;font-size:11px;font-weight:800;'; r.aria = 'Waiting approval'; }
+    else if (k === 'failed') { r.hasIcon = true; r.icon = 'x'; r.isz = 10; r.wt = 2.8; r.s = 'width:17px;height:17px;border-radius:50%;background:#FF6E6E;'; r.aria = 'Failed'; }
+    else if (k === 'working') { r.hasIcon = true; r.icon = 'spin'; r.isz = 15; r.ic = '#9A9A9A'; r.aria = 'Working'; }
+    else if (k === 'outside') { r.hasIcon = true; r.icon = 'outside'; r.isz = 15; r.ic = '#9A9A9A'; r.aria = 'Working outside Sink'; }
+    else if (k === 'new') { r.s = 'width:8px;height:8px;margin:0 4px;border-radius:50%;background:#EDEDED;'; r.aria = 'New messages'; }
+    else if (k === 'unsaved') { r.s = 'width:7px;height:7px;border-radius:50%;background:#EDEDED;'; r.aria = 'Unsaved changes'; }
+    else if (k === 'folder') { r.s = 'width:5px;height:5px;margin:0 4px;border-radius:50%;background:#9A9A9A;'; r.aria = 'Holds changed files'; }
+    else if (k === 'tabdot') { r.s = 'width:7px;height:7px;border-radius:50%;background:#F0B44C;'; r.aria = 'Waiting approval'; }
+    else if (k === 'M' || k === 'A' || k === 'U' || k === 'D') {
+      r.text = k; r.aria = { M: 'Modified', A: 'Added', U: 'New', D: 'Deleted' }[k];
+      r.s = 'width:12px;font-size:11px;font-weight:700;color:' + { M: '#E5C07B', A: '#4BD08A', U: '#7CDCA4', D: '#EF8A80' }[k] + ';';
+    }
+    else if (k === 'bar') { r.s = 'width:3px;height:15px;border-radius:999px;background:' + h + ';'; r.aria = 'Changed by the agent'; }
+    else if (k === 'count') { r.text = P(p.text, '3'); r.s = 'font-size:11px;font-weight:700;color:' + P(p.color, '#CACACA') + ';'; r.aria = r.text; }
+    else if (k === 'warning') { r.hasIcon = true; r.icon = 'warning'; r.isz = 15; r.ic = '#F0B44C'; r.aria = 'Warning'; }
+    else if (k === 'lock') { r.hasIcon = true; r.icon = 'lock'; r.isz = 13; r.ic = '#666666'; r.aria = 'Read-only'; }
+    else if (k === 'pin') { r.hasIcon = true; r.icon = 'pin'; r.isz = 12; r.ic = '#9A9A9A'; r.aria = 'Pinned'; }
+    return done();
+  }
+}
+</script>
+</body>
+</html>

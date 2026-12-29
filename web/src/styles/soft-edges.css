@@ -1,0 +1,119 @@
+/* Soft edges: what scrolls fades out over a short stretch at the top and bottom, only on a side with more to scroll
+ * (owner, 2026-12-28). One class for every list: add `sink-soft-edges` to the element that scrolls up and down.
+ *
+ * - Not for code, text output and tables (their first and last lines count, and a table's heading would fade), nor for a
+ *   box that draws its own background or rounded corners (those would fade too). The Chat has its own (ChatPanel.tsx).
+ * - It is a mask, so it fits every theme. The scrolling itself drives it, without any code; a browser that can't do
+ *   that shows a plain edge.
+ * - A list with a ground or corners of its own goes in a `SoftBox` (a `SinkPopup` does it by itself).
+ * - On the phone a page fades only at the bottom: at the top it goes under the frosted title bar.
+ * - `--soft-edge-keep`: width at the right that never fades besides the scrollbar, for a list with a line there. */
+@property --soft-edge-top {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+@property --soft-edge-bottom {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+/* 20px while the list scrolls at all. Chrome 159 keeps the top's last value when a scrolled list comes to fit (a bigger
+ * window, fewer rows): that animation had ended. This one never ends, so it goes back to 0. */
+@property --soft-edge-most {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+/* The top's fade where it isn't the scrolling that sets it. */
+@property --soft-edge-start {
+  syntax: '*';
+  inherits: false;
+}
+@keyframes sink-soft-edge-most {
+  from,
+  to {
+    --soft-edge-most: 20px;
+  }
+}
+@keyframes sink-soft-edge-top {
+  to {
+    --soft-edge-top: 20px;
+  }
+}
+@keyframes sink-soft-edge-bottom {
+  from {
+    --soft-edge-bottom: 20px;
+  }
+}
+
+@supports (animation-timeline: scroll(self)) {
+  /* Reduce transparency: plain edges. A dialog opened from inside the list covers the whole window, and a mask would
+     cut it off at the list. */
+  html:not([data-reduced-transparency='true']) .sink-soft-edges:not(:has(.sink-overlay)) {
+    --fixed-strip: calc(var(--sink-scrollbar-width, 0px) + var(--soft-edge-keep, 0px));
+    animation:
+      sink-soft-edge-top linear both,
+      sink-soft-edge-bottom linear both,
+      sink-soft-edge-most linear both;
+    animation-timeline: scroll(self);
+    animation-range:
+      0 20px,
+      calc(100% - 20px) 100%,
+      0 calc(100% + 1px);
+    /* The first layer keeps the scrollbar sharp; its width is measured in lib/scrollbar-width.ts. */
+    mask-image:
+      linear-gradient(#000, #000),
+      linear-gradient(
+        transparent,
+        #000 var(--soft-edge-start, min(var(--soft-edge-top), var(--soft-edge-most))),
+        #000 calc(100% - min(var(--soft-edge-bottom), var(--soft-edge-most))),
+        transparent
+      );
+    mask-size:
+      var(--fixed-strip) 100%,
+      100% 100%;
+    mask-position:
+      right top,
+      left top;
+    mask-repeat: no-repeat;
+    /* A row reached with the keyboard or a jump stops clear of the fade. */
+    scroll-padding-block: 20px;
+  }
+}
+
+/* The Files Panel: the lines between the places and the columns stay whole. */
+[data-sink-files-places],
+[data-sink-files-column] {
+  --soft-edge-keep: 1px;
+}
+
+/* The phone: no fade under the frosted title bar. */
+.sink-phone-scroll-under-title {
+  --soft-edge-start: 0px;
+}
+
+/* The phone's first page holds its frosted title bar itself, and a mask would take the bar along. A strip in the page's
+ * own color does the same at its bottom. */
+@keyframes sink-soft-edge-strip {
+  from {
+    opacity: 1;
+  }
+}
+@supports (animation-timeline: scroll(nearest)) {
+  html:not([data-reduced-transparency='true']) .sink-phone-home::after {
+    content: '';
+    display: block;
+    position: sticky;
+    bottom: 0;
+    z-index: 1;
+    height: 20px;
+    margin-top: -20px;
+    opacity: 0;
+    pointer-events: none;
+    background: linear-gradient(transparent, var(--surface-2));
+    animation: sink-soft-edge-strip linear both;
+    animation-timeline: scroll(nearest);
+    animation-range: calc(100% - 20px) 100%;
+  }
+}

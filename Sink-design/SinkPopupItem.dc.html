@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Sink piece — Popup item</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap">
+<style>body{margin:0}</style>
+</helmet>
+<div style="display:flex;align-items:center;gap:10px;box-sizing:border-box;border-radius:16px;font-family:'Inter', system-ui, sans-serif;font-size:14px;line-height:1.4;{{s.root}}"><sc-if value="{{hasLead}}" hint-placeholder-val="{{false}}"><span style="width:18px;flex-shrink:0;display:inline-flex;justify-content:center"><sc-if value="{{hasIcon}}" hint-placeholder-val="{{false}}"><dc-import name="SinkIcon" icon="{{icon}}" size="18" color="{{ic}}" hint-size="18px,18px"></dc-import></sc-if><sc-if value="{{hasSign}}" hint-placeholder-val="{{false}}"><dc-import name="SinkSign" kind="{{sign}}" text="{{signText}}" harness="{{harness}}" size="xs" hint-size="18px,18px"></dc-import></sc-if></span></sc-if><span style="flex:1;min-width:0;display:flex;flex-direction:column"><span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;{{s.label}}">{{label}}</span><sc-if value="{{hasSecond}}" hint-placeholder-val="{{false}}"><span style="font-size:13px;color:#9A9A9A">{{second}}</span></sc-if></span><sc-if value="{{hasShortcut}}" hint-placeholder-val="{{false}}"><span style="flex-shrink:0;font-size:12px;color:#9A9A9A">{{shortcut}}</span></sc-if><sc-if value="{{chosen}}" hint-placeholder-val="{{false}}"><dc-import name="SinkIcon" icon="check" size="15" color="{{check}}" hint-size="15px,15px"></dc-import></sc-if><sc-if value="{{hasMore}}" hint-placeholder-val="{{false}}"><dc-import name="SinkIcon" icon="chevR" size="12" color="#9A9A9A" hint-size="12px,12px"></dc-import></sc-if></div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"label": {"editor": "text", "default": "qwen3-coder-30b"}, "second": {"editor": "text", "default": ""}, "icon": {"editor": "text", "default": ""}, "sign": {"editor": "text", "default": ""}, "signText": {"editor": "text", "default": "Pi"}, "harness": {"editor": "color", "default": "#A391FF"}, "state": {"editor": "enum", "options": ["rest", "hover", "chosen", "card", "disabled", "danger"], "default": "chosen"}, "check": {"editor": "color", "default": "#EDEDED"}, "shortcut": {"editor": "text", "default": ""}, "more": {"editor": "enum", "options": ["no", "yes"], "default": "no"}, "surface": {"editor": "enum", "options": ["popup", "tint", "card"], "default": "popup"}, "width": {"editor": "text", "default": "280px"}, "$preview": {"width": 300, "height": 50}}'>
+
+function hx(h){h=(h||'#A391FF').replace('#','');if(h.length===3){h=h[0]+h[0]+h[1]+h[1]+h[2]+h[2];}return [parseInt(h.slice(0,2),16),parseInt(h.slice(2,4),16),parseInt(h.slice(4,6),16)];}
+function mix(a,b,t){var x=hx(a),y=hx(b);return 'rgb('+Math.round(y[0]+(x[0]-y[0])*t)+','+Math.round(y[1]+(x[1]-y[1])*t)+','+Math.round(y[2]+(x[2]-y[2])*t)+')';}
+function tint(h){return mix(h,'#181818',0.16);}
+function P(v,d){return (v===undefined||v===null||v==='')?d:v;}
+
+class Component extends DCLogic {
+  renderVals() {
+    var p = this.props;
+    var st = P(p.state, 'rest'), chosen = st === 'chosen', card = st === 'card';
+    var fg = st === 'disabled' ? '#666666' : (st === 'danger' ? '#FF6E6E' : ((chosen || card || st === 'hover') ? '#EDEDED' : '#CACACA'));
+    var tintS = p.surface === 'tint';
+    var up = p.surface === 'card' ? '#3A3A3A' : '#2C2C2C';
+    var bg = (chosen || card) ? (tintS ? 'rgba(255,255,255,0.10)' : up) : (st === 'hover' ? (tintS ? 'rgba(255,255,255,0.06)' : up) : 'transparent');
+    var two = !!p.second;
+    return { label: P(p.label, 'Item'), second: P(p.second, ''), hasSecond: two, hasIcon: !!p.icon, icon: P(p.icon, 'plus'), ic: fg,
+      hasSign: !!p.sign, sign: P(p.sign, 'badge'), signText: P(p.signText, 'Pi'), harness: P(p.harness, '#A391FF'), hasLead: !!p.icon || !!p.sign,
+      hasShortcut: !!p.shortcut, shortcut: P(p.shortcut, ''), chosen: chosen, check: P(p.check, '#EDEDED'), hasMore: p.more === 'yes',
+      s: { root: (two ? 'padding:8px 12px;' : 'min-height:40px;padding:0 12px;') + 'background:' + bg + ';width:' + P(p.width, '100%') + ';', label: 'color:' + fg + ';' + (chosen || card || two ? 'font-weight:600;' : '') } };
+  }
+}
+</script>
+</body>
+</html>

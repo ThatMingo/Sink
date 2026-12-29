@@ -1,0 +1,10 @@
+set -f
+R="--noproxy * --resolve sink.test:443:127.0.0.1 --resolve sink.test:8443:127.0.0.1 -k -s -m 8"
+echo "-- names through Caddy"; for h in "Host: evil.example" "X-Forwarded-Host: evil.example" "X-Forwarded-Host: sink.test, evil.example" "X-Forwarded-Host: localhost" "X-Host: evil.example" "X-Original-URL: /api/projects"; do echo "$h -> $(curl $R -o /dev/null -w '%{http_code}/%{size_download}' -H "$h" https://sink.test/api/auth/status) projects $(curl $R -o /dev/null -w '%{http_code}' -H "$h" https://sink.test/api/projects) preview $(curl $R -o /dev/null -w '%{http_code}' -H "$h" https://sink.test:8443/)"; done
+echo "-- right password, cookie"; curl $R -i -H 'content-type: application/json' -H 'origin: https://sink.test' -H 'X-Forwarded-Proto: http' -d '{"username":"ci","password":"made-up-password-123456"}' https://sink.test/api/auth/login > ck; grep -i "^HTTP\|set-cookie" ck
+C=$(grep -i '^set-cookie' ck | sed 's/^[^:]*: //;s/;.*//' | tr -d '\r')
+echo "-- signed in, change from another site, with faked host headers"; for h in "X-Forwarded-Host: evil.example" "X-A: b" "Host: evil.example"; do echo "$h -> $(curl $R -w ' %{http_code}' -H "cookie: $C" -H 'origin: https://evil.example' -H "$h" -H 'content-type: application/json' -d '{"mode":"new","name":"evil"}' https://sink.test/api/projects | cut -c1-120)"; done
+echo "own site -> $(curl $R -o /dev/null -w '%{http_code}' -H "cookie: $C" -H 'origin: https://sink.test' -H 'content-type: application/json' -d '{"mode":"new","name":"good"}' https://sink.test/api/projects)"
+echo "-- wrong passwords, new faked address each time"; for i in $(seq 1 9); do curl $R -o /dev/null -w '%{http_code} ' -H 'content-type: application/json' -H "X-Forwarded-For: 9.9.9.$i" -H "X-Real-IP: 9.9.8.$i" -H "Forwarded: for=9.9.7.$i" -H "True-Client-IP: 9.9.6.$i" -d '{"username":"ci","password":"wrong"}' https://sink.test/api/auth/login; done; echo
+docker exec wpk-sink-1 cat /data/sink/logins.json | grep -o '"failures".*'
+echo "GitHub: $(curl $R -o /dev/null -w '%{http_code} %{redirect_url}' -H "cookie: $C" -H 'Sec-Fetch-Site: cross-site' https://sink.test/api/github/app/installed)"

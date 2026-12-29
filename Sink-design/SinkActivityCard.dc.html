@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Sink piece — Activity card</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap"><style>@keyframes sinkwork{0%{left:-30%}100%{left:100%}}@media (prefers-reduced-motion: reduce){.sinkwork{animation:none!important;left:35%!important}}</style>
+<style>body{margin:0}</style>
+</helmet>
+<div style="display:flex;flex-direction:column;gap:8px;box-sizing:border-box;padding:12px;border-radius:16px;background:#222222;font-family:'Inter', system-ui, sans-serif;color:#EDEDED;font-size:14px;line-height:1.5;{{s.root}}"><div style="display:flex;align-items:center;gap:8px"><dc-import name="SinkSign" kind="badge" size="s" text="{{badge}}" harness="{{harness}}" hint-size="20px,20px"></dc-import><span style="flex:1;min-width:0;font-size:13px;color:#9A9A9A;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{where}}</span><sc-if value="{{hasTime}}" hint-placeholder-val="{{true}}"><span style="font-family:'JetBrains Mono', ui-monospace, monospace;font-size:12px;color:#9A9A9A">{{time}}</span></sc-if></div><span style="font-size:15px;font-weight:700">{{title}}</span><sc-if value="{{isOutside}}" hint-placeholder-val="{{false}}"><div style="display:flex;align-items:center;gap:8px;font-size:13px;color:#9A9A9A"><dc-import name="SinkSign" kind="outside" hint-size="15px,15px"></dc-import>Working outside Sink</div></sc-if><sc-if value="{{isIn}}" hint-placeholder-val="{{true}}"><div style="display:flex;align-items:baseline;gap:6px;min-width:0;font-size:13px;white-space:nowrap"><span style="flex-shrink:0;{{s.verb}}">{{verb}}</span><span style="min-width:0;overflow:hidden;text-overflow:ellipsis;font-family:'JetBrains Mono', ui-monospace, monospace;font-size:12px;color:#EDEDED">{{object}}</span></div></sc-if><sc-if value="{{hasFiles}}" hint-placeholder-val="{{false}}"><div style="display:flex;flex-wrap:wrap;gap:6px"><sc-for list="{{files}}" as="f" hint-placeholder-count="2"><span style="height:24px;display:inline-flex;align-items:center;gap:6px;padding:0 8px;border-radius:6px;background:#2C2C2C;font-size:12px;white-space:nowrap"><span style="font-family:'JetBrains Mono', ui-monospace, monospace;color:#CACACA">{{f.name}}</span><sc-if value="{{f.hasAdd}}" hint-placeholder-val="{{true}}"><span style="font-weight:600;color:#7CDCA4">{{f.add}}</span></sc-if><sc-if value="{{f.hasDel}}" hint-placeholder-val="{{true}}"><span style="font-weight:600;color:#FF9A9A">{{f.del}}</span></sc-if></span></sc-for></div></sc-if><sc-if value="{{isIn}}" hint-placeholder-val="{{true}}"><div style="position:relative;height:3px;margin-top:2px;border-radius:999px;background:#2C2C2C;overflow:hidden"><sc-if value="{{isWaiting}}" hint-placeholder-val="{{false}}"><span style="position:absolute;inset:0;border-radius:999px;opacity:0.4;{{s.line}}"></span></sc-if><sc-if value="{{isWorking}}" hint-placeholder-val="{{true}}"><span class="sinkwork" style="position:absolute;top:0;left:20%;width:30%;height:3px;border-radius:999px;animation:sinkwork 1.8s linear infinite;{{s.line}}"></span></sc-if></div></sc-if></div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"state": {"editor": "enum", "options": ["working", "waiting", "outside"], "default": "working"}, "harness": {"editor": "color", "default": "#A391FF"}, "badge": {"editor": "text", "default": "Pi"}, "where": {"editor": "text", "default": "milk \u00b7 Pi"}, "time": {"editor": "text", "default": "0:38"}, "title": {"editor": "text", "default": "Refactor the API client"}, "verb": {"editor": "text", "default": "Running"}, "object": {"editor": "text", "default": "npm test"}, "files": {"editor": null}, "width": {"editor": "text", "default": "320px"}, "$preview": {"width": 340, "height": 150}}'>
+
+function hx(h){h=(h||'#A391FF').replace('#','');if(h.length===3){h=h[0]+h[0]+h[1]+h[1]+h[2]+h[2];}return [parseInt(h.slice(0,2),16),parseInt(h.slice(2,4),16),parseInt(h.slice(4,6),16)];}
+function mix(a,b,t){var x=hx(a),y=hx(b);return 'rgb('+Math.round(y[0]+(x[0]-y[0])*t)+','+Math.round(y[1]+(x[1]-y[1])*t)+','+Math.round(y[2]+(x[2]-y[2])*t)+')';}
+function tint(h){return mix(h,'#181818',0.16);}
+function P(v,d){return (v===undefined||v===null||v==='')?d:v;}
+
+class Component extends DCLogic {
+  renderVals() {
+    var p = this.props;
+    var st = P(p.state, 'working'), h = P(p.harness, '#A391FF');
+    var files = (p.files || []).map(function (f) { return { name: f.name, hasAdd: !!f.add, add: '+' + f.add, hasDel: !!f.del, del: '−' + f.del }; });
+    return { badge: P(p.badge, 'Pi'), harness: h, where: P(p.where, 'sink-site · Pi'), hasTime: st !== 'outside', time: P(p.time, '0:38'), title: P(p.title, 'Refactor the API client'),
+      isOutside: st === 'outside', isIn: st !== 'outside', isWaiting: st === 'waiting', isWorking: st === 'working',
+      verb: P(p.verb, 'Running'), object: P(p.object, 'npm test'), hasFiles: files.length > 0 && st !== 'outside', files: files,
+      s: { root: 'width:' + P(p.width, '320px') + ';', verb: 'color:' + (st === 'waiting' ? '#F0B44C' : '#CACACA') + ';', line: 'background:' + h + ';' } };
+  }
+}
+</script>
+</body>
+</html>

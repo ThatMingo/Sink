@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Sink piece — Button</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap">
+<style>body{margin:0}</style>
+</helmet>
+<button style="border:none;margin:0;display:flex;flex-shrink:0;align-items:center;justify-content:center;white-space:nowrap;box-sizing:border-box;border-radius:999px;font-family:'Inter', system-ui, sans-serif;line-height:1;gap:8px;{{s}}"><sc-if value="{{hasIcon}}" hint-placeholder-val="{{false}}"><dc-import name="SinkIcon" icon="{{icon}}" size="16" color="{{fg}}" hint-size="16px,16px"></dc-import></sc-if>{{label}}</button>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"label": {"editor": "text", "default": "Button"}, "kind": {"editor": "enum", "options": ["main", "secondary", "tinted", "destructive", "harness"], "default": "main"}, "size": {"editor": "enum", "options": ["B", "T", "L", "M", "S"], "default": "M"}, "state": {"editor": "enum", "options": ["rest", "hover", "pressed", "focus", "disabled"], "default": "rest"}, "surface": {"editor": "enum", "options": ["popup", "panel"], "default": "popup"}, "harness": {"editor": "color", "default": "#A391FF"}, "full": {"editor": "enum", "options": ["no", "yes"], "default": "no"}, "icon": {"editor": "text", "default": ""}, "$preview": {"width": 120, "height": 40}}'>
+
+function hx(h){h=(h||'#A391FF').replace('#','');if(h.length===3){h=h[0]+h[0]+h[1]+h[1]+h[2]+h[2];}return [parseInt(h.slice(0,2),16),parseInt(h.slice(2,4),16),parseInt(h.slice(4,6),16)];}
+function mix(a,b,t){var x=hx(a),y=hx(b);return 'rgb('+Math.round(y[0]+(x[0]-y[0])*t)+','+Math.round(y[1]+(x[1]-y[1])*t)+','+Math.round(y[2]+(x[2]-y[2])*t)+')';}
+function tint(h){return mix(h,'#181818',0.16);}
+function P(v,d){return (v===undefined||v===null||v==='')?d:v;}
+
+class Component extends DCLogic {
+  renderVals() {
+    var p = this.props;
+    var kind = P(p.kind, 'main'), size = P(p.size, 'M'), st = P(p.state, 'rest'), surf = P(p.surface, 'popup'), h = P(p.harness, '#A391FF');
+    var C = {
+      main: ['#EDEDED', '#FFFFFF', '#CACACA', '#141414', 600],
+      secondary: surf === 'panel' ? ['#2C2C2C', '#3A3A3A', '#222222', '#EDEDED', 600] : ['#3A3A3A', mix('#FFFFFF', '#3A3A3A', 0.08), '#2C2C2C', '#EDEDED', 600],
+      tinted: ['rgba(255,255,255,0.10)', 'rgba(255,255,255,0.14)', 'rgba(255,255,255,0.07)', '#EDEDED', 600],
+      destructive: ['#9F1E1E', '#B32424', '#8A1A1A', '#FFFFFF', 600],
+      harness: [h, mix('#FFFFFF', h, 0.12), mix('#000000', h, 0.12), '#0A0A0A', 700]
+    }[kind] || ['#EDEDED', '#FFFFFF', '#CACACA', '#141414', 600];
+    var bg = st === 'hover' ? C[1] : (st === 'pressed' ? C[2] : C[0]), fg = C[3];
+    if (st === 'disabled') { bg = surf === 'panel' ? '#222222' : '#2C2C2C'; fg = '#666666'; }
+    var Z = { B: [44, 16, 14], T: [40, 16, 15], L: [37, 20, 14], M: [34, 16, 14], S: [28, 12, 13] }[size] || [34, 16, 14];
+    var s = 'height:' + Z[0] + 'px;padding:0 ' + Z[1] + 'px;font-size:' + Z[2] + 'px;font-weight:' + C[4] + ';background:' + bg + ';color:' + fg + ';' + (size === 'B' ? 'border-radius:16px;' : '');
+    if (st === 'focus') { s += 'outline:2px solid rgba(237,237,237,0.6);outline-offset:2px;'; }
+    s += p.full === 'yes' ? 'width:100%;' : 'width:max-content;';
+    return { label: P(p.label, 'Button'), s: s, hasIcon: !!p.icon, icon: P(p.icon, 'plus'), fg: fg };
+  }
+}
+</script>
+</body>
+</html>

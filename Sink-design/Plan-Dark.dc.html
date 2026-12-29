@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Sink — Plan Panel, built from Components</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap">
+<style>body{margin:0}</style>
+</helmet>
+<div style="width:696px;height:430px;box-sizing:border-box;padding:28px;background:#0A0A0A;color:#EDEDED;font-family:'Inter', system-ui, sans-serif;font-size:14px;line-height:1.5;border-radius:12px;overflow:hidden;-webkit-font-smoothing:antialiased"><div style="display:grid;grid-template-columns:300px 300px;grid-template-rows:auto auto;grid-auto-flow:column;column-gap:40px;row-gap:12px"><span style="align-self:end;font-size:13px;font-weight:600;color:#9A9A9A">Live checklist of the active session</span><div style="width:300px;box-sizing:border-box;display:flex;flex-direction:column;gap:10px;padding:10px;background:#181818;border-radius:20px"><dc-import name="SinkPanelHeader" title="Plan" sub="Fix nav on mobile · Pi" buttons="" width="100%" hint-size="100%,56px"></dc-import><div style="display:flex;flex-direction:column;gap:6px;padding:0 8px"><span style="font-size:13px;color:#9A9A9A">3 of 6 done</span><dc-import name="SinkProgress" pct="50" size="S" width="100%" hint-size="100%,4px"></dc-import></div><dc-import name="SinkChecklist" items="{{planItems}}" harness="#A391FF" width="100%" hint-size="100%,208px"></dc-import></div><span style="align-self:end;font-size:13px;font-weight:600;color:#9A9A9A">The active session has no plan</span><div style="width:300px;box-sizing:border-box;display:flex;flex-direction:column;gap:10px;padding:10px;background:#181818;border-radius:20px"><dc-import name="SinkPanelHeader" title="Plan" sub="Add dark mode toggle · Codex" buttons="" width="100%" hint-size="100%,56px"></dc-import><div style="flex:1;display:flex"><dc-import name="SinkEmptyState" title="No plan" line="The agent’s plan or to-do list shows here while it has one." width="100%" height="100%" hint-size="100%,100%"></dc-import></div></div></div></div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview": {"width": 696, "height": 430}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return { planItems: [{"label": "Find why the menu covers the logo", "state": "done"}, {"label": "Stack the menu under the logo below md", "state": "done"}, {"label": "Run the build", "state": "done"}, {"label": "Push fix/mobile-nav", "state": "doing"}, {"label": "Check the menu on a phone width", "state": "todo"}, {"label": "Write a short summary", "state": "todo"}] };
+  }
+}
+</script>
+</body>
+</html>

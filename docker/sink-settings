@@ -1,0 +1,65 @@
+#!/usr/bin/python3 -I
+"""Asks the owner of this Sink to change how Sink looks (docs/NEW DOCS/SETTINGS.md, "Agents asking for a change")."""
+import http.client
+import json
+import os
+import sys
+
+# server/src/install-door.ts listens there. The variable is for Sink's own tests.
+DOOR = os.environ.get("SINK_INSTALL_DOOR", "core:3129")
+MAX_THEME_BYTES = 256 * 1024
+USAGE = """usage: sink-settings                      shows what can be asked for, and what it is now
+       sink-settings <name> <value>       such as: sink-settings chat-text-size 16
+       sink-settings load-theme <file>    a theme file, in the project or attached to this chat
+
+Asks the owner of this Sink to change how Sink looks: text sizes, light or dark, corners, themes.
+The owner sees the old and the new value in Sink and presses Allow or Deny.
+Ends with 0 when it is changed, 1 when it isn't, and 75 when it isn't yet: run it again to go on waiting."""
+
+
+def ask(question: dict) -> int:
+    try:
+        door = http.client.HTTPConnection(DOOR, timeout=150)
+        body = json.dumps({**question, "chat": os.environ.get("SINK_CHAT")})
+        door.request("POST", "/settings", body, {"Content-Type": "application/json"})
+        answer = json.loads(door.getresponse().read())
+        code, text = int(answer["code"]), str(answer["text"])
+    except (OSError, http.client.HTTPException, ValueError, KeyError, TypeError) as problem:
+        print(f"Sink can't be reached ({problem}). Try again in a minute.", file=sys.stderr)
+        return 1
+    print(text, file=sys.stdout if code == 0 else sys.stderr)
+    return code
+
+
+def main() -> int:
+    args = sys.argv[1:]
+    if args in (["-h"], ["--help"]):
+        print(USAGE, file=sys.stderr)
+        return 0
+    if not args:
+        return ask({})
+    if len(args) < 2:
+        print(USAGE, file=sys.stderr)
+        return 2
+    # Several words are one value: a theme's name, or a file's, may have spaces.
+    question = {"name": args[0].strip().lower(), "value": " ".join(args[1:])}
+    if question["name"] == "load-theme":
+        try:
+            with open(os.path.expanduser(question["value"]), "rb") as file:
+                theme = file.read(MAX_THEME_BYTES + 1)
+            if len(theme) > MAX_THEME_BYTES:
+                raise ValueError("a theme has at most 256 KB")
+            question["theme"] = theme.decode("utf-8-sig")
+        except FileNotFoundError:
+            pass  # Then Sink looks for a file of that name attached to this chat.
+        except (OSError, ValueError) as problem:
+            print(f"This is no theme file Sink can read: {problem}", file=sys.stderr)
+            return 1
+    print("Asking the owner ...", flush=True)
+    return ask(question)
+
+
+try:
+    sys.exit(main())
+except KeyboardInterrupt:
+    sys.exit(130)

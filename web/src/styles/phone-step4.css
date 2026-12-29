@@ -1,0 +1,762 @@
+.sink-phone-page {
+  --phone-header-row-height: 52px;
+  --phone-header-height: var(--phone-header-row-height);
+  --phone-title-offset: var(--phone-header-height);
+  --phone-glass-blur: blur(16px);
+  --phone-glass-tint: 82%;
+  --phone-type-secondary: max(14px, 0.82em);
+  --phone-icon-size: 22px;
+  --phone-text-size: 17px;
+  font-size: var(--phone-text-size);
+  --phone-input-size: max(16px, var(--phone-text-size));
+}
+
+.sink-phone-viewport {
+  -webkit-tap-highlight-color: transparent;
+}
+
+.sink-phone-page .sink-phone-title-bar {
+  position: relative;
+  z-index: 8;
+  flex: none;
+  height: var(--phone-header-height);
+  min-height: 0;
+  --phone-icon-size: 24px;
+  background: var(--surface-2);
+}
+
+.sink-phone-title-bar[data-sticky] {
+  position: sticky;
+  inset-block-start: 0;
+}
+
+/* Screens with a separate scroller pull it behind the bar, leaving the same room at the top. */
+.sink-phone-scroll-under-title {
+  margin-block-start: calc(-1 * var(--phone-title-offset));
+}
+
+.sink-phone-below-title {
+  padding-block-start: calc(var(--phone-title-offset) + var(--phone-title-gap, 0px));
+}
+
+@media (display-mode: standalone) {
+  /* iOS workaround: the fixed viewport can end one clock inset above the
+     screen edge. Size the document instead, capped at the large viewport
+     so the page still shrinks when the keyboard resizes the layout. */
+  :is(html, body, #root):has(.sink-phone-page) {
+    --phone-status-inset: env(safe-area-inset-top, 0px);
+    height: min(100lvh, calc(100dvh + var(--phone-status-inset)));
+  }
+
+  #root:has(.sink-phone-page) {
+    position: relative;
+  }
+
+  .sink-phone-page {
+    position: absolute;
+    height: var(--phone-keyboard-height, 100%);
+  }
+
+  /* Move the top inset into the frosted header so the transcript reaches the clock. */
+  .sink-phone-page:has(> .sink-phone-chat) {
+    padding-top: 0;
+  }
+}
+
+.sink-phone-page > .sink-phone-chat {
+  --phone-header-height: calc(var(--phone-header-row-height) + var(--phone-status-inset, 0px));
+  --phone-glass-blur: blur(3px);
+  --phone-glass-tint: 44%;
+  --phone-title-offset: calc(var(--phone-header-height) + var(--phone-banner-height, 0px));
+}
+
+/* A subagent's page lies over the chat, without the chat's connection banner. */
+.sink-phone-subagent-page {
+  --phone-title-offset: var(--phone-header-height);
+}
+
+.sink-phone-page .sink-phone-session-header {
+  position: sticky;
+  inset-block-start: 0;
+  gap: var(--space-10);
+  padding-top: var(--phone-status-inset, 0px);
+  padding-inline: var(--space-10);
+  background: var(--surface-2);
+}
+
+.sink-phone-session-identity {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  align-items: center;
+  gap: var(--space-8);
+}
+
+.sink-phone-page :is(.sink-phone-back, .sink-phone-close),
+.sink-phone-session-actions,
+.sink-phone-chat .sink-phone-jump-latest {
+  border-radius: var(--radius-pill);
+  background: color-mix(in srgb, var(--surface-0) 65%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--text-1) 14%, transparent);
+}
+
+.sink-phone-chat .sink-phone-jump-latest {
+  --phone-icon-size: 24px;
+  -webkit-backdrop-filter: var(--phone-glass-blur);
+  backdrop-filter: var(--phone-glass-blur);
+}
+
+[data-reduced-transparency='true'] .sink-phone-chat .sink-phone-jump-latest {
+  background: var(--surface-0);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+.sink-phone-page .sink-phone-close {
+  --phone-icon-size: 24px;
+}
+
+.sink-phone-page .sink-phone-back .sink-icon-btn-disc svg {
+  width: 24px;
+  height: 24px;
+  translate: calc(-1 * var(--space-2));
+}
+
+.sink-phone-session-actions {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+/* Leave equal space from the outline to the visible folder and dots. */
+.sink-phone-session-actions:has(> .sink-icon-btn) {
+  padding-inline-start: var(--space-8);
+}
+
+@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .sink-phone-page .sink-phone-session-header {
+    background: transparent;
+  }
+
+  .sink-phone-page .sink-phone-title-bar:not(.sink-phone-session-header),
+  :is(.sink-phone-page > .sink-phone-chat, .sink-phone-subagent-page)::before {
+    background: color-mix(in srgb, var(--surface-2) var(--phone-glass-tint), transparent);
+    -webkit-backdrop-filter: var(--phone-glass-blur);
+    backdrop-filter: var(--phone-glass-blur);
+  }
+
+  /* Chat’s glass (a subagent's page too) fades below the title and sits below the controls. */
+  :is(.sink-phone-page > .sink-phone-chat, .sink-phone-subagent-page)::before {
+    content: '';
+    position: absolute;
+    inset: 0 0 auto;
+    z-index: 1;
+    height: calc(var(--phone-header-height) + var(--space-16));
+    pointer-events: none;
+    mask-image: linear-gradient(black calc(100% - var(--space-16) - var(--space-8)), transparent);
+  }
+}
+
+.sink-phone-home {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  container-type: size;
+}
+
+.sink-phone-page .sink-phone-home-header {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  padding-inline: var(--space-16) var(--space-8);
+}
+
+.sink-phone-home-header h1 {
+  flex: 1;
+  margin: 0;
+  font-size: max(24px, min(1.4em, 28px));
+  font-weight: 800;
+  line-height: 1.25;
+}
+
+.sink-phone-home-content {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-10);
+  padding: var(--space-8) var(--space-8) var(--phone-bottom);
+}
+
+.sink-phone-home-section-title {
+  margin: 0;
+  color: var(--text-3);
+  font-size: var(--phone-type-secondary);
+  font-weight: 600;
+}
+
+.sink-phone-home-content .sink-approval-card {
+  max-height: calc(
+    100cqh - var(--phone-header-height) - var(--height-button-b) - var(--phone-bottom)
+  );
+}
+
+.sink-phone-home-content .sink-approval-card > :not([data-sink-approval-body]) {
+  flex-shrink: 0;
+}
+
+.sink-phone-tree-group {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.sink-phone-tree-row,
+.sink-phone-tree-button,
+.sink-phone-harness-badge {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 6px;
+}
+
+.sink-phone-tree-row {
+  gap: 0;
+}
+
+.sink-phone-tree-row > button:last-child:not(.sink-phone-tree-button) {
+  flex-shrink: 0;
+}
+
+.sink-phone-tree-button {
+  min-height: var(--height-button-b);
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: var(--text-1);
+  cursor: pointer;
+}
+
+.sink-phone-tree-button {
+  flex: 1;
+  padding-inline: var(--space-4);
+  border-radius: var(--radius-12);
+  text-align: left;
+}
+
+.sink-phone-tree-row > .sink-phone-tree-button:first-child {
+  padding-inline-start: var(--space-6);
+}
+
+.sink-phone-tree-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 600;
+}
+
+.sink-phone-tree-name[data-dim] {
+  color: var(--text-3);
+}
+
+.sink-phone-tree-session {
+  padding-inline: var(--space-16) var(--space-8);
+  border-radius: var(--radius-12);
+}
+
+.sink-phone-tree-session[data-grouped] {
+  padding-inline-start: var(--space-28);
+}
+
+.sink-phone-tree-session[data-helper] {
+  padding-inline-start: calc(var(--space-28) + var(--space-16));
+}
+
+.sink-phone-tree-helpers {
+  padding-inline: var(--space-28) var(--space-8);
+}
+
+.sink-phone-tree-helpers .sink-phone-tree-name {
+  color: var(--text-3);
+  font-size: var(--phone-type-secondary);
+}
+
+.sink-phone-tree-session .sink-phone-tree-name,
+.sink-phone-tree-helpers .sink-phone-tree-name {
+  font-weight: 400;
+}
+
+.sink-phone-tree-harness,
+.sink-phone-tree-empty {
+  padding-inline-start: var(--space-16);
+}
+
+.sink-phone-tree-empty {
+  margin: 0;
+  color: var(--text-3);
+  font-size: var(--phone-type-secondary);
+}
+
+.sink-phone-harness-badge,
+.sink-phone-tree-age {
+  flex-shrink: 0;
+}
+
+.sink-phone-tree-age {
+  color: var(--text-3);
+  font-size: var(--phone-type-secondary);
+}
+
+.sink-phone-connection {
+  position: relative;
+  z-index: 7;
+  display: flex;
+  min-height: 34px;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 12px;
+  background: var(--surface-3);
+  color: var(--text-1);
+  font-size: var(--phone-type-secondary);
+}
+
+.sink-phone-chat:has(.sink-phone-connection) {
+  --phone-banner-height: 34px;
+}
+
+.sink-phone-transcript {
+  overscroll-behavior-y: contain;
+  overflow-anchor: none;
+}
+
+.sink-phone-chat .sink-phone-find .sink-field-box {
+  min-height: var(--height-button-b);
+}
+
+.sink-phone-find-count:empty {
+  display: none;
+}
+
+.sink-phone-transcript .sink-show-more {
+  min-height: 44px;
+  margin-block: 0 -12px;
+  font-size: var(--phone-type-secondary);
+}
+
+.sink-phone-message-box {
+  --phone-box-inset: var(--space-8);
+  --phone-box-padding: var(--space-16) var(--phone-box-inset) var(--phone-box-inset);
+  --phone-box-text-min-height: var(--height-field);
+  --phone-input-size: max(16px, calc(var(--phone-text-size) - 1px));
+}
+
+/* A keyboard in landscape can leave room for only the title and one row of controls. */
+@media (orientation: landscape) {
+  .sink-phone-chat:has(.sink-phone-message-box textarea:focus),
+  .sink-phone-page[data-keyboard-open] .sink-phone-chat {
+    --phone-header-row-height: var(--height-button-b);
+    --phone-input-max-height: var(--height-button-b);
+
+    .sink-phone-jump-latest {
+      visibility: hidden;
+    }
+
+    .sink-phone-message-box {
+      --phone-box-room: calc(100cqh - var(--phone-header-height) - var(--phone-bottom));
+      --phone-box-inset: clamp(
+        0px,
+        calc((var(--phone-box-room) - var(--height-button-t)) / 2),
+        var(--space-8)
+      );
+      --phone-box-padding: var(--phone-box-inset);
+      --phone-box-text-min-height: var(--height-field);
+      --phone-box-gap: var(--space-4);
+      --phone-box-display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: center;
+      max-block-size: var(--phone-box-room);
+      min-block-size: var(--height-button-t);
+      overflow: auto;
+    }
+
+    .sink-phone-message-box > :is(textarea, .sink-phone-composer-actions) {
+      grid-row: 1;
+    }
+
+    .sink-phone-message-box > :not(textarea, .sink-phone-composer-actions) {
+      grid-column: 1 / -1;
+    }
+  }
+}
+
+.sink-phone-transcript-state {
+  flex: 1;
+  padding: 16px;
+  color: var(--text-3);
+}
+
+.sink-phone-older {
+  text-align: center;
+}
+
+.sink-phone-older button,
+.sink-phone-transcript-state button {
+  min-height: 44px;
+  padding-inline: 12px;
+  border: 0;
+  border-radius: var(--radius-12);
+  background: var(--surface-3);
+  color: var(--text-2);
+  cursor: pointer;
+}
+
+.sink-phone-page .sink-approval-actions {
+  --approval-action-gap: 6px;
+  container-type: inline-size;
+}
+
+.sink-phone-page .sink-approval-actions > button {
+  max-width: 100%;
+  /* Leave room for three labels, including “Allow for this session”, and two gaps. */
+  padding-inline: clamp(12px, calc((100cqi - 253px) / 6), 16px);
+}
+
+@media (max-width: 379px) {
+  .sink-phone-page .sink-approval-actions > button {
+    padding-inline: 10px;
+  }
+}
+
+@media (max-width: 359px) {
+  .sink-phone-page .sink-approval-actions > button {
+    padding-inline: 6px;
+    font-size: 13px;
+  }
+}
+
+.sink-phone-page [data-session-notification] .sink-toast-title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sink-phone-page [data-session-notification] .sink-toast-body {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow: hidden;
+}
+
+.sink-phone-dock-content[data-phone-dock='approval'] {
+  --phone-approval-room: min(
+    320px,
+    max(
+      0px,
+      calc(
+        100cqh - var(--phone-header-height) - var(--phone-banner-height, 0px) -
+          var(--phone-message-box-height) - var(--phone-bottom)
+      )
+    )
+  );
+  max-height: var(--phone-approval-room);
+}
+
+.sink-phone-dock-content[data-phone-dock='approval'] .sink-approval-card {
+  max-height: max(0px, calc(var(--phone-approval-room) - var(--space-8) - var(--space-20)));
+}
+
+.sink-phone-dock-content[data-phone-dock='approval']
+  .sink-approval-card
+  > :not([data-sink-approval-body]) {
+  flex-shrink: 0;
+}
+
+.sink-phone-page .sink-phone-chat {
+  --chat-font-size: var(--phone-text-size);
+}
+
+.sink-phone-settings {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  flex-direction: column;
+}
+
+.sink-phone-settings-header {
+  display: grid;
+  grid-template-columns: var(--height-button-b) minmax(0, 1fr);
+  flex: none;
+  align-items: center;
+  gap: var(--space-8);
+  padding-inline: var(--space-12);
+}
+
+.sink-phone-settings-icon {
+  display: grid;
+  place-items: center;
+  width: var(--height-button-b);
+  height: var(--height-button-b);
+  flex: none;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--text-2);
+  cursor: pointer;
+}
+
+.sink-phone-settings-icon:disabled {
+  color: var(--text-4);
+  cursor: default;
+}
+
+.sink-phone-settings-header h1 {
+  margin: 0;
+  font-size: clamp(19px, 1.15em, 24px);
+  line-height: 1.3;
+  outline: none;
+}
+
+.sink-phone-settings-content {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  width: min(100%, 560px);
+  margin-inline: auto;
+  --phone-title-gap: var(--space-16);
+  padding-inline: var(--space-16);
+  padding-block-end: max(16px, var(--phone-bottom));
+  gap: 20px;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+
+.sink-phone-settings-group {
+  flex: none;
+  background: var(--surface-3);
+  border-radius: var(--radius-20);
+  overflow: hidden;
+}
+
+.sink-phone-settings-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 58px;
+  padding: 12px 16px;
+  border: 0;
+  background: transparent;
+  color: var(--text-1);
+  text-align: start;
+  font-size: max(16px, 1em);
+  line-height: 1.3;
+}
+
+.sink-phone-settings-row + .sink-phone-settings-row {
+  border-top: 1px solid var(--line-on-2);
+}
+
+button.sink-phone-settings-row:not(:disabled) {
+  cursor: pointer;
+}
+
+button.sink-phone-settings-row:not(:disabled):active {
+  background: var(--surface-4);
+}
+
+.sink-phone-settings-row:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -3px;
+  border-radius: var(--radius-12);
+}
+
+.sink-phone-settings-row-copy {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  flex-direction: column;
+  gap: 4px;
+  overflow-wrap: anywhere;
+}
+
+.sink-phone-settings-row-copy small {
+  color: var(--text-3);
+  font-size: var(--phone-type-secondary);
+}
+
+.sink-phone-settings-row-state {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-8);
+  color: var(--text-3);
+  font-size: var(--phone-type-secondary);
+}
+
+.sink-phone-settings-chevron {
+  color: var(--text-3);
+}
+
+.sink-phone-settings-check {
+  color: var(--accent);
+}
+
+.sink-phone-settings-row[data-danger='true'],
+.sink-phone-settings-error {
+  color: var(--failed);
+}
+
+.sink-phone-settings-note {
+  margin: -8px 16px 0;
+  color: var(--text-2);
+  font-size: max(13px, 0.875em);
+}
+
+.sink-phone-settings-note.sink-phone-settings-intro {
+  margin-top: 0;
+}
+
+.sink-phone-settings-group-title {
+  margin: 0 16px -8px;
+  color: var(--text-3);
+  font-size: var(--phone-type-secondary);
+  font-weight: 600;
+}
+
+.sink-phone-settings-note.sink-phone-settings-error {
+  color: var(--failed);
+}
+
+.sink-phone-settings-switch:has(.sink-toggle:not(:disabled)) {
+  cursor: pointer;
+}
+
+.sink-phone-text-size {
+  justify-content: space-between;
+  flex-wrap: wrap;
+  row-gap: 8px;
+  /* The stepper is 44 tall: with 7 above and below, the row is as tall as the others. */
+  padding-block: 7px;
+}
+
+/* SinkStepper at the phone's touch size (DESIGN.md). */
+.sink-phone-text-stepper {
+  display: flex;
+  align-items: center;
+  flex: none;
+  border-radius: var(--radius-pill);
+  background: var(--surface-4);
+}
+
+.sink-phone-text-stepper output {
+  min-width: 32px;
+  text-align: center;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Phone popups and compact desktop controls need room for taps. */
+.sink-phone-page .sink-toggle {
+  width: var(--width-toggle-phone);
+  height: 30px;
+}
+
+.sink-phone-page .sink-toggle-knob {
+  width: 26px;
+  height: 26px;
+}
+
+.sink-phone-page .sink-toggle[aria-checked='true'] .sink-toggle-knob {
+  transform: translateX(20px);
+}
+
+.sink-phone-page .sink-field-box[data-kind='field'] {
+  height: var(--height-button-b) !important;
+}
+
+.sink-phone-page .sink-popup-item {
+  min-height: 50px !important;
+  font-size: var(--phone-text-size);
+}
+
+.sink-phone-page .sink-popup-item > span:first-child > svg {
+  width: var(--phone-icon-size);
+  height: var(--phone-icon-size);
+}
+
+.sink-phone-page .sink-btn:not(.sink-approval-actions *, .sink-phone-message-box *) {
+  font-size: max(15px, 0.88em);
+}
+
+.sink-phone-page .sink-icon-btn:not(.sink-phone-message-box *) .sink-icon-btn-disc svg {
+  width: var(--phone-icon-size);
+  height: var(--phone-icon-size);
+}
+
+.sink-phone-page .sink-phone-tree-button:not(:disabled):active {
+  background: var(--surface-4);
+}
+
+.sink-phone-page .sink-phone-settings-icon:not(:disabled):active {
+  background: var(--surface-5);
+}
+
+@media (hover: none) {
+  /* iOS may keep :hover after a tap. Only an open control or an active press keeps its disc. */
+  .sink-phone-page
+    .sink-icon-btn:not([data-round], [data-active]):not(:disabled):hover:not(:active)
+    .sink-icon-btn-disc {
+    background: transparent;
+  }
+
+  .sink-phone-page
+    .sink-icon-btn:not([data-round], [data-active], [data-tone='quiet'], [data-tone='danger']):not(
+      :disabled
+    ):hover:not(:active)
+    .sink-icon-btn-disc {
+    color: var(--text-2);
+  }
+
+  .sink-phone-page
+    .sink-icon-btn[data-tone='quiet']:not([data-active]):not(:disabled):hover:not(:active)
+    .sink-icon-btn-disc {
+    color: var(--text-3);
+  }
+
+  .sink-phone-page .sink-icon-btn:not([data-round]):not(:disabled):active .sink-icon-btn-disc {
+    background: var(--surface-4);
+  }
+
+  .sink-phone-page
+    .sink-icon-btn[data-surface='composer']:not(:disabled):active
+    .sink-icon-btn-disc {
+    background: var(--surface-5);
+  }
+
+  .sink-phone-page
+    .sink-icon-btn[data-round]:not(:disabled):hover:not(:active)
+    .sink-icon-btn-disc {
+    background: var(--ib-fill, var(--harness));
+  }
+
+  .sink-phone-page
+    .sink-icon-btn[data-ring]:not([data-active]):not(:disabled):hover:not(:active)
+    .sink-icon-btn-disc {
+    --ring-track: var(--surface-5);
+    --ring-color: var(--text-3);
+  }
+}
+
+.sink-phone-page .sink-phone-dock-list {
+  padding-block: 4px;
+}
+
+.sink-phone-page .sink-phone-dock-list .sink-popup-item {
+  margin-block: 2px;
+}

@@ -1,0 +1,14 @@
+# Prettier only formats Sink's own code and settings files.
+# Left alone on purpose:
+# - Markdown: the docs are written by hand; Prettier would rewrap tables and lists.
+# - Sink-design/ and docs/WORK/: design files and old working notes, not code.
+# - package-lock.json: npm writes it.
+*.md
+Sink-design/
+docs/
+package-lock.json
+node_modules/
+dist/
+# YAML (compose file, GitHub workflows) stays as written: the owner pastes the compose file by hand.
+*.yml
+*.yaml

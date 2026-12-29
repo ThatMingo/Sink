@@ -1,0 +1,69 @@
+#!/usr/bin/python3 -I
+"""Asks the owner of this Sink for a Debian package, which then stays installed (docs/WORK/M5-PLAN.md, part 3)."""
+import glob
+import http.client
+import json
+import os
+import subprocess
+import sys
+
+# server/src/install-door.ts listens there. The variable is for Sink's own tests.
+DOOR = os.environ.get("SINK_INSTALL_DOOR", "core:3129")
+BOX_PACKAGES = "/usr/local/share/sink/box-packages"
+USAGE = """usage: sink-install <package>
+
+Asks the owner of this Sink for one program of Debian's own collection, by its package name.
+The owner sees the question in Sink and presses Allow or Deny. What is allowed stays after updates of Sink.
+Ends with 0 when it is installed, 1 when it isn't, and 75 when it isn't yet: run it again to go on waiting."""
+
+
+def comes_with_box(name: str) -> bool:
+    try:
+        with open(BOX_PACKAGES, encoding="utf-8") as listed:
+            return name in listed.read().split("\n")
+    except OSError:
+        return False
+
+
+def surely_unknown(name: str) -> bool:
+    """Whether apt's lists are here and have no such package, so the owner needn't be asked."""
+    if not glob.glob("/var/lib/apt/lists/*_Packages*"):
+        return False
+    try:
+        found = subprocess.run(
+            ["apt-cache", "show", "--", name], capture_output=True, timeout=20, check=False
+        )
+    except (OSError, subprocess.TimeoutExpired):
+        return False
+    return found.returncode == 100
+
+
+def main() -> int:
+    if len(sys.argv) != 2 or sys.argv[1] in ("-h", "--help") or not sys.argv[1].strip():
+        print(USAGE, file=sys.stderr)
+        return 0 if sys.argv[1:] in (["-h"], ["--help"]) else 2
+    name = sys.argv[1].strip().lower()
+    if comes_with_box(name):
+        print(f"{name} comes with Sink and is installed already.")
+        return 0
+    if surely_unknown(name):
+        print(f'Debian has no package named "{name}". "apt-cache search <word>" finds names.', file=sys.stderr)
+        return 1
+    print(f"Asking the owner for {name} ...", flush=True)
+    try:
+        door = http.client.HTTPConnection(DOOR, timeout=150)
+        question = json.dumps({"name": name, "chat": os.environ.get("SINK_CHAT")})
+        door.request("POST", "/install", question, {"Content-Type": "application/json"})
+        answer = json.loads(door.getresponse().read())
+        code, text = int(answer["code"]), str(answer["text"])
+    except (OSError, http.client.HTTPException, ValueError, KeyError, TypeError) as problem:
+        print(f"Sink can't be reached ({problem}). Try again in a minute.", file=sys.stderr)
+        return 1
+    print(text, file=sys.stdout if code == 0 else sys.stderr)
+    return code
+
+
+try:
+    sys.exit(main())
+except KeyboardInterrupt:
+    sys.exit(130)

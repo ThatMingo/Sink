@@ -1,0 +1,17 @@
+name: An idea
+description: Tell us what Sink should do, or do better.
+labels: [enhancement]
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: What would you like?
+    validations:
+      required: true
+  - type: textarea
+    id: what-for
+    attributes:
+      label: What do you need it for?
+      description: What do you want to get done, and how do you do it today?
+    validations:
+      required: true

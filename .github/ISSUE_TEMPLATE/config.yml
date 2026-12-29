@@ -1,0 +1,5 @@
+blank_issues_enabled: false
+contact_links:
+  - name: A security problem
+    url: https://github.com/ThatMingo/Sink/security/advisories/new
+    about: Please report it here, privately, and not as a public issue.

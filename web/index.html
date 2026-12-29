@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en" data-theme="dark" data-corners="rounded">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content"
+    />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <title>Sink</title>
+    <meta
+      data-sink-phone-color
+      name="theme-color"
+      content="#181818"
+      media="(prefers-color-scheme: dark) and (hover: none) and (pointer: coarse)"
+    />
+    <meta
+      data-sink-phone-color
+      name="theme-color"
+      content="#E7E7E7"
+      media="(prefers-color-scheme: light) and (hover: none) and (pointer: coarse)"
+    />
+    <!-- The strip at the top of Sink's own window on a computer (an installed app). The two above win on a phone.
+         Sink changes it to the theme's own background color (applyWindowColor). -->
+    <meta data-sink-window-color name="theme-color" content="#0a0a0a" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <!-- The tab's icon is only the sink: Safari frames a dark square on a dark tab bar in white. The script picks the
+         one for the browser's light or dark mode right here, because Safari reads the icon once, while the page opens.
+         The app's own icon (Dock, Home Screen) is the other pictures in public/icons. -->
+    <link rel="icon" type="image/png" sizes="64x64" href="/icons/tab-light.png" />
+    <script>
+      (() => {
+        const icon = document.querySelector('link[rel="icon"]');
+        const dark = matchMedia('(prefers-color-scheme: dark)');
+        const pick = () =>
+          icon.setAttribute('href', `/icons/tab-${dark.matches ? 'dark' : 'light'}.png`);
+        pick();
+        dark.addEventListener('change', pick);
+      })();
+    </script>
+    <link rel="apple-touch-icon" sizes="180x180" href="/icons/apple-touch-icon.png" />
+    <!-- What shows from the first moment, before any other file of Sink has arrived. React replaces it when Sink starts.
+         Until then this page alone has to say what is going on: it never waits for another file. -->
+    <style>
+      body {
+        margin: 0;
+        background: #0a0a0a;
+      }
+      #sink-launch {
+        position: fixed;
+        inset: 0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 16px;
+        padding: 24px;
+        background: #0a0a0a;
+        color: #9a9a9a;
+        font:
+          14px/1.5 system-ui,
+          sans-serif;
+        text-align: center;
+      }
+      /* Moves the window where Sink fills its title strip (web/src/lib/title-strip.ts); elsewhere it has no height. */
+      #sink-launch::before {
+        content: '';
+        position: fixed;
+        inset: 0 0 auto;
+        height: env(titlebar-area-height, 0px);
+        app-region: drag;
+      }
+      #sink-launch p {
+        margin: 0;
+        max-width: 320px;
+        overflow-wrap: anywhere;
+      }
+      #sink-launch button {
+        min-height: 44px;
+        padding: 0 20px;
+        border: 0;
+        border-radius: 12px;
+        background: #2e2e2e;
+        color: #f2f2f2;
+        font: inherit;
+        font-weight: 600;
+      }
+      @media (prefers-color-scheme: light) and (hover: none) and (pointer: coarse) {
+        body,
+        #sink-launch {
+          background: #f7f7f7;
+        }
+        #sink-launch {
+          color: #5e5e5e;
+        }
+        #sink-launch button {
+          background: #d9d9d9;
+          color: #1a1a1a;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root">
+      <div id="sink-launch">
+        <p role="status">Loading Sink…</p>
+        <button type="button" hidden>Try again</button>
+      </div>
+    </div>
+    <script>
+      (() => {
+        const launch = document.getElementById('sink-launch');
+        const line = launch.querySelector('p');
+        const button = launch.querySelector('button');
+        button.addEventListener('click', () => location.reload());
+        const say = (text) => {
+          // Sink has started: it took this screen away and shows its own messages.
+          if (!launch.isConnected) return;
+          line.textContent = text;
+          button.hidden = false;
+        };
+        const slow = setTimeout(
+          () =>
+            say('Sink is taking long to load. The connection to the server may be slow or gone.'),
+          10000,
+        );
+        // Also catches a file that doesn't load: those errors only reach the window while they are captured.
+        addEventListener(
+          'error',
+          (event) => {
+            if (!launch.isConnected) return;
+            const file = event.target?.src || event.target?.href;
+            if (!file && !event.message) return;
+            clearTimeout(slow);
+            say(
+              file
+                ? `A part of Sink did not load: ${file.split('/').pop()}`
+                : `Sink could not start: ${event.message}`,
+            );
+          },
+          true,
+        );
+      })();
+    </script>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

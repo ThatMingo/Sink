@@ -1,0 +1,50 @@
+#!/usr/bin/python3 -I
+"""Connects its input and output to an address through Sink's internet gateway (SSH's ProxyCommand)."""
+import os
+import socket
+import sys
+import threading
+
+GATEWAY = ("core", 3128)
+
+
+def main() -> int:
+    if len(sys.argv) != 3:
+        print("usage: sink-connect <computer> <port>", file=sys.stderr)
+        return 2
+    host, port = sys.argv[1], sys.argv[2]
+    target = f"[{host}]:{port}" if ":" in host else f"{host}:{port}"
+    gateway = socket.create_connection(GATEWAY, timeout=30)
+    gateway.sendall(f"CONNECT {target} HTTP/1.1\r\nHost: {target}\r\n\r\n".encode())
+    answer = b""
+    # One byte at a time: what follows the gateway's answer already belongs to the other side.
+    while not answer.endswith(b"\r\n\r\n"):
+        byte = gateway.recv(1)
+        if not byte or len(answer) > 16384:
+            print("Sink's internet gateway gave no answer", file=sys.stderr)
+            return 1
+        answer += byte
+    status = answer.split(b"\r\n", 1)[0].decode("latin-1")
+    if status.split(" ")[1:2] != ["200"]:
+        if status.split(" ")[1:2] == ["403"]:
+            why = f"Sink's internet gateway refuses {target}. Settings > Network can allow it."
+        else:
+            why = f"Sink's internet gateway can't reach {target} ({status})."
+        print(why, file=sys.stderr)
+        return 1
+    gateway.settimeout(None)
+
+    def send() -> None:
+        while data := os.read(0, 65536):
+            gateway.sendall(data)
+        gateway.shutdown(socket.SHUT_WR)
+
+    threading.Thread(target=send, daemon=True).start()
+    while data := gateway.recv(65536):
+        view = memoryview(data)
+        while view:
+            view = view[os.write(1, view) :]
+    return 0
+
+
+sys.exit(main())

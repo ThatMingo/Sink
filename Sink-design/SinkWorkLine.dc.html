@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Sink piece — Work line</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap"><style>.shim{background:linear-gradient(90deg,#9A9A9A 0%,#9A9A9A 35%,#EDEDED 50%,#9A9A9A 65%,#9A9A9A 100%);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shim 2s linear infinite}@keyframes shim{from{background-position:100% 0}to{background-position:-150% 0}}</style>
+<style>body{margin:0}</style>
+</helmet>
+<div style="display:flex;align-items:center;gap:8px;height:24px;min-width:0;box-sizing:border-box;font-family:'Inter', system-ui, sans-serif;font-size:13px;line-height:1.6;{{s.root}}"><sc-if value="{{working}}" hint-placeholder-val="{{false}}"><dc-import name="SinkSign" kind="working" hint-size="15px,15px"></dc-import></sc-if><span class="{{labelClass}}" style="flex:0 1 auto;min-width:0;font-weight:600;color:#CACACA;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{label}}</span><span style="color:#9A9A9A;white-space:nowrap">{{meta}}</span><sc-if value="{{hasFailed}}" hint-placeholder-val="{{false}}"><span style="color:#FF6E6E;white-space:nowrap">· {{failed}} failed</span></sc-if><dc-import name="SinkIcon" icon="{{chev}}" size="12" color="#9A9A9A" hint-size="12px,12px"></dc-import></div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"state": {"editor": "enum", "options": ["working", "done"], "default": "done"}, "open": {"editor": "enum", "options": ["no", "yes"], "default": "no"}, "time": {"editor": "text", "default": "1m 20s"}, "action": {"editor": "text", "default": "Thinking"}, "summary": {"editor": "text", "default": "Read 4 files, edited 2 files"}, "failed": {"editor": "int", "default": 0}, "width": {"editor": "text", "default": "620px"}, "$preview": {"width": 640, "height": 40}}'>
+
+function hx(h){h=(h||'#A391FF').replace('#','');if(h.length===3){h=h[0]+h[0]+h[1]+h[1]+h[2]+h[2];}return [parseInt(h.slice(0,2),16),parseInt(h.slice(2,4),16),parseInt(h.slice(4,6),16)];}
+function mix(a,b,t){var x=hx(a),y=hx(b);return 'rgb('+Math.round(y[0]+(x[0]-y[0])*t)+','+Math.round(y[1]+(x[1]-y[1])*t)+','+Math.round(y[2]+(x[2]-y[2])*t)+')';}
+function tint(h){return mix(h,'#181818',0.16);}
+function P(v,d){return (v===undefined||v===null||v==='')?d:v;}
+
+class Component extends DCLogic {
+  renderVals() {
+    var p = this.props;
+    var st = P(p.state, 'done'), working = st === 'working', open = p.open === 'yes' || (working && p.open !== 'no');
+    var f = Number(P(p.failed, 0));
+    return { working: working, label: working ? P(p.action, 'Thinking') : P(p.summary, 'Read 4 files, edited 2 files'), labelClass: working ? 'shim' : '',
+      meta: '· ' + P(p.time, working ? '52s' : '1m 20s'), hasFailed: !working && f > 0, failed: f,
+      chev: open ? 'chevD' : 'chevR', s: { root: 'width:' + P(p.width, '100%') + ';' } };
+  }
+}
+</script>
+</body>
+</html>

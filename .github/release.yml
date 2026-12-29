@@ -1,0 +1,6 @@
+# What GitHub leaves out when it lists the merged pull requests under a release's notes (docs/RELEASES.md).
+changelog:
+  exclude:
+    authors:
+      - dependabot
+      - dependabot[bot]

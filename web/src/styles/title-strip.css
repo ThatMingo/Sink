@@ -1,0 +1,35 @@
+/*
+ * Moving the window by the empty space at its top, where Sink fills the window's title strip (title-strip.ts). The
+ * browser reads these in the page's order, so the areas come first and what stands on them after. Without such a strip
+ * a browser ignores all of this.
+ */
+.sink-window-drag {
+  position: absolute;
+  app-region: drag;
+}
+
+/* The same for a page without a layout, such as the sign-in page. */
+.sink-window-drag[data-whole-strip] {
+  position: fixed;
+  inset: 0 0 auto;
+  height: env(titlebar-area-height, 0px);
+}
+
+.sink-container-buttons,
+[data-section-id],
+.sink-floating,
+.sink-overlay > *,
+.sink-drag-ghost,
+.sink-toast-banner > *,
+[popover],
+[role='menu'],
+[role='listbox'],
+[role='separator'],
+[role='dialog']:not(.sink-overlay),
+button,
+input,
+textarea,
+select,
+a {
+  app-region: no-drag;
+}

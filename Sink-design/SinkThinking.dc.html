@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Sink piece — Thinking</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap"><style>.shim{background:linear-gradient(90deg,#9A9A9A 0%,#9A9A9A 35%,#EDEDED 50%,#9A9A9A 65%,#9A9A9A 100%);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shim 2s linear infinite}@keyframes shim{from{background-position:100% 0}to{background-position:-150% 0}}</style>
+<style>body{margin:0}</style>
+</helmet>
+<div style="display:flex;flex-direction:column;box-sizing:border-box;font-family:'Inter', system-ui, sans-serif;color:#EDEDED;font-size:13px;line-height:1.6;{{s.root}}"><div style="display:flex;align-items:center;gap:8px;height:24px"><sc-if value="{{working}}" hint-placeholder-val="{{false}}"><dc-import name="SinkSign" kind="working" hint-size="15px,15px"></dc-import></sc-if><sc-if value="{{hasLabel}}" hint-placeholder-val="{{true}}"><span class="{{labelClass}}" style="font-weight:600;color:#9A9A9A;white-space:nowrap">{{label}}</span></sc-if><sc-if value="{{hasChev}}" hint-placeholder-val="{{true}}"><dc-import name="SinkIcon" icon="{{chev}}" size="12" color="#9A9A9A" hint-size="12px,12px"></dc-import></sc-if><sc-if value="{{hasSteps}}" hint-placeholder-val="{{false}}"><span style="display:inline-flex;align-items:center;gap:6px;height:24px;padding:0 8px 0 10px;border-radius:999px;background:#2C2C2C;font-size:12px;font-weight:600;color:#EDEDED;white-space:nowrap">{{stepsText}}<dc-import name="SinkIcon" icon="chevR" size="12" color="#CACACA" hint-size="12px,12px"></dc-import></span></sc-if></div><sc-if value="{{open}}" hint-placeholder-val="{{true}}"><div style="display:flex;flex-direction:column;gap:12px;margin-top:6px"><sc-for list="{{paras}}" as="p" hint-placeholder-count="2"><p style="margin:0;white-space:pre-line;{{p.s}}">{{p.text}}<sc-if value="{{p.cursor}}" hint-placeholder-val="{{false}}"><span aria-hidden="true" style="display:inline-block;width:7px;height:14px;margin-left:2px;vertical-align:-2px;{{s.cursor}}"></span></sc-if></p></sc-for></div></sc-if></div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"state": {"editor": "enum", "options": ["live", "open", "folded", "none"], "default": "live"}, "time": {"editor": "text", "default": "1m 12s"}, "steps": {"editor": "int", "default": 0}, "stepsRunning": {"editor": "enum", "options": ["no", "yes"], "default": "no"}, "text": {"editor": "text", "default": ""}, "harness": {"editor": "color", "default": "#A391FF"}, "width": {"editor": "text", "default": "620px"}, "$preview": {"width": 640, "height": 200}}'>
+
+function hx(h){h=(h||'#A391FF').replace('#','');if(h.length===3){h=h[0]+h[0]+h[1]+h[1]+h[2]+h[2];}return [parseInt(h.slice(0,2),16),parseInt(h.slice(2,4),16),parseInt(h.slice(4,6),16)];}
+function mix(a,b,t){var x=hx(a),y=hx(b);return 'rgb('+Math.round(y[0]+(x[0]-y[0])*t)+','+Math.round(y[1]+(x[1]-y[1])*t)+','+Math.round(y[2]+(x[2]-y[2])*t)+')';}
+function tint(h){return mix(h,'#181818',0.16);}
+function P(v,d){return (v===undefined||v===null||v==='')?d:v;}
+
+class Component extends DCLogic {
+  renderVals() {
+    var p = this.props;
+    var st = P(p.state, 'live'), h = P(p.harness, '#A391FF');
+    var none = st === 'none', open = st === 'live' || st === 'open';
+    var n = Number(P(p.steps, 0)), run = p.stepsRunning === 'yes';
+    var stepsText = n + ' step' + (n === 1 ? '' : 's') + (run ? ' · running' : '');
+    var parts = String(P(p.text, 'The menu covers the logo on small screens.\n\nIt is absolute at every width, so I will stack it under the logo')).split('\n\n');
+    var paras = parts.map(function (t, i) {
+      var last = i === parts.length - 1, live = st === 'live' && last;
+      return { text: t, cursor: live, s: 'color:#9A9A9A;' };
+    });
+    return { open: open, working: st === 'live', chev: open ? 'chevD' : 'chevR', paras: paras, hasLabel: !none, hasChev: !none, hasSteps: n > 0, stepsText: stepsText,
+      label: st === 'live' ? 'Thinking' : 'Thought for ' + P(p.time, '6s'), labelClass: st === 'live' ? 'shim' : '',
+      s: { root: 'width:' + P(p.width, '100%') + ';', cursor: 'background:' + h + ';' } };
+  }
+}
+</script>
+</body>
+</html>

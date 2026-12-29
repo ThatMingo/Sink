@@ -1,0 +1,3 @@
+# box.sh <seconds>: average cpu and memory of both boxes from their control groups
+r(){ for n in sink workspace; do i=$(docker inspect -f '{{.State.Pid}}' sinkperf-$n-1); g=$(awk -F: '$2~/cpuacct/{print $3}' /proc/$i/cgroup); m=$(awk -F: '$2=="memory"{print $3}' /proc/$i/cgroup); echo $(cat /sys/fs/cgroup/cpuacct$g/cpuacct.usage 2>/dev/null || cat /sys/fs/cgroup/cpu,cpuacct$g/cpuacct.usage) $(awk '/^total_rss |^rss /{x=$2}END{print int(x/1048576)}' /sys/fs/cgroup/memory$m/memory.stat); done; }
+a=$(r); sleep $1; b=$(r); echo "$a" "$b" | tr '\n' ' ' | awk -v s=$1 '{printf "sink cpu %.2f%% mem %d MB | workspace cpu %.2f%% mem %d MB\n",($5-$1)/s/1e7,$6,($7-$3)/s/1e7,$8}'

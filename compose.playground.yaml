@@ -1,0 +1,229 @@
+# Sink — Docker Compose stack (the only compose file for Sink)
+# Two boxes side by side (docs/WORK/M4-PLAN.md):
+#   sink       Sink itself, with its passwords, keys and chats. No agent runs in it.
+#   workspace  the agents' box: every agent, the Terminal, Run, Test and Git, with the projects. It is walled off: its
+#              only way out is through Sink, which passes public internet addresses and refuses private ones.
+# And one more only if you ask for it (COMPOSE_PROFILES=https):
+#   https      Caddy, which opens Sink at an https:// address on a private network (docs/INSTALL.md).
+# The server builds nothing: the images are built by GitHub Actions (.github/workflows/image.yml), get their version
+# number with a release (docs/RELEASES.md), and are downloaded from GitHub's container registry (ghcr.io).
+# Step-by-step: docs/INSTALL.md, and docs/DEPLOY.md with Dockhand.
+# Needs Docker 29 or newer.
+#
+# Required environment variables: SINK_USER, SINK_PASS.
+# Where Sink can be opened: SINK_BIND_ADDRESS [127.0.0.1], the server's address Sink's ports are
+#   published on. The default is the server itself only (reach it through a reverse proxy or an
+#   SSH tunnel); set it to a private address such as a WireGuard one to open it there.
+# Needed on a server with a public address: SINK_HOST_ADDRESSES, that address (several separated by commas; ranges
+#   like 203.0.113.0/29 and IPv6 work too), for example SINK_HOST_ADDRESSES=203.0.113.7. Agents can then not reach
+#   services on the server itself (SSH, Dockhand, other containers' ports) through its public address.
+# Private and home addresses agents may reach are set in Sink: Settings -> Network. Model servers need no entry there:
+#   Sink asks them itself (Settings -> Providers).
+# Optional: LITELLM_BASE_URL and LITELLM_API_KEY fill in a LiteLLM provider at Sink's first start. After that it is
+#   changed in Settings -> Providers. The key should be a limited LiteLLM key, never the master key (docs/DEPLOY.md).
+# Optional: SINK_WORKSPACE_SUDO [on]: agents and the Terminal may use sudo, for example `sudo apt install`. off: no
+#   program in their box can become root.
+# Optional limits (defaults in brackets): SINK_MEM_LIMIT [12g] memory for all agents together, SINK_PIDS_LIMIT [4096]
+#   their processes and threads, SINK_CORE_MEM_LIMIT [2g] memory for Sink itself.
+# Optional https on a private network (docs/INSTALL.md): COMPOSE_PROFILES=https starts the https box. SINK_HTTPS_NAME, the
+#   name Sink opens at; SINK_HTTPS_ADDRESS [127.0.0.1], the private address the name points to; SINK_HTTPS_DNS [duckdns]
+#   or cloudflare, where the name is; SINK_HTTPS_TOKEN, the token from there. With another proxy of your own in front of
+#   Sink, leave these out.
+# Optional: SINK_VERSION [latest], which version of Sink runs: latest is the newest release, a number such as 1.4.0 stays
+#   at that one, and edge is every change as soon as it is merged, before it is released.
+# Optional images: SINK_IMAGE, SINK_WORKSPACE_IMAGE, SINK_HTTPS_IMAGE, whole names for images of your own (default: this
+#   repository's ghcr.io images at SINK_VERSION). Always the same version.
+# The stack makes its own networks and volumes; nothing has to exist beforehand.
+
+# Docker's own way of keeping logs has no limit: a box that writes a lot could fill the disk. This one throws the oldest
+# lines away (docs.docker.com/engine/logging/drivers/local).
+x-logging: &logging
+  driver: local
+  options:
+    max-size: 10m
+    max-file: "5"
+
+services:
+  sink:
+    image: ${SINK_IMAGE:-ghcr.io/thatmingo/sink:${SINK_VERSION:-latest}}
+    pull_policy: always
+    restart: unless-stopped
+    init: true
+    logging: *logging
+    stop_grace_period: 15s
+    mem_limit: ${SINK_CORE_MEM_LIMIT:-2g}
+    pids_limit: 1024
+    # Nothing in this box can be changed but Sink's own data.
+    read_only: true
+    tmpfs:
+      - /tmp
+      - /run
+    # Every power dropped, then only these given back. The start script (docker/core-start.sh) uses them, as root, to
+    # give Sink its folders; Sink keeps only SETUID, SETGID and KILL, for its internet gateway.
+    cap_drop:
+      - ALL
+    cap_add:
+      - CHOWN
+      - DAC_OVERRIDE
+      - FOWNER
+      - SETUID
+      - SETGID
+      - SETPCAP
+      - KILL
+    security_opt:
+      - no-new-privileges:true
+    networks:
+      outside: {}
+      inside:
+        aliases:
+          # Sink's name for the agents, on this network only: by it Sink knows which network they are on.
+          - core
+    # The server or computer itself, by the name Docker Desktop has anyway: for a model server on the same computer
+    # (docs/INSTALL.md). Only Sink's box gets the name, and agents are still refused there.
+    extra_hosts:
+      - host.docker.internal:host-gateway
+    ports:
+      - "${SINK_BIND_ADDRESS:-127.0.0.1}:${SINK_PORT:-3088}:3001"
+      - "${SINK_BIND_ADDRESS:-127.0.0.1}:${SINK_DSH_PORT:-3089}:${SINK_DSH_PORT:-3089}"
+      - "${SINK_BIND_ADDRESS:-127.0.0.1}:${SINK_PREVIEW_PORT:-3090}:${SINK_PREVIEW_PORT:-3090}"
+    environment:
+      # Every address of the box but the one on the agents' network (server/src/two-boxes.ts, pageHosts); from outside,
+      # Sink opens only at SINK_BIND_ADDRESS (ports, above).
+      - SINK_HOST=0.0.0.0
+      - SINK_PORT=3001
+      - SINK_DSH_PORT=${SINK_DSH_PORT:-3089}
+      - SINK_PREVIEW_PORT=${SINK_PREVIEW_PORT:-3090}
+      # Behind an HTTPS reverse proxy (optional): SINK_TRUST_PROXY=true, the name Sink is opened at in
+      # SINK_ALLOWED_HOSTS, and the ports the proxy serves Preview and dsh's page at, when they differ from the
+      # ports above. With SINK_HTTPS_NAME, the https box below is that proxy and these fill themselves in.
+      - SINK_TRUST_PROXY=${SINK_TRUST_PROXY:-${SINK_HTTPS_NAME:+true}}
+      - SINK_ALLOWED_HOSTS=${SINK_ALLOWED_HOSTS:-},${SINK_HTTPS_NAME:-}
+      - SINK_PREVIEW_PUBLIC_PORT=${SINK_PREVIEW_PUBLIC_PORT:-${SINK_HTTPS_NAME:+8443}}
+      - SINK_DSH_PUBLIC_PORT=${SINK_DSH_PUBLIC_PORT:-${SINK_HTTPS_NAME:+8444}}
+
+      - SINK_HOST_ADDRESSES=${SINK_HOST_ADDRESSES:-}
+
+      # Authentication (required — set in Dockhand / .env, never hard-code)
+      - SINK_USER=${SINK_USER:?Set SINK_USER}
+      - SINK_PASS=${SINK_PASS:?Set SINK_PASS}
+      - SINK_USERS=${SINK_USERS:-}
+      - SINK_SESSION_SECRET=${SINK_SESSION_SECRET:-}
+      - SINK_WEB_PUSH_CONTACT=${SINK_WEB_PUSH_CONTACT:-}
+      - SINK_GITHUB_CLIENT_ID=${SINK_GITHUB_CLIENT_ID:-}
+      - SINK_GITHUB_CLIENT_SECRET=${SINK_GITHUB_CLIENT_SECRET:-}
+      - SINK_GITHUB_CALLBACK_URL=${SINK_GITHUB_CALLBACK_URL:-}
+
+      # Optional LiteLLM for the first start (never hard-code API keys). Providers are otherwise
+      # added in Settings -> Providers.
+      - LITELLM_BASE_URL=${LITELLM_BASE_URL:-}
+      - LITELLM_API_KEY=${LITELLM_API_KEY:-}
+    volumes:
+      - sink_core:/data/sink
+      - sink_config:/workspace-config
+    healthcheck:
+      # The command itself is the image's (Dockerfile, HEALTHCHECK), so a new image never runs an old command: no
+      # `test:` here, only the timing.
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+
+  workspace:
+    image: ${SINK_WORKSPACE_IMAGE:-ghcr.io/thatmingo/sink-workspace:${SINK_VERSION:-latest}}
+    pull_policy: always
+    restart: unless-stopped
+    init: true
+    logging: *logging
+    depends_on:
+      sink:
+        condition: service_healthy
+    # Limits for all agents together, so a runaway build or a fork loop can't take the whole server. When processor time
+    # is short, everything else on the server (Sink too) goes first.
+    mem_limit: ${SINK_MEM_LIMIT:-12g}
+    pids_limit: ${SINK_PIDS_LIMIT:-4096}
+    cpu_shares: 256
+    # Docker's normal set of powers for root in this box, without making device files and without raw network packets.
+    # Agents themselves have none; `sudo` gives them these. No power over the network, so not even root here can change
+    # the wall.
+    cap_drop:
+      - MKNOD
+      - NET_RAW
+    # Each program agents run gets its own control group inside this container, so Stop ends everything it started
+    # (docs/WORK/STOPPING-PROGRAMS.md). Needs Docker 29 or newer; the groups can only be made inside this container's
+    # own (cgroup: private).
+    cgroup: private
+    security_opt:
+      - writable-cgroups=true
+    # Only the inside network: no way out, not even to the server it runs on.
+    networks:
+      - inside
+    environment:
+      - SINK_WORKSPACE_SUDO=${SINK_WORKSPACE_SUDO:-on}
+    volumes:
+      - sink_projects:/projects
+      - sink_data:/data
+      - sink_config:/etc/sink:ro
+    healthcheck:
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      # The first start after an update installs the system packages again (at most about 10 minutes).
+      start_period: 11m
+
+  # Only with COMPOSE_PROFILES=https. It has the name's token and the certificate, and nothing of Sink's: no data, no
+  # password, and no way to the agents' network.
+  https:
+    image: ${SINK_HTTPS_IMAGE:-ghcr.io/thatmingo/sink-https:${SINK_VERSION:-latest}}
+    pull_policy: always
+    profiles:
+      - https
+    restart: unless-stopped
+    init: true
+    logging: *logging
+    mem_limit: 256m
+    pids_limit: 256
+    read_only: true
+    tmpfs:
+      - /tmp
+      - /config
+    # Every power dropped but the one for a port under 1024.
+    cap_drop:
+      - ALL
+    cap_add:
+      - NET_BIND_SERVICE
+    security_opt:
+      - no-new-privileges:true
+    networks:
+      - outside
+    ports:
+      - "${SINK_HTTPS_ADDRESS:-127.0.0.1}:${SINK_HTTPS_PORT:-443}:443"
+      - "${SINK_HTTPS_ADDRESS:-127.0.0.1}:${SINK_PREVIEW_PUBLIC_PORT:-8443}:8443"
+      - "${SINK_HTTPS_ADDRESS:-127.0.0.1}:${SINK_DSH_PUBLIC_PORT:-8444}:8444"
+    environment:
+      - SINK_HTTPS_NAME=${SINK_HTTPS_NAME:-}
+      - SINK_HTTPS_DNS=${SINK_HTTPS_DNS:-duckdns}
+      - SINK_HTTPS_TOKEN=${SINK_HTTPS_TOKEN:-}
+      - SINK_PREVIEW_PORT=${SINK_PREVIEW_PORT:-3090}
+      - SINK_DSH_PORT=${SINK_DSH_PORT:-3089}
+    volumes:
+      - sink_https:/data
+
+volumes:
+  # Sink's own data: passwords, keys, chats, settings. Only the sink box has it.
+  sink_core:
+  # One word Sink and the workspace service know each other by; only Sink writes here.
+  sink_config:
+  sink_projects:
+  # The agents' home, harnesses with their settings and sign-ins, worktrees, tools.
+  sink_data:
+  # The https box's certificate; it gets a new one by itself when this is empty.
+  sink_https:
+
+networks:
+  outside: {}
+  inside:
+    internal: true
+    driver_opts:
+      # The server itself gets no address on this network, so agents can't reach its services either.
+      com.docker.network.bridge.gateway_mode_ipv4: isolated
+      com.docker.network.bridge.gateway_mode_ipv6: isolated

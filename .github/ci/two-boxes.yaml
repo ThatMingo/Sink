@@ -1,0 +1,8 @@
+# Only for .github/ci/two-boxes.mjs: names that lead to addresses agents may not reach, as a hostile web address could.
+services:
+  sink:
+    extra_hosts:
+      - "docker.name.test=172.17.0.1"
+      - "home.name.test=10.1.2.3"
+      - "loopback6.name.test=::1"
+      - "nowhere6.name.test=::"

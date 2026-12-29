@@ -1,0 +1,43 @@
+# The https box's settings (compose.playground.yaml, `https`): one name, with one port for each of Sink's three pages.
+# Caddy fills in `{$NAME}` from the box's settings when it starts; docker/https-start.sh checks them first.
+{
+	admin off
+	# Only the three ports below are published, so nothing answers on port 80.
+	auto_https disable_redirects
+}
+
+# How the certificate is asked for. The proof is an entry in the name's DNS, so no port has to be open to the internet. It is
+# looked up at public DNS servers: a private network's own DNS often answers differently.
+(certificate-duckdns) {
+	tls {
+		dns duckdns {env.SINK_HTTPS_TOKEN}
+		resolvers 1.1.1.1 8.8.8.8
+	}
+}
+
+(certificate-cloudflare) {
+	tls {
+		dns cloudflare {env.SINK_HTTPS_TOKEN}
+		resolvers 1.1.1.1 8.8.8.8
+	}
+}
+
+# Made by Caddy itself, and trusted by no browser: only for .github/ci/two-boxes.mjs.
+(certificate-test) {
+	tls internal
+}
+
+{$SINK_HTTPS_NAME} {
+	import certificate-{$SINK_HTTPS_DNS}
+	reverse_proxy sink:3001
+}
+
+{$SINK_HTTPS_NAME}:8443 {
+	import certificate-{$SINK_HTTPS_DNS}
+	reverse_proxy sink:{$SINK_PREVIEW_PORT}
+}
+
+{$SINK_HTTPS_NAME}:8444 {
+	import certificate-{$SINK_HTTPS_DNS}
+	reverse_proxy sink:{$SINK_DSH_PORT}
+}

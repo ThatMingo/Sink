@@ -1,0 +1,229 @@
+.sink-phone-files {
+  position: fixed;
+  inset: 0;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  max-height: none;
+  margin: 0;
+  padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) 0
+    env(safe-area-inset-left, 0px);
+  overflow: hidden;
+  border: 0;
+  color: var(--text-1);
+  background: var(--surface-2);
+}
+
+.sink-phone-files-frame {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.sink-phone-files-header {
+  display: grid;
+  grid-template-columns: var(--height-button-b) minmax(0, 1fr) var(--height-button-b);
+  align-items: center;
+  gap: 8px;
+  padding: 0 12px;
+}
+
+.sink-phone-files-header h1 {
+  margin: 0;
+  overflow: hidden;
+  color: var(--text-1);
+  font-size: clamp(19px, 1.15em, 24px);
+  line-height: 1.3;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sink-phone-files-header h1:focus {
+  outline: none;
+}
+
+.sink-phone-files-scroll {
+  box-sizing: border-box;
+  width: min(100%, 720px);
+  margin-inline: auto;
+  padding-inline: 16px;
+}
+
+.sink-phone-files-toolbar {
+  padding-block: 8px;
+}
+
+.sink-phone-files-toolbar > p {
+  margin: 0 0 6px;
+  color: var(--text-2);
+  overflow-wrap: anywhere;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+
+.sink-phone-file-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.sink-phone-file-action {
+  min-width: var(--height-button-b);
+  min-height: var(--height-button-b);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding-inline: 16px;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--surface-3);
+  color: var(--text-1);
+  font: inherit;
+  font-size: 0.875em;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.sink-phone-file-action:disabled {
+  opacity: 0.55;
+}
+
+.sink-phone-files-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding-bottom: max(16px, env(safe-area-inset-bottom, 0px));
+}
+
+.sink-phone-file-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sink-phone-file-entry {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 48px;
+  padding: 8px 10px;
+  border: 0;
+  border-bottom: 1px solid var(--surface-4);
+  background: transparent;
+  color: var(--text-1);
+  font: inherit;
+  text-align: left;
+}
+
+.sink-phone-file-entry > span:nth-child(2) {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.sink-phone-file-entry small {
+  flex: none;
+  color: var(--text-3);
+}
+
+.sink-phone-file-image {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin: 8px auto;
+}
+
+.sink-phone-file-text {
+  margin: 0;
+  padding: 12px;
+  border-radius: var(--radius-12);
+  background: var(--surface-1);
+  font: 0.875em/1.5 var(--font-mono);
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.sink-phone-files-clear {
+  justify-content: flex-end;
+  padding-block: 4px;
+}
+
+.sink-phone-transfer {
+  display: grid;
+  grid-template-columns: 18px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--surface-4);
+}
+
+.sink-phone-transfer-detail {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  line-height: 1.35;
+}
+
+.sink-phone-transfer-detail span {
+  color: var(--text-2);
+  font-size: 0.825em;
+}
+
+.sink-phone-transfer-detail progress {
+  width: 100%;
+  height: 8px;
+  accent-color: var(--text-3);
+}
+
+.sink-phone-files > .sink-overlay {
+  position: absolute;
+  align-items: safe center;
+  overflow-y: auto;
+  padding-block: 8px;
+}
+
+.sink-phone-step-with-file {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.sink-phone-step-file {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  min-height: 44px;
+  padding: 0 4px;
+  border: 0;
+  border-radius: var(--radius-6);
+  background: var(--surface-3);
+  color: var(--text-1);
+  font: 12px var(--font-mono);
+}
+
+.sink-phone-step-file > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sink-phone-pdf {
+  display: grid;
+  gap: 8px;
+}
+
+.sink-phone-pdf canvas {
+  display: block;
+  width: 100%;
+  background: #fff;
+}

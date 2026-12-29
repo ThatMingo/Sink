@@ -1,0 +1,137 @@
+diff --git a/web/src/components/ChatPanel.tsx b/web/src/components/ChatPanel.tsx
+index d9bfde4..73334de 100644
+--- a/web/src/components/ChatPanel.tsx
++++ b/web/src/components/ChatPanel.tsx
+@@ -614,6 +614,11 @@ export function ChatPanel({
+     return pending[0]?.id ?? null;
+   }, [oldestApprovalId, pendingApprovals]);
+ 
++  const quietRef = useRef(session);
++  const { draft: _d0, rev: _r0, ...restA } = (session ?? {}) as any;
++  const { draft: _d1, rev: _r1, ...restB } = (quietRef.current ?? {}) as any;
++  if (JSON.stringify(restA) !== JSON.stringify(restB)) quietRef.current = session;
++  const quietSession = quietRef.current;
+   const firstDrawn = useNewestFirst(
+     session?.id,
+     turns.length,
+@@ -1317,7 +1322,7 @@ export function ChatPanel({
+               <MarkedReply boxRef={scrollRef} phone={phone} />
+               {turns.map((turn, idx) =>
+                 idx < firstDrawn ? null : (
+-                  <div key={turn.id} style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
++                  <div key={turn.id} style={{ display: 'flex', flexDirection: 'column', gap: 20, contentVisibility: 'auto', containIntrinsicSize: 'auto 700px' }}>
+                     <HoldPlaceContext.Provider value={holdPlace}>
+                       <WaitsForOwnerContext.Provider value={Boolean(session?.signs.approval)}>
+                         <TurnView
+@@ -1327,7 +1332,7 @@ export function ChatPanel({
+                           settings={settings}
+                           stepsPanelVisible={stepsPanelVisible}
+                           hideFilesChanged={hideFilesChanged}
+-                          session={session}
++                          session={quietSession}
+                           onJumpToSteps={turnActions.jumpToSteps!}
+                           onOpenFile={turnActions.openFile}
+                           onOpenLocalHref={turnActions.openLocalHref}
+diff --git a/web/src/components/Markdown.tsx b/web/src/components/Markdown.tsx
+index fde28ad..2a27d38 100644
+--- a/web/src/components/Markdown.tsx
++++ b/web/src/components/Markdown.tsx
+@@ -5,7 +5,7 @@ import DOMPurify from 'dompurify';
+ import hljs from 'highlight.js';
+ import { parseUnifiedDiff, type DiffLine, type FileDiff } from '@sink/shared';
+ import { SinkIcon, SinkIconButton } from './primitives';
+-import { useSinkOptional } from '../state/store';
++import { useLook } from '../state/store';
+ import { saveSetting } from '../lib/save-setting';
+ 
+ /* ----------------------------------------------------------------------------
+@@ -377,7 +377,18 @@ function markedFor(flavor: MarkedFlavor): Marked {
+   return m;
+ }
+ 
+-function renderSanitizedHtml(rawMarkdown: string, flavor: MarkedFlavor): string {
++const htmlCache = new Map<string, string>();
++function renderSanitizedHtml(...a: Parameters<typeof renderSanitizedHtml0>): string {
++  const k = JSON.stringify(a);
++  let v = htmlCache.get(k);
++  if (v === undefined) {
++    v = renderSanitizedHtml0(...a);
++    if (htmlCache.size > 300) htmlCache.clear();
++    htmlCache.set(k, v);
++  }
++  return v;
++}
++function renderSanitizedHtml0(rawMarkdown: string, flavor: MarkedFlavor): string {
+   const rendered = markedFor(flavor).parse(rawMarkdown, {
+     async: false,
+   });
+@@ -591,7 +602,7 @@ function PlainCodeBlock({
+   const [copied, setCopied] = useState(false);
+   const timerRef = useRef<number | null>(null);
+   // Wrap code (CHAT.md) is one saved setting: the button on any block flips it for every code block.
+-  const sink = useSinkOptional();
++  const sink = useLook();
+   const wrap = sink?.settings.chat.codeWrap ?? false;
+ 
+   useEffect(() => {
+@@ -813,7 +824,7 @@ export interface MarkdownProps {
+ }
+ 
+ export function Markdown(props: MarkdownProps) {
+-  const codeWrap = useSinkOptional()?.settings.chat.codeWrap ?? false;
++  const codeWrap = useLook()?.settings.chat.codeWrap ?? false;
+   return <MarkdownText {...props} codeWrap={codeWrap} />;
+ }
+ 
+diff --git a/web/src/components/MermaidBlock.tsx b/web/src/components/MermaidBlock.tsx
+index d927d86..9cc4b94 100644
+--- a/web/src/components/MermaidBlock.tsx
++++ b/web/src/components/MermaidBlock.tsx
+@@ -1,5 +1,5 @@
+ import { useCallback, useEffect, useRef, useState } from 'react';
+-import { useSinkOptional } from '../state/store';
++import { useLook } from '../state/store';
+ import { CodeBlock, copyToClipboard } from './Markdown';
+ import { SinkButton, SinkIconButton, SinkTabs } from './primitives';
+ 
+@@ -84,7 +84,7 @@ export function MermaidBlock({
+   complete?: boolean;
+   buttonMinSize?: 'B';
+ }) {
+-  const sink = useSinkOptional();
++  const sink = useLook();
+   const enabled = sink?.settings.modules.enabled.diagrams ?? true;
+   const [view, setView] = useState<'diagram' | 'code'>('diagram');
+   const [drawn, setDrawn] = useState<Drawn>({ kind: 'waiting' });
+diff --git a/web/src/state/store.tsx b/web/src/state/store.tsx
+index 3f3501a..704176f 100644
+--- a/web/src/state/store.tsx
++++ b/web/src/state/store.tsx
+@@ -282,6 +282,9 @@ export interface SinkContextValue {
+ }
+ 
+ const SinkContext = createContext<SinkContextValue | null>(null);
++type LookValue = Pick<SinkContextValue, 'settings' | 'updateSettings'>;
++const LookContext = createContext<LookValue | null>(null);
++export const useLook = () => useContext(LookContext);
+ 
+ /** The same status keeps its identity, so a notice that was dismissed stays dismissed. */
+ function sameBox(prev: AgentsBoxStatus | null, next: AgentsBoxStatus | null) {
+@@ -2206,12 +2209,15 @@ export function SinkProvider({ children }: { children: ReactNode }) {
+     ],
+   );
+ 
++  const lookSettings = value.settings;
++  const lookUpdate = value.updateSettings;
++  const look = useMemo(() => ({ settings: lookSettings, updateSettings: lookUpdate }), [lookSettings, lookUpdate]);
+   return (
+-    <SinkContext.Provider value={value}>
++    <SinkContext.Provider value={value}><LookContext.Provider value={look}>
+       <PhoneThemeContext.Provider value={isPhone ? theme : null}>
+         {children}
+       </PhoneThemeContext.Provider>
+-    </SinkContext.Provider>
++    </LookContext.Provider></SinkContext.Provider>
+   );
+ }
+ 

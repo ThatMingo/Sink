@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Sink piece — Progress bar</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+
+<style>body{margin:0}</style>
+</helmet>
+<div role="progressbar" aria-valuenow="{{pct}}" aria-valuemin="0" aria-valuemax="100" style="position:relative;overflow:hidden;border-radius:999px;{{s.track}}"><div style="position:absolute;left:0;top:0;bottom:0;border-radius:999px;{{s.fill}}"></div></div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"pct": {"editor": "int", "default": 42}, "size": {"editor": "enum", "options": ["M", "S"], "default": "M"}, "color": {"editor": "color", "default": ""}, "track": {"editor": "enum", "options": ["panel", "tint"], "default": "panel"}, "width": {"editor": "text", "default": "240px"}, "$preview": {"width": 260, "height": 20}}'>
+
+function hx(h){h=(h||'#A391FF').replace('#','');if(h.length===3){h=h[0]+h[0]+h[1]+h[1]+h[2]+h[2];}return [parseInt(h.slice(0,2),16),parseInt(h.slice(2,4),16),parseInt(h.slice(4,6),16)];}
+function mix(a,b,t){var x=hx(a),y=hx(b);return 'rgb('+Math.round(y[0]+(x[0]-y[0])*t)+','+Math.round(y[1]+(x[1]-y[1])*t)+','+Math.round(y[2]+(x[2]-y[2])*t)+')';}
+function tint(h){return mix(h,'#181818',0.16);}
+function P(v,d){return (v===undefined||v===null||v==='')?d:v;}
+
+class Component extends DCLogic {
+  renderVals() {
+    var p = this.props;
+    var pct = Math.max(0, Math.min(100, Number(P(p.pct, 42))));
+    var c = P(p.color, '') || (pct >= 100 ? '#FF6E6E' : (pct >= 80 ? '#F0B44C' : '#9A9A9A'));
+    var H = P(p.size, 'M') === 'S' ? 4 : 6;
+    return { pct: pct, s: { track: 'width:' + P(p.width, '240px') + ';height:' + H + 'px;background:' + (P(p.track, 'panel') === 'tint' ? 'rgba(255,255,255,0.10)' : '#2C2C2C') + ';', fill: 'width:' + pct + '%;background:' + c + ';' } };
+  }
+}
+</script>
+</body>
+</html>

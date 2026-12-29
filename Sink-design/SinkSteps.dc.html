@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Sink piece — Steps</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap">
+<style>body{margin:0}</style>
+</helmet>
+<div style="display:flex;flex-direction:column;gap:2px;box-sizing:border-box;font-family:'Inter', system-ui, sans-serif;color:#EDEDED;font-size:13px;line-height:1.5;{{s.root}}"><sc-if value="{{hasEarlier}}" hint-placeholder-val="{{false}}"><div style="display:flex;align-items:center;gap:8px;height:28px;color:#9A9A9A"><span>{{earlier}}</span><sc-if value="{{hasEarlierFailed}}" hint-placeholder-val="{{false}}"><span style="color:#FF6E6E">{{earlierFailed}}</span></sc-if><dc-import name="SinkIcon" icon="chevR" size="12" color="#9A9A9A" hint-size="12px,12px"></dc-import></div></sc-if><sc-for list="{{rows}}" as="r" hint-placeholder-count="4"><div style="display:flex;align-items:center;gap:8px;height:28px;min-width:0"><dc-import name="SinkIcon" icon="{{r.icon}}" size="15" color="{{r.ic}}" hint-size="15px,15px"></dc-import><sc-if value="{{r.hasAgent}}" hint-placeholder-val="{{false}}"><span style="flex-shrink:0;height:20px;box-sizing:border-box;padding:0 6px;border-radius:6px;background:#222222;font-size:12px;font-weight:600;line-height:20px;color:#CACACA;white-space:nowrap">{{r.agent}}</span></sc-if><span style="flex:0 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;{{r.ls}}">{{r.verb}} <span style="font-family:'JetBrains Mono', ui-monospace, monospace;font-size:12px;color:#EDEDED">{{r.target}}</span><sc-if value="{{r.hasNote}}" hint-placeholder-val="{{false}}"><span style="color:#9A9A9A"> · {{r.note}}</span></sc-if></span><sc-if value="{{r.hasCount}}" hint-placeholder-val="{{false}}"><span style="font-size:12px;font-weight:600;color:#7CDCA4">{{r.add}}</span><span style="font-size:12px;font-weight:600;color:#FF9A9A">{{r.del}}</span></sc-if><span style="color:#9A9A9A;white-space:nowrap">· {{r.time}}</span><dc-import name="SinkIcon" icon="{{r.chev}}" size="12" color="#9A9A9A" hint-size="12px,12px"></dc-import></div><sc-if value="{{r.hasLive}}" hint-placeholder-val="{{false}}"><div style="margin:-4px 0 4px 23px;font-family:'JetBrains Mono', ui-monospace, monospace;font-size:11px;color:#9A9A9A;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{r.live}}</div></sc-if><sc-if value="{{r.hasError}}" hint-placeholder-val="{{false}}"><div style="margin:2px 0 6px;padding:8px 12px;border-radius:12px;background:#141414;font-family:'JetBrains Mono', ui-monospace, monospace;font-size:12px;color:#FF9A9A">{{r.error}}</div></sc-if><sc-if value="{{r.hasDiff}}" hint-placeholder-val="{{false}}"><div style="margin:2px 0 6px;padding:6px 0;border-radius:12px;background:#141414;font-family:'JetBrains Mono', ui-monospace, monospace;font-size:12px;line-height:1.75;overflow:hidden"><sc-for list="{{r.diff}}" as="d" hint-placeholder-count="3"><div style="display:flex;padding:0 12px;white-space:pre;{{d.s}}"><span style="width:28px;flex-shrink:0;{{d.ns}}">{{d.n}}</span>{{d.t}}</div></sc-for></div></sc-if><sc-if value="{{r.hasOutput}}" hint-placeholder-val="{{false}}"><div style="margin:2px 0 6px;padding:8px 12px;border-radius:12px;background:#141414;font-family:'JetBrains Mono', ui-monospace, monospace;font-size:12px;line-height:1.7;color:#CACACA;white-space:pre-line">{{r.output}}</div></sc-if></sc-for></div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"items": {"editor": null}, "earlier": {"editor": "int", "default": 0}, "earlierFailed": {"editor": "int", "default": 0}, "width": {"editor": "text", "default": "620px"}, "$preview": {"width": 640, "height": 220}}'>
+
+function hx(h){h=(h||'#A391FF').replace('#','');if(h.length===3){h=h[0]+h[0]+h[1]+h[1]+h[2]+h[2];}return [parseInt(h.slice(0,2),16),parseInt(h.slice(2,4),16),parseInt(h.slice(4,6),16)];}
+function mix(a,b,t){var x=hx(a),y=hx(b);return 'rgb('+Math.round(y[0]+(x[0]-y[0])*t)+','+Math.round(y[1]+(x[1]-y[1])*t)+','+Math.round(y[2]+(x[2]-y[2])*t)+')';}
+function tint(h){return mix(h,'#181818',0.16);}
+function P(v,d){return (v===undefined||v===null||v==='')?d:v;}
+
+class Component extends DCLogic {
+  renderVals() {
+    var p = this.props;
+    var icons = { read: 'file', search: 'search', edit: 'pencil', write: 'filePlus', command: 'terminal' };
+    var items = p.items || [
+      { kind: 'read', target: 'TopBarView.swift', time: '0.1s' },
+      { kind: 'read', target: 'TopBarLayout.swft', time: '0.0s', status: 'failed', error: 'No such file: Sources/Sink/Layout/TopBarLayout.swft' },
+      { kind: 'edit', target: 'TopBarLayout.swift', time: '0.0s', add: 1, del: 1 },
+      { kind: 'command', target: 'swift build', time: '41s', status: 'running', live: 'Compiling Sink TopBarLayout.swift' }];
+    var verbs = { read: ['Read', 'Reading'], search: ['Searched', 'Searching'], edit: ['Edited', 'Editing'], write: ['Wrote', 'Writing'], command: ['Ran', 'Running'] };
+    var nFail = 0;
+    var rows = items.map(function (it) {
+      var st = it.status || 'ok', failed = st === 'failed', running = st === 'running';
+      if (failed) { nFail++; }
+      var open = failed || it.open === true;
+      var v = verbs[it.kind] || ['Did', 'Doing'];
+      return { icon: running ? 'spin' : (failed ? 'x' : (icons[it.kind] || 'file')), ic: failed ? '#FF6E6E' : (running ? '#EDEDED' : '#9A9A9A'),
+        verb: failed ? (v[0] === 'Edited' ? 'Edit' : v[0]) : (running ? v[1] : v[0]), target: it.target || '', ls: 'color:' + (failed ? '#FF6E6E' : '#EDEDED') + ';',
+        hasNote: !!it.note || failed, note: failed ? 'failed' : (it.note || ''), hasCount: it.add !== undefined && !failed, add: '+' + (it.add || 0), del: '−' + (it.del || 0),
+        time: it.time || '', chev: open ? 'chevD' : 'chevR', hasLive: running && !!it.live, live: it.live || '',
+        hasError: failed, error: it.error || 'Failed',
+        hasDiff: open && !failed && !!it.diff, diff: (it.diff || []).map(function (d) { var k = d[0]; return { n: d[1], t: d[2], s: k === '-' ? 'background:#3A1818;color:#FF9A9A;' : (k === '+' ? 'background:#12301E;color:#7CDCA4;' : 'color:#9A9A9A;'), ns: k === ' ' ? 'color:#666666;' : '' }; }),
+        hasAgent: !!it.agent, agent: it.agent || '', hasOutput: open && !failed && !!it.output, output: it.output || '' };
+    });
+    var earlier = Number(P(p.earlier, 0)), ef = Number(P(p.earlierFailed, 0));
+    var total = earlier + rows.length, fails = nFail + ef;
+    return { rows: rows, hasEarlier: earlier > 0, earlier: earlier + ' earlier step' + (earlier === 1 ? '' : 's'), hasEarlierFailed: ef > 0, earlierFailed: ef + ' failed',
+      meta: '· ' + total + ' step' + (total === 1 ? '' : 's') + (fails ? ' · ' + fails + ' failed' : ''), s: { root: 'width:' + P(p.width, '100%') + ';' } };
+  }
+}
+</script>
+</body>
+</html>
