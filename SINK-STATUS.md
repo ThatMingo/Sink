@@ -4,6 +4,17 @@ Read this first in any new chat about Sink. It says where things stand, what com
 
 **Keep this file up to date:** every change to the work (built, fixed, decided, parked) updates this file in the same step, including the "Parked for later" list.
 
+## The screen could keep older settings (issue 1, 2026-12-29)
+
+The first run of all browser tests on GitHub's own machines: 150 of 151 passed. `server-stats-edit-row` failed every time, on another machine too, because of two faults in Sink, not in the test.
+
+- **What happened:** you change a setting, and in the same moment another change to the settings is saved, for example on your phone. The screen could then go on showing the older one until a reload. What Sink had saved was right.
+- **Cause 1, every setting:** an answer to a save that came late was shown over a newer change. Now the live connection wins, because it brings the changes in the order Sink saved them (`web/src/state/live-settings.ts`).
+- **Cause 2, Settings → Server Stats:** the rows being edited stayed on screen when the saved rows skipped a step. A next edit there could have saved the older rows again. Now the answer to a save ends the editing copy.
+- **Local models:** only the rows of their numbers in Server Stats; running and using them is unchanged. **Functionality removed:** none. **Tests removed or weakened:** none; the browser test is unchanged.
+- **Tests:** new `web/test/live-settings.test.ts` (4). `server-stats-edit-row` failed 12 of 12 times with only cause 2 fixed, failed with only cause 1 fixed, and passed 6 of 6 with both. 12 more browser tests around settings and Server Stats pass. **Not tested:** two real devices at once.
+- **Seen, not changed:** `usage-sources` passed only at its second try there: it read the Usage Panel while that still said "Loading usage…".
+
 ## Old work notes removed (2026-12-29)
 
 The owner said yes to removing the old notes listed in [`AUDIT-LEFTOVERS-2026-12-29.md`](docs/WORK/AUDIT-LEFTOVERS-2026-12-29.md), "Old notes": 114 files, among them `PROGRESS.md`, `AUDIT-QWEN.md` and `design-qa.md`. They were outdated and could mislead new people and their agents. **Docs only, no code changed.**
