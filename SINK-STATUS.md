@@ -9,7 +9,7 @@ Read this first in any new chat about Sink. It says where things stand, what com
 The move of [`PUBLIC-MOVE.md`](docs/WORK/PUBLIC-MOVE.md) is done. **Docs only, no code changed.**
 
 - **Release 0.1.0 is out.** It was installed by the words of `docs/INSTALL.md`, without any login, on fresh GitHub machines, ARM and Intel/AMD: both boxes healthy, signing in works, Pi, Claude Code and Codex install, and the first screen opens in Chrome (Intel/AMD). **Not tried there:** a Mac or Windows, a real key or subscription, a chat with an agent, `https://`.
-- **The owner's Sink** follows `edge`. Syncing its stack after the repository's new start gave no error.
+- **The owner's Sink** follows `edge`. Syncing its stack worked after the repository's new start. Later, with the old image login's token deleted, a sync said "denied": Dockhand keeps a second copy of that login. The fix is in `docs/DEPLOY.md`, "If the redeploy says it can't download the image".
 - **The owner's two runners are gone,** and the old repository is archived. What went differently than written is in part 6 of the plan.
 - **Only Checks may be required** in the rule for `master` (both processors): the others don't run for pull requests with only notes, which could then never be merged.
 - **Local models:** nothing changes. **Functionality removed:** none. **Tests removed or weakened:** none.

@@ -61,7 +61,13 @@ The address of the repository and the names of the images are the same as before
 2. **Sync** and **redeploy** the stack, as for every update.
 3. Open Sink. Your chats and projects are there. At this first start Sink downloads a small library from Anthropic for Claude Code (about 2 MB). Until it is there, Claude Code can say "Not ready" in Settings → **Harnesses**, normally for less than a minute.
 4. **If the sync shows an error** (such as "unrelated histories" or "can't fast-forward"): Dockhand still has its old copy of the repository, and the new one starts from zero. Change nothing, and send Claude the message. We couldn't find out beforehand how Dockhand handles this.
-5. **If it says "denied" or "unauthorized":** Dockhand → **Settings** → **Registries**: remove the login for `ghcr.io`. Public images need none. When all works, you can remove it anyway, and delete its token on GitHub (**Settings** → **Developer settings** → **Personal access tokens**).
+5. **If it says "denied" or "unauthorized":** Dockhand → **Settings** → **Registries**: remove the login for `ghcr.io`. Public images need none. Dockhand keeps a second copy of that login in its own container, and still sends it. So also type this in the server's Terminal (`dockhand` is the name of Dockhand's container), and sync again:
+
+   ```sh
+   docker exec dockhand docker --config /home/dockhand/.docker logout ghcr.io
+   ```
+
+   When all works, you can do the same anyway, and only then delete the login's token on GitHub (**Settings** → **Developer settings** → **Personal access tokens**).
 
 From now on an update works as before: merge, wait for the green tick, redeploy.
 
@@ -101,6 +107,7 @@ The first line makes the old folder point at the private archive, so a push by m
 - **GitHub's `./config.sh remove` answered 404.** Most likely the runner still had the repository's old address, which now belongs to the new one. **Force remove** on GitHub's page of runners took it off the list instead.
 - **Never stop programs by their user's number on a machine with Docker.** The runner's user had the number 1001, and so do programs inside Sink's box. To the machine they look like the same user, so "end everything of this user" (`pkill -u`, `killall -u`) would have stopped the real Sink too. Look at each program first (`ps -o pid,user,cgroup,args`): one in a box has `docker` in its `cgroup`.
 - **The sync in Dockhand worked** although the repository started anew.
+- **A deleted token still stopped the download.** With the token gone and `ghcr.io` removed under **Registries**, the sync said "denied", although the images are public: Dockhand still sent the copy of the login in its container (`/home/dockhand/.docker/config.json`). The command in part 5, step 5 fixed it. The repository is read without a login now too.
 - **The browser tests started by hand are all of them,** about 20 minutes, not the few of a pull request.
 
 ## If you change your mind
