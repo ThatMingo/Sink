@@ -611,7 +611,7 @@ Boards: `Chat-Dark`, `ChatSteps-Dark`, `ChatStates-Dark`. Behavior: `CHAT.md`.
 - In a read-only session, the composer shows the reason as its placeholder in `text-3`, and its bottom row at `opacity-dim`.
 - The New messages marker is "New messages" in list-title style, `text-1`, with a 1-wide `line-marker` line on each side.
 - Jump to latest is a secondary S button with the arrowDown icon, centered, 12 above the composer box.
-- Find in the Chat sits at the Chat's top: the field, the count ("2 of 4"), previous, next and close.
+- Find in the Chat sits at the Chat's top: the field, the count ("2 of 4"), previous, next and close. The button that opens it is a quiet icon button M, as big as the Tile's x and in line with it, 4 beside it (owner, 2026-12-29).
 - A Find match sits on `surface-4`, radius-match. The current match has the `outline-focus` inner outline.
 - A subagent's name is a 20 tall tag on `surface-3`, radius-6, list-title style, `text-2`, after the step's icon. The subagent's text has the same tag before it.
 - On a subagent's own card the rows have no name tag: the step row above names the subagent. The card starts with "Prompt ›" and ends with "Report ›", in list-title style, `text-3`; each opens its text in an inset box.
