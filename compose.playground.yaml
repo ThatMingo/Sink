@@ -101,6 +101,9 @@ services:
       - SINK_PREVIEW_PUBLIC_PORT=${SINK_PREVIEW_PUBLIC_PORT:-${SINK_HTTPS_NAME:+8443}}
       - SINK_DSH_PUBLIC_PORT=${SINK_DSH_PUBLIC_PORT:-${SINK_HTTPS_NAME:+8444}}
 
+      # The image above by the same name, so that Sink knows whether it runs a release (server/src/released.ts).
+      - SINK_IMAGE_NAME=${SINK_IMAGE:-ghcr.io/thatmingo/sink:${SINK_VERSION:-latest}}
+
       - SINK_HOST_ADDRESSES=${SINK_HOST_ADDRESSES:-}
 
       # Authentication (required — set in Dockhand / .env, never hard-code)

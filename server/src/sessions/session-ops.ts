@@ -11,6 +11,7 @@ import {
 } from '@sink/shared';
 import type { SessionManager } from '../session-manager.js';
 import { StoreError } from '../store.js';
+import { isReleasedImage } from '../released.js';
 import { workspaceBuild } from '../workspace/host.js';
 import { stopAllBackground } from './background.js';
 import { closeProgramsOfChats } from './harnesses.js';
@@ -482,6 +483,7 @@ export function getDiagnosticsReport(sm: SessionManager): DiagnosticsReport {
   return {
     generatedAt: new Date().toISOString(),
     sinkVersion: sm.config.sinkVersion,
+    released: isReleasedImage(process.env.SINK_IMAGE_NAME, sm.config.sinkVersion),
     build: process.env.SINK_BUILD || null,
     workspaceBuild: workspaceBuild(),
     nodeVersion: process.version,

@@ -5,16 +5,19 @@ const short = (build: string | null): string =>
   !build || build === 'dev' ? 'a development copy' : build.slice(0, 7);
 
 /**
- * Settings → General, Version: Sink's version number and the build of it that runs. Sink's box and the agents' box are
- * named one by one only when they differ (owner, 2026-12-29).
+ * Settings → General, Version: the number alone for a release, and with its build for anything else, because `edge`
+ * keeps the number of the last release. Sink's box and the agents' box are named one by one when they differ, also in a
+ * release (owner, 2026-12-29).
  */
 export function versionText({
   sinkVersion,
+  released,
   build,
   workspaceBuild,
-}: Pick<DiagnosticsReport, 'sinkVersion' | 'build' | 'workspaceBuild'>): string {
+}: Pick<DiagnosticsReport, 'sinkVersion' | 'released' | 'build' | 'workspaceBuild'>): string {
   const sink = short(build);
-  const version = `${sinkVersion} (${build && build !== 'dev' ? `build ${sink}` : sink})`;
+  const which = build && build !== 'dev' ? `build ${sink}` : sink;
+  const version = released ? sinkVersion : `${sinkVersion} (${which})`;
   if (!workspaceBuild) return `${version}. Workspace: it hasn’t answered yet.`;
   const workspace = short(workspaceBuild);
   if (sink === workspace) return version;

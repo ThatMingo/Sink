@@ -1,1 +1,1 @@
-- Changed: Settings → General shows the version in a shorter way, such as "0.1.1 (build b4bc3ae)". The two boxes are named one by one only when they differ.
+- Changed: Settings → General shows just the version number, such as "0.1.1". Only a Sink that isn't a release, such as `edge`, shows its build too.
