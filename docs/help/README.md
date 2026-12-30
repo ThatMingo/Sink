@@ -11,6 +11,7 @@ How to use Sink, for people and for the agents they ask. Open only the page that
 | [models.md](models.md) | Providers, keys, own model servers, context sizes, thinking levels, pictures, Claude Code's roles |
 | [chat.md](chat.md) | Sending, stopping, waiting messages, approvals, undo, usage |
 | [projects.md](projects.md) | Projects, sessions, cloning, worktrees, removing |
+| [moving-chats.md](moving-chats.md) | Import chats from your own computer, export one for another Sink |
 | [git.md](git.md) | The Git Panel and the GitHub login |
 | [layout.md](layout.md) | Moving Panels, Edit Layout, showing and hiding things |
 | [tools.md](tools.md) | Files, Code Editor, Terminal, Run, Test, Preview, Server Stats |
