@@ -4,7 +4,7 @@ What is new in each version of Sink, in plain words. What is coming in the next 
 
 ## 0.1.1
 
-Faults fixed, most of them found by the first people who use Sink. After the update you don't have to do anything by hand.
+Faults fixed, most of them found by the first people who use Sink. After the update you don't have to do anything by hand. If you use Codex with many models, you may want to free disk space once: see **Models**.
 
 **Agents and their permissions**
 
@@ -17,6 +17,7 @@ Faults fixed, most of them found by the first people who use Sink. After the upd
 
 **Models**
 
+- **Sink no longer fills the disk with copies of Codex's model list.** With hundreds of models it saved the list again with each message in a Codex chat, which could add up to many gigabytes. Now it saves it once. The old copies stay until you remove them: [one command to paste](https://github.com/ThatMingo/Sink/blob/master/docs/DEPLOY.md#removing-old-copies-of-codexs-model-list) does it and leaves your chats, settings and logins alone.
 - **A Codex chat on a model from your providers no longer starts with up to 200,000 tokens.** That happened when Codex was also logged in with ChatGPT: it put every tool of your ChatGPT apps, such as GitHub or Gmail, into the first message. These chats now go without the ChatGPT apps. OpenAI's models on your ChatGPT login keep them.
 - **Models that can't chat, such as Whisper on oMLX, are gone from the model lists** when the server says what they are. oMLX lists DFlash helper models as normal chat models; to hide them, turn on **Hide Helper Models** in oMLX.
 - **A model name you add or remove on a provider's card reaches the agents at once.**
