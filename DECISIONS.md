@@ -4,6 +4,17 @@ Per `SINK-WEB.md` §7, every gap or macOS-to-web adaptation not explicitly decid
 
 **Don't read it whole: search it for your topic.** A decision that is replaced moves to [`docs/history/REPLACED-DECISIONS.md`](docs/history/REPLACED-DECISIONS.md), with what replaced it. Some older sections still tell of a way that later sections changed: the newer date wins.
 
+## Importing chats: Codex and Pi (2026-12-30)
+
+Checked with Codex 0.180.0 and Pi 1.12.0, the newest on that day.
+
+- **The harness makes the project's copy, not Sink.** An uploaded chat names the folder it was made in. Codex copies it with `thread/fork` and the file's path (marked unstable by Codex), Pi with `--fork <file>`. Sink never rewrites a chat.
+- **Codex's uploaded file stays among its chats,** under the day in its name: Codex's copy holds only what comes after it and points to the file. It names a folder that isn't here, so it shows in no project. Pi copies everything, so its upload is deleted right after, in Sink's own hand-off folder.
+- **A Codex chat that was itself split off from another one takes that one along,** back to the first; without them Codex can't open it. Older Codex versions copied everything, and those chats come alone.
+- **"Already here" is read from what the harness writes down:** which chat or file a copy came from. For Codex Sink follows that back over archived chats too, because moving a chat to another provider makes one more copy.
+- **Codex's copy starts on Sink's default model's provider,** since the old one may not exist here. A Codex of its own does the copying, so that no running one holds on to the new chat.
+- **The list leaves out subagents' chats and chats without a message.** Compressed Codex chats (`.jsonl.zst`) aren't read: Codex 0.180.0 has that switched off, as "under development".
+
 ## Importing chats: the window (2026-12-30)
 
 - **It asks for `~/.claude/projects`, not `.claude`.** That folder holds only chats, so the browser never gets hold of sign-ins and settings. Someone who picks `.claude`, or one project's folder, still gets the right list.

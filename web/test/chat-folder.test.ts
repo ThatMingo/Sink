@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { harnessTraits } from '@sink/shared';
-import { groupChats, importHarness, readChatFolder } from '../src/lib/chat-folder.js';
+import { groupChats, importHarnesses, readChatFolder } from '../src/lib/chat-folder.js';
 
 const format = harnessTraits('claude').chatFiles!;
 const id = (n: number) => `00000000-0000-4000-8000-${String(n).padStart(12, '0')}`;
@@ -103,6 +103,109 @@ test('a chat that lies in two folders is listed once, the newest copy', async ()
 test('only an installed harness that has a way offers Import chats', () => {
   const harness = (name: string, installed: boolean) =>
     ({ id: name, installed, connectionState: installed ? 'connected' : 'disconnected' }) as never;
-  assert.equal(importHarness([], [harness('claude', true), harness('dsh', true)]), 'claude');
-  assert.equal(importHarness([], [harness('claude', false), harness('dsh', true)]), null);
+  const offered = (...on: string[]) =>
+    importHarnesses(
+      [],
+      ['claude', 'codex', 'pi', 'dsh'].map((id) => harness(id, on.includes(id))),
+    );
+  assert.deepEqual(offered('claude', 'dsh', 'pi', 'codex').sort(), ['claude', 'codex', 'pi']);
+  assert.deepEqual(offered('pi'), ['pi']);
+  assert.deepEqual(offered('dsh'), []);
+});
+
+const CODEX = (n: number) => `rollout-2026-12-0${n}T10-00-00-${id(n)}.jsonl`;
+const codexMeta = (n: number, more: object = {}) => ({
+  type: 'session_meta',
+  payload: { id: id(n), cwd: '/Users/you/app', cli_version: '0.180.0', source: 'cli', ...more },
+});
+const codexSaid = (message: string) => ({
+  type: 'event_msg',
+  timestamp: '2026-12-01T10:00:00.000Z',
+  payload: { type: 'user_message', message },
+});
+
+test('Codex: names a chat by the first words, and leaves out subagents and empty chats', async () => {
+  const path = (n: number) => `sessions/2026/12/0${n}/${CODEX(n)}`;
+  const found = await readChatFolder(
+    [
+      pick(
+        path(1),
+        lines(
+          codexMeta(1),
+          {
+            type: 'response_item',
+            payload: { type: 'message', role: 'user', content: '<environment_context>' },
+          },
+          codexSaid('# Context from my IDE setup:\n\n## My request for Codex:\nFix the login'),
+        ),
+      ),
+      pick(
+        path(2),
+        lines(codexMeta(2), {
+          type: 'event_msg',
+          payload: {
+            type: 'item_completed',
+            item: { type: 'UserMessage', content: [{ type: 'text', text: 'Newer form' }] },
+          },
+        }),
+      ),
+      pick(
+        path(3),
+        lines(codexMeta(3, { source: { subagent: 'review' } }), codexSaid('Helper work')),
+      ),
+      pick(path(4), lines(codexMeta(4))),
+      pick('.codex/session_index.jsonl', '{}\n'),
+    ],
+    harnessTraits('codex').chatFiles!,
+  );
+  assert.deepEqual(found.map((c) => [c.title, c.folder]).sort(), [
+    ['Fix the login', '/Users/you/app'],
+    ['Newer form', '/Users/you/app'],
+  ]);
+});
+
+test('Codex: a chat split off from another takes that one along, back to the first', async () => {
+  const split = (n: number) => ({ forked_from_id: id(n), forked_from_ordinal_exclusive: 5 });
+  const found = await readChatFolder(
+    [
+      pick(CODEX(1), lines(codexMeta(1), codexSaid('One'))),
+      pick(CODEX(2), lines(codexMeta(2, split(1)), codexSaid('Two'))),
+      pick(CODEX(3), lines(codexMeta(3, split(2)), codexSaid('Three'))),
+      // An older Codex copied everything into the new chat.
+      pick(CODEX(4), lines(codexMeta(4, { forked_from_id: id(1) }), codexSaid('Four'))),
+    ],
+    harnessTraits('codex').chatFiles!,
+  );
+  const along = Object.fromEntries(
+    found.map((c) => [c.title, c.sideFiles.map((s) => s.relativePath)]),
+  );
+  assert.deepEqual(along, {
+    One: [],
+    Two: [`basis/${CODEX(1)}`],
+    Three: [`basis/${CODEX(2)}`, `basis/${CODEX(1)}`],
+    Four: [],
+  });
+});
+
+test('Pi: names a chat by its name or the first words, and leaves out subagents', async () => {
+  const name = (n: number) =>
+    `sessions/--Users-you-app--/2026-12-0${n}T10-00-00-000Z_${id(n)}.jsonl`;
+  const start = (n: number, more: object = {}) => ({
+    type: 'session',
+    id: id(n),
+    cwd: '/Users/you/app',
+    ...more,
+  });
+  const said = { type: 'message', message: { role: 'user', content: 'Which\ncolor?' } };
+  const info = (text: string) => ({ type: 'session_info', name: text });
+  const found = await readChatFolder(
+    [
+      pick(name(1), lines(start(1), said)),
+      pick(name(2), lines(start(2), said, info('Colors'))),
+      pick(name(3), lines(start(3, { parentSession: 'x' }), said, info('Explore#0a1b2c3d'))),
+      pick(name(4), lines(start(4))),
+    ],
+    harnessTraits('pi').chatFiles!,
+  );
+  assert.deepEqual(found.map((c) => c.title).sort(), ['Colors', 'Which color?']);
 });

@@ -38,7 +38,7 @@ import {
 } from './primitives';
 import { reportTo } from '../lib/report-error';
 import { closeNote, dotLabel, programOfChat } from '../lib/chat-program';
-import { importHarness } from '../lib/chat-folder';
+import { importHarnesses } from '../lib/chat-folder';
 import { shownHarnessIds } from '../lib/shown-harnesses';
 import type { ProjectDialogAsk } from './layout/EditLayoutContext';
 import { works } from '../lib/session-works';
@@ -145,7 +145,7 @@ export function ProjectsSessionsPanel({
   const [newProjectBusy, setNewProjectBusy] = useState(false);
 
   const [importTarget, setImportTarget] = useState<Project | null>(null);
-  const importFrom = importHarness(settings.harnesses.added, harnesses);
+  const importFrom = importHarnesses(settings.harnesses.added, harnesses);
   const [cloneOpen, setCloneOpen] = useState(false);
   const [openFolderOpen, setOpenFolderOpen] = useState(false);
   const [browseData, setBrowseData] = useState<BrowseFoldersResponse | null>(null);
@@ -939,8 +939,8 @@ export function ProjectsSessionsPanel({
                 id: 'import-chats',
                 icon: 'download',
                 label: 'Import chats…',
-                disabled: !importFrom || projectMenu.project.missing,
-                second: importFrom ? undefined : 'No installed harness can take in chats',
+                disabled: importFrom.length === 0 || projectMenu.project.missing,
+                second: importFrom.length ? undefined : 'No installed harness can take in chats',
                 onClick: () => {
                   setImportTarget(projectMenu.project);
                   setProjectMenu(null);
@@ -1135,11 +1135,14 @@ export function ProjectsSessionsPanel({
         <CloneRepositoryDialog onClose={() => setCloneOpen(false)} onOpenFolder={onOpenFolder} />
       ) : null}
 
-      {importTarget && importFrom ? (
+      {importTarget && importFrom.length > 0 ? (
         <ImportChatsDialog
           project={importTarget}
-          harnessId={importFrom}
-          harnessName={harnessInfo(importFrom, settings.harnesses.added).displayName}
+          harnesses={importFrom.map((id) => ({
+            id,
+            name: harnessInfo(id, settings.harnesses.added).displayName,
+          }))}
+          defaultHarness={settings.harnesses.defaultHarness}
           onCopyText={onCopyText}
           onClose={() => setImportTarget(null)}
         />

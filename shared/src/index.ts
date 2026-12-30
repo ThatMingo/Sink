@@ -2,6 +2,8 @@ export * from './added-harnesses.js';
 export * from './approval-form.js';
 export * from './chat-import.js';
 export * from './claude-chat-files.js';
+export * from './codex-chat-files.js';
+export * from './pi-chat-files.js';
 export * from './approval-option.js';
 export * from './attachment-rules.js';
 export * from './effort-levels.js';

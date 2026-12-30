@@ -24,7 +24,8 @@ function find(paths: readonly string[]): FoundChat[] {
       continue;
     }
     const name = path.slice(path.lastIndexOf('/') + 1);
-    if (CLAUDE_CHAT_FILE.test(name)) chats.set(path, { path, name, sideFiles: [] });
+    const id = CLAUDE_CHAT_FILE.exec(name)?.[1];
+    if (id) chats.set(path, { id, path, name, sideFiles: [] });
   }
   for (const { chat, path, relativePath } of sides)
     chats.get(chat)?.sideFiles.push({ path, relativePath });

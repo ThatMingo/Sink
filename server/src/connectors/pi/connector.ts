@@ -1,5 +1,6 @@
 // Sink's HarnessConnector for Pi: the parts the rest of Sink calls (health, turns, sessions, install).
 import path from 'node:path';
+import { importPiChats } from './import-chats.js';
 import {
   type ApprovalMode,
   type Attachment,
@@ -635,6 +636,12 @@ export function createPiConnectorObject(pi: PiRuntime): HarnessConnector {
       } catch (err) {
         if (!(err instanceof WorkspaceCallError && err.kind === 'not_found')) throw err;
       }
+    },
+
+    async importChats(projectPath, files) {
+      const bin = await resolvePiBinary(dataDir, harnessesDir);
+      if (!bin) throw new Error('Pi is not installed.');
+      return importPiChats({ dataDir, binPath: bin.binPath, projectPath, files });
     },
 
     async sendTurn(ctx: SendTurnContext): Promise<void> {

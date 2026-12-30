@@ -9,12 +9,12 @@ import {
 } from '@sink/shared';
 import { shownHarnessIds } from './shown-harnesses';
 
-/** The harness chats can be imported for: an installed one that has a way. Null: none. */
-export function importHarness(
+/** The harnesses chats can be imported for: the installed ones that have a way. */
+export function importHarnesses(
   added: readonly AddedHarness[] | undefined,
   harnesses: readonly HarnessStatus[],
-): HarnessId | null {
-  return shownHarnessIds(added, harnesses).find((id) => harnessTraits(id).chatFiles) ?? null;
+): HarnessId[] {
+  return shownHarnessIds(added, harnesses).filter((id) => harnessTraits(id).chatFiles);
 }
 
 export interface PickedFile {
@@ -69,9 +69,11 @@ export async function readChatFolder(
 ): Promise<LocalChat[]> {
   const files = new Map(picked.map((p) => [p.path, p.file]));
   const found = format.find([...files.keys()]);
+  const byId = new Map(found.map((c) => [c.id, c]));
+  const basisOf = new Map<string, string>();
   const chats = new Map<string, LocalChat>();
   let done = 0;
-  await eachOf(found, READ_AT_ONCE, async ({ path, name, sideFiles }) => {
+  await eachOf(found, READ_AT_ONCE, async ({ id, path, name, sideFiles }) => {
     if (signal?.aborted) return;
     const file = files.get(path)!;
     const whole = file.size <= HEAD_BYTES + TAIL_BYTES;
@@ -82,6 +84,7 @@ export async function readChatFolder(
       ([head, tail]) => format.describe(head, tail),
       () => null, // Gone or changed since the folder was chosen.
     );
+    if (facts?.basis) basisOf.set(id, facts.basis);
     done += 1;
     onProgress(done, found.length);
     // A chat copied to a second folder keeps its name: the newest copy counts.
@@ -99,6 +102,20 @@ export async function readChatFolder(
       })),
     });
   });
+  // Every chat it goes on from goes along, back to the first one.
+  for (const { id, name } of found) {
+    const chat = chats.get(name);
+    const seen = new Set([id]);
+    for (let at = basisOf.get(id); chat && at && !seen.has(at); at = basisOf.get(at)) {
+      seen.add(at);
+      const basis = byId.get(at);
+      if (!basis) break; // The server says what is missing.
+      chat.sideFiles.push({
+        relativePath: `${format.basisFolder}/${basis.name}`,
+        file: files.get(basis.path)!,
+      });
+    }
+  }
   return [...chats.values()];
 }
 

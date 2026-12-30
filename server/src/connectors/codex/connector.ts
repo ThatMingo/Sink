@@ -70,6 +70,7 @@ import {
 } from '../harness-providers.js';
 import { codexSandboxStarts, resetCodexSandboxCheck } from './sandbox.js';
 import { createCodexSignIn } from './sign-in.js';
+import { importCodexChats } from './import-chats.js';
 import { scanCodexSessionsOnDisk } from './session-files.js';
 import { closeThreadPasses, CODEX_SIGN_IN_PROVIDER, openCodexThread } from './threads.js';
 import { isNoPlanError, readCodexRateLimits } from './rate-limits.js';
@@ -603,6 +604,26 @@ export function createCodexConnectorObject(codex: CodexRuntime): HarnessConnecto
       }
 
       await codex.withOneShotClient(resolvedProject, dataDir, deleteViaClient);
+    },
+
+    async importChats(projectPath, files) {
+      const { dataDir } = opts;
+      const cwd = path.resolve(projectPath);
+      const bin = await resolveCodexBinary(dataDir, opts.harnessesDir);
+      const litellm = opts.litellm();
+      const model = codex.resolveDefaultCodexModel(litellm);
+      return importCodexChats({
+        codexHome: getCodexHomeDir(dataDir),
+        installedVersion: bin ? await codex.runCodexVersion(bin.binPath) : null,
+        projectPath: cwd,
+        files,
+        // Without a model yet: Codex's built-in provider, which every Codex knows.
+        route: model
+          ? codexModelRoute(litellm, model)
+          : { provider: CODEX_SIGN_IN_PROVIDER, model: null },
+        // A Codex of its own: a running one would hold on to the new chats.
+        withCodex: (use) => codex.withOneShotClient(cwd, dataDir, use),
+      });
     },
 
     async sendTurn(ctx: SendTurnContext): Promise<void> {

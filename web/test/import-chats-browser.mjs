@@ -102,6 +102,7 @@ try {
     await project.click({ button: 'right' });
     await page.getByText('Import chats…').click();
     await dialog.waitFor();
+    await dialog.getByRole('tab', { name: 'Claude Code' }).click();
   };
   const choose = async (folder) => {
     const chooser = page.waitForEvent('filechooser');
@@ -181,6 +182,27 @@ try {
   await dialog.locator('[data-sink-import-result=there]').waitFor();
   check('a chat that is there already is named so', true);
   await dialog.getByRole('button', { name: 'Done' }).click();
+
+  // The other harnesses have folders and files of their own.
+  const codex = path.join(home, '.codex', 'sessions', '2026', '12', '12');
+  fs.mkdirSync(codex, { recursive: true });
+  fs.writeFileSync(
+    path.join(codex, `rollout-2026-12-12T09-00-00-${id(9)}.jsonl`),
+    [
+      { type: 'session_meta', payload: { id: id(9), cwd: app, source: 'cli' } },
+      { type: 'event_msg', payload: { type: 'user_message', message: 'A Codex question' } },
+    ]
+      .map((l) => `${JSON.stringify(l)}\n`)
+      .join(''),
+  );
+  await openDialog();
+  await dialog.getByRole('tab', { name: 'Codex' }).click();
+  check('Codex has its own folder', /\.codex.sessions/.test(await dialog.innerText()));
+  await shot('6-codex');
+  await choose(path.join(home, '.codex', 'sessions'));
+  await tickBox('A Codex question').waitFor();
+  check('and its chats are listed', true);
+  await dialog.getByRole('button', { name: 'Cancel' }).click();
 
   // A chat that Claude Code still writes in changes after the folder was chosen.
   await openDialog();

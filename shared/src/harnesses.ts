@@ -1,5 +1,7 @@
 import type { ChatFiles } from './chat-import.js';
 import { CLAUDE_CHAT_FILES } from './claude-chat-files.js';
+import { CODEX_CHAT_FILES } from './codex-chat-files.js';
+import { PI_CHAT_FILES } from './pi-chat-files.js';
 import { SIGN_IN_PROVIDER } from './harness-sign-in.js';
 import type { Provider } from './providers.js';
 import { compareSemver } from './semver.js';
@@ -97,6 +99,7 @@ const BUILT_IN: Record<'claude' | 'codex' | 'pi' | 'dsh', HarnessTraits> = {
     titleIsSafeName: true,
     platformPackagePrefix: '@openai/codex-',
     testedVersion: '0.180.0',
+    chatFiles: CODEX_CHAT_FILES,
   },
   pi: {
     ...DEFAULTS,
@@ -107,6 +110,7 @@ const BUILT_IN: Record<'claude' | 'codex' | 'pi' | 'dsh', HarnessTraits> = {
     providersPerSession: 'many',
     transcriptMerge: 'restore-from-copy',
     testedVersion: '1.11.0',
+    chatFiles: PI_CHAT_FILES,
   },
   dsh: {
     ...DEFAULTS,

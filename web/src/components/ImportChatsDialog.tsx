@@ -11,6 +11,7 @@ import {
   SinkIconButton,
   SinkProgress,
   SinkSign,
+  SinkTabs,
   SoftBox,
 } from './primitives';
 
@@ -59,17 +60,22 @@ function howToReach(): ReactNode {
 
 export function ImportChatsDialog({
   project,
-  harnessId,
-  harnessName,
+  harnesses,
+  defaultHarness,
   onCopyText,
   onClose,
 }: {
   project: Project;
-  harnessId: HarnessId;
-  harnessName: string;
+  /** The harnesses that can take in chats: at least one. */
+  harnesses: ReadonlyArray<{ id: HarnessId; name: string }>;
+  /** Chosen at first, when it is one of them. */
+  defaultHarness: HarnessId | null;
   onCopyText: (text: string, label: string) => void;
   onClose: () => void;
 }) {
+  const [chosen, setChosen] = useState(defaultHarness);
+  const { id: harnessId, name: harnessName } =
+    harnesses.find((h) => h.id === chosen) ?? harnesses[0]!;
   const format = harnessTraits(harnessId).chatFiles;
   const [stage, setStage] = useState<Stage>({ at: 'choose' });
   const [warning, setWarning] = useState<string | null>(null);
@@ -326,6 +332,24 @@ export function ImportChatsDialog({
       onCancel={onClose}
       onConfirm={() => pickRef.current?.click()}
     >
+      {harnesses.length > 1 ? (
+        <SinkTabs
+          kind="view"
+          ariaLabel="Chats of"
+          fill
+          items={harnesses.map((h) => ({
+            id: h.id,
+            label: h.name,
+            text: h.name,
+            selected: h.id === harnessId,
+            disabled: reading,
+          }))}
+          onSelect={(id) => {
+            setWarning(null);
+            setChosen(id as HarnessId);
+          }}
+        />
+      ) : null}
       <div style={{ color: 'var(--text-2)' }}>{howToReach()}</div>
       <div
         style={{

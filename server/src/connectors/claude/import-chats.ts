@@ -2,19 +2,14 @@
 // 2026-12-30: only when they press Import, only as new files, never over an existing one). Claude Code has no import of
 // its own, but it continues a chat from its file, also one made in another folder: what it adds then carries the new
 // folder (tried with 2.1.358). Its docs call the format internal, so a file goes in unchanged, byte for byte.
-import crypto from 'node:crypto';
 import path from 'node:path';
-import readline from 'node:readline';
-import type { Readable } from 'node:stream';
 import { CLAUDE_CHAT_FILE, CLAUDE_SIDE_FILE } from '@sink/shared';
 import { compareSemver } from '../../semver.js';
-import { WorkspaceCallError } from '../../workspace/errors.js';
 import { workspaceHost } from '../../workspace/host.js';
+import { addNewFile, fileExists, holdsSame, readChatLines } from '../import-files.js';
 import type { ChatImportFile, ChatImportResult } from '../types.js';
 import type { ClaudeSdkModule, ClaudeSessionStore } from './sdk-types.js';
 import { claudeProjectsDir, claudeSessionFolders } from './session-store.js';
-
-const WRITE_TIMEOUT_MS = 5 * 60_000;
 
 interface CheckedChat {
   /** When its last message was written (ms), 0 when unknown. */
@@ -25,92 +20,24 @@ interface CheckedChat {
 
 /** Reads a chat file and throws, in plain words, when it isn't a whole chat of Claude Code. */
 async function checkChat(file: ChatImportFile, sessionId: string): Promise<CheckedChat> {
-  const body = file.open();
-  let lastByte: number | undefined;
-  body.on('data', (chunk: Buffer | string) => {
-    if (chunk.length > 0) lastByte = Buffer.from(chunk.slice(-1)).at(-1);
-  });
   let messages = 0;
   let ownMessages = 0;
   let lastMessageAt = 0;
   let version: string | null = null;
-  for await (const text of readline.createInterface({ input: body, crlfDelay: Infinity })) {
-    if (!text.trim()) continue;
-    let line: Record<string, unknown>;
-    try {
-      line = JSON.parse(text) as Record<string, unknown>;
-    } catch {
-      continue; // Claude Code skips a broken line too.
-    }
-    if (!line || (line.type !== 'user' && line.type !== 'assistant')) continue;
-    if (!line.message || typeof line.message !== 'object' || line.isSidechain === true) continue;
+  await readChatLines(file, (line) => {
+    if (line.type !== 'user' && line.type !== 'assistant') return;
+    if (!line.message || typeof line.message !== 'object' || line.isSidechain === true) return;
     messages += 1;
     if (line.sessionId === sessionId) ownMessages += 1;
     if (typeof line.timestamp === 'string')
       lastMessageAt = Math.max(lastMessageAt, Date.parse(line.timestamp) || 0);
     if (typeof line.version === 'string' && /^\d+\.\d+\.\d+/.test(line.version))
       if (!version || compareSemver(line.version, version) > 0) version = line.version;
-  }
+  });
   if (messages === 0) throw new Error('This is not a Claude Code chat, or it has no messages.');
   if (ownMessages === 0)
     throw new Error("The file's name doesn't belong to the chat in it. Was it renamed?");
-  // Claude Code ends each line. Without the end, its next message would be joined to the cut one and be lost.
-  if (lastByte !== 0x0a)
-    throw new Error(
-      'The file ends in the middle of a line. Close the chat on your computer, then import it again.',
-    );
   return { lastMessageAt, version };
-}
-
-async function digest(body: Readable): Promise<string> {
-  const hash = crypto.createHash('sha256');
-  for await (const chunk of body) hash.update(chunk as Buffer);
-  return hash.digest('hex');
-}
-
-function isKind(err: unknown, kind: WorkspaceCallError['kind']): boolean {
-  return err instanceof WorkspaceCallError && err.kind === kind;
-}
-
-async function exists(file: string): Promise<boolean> {
-  const { client } = await workspaceHost();
-  try {
-    await client.stat(file, { within: claudeProjectsDir() });
-    return true;
-  } catch (err) {
-    if (isKind(err, 'not_found')) return false;
-    throw err;
-  }
-}
-
-/** Adds a file under a free name. False when something is there already; that is never changed. */
-async function addFile(target: string, file: ChatImportFile): Promise<boolean> {
-  const { client } = await workspaceHost();
-  try {
-    await client.write(target, file.open(), {
-      within: claudeProjectsDir(),
-      exclusive: true,
-      mkdirs: true,
-      // As Claude Code keeps its own.
-      mode: 0o600,
-      timeoutMs: WRITE_TIMEOUT_MS,
-    });
-    return true;
-  } catch (err) {
-    if (isKind(err, 'already_exists')) return false;
-    throw err;
-  }
-}
-
-/** Whether the file in the Workspace holds the same as this one: left by an import that broke off. */
-async function same(target: string, file: ChatImportFile): Promise<boolean> {
-  const { client } = await workspaceHost();
-  const there = await client.read(target, {
-    within: claudeProjectsDir(),
-    timeoutMs: WRITE_TIMEOUT_MS,
-  });
-  const [a, b] = await Promise.all([digest(there.body), digest(file.open())]);
-  return a === b;
 }
 
 /** The folder of a project's chats, named by the SDK itself: how Claude Code makes the name is its own business. */
@@ -177,6 +104,7 @@ export async function importClaudeChats(opts: {
   // In a Sink that never had a Claude Code chat this folder isn't there yet.
   const { client } = await workspaceHost();
   await client.mkdir({ path: claudeProjectsDir(), recursive: true });
+  const within = claudeProjectsDir();
   const target = await chatFolder(mod, sessionStore, projectPath);
   const folders = [target];
   for (const dir of (await claudeSessionFolders(projectPath)).slice(1))
@@ -187,7 +115,8 @@ export async function importClaudeChats(opts: {
   for (const { file, id, checked } of chats) {
     const result = { file: file.relativePath, externalSessionId: id };
     let there = false;
-    for (const folder of folders) there ||= await exists(path.join(folder, `${id}.jsonl`));
+    for (const folder of folders)
+      there ||= await fileExists(path.join(folder, `${id}.jsonl`), within);
     if (there) {
       results.push({ ...result, status: 'there' });
       continue;
@@ -197,7 +126,8 @@ export async function importClaudeChats(opts: {
     for (const side of files) {
       if (CLAUDE_SIDE_FILE.exec(side.relativePath)?.[1] !== id) continue;
       const to = path.join(target, side.relativePath);
-      if (!(await addFile(to, side)) && !(await same(to, side))) clash = true;
+      if (!(await addNewFile(to, side, within)) && !(await holdsSame(to, side, within)))
+        clash = true;
       if (clash) break;
     }
     if (clash) {
@@ -208,7 +138,7 @@ export async function importClaudeChats(opts: {
       });
       continue;
     }
-    if (!(await addFile(path.join(target, `${id}.jsonl`), file))) {
+    if (!(await addNewFile(path.join(target, `${id}.jsonl`), file, within))) {
       results.push({ ...result, status: 'there' });
       continue;
     }

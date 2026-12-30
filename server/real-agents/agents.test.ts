@@ -276,6 +276,55 @@ if (agent in CHAT_AGENTS) {
         });
       });
 
+    if (agent === 'codex' || agent === 'pi')
+      it('goes on with a chat imported from another computer, which remembers what was said there', async () => {
+        const mac = fs.mkdtempSync(path.join(ws.rootDir, 'other-computer-'));
+        const [folder, dataDir] = [path.join(mac, 'app'), path.join(mac, 'data')];
+        fs.mkdirSync(folder);
+        fs.mkdirSync(dataDir);
+        const there = create({ dataDir, harnessesDir, litellm: runtime });
+        const old = { id: null as string | null, path: null as string | null };
+        try {
+          const said = await send(there, 'my word is gooseberry', old, 'deny', {
+            projectPath: folder,
+            dataDir,
+          });
+          assert.deepEqual([said.status, said.errors], ['completed', []]);
+        } finally {
+          await there.closeAllProcesses();
+        }
+        const upload = { relativePath: path.basename(old.path!) };
+        const saved = fs.readFileSync(old.path!);
+        fs.rmSync(mac, { recursive: true });
+
+        await open(async (c) => {
+          const take = async () =>
+            (
+              await c.importChats!(project.path, [
+                { ...upload, open: () => Readable.from([saved]) },
+              ])
+            )[0]!;
+          const added = await take();
+          assert.equal(added.status, 'added', added.message);
+          const chat = { id: added.externalSessionId! };
+          const listed = await c.listSessions(project.path);
+          assert.equal(listed.filter((s) => s.externalSessionId === chat.id).length, 1);
+          const { turns, title } = await c.loadSessionTranscript(project.path, chat.id);
+          assert.equal(turns[0]?.userMessage.text, 'my word is gooseberry');
+          assert.equal(title, 'my word is gooseberry');
+          assert.equal((await take()).status, 'there', 'a second time it is there already');
+          const before = model.asked.length;
+          const said = await send(c, 'and which word was it', chat);
+          assert.deepEqual([said.status, said.errors], ['completed', []]);
+          assert.equal(chat.id, added.externalSessionId, 'it is still the same chat');
+          assert.ok(
+            model.asked.slice(before).some((b) => JSON.stringify(b).includes('gooseberry')),
+            'the model got the earlier message',
+          );
+          assert.equal((await take()).status, 'there', 'also after it went on');
+        });
+      });
+
     if (agent === 'claude') {
       it('goes to Bypass and back while it runs, and asks in every other mode as before', () =>
         open(async (connector) => {

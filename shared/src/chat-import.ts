@@ -25,6 +25,8 @@ export interface ImportChatsResponse {
 
 /** One chat found in a folder of someone's own computer, before anything is sent. */
 export interface FoundChat {
+  /** The harness's own name for it. */
+  id: string;
   /** Its path, as the browser gave it. */
   path: string;
   /** What it is uploaded as (`relativePath`). */
@@ -40,6 +42,8 @@ export interface ChatFacts {
   folder: string | null;
   /** When its last message was written (ms). */
   lastUsedAt: number | null;
+  /** The `id` of the chat it goes on from, when it can't be opened without that one's file. */
+  basis?: string;
 }
 
 /** How a harness keeps its chats on someone's own computer, for the browser to list them. */
@@ -47,6 +51,8 @@ export interface ChatFiles {
   /** The folder to choose, as one can paste it in a file window on a Mac or Linux. */
   folder: string;
   windowsFolder: string;
+  /** Where the files of a chat's `basis` are uploaded to. */
+  basisFolder?: string;
   /** The chats among all files of the chosen folder, which may also be one above or below `folder`. */
   find(paths: readonly string[]): FoundChat[];
   /** From the file's first and last part (`tail` is empty when `head` is all of it). Null when it isn't a chat. */

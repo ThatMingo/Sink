@@ -17,16 +17,17 @@ Projects are folders under `/projects` on the server. Copying a big one there: w
 
 ## Import chats
 
-This brings Claude Code chats from your own computer into a project, and you go on with them there. It takes chats from the Terminal, and from the Code tab of the Claude desktop app when they ran on that computer.
+This brings Claude Code, Codex and Pi chats from your own computer into a project, and you go on with them there. It takes chats from the Terminal, and from the desktop apps of Claude (the Code tab) and Codex when they ran on that computer.
 
 1. Put the project's files into Sink first. A chat holds the conversation, not the files.
-2. Right-click the project, press **Import chats…**, then **Choose folder…**. The window says which folder it is and how to reach it, because computers hide it.
+2. Right-click the project, press **Import chats…**, choose the harness, then **Choose folder…**. The window says which folder it is and how to reach it, because computers hide it.
 3. Your browser may ask whether to upload the whole folder. Say yes: Sink only makes a list, in your browser.
 4. Tick the chats and press **Import**. Only those are sent to Sink.
 
 - **Private things in a chat:** a chat can hold passwords and whole files that the agent saw. They come along.
 - **A chat that is there already** stays as it is.
 - **"The file changed"** or **"ends in the middle of a line":** the chat is still in use. Close it on your computer, then choose the folder again.
-- **What doesn't come along:** **Undo turn** for the old messages, permissions, sign-ins, skills and Claude Code's memory. Old messages still name the folders of your computer.
+- **A model of its own:** a chat goes on with the model you choose in Sink, not with the one it had.
+- **What doesn't come along:** **Undo turn** for the old messages, permissions, sign-ins, skills and the harness's memory. Old messages still name the folders of your computer.
 - **After 30 days** Claude Code deletes chats that nobody used, unless its settings say otherwise. You can still read Sink's copy.
 - It works on a computer, not on the phone.

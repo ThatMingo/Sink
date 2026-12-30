@@ -2,7 +2,7 @@
 
 People who already use agents on their own computer asked to bring certain chats into Sink, and to take them out again. The first users who asked have Claude Code chats, some from the Claude desktop app, some from the Terminal. Ordinary chats (without a project) aren't needed. The owner wants the other harnesses in the plan too.
 
-**The owner said yes on 2026-12-30: import first, then export.** It is for 0.2.0. Steps 1 and 2 are built (2026-12-30): Claude Code chats can move.
+**The owner said yes on 2026-12-30: import first, then export.** It is for 0.2.0. Steps 1 to 3 are built (2026-12-30): Claude Code, Codex and Pi chats can move into Sink. Export is next.
 
 ## In short
 

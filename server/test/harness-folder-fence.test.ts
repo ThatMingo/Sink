@@ -43,9 +43,13 @@ const ALLOWED: Record<string, { calls: string[]; why: string }> = {
     calls: ['delete'],
     why: "the owner's Delete of a Pi chat: its own session file",
   },
-  'connectors/claude/import-chats.ts': {
+  'connectors/import-files.ts': {
     calls: ['write'],
-    why: "a chat the user imports, as a new file (exclusive) among Claude Code's chats (owner, 2026-12-30)",
+    why: "a chat the user imports, as a new file (exclusive) among the harness's chats (owner, 2026-12-30)",
+  },
+  'connectors/pi/import-chats.ts': {
+    calls: ['delete'],
+    why: "Sink's own upload in its hand-off folder, after Pi made its copy of the chat",
   },
   'connectors/claude/session-store.ts': {
     calls: ['delete'],
@@ -77,7 +81,7 @@ describe("Fence: Sink only adds files in a harness's folders", () => {
   });
 
   it('an imported chat never goes over a file that is there', () => {
-    const text = fs.readFileSync(path.join(SRC, 'connectors/claude/import-chats.ts'), 'utf8');
+    const text = fs.readFileSync(path.join(SRC, 'connectors/import-files.ts'), 'utf8');
     const writes = [...text.matchAll(/client\.write\(([\s\S]*?)\);/g)].map((match) => match[1]!);
     assert.equal(writes.length, 1);
     assert.match(writes[0]!, /exclusive: true/);
