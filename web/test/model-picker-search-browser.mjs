@@ -105,10 +105,7 @@ await phone
   .click();
 await phone.locator('.sink-popup-item').filter({ hasText: /Pi/ }).first().click();
 await phone.getByRole('button', { name: 'Model and effort' }).click();
-await phone
-  .getByRole('button', { name: /model-277/ })
-  .last()
-  .click();
+// The model has no levels, so the button opens the list itself.
 await list(phone).waitFor();
 await phone.screenshot({ path: `${shots}/phone.png` });
 await search(phone).fill('model-299');

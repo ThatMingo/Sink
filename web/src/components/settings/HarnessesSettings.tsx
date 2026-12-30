@@ -1010,7 +1010,16 @@ export function HarnessesSettings({ s }: { s: SettingsModalState }) {
         <div id="setting-capabilities" style={{ padding: '4px 4px 12px' }}>
           <button
             type="button"
-            onClick={() => setCapabilitiesOpen((v) => !v)}
+            aria-expanded={capabilitiesOpen}
+            onClick={(e) => {
+              setCapabilitiesOpen((v) => !v);
+              if (capabilitiesOpen) return;
+              // The table opens below the window's edge: bring it into view once it is there.
+              const part = e.currentTarget.parentElement;
+              requestAnimationFrame(() =>
+                part?.scrollIntoView({ behavior: 'smooth', block: 'nearest' }),
+              );
+            }}
             style={{
               border: 'none',
               background: 'transparent',

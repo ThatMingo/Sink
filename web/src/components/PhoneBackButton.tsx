@@ -18,10 +18,10 @@ export function PhoneBackButton({
   );
 }
 
-export function PhoneModelListHeader({ onBack }: { onBack: () => void }) {
+export function PhoneModelListHeader({ backTo, onBack }: { backTo: string; onBack: () => void }) {
   return (
     <div className="sink-phone-model-list-title">
-      <PhoneBackButton label="Back to model and effort" onClick={onBack} />
+      <PhoneBackButton label={`Back to ${backTo}`} onClick={onBack} />
       <span>Model</span>
     </div>
   );

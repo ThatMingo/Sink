@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { Provider, ProviderView } from '@sink/shared';
 import { api } from '../../state/api';
 import { reportError } from '../../lib/report-error';
@@ -61,6 +61,13 @@ export function ProvidersSettingsSection({
   useEffect(() => {
     if (addRequest > 0) setAdding(true);
   }, [addRequest]);
+
+  // Without any provider the card to add one is there right away; Cancel leaves the line that names the + instead.
+  // It opens as with the +, so a provider that arrives from another window doesn't take away what was typed.
+  const none = providers?.length === 0;
+  useLayoutEffect(() => {
+    if (none) setAdding(true);
+  }, [none]);
 
   // Read the list again whenever the settings come again (here or in another window). A new key changes no setting,
   // but Sink sends the settings after every provider change, so a key replaced in another window is seen too

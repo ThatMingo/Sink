@@ -393,13 +393,12 @@ try {
       assert.equal(await model.innerText(), 'mac-oai/demo');
       await model.tap();
       const modelDock = page.locator('[data-phone-dock="model"]');
-      await modelDock.locator('[data-kind="dropdown"]').tap();
-      const modelBack = button(page, 'Back to model and effort');
+      // The model has no levels: the list opens by itself, and the arrow goes back to the message box.
+      const modelBack = button(page, 'Back to message box');
       await assertHeaderCircle(modelBack);
       await save('back-model');
       await modelBack.tap();
-      await modelDock.waitFor();
-      await model.tap();
+      await modelDock.waitFor({ state: 'detached' });
 
       const imageName = 'Preview.png';
       await page.locator('.sink-phone-message-box input[type="file"]').setInputFiles({

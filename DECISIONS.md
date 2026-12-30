@@ -2285,6 +2285,11 @@ The owner chose: a normal prompt stays text in the message box, and a sent paste
 - **Reply under a long message quotes only its start.** The agent has the message in the chat; the quote only says which one is meant. Marked words are quoted in full, because there the user chose them.
 - **The Reply button for marked words is over them on the computer. On the phone it keeps away from them** (2026-12-28; first it was under them, and on the owner's iPhone iOS's menu covered it). iOS draws that menu over the page, over or under the words, and a page can neither move it nor ask where it is; WebKit makes it avoid a page's buttons only in text fields. XenForo closed the same fault as "can't fix" on iOS 26. So the button has two fixed places, above the message box and under the title bar, and takes the first unless the words are within 72 of it. With the keyboard open, or a very long marking, it takes the one further away.
 
+## First steps in Sink (2026-12-30)
+
+- **The Add provider card opens as if the + was pressed,** not only while the list is empty: a provider that arrives from another window would otherwise take away what was typed.
+- **A model whose levels aren't known yet keeps the first step,** because that step says why and asks Claude Code for them.
+
 ## What an approval remembers (2026-12-27)
 
 - **One button per lifetime, not one for all suggestions.** Claude Code's suggestions can mix a rule saved in the project with "all file edits" for the session. One button couldn't say truly how long it counts, and would give more than the command needs.

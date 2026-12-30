@@ -29,7 +29,7 @@ One small pull request could hold all four.
 
 ### Ideas, not faults
 
-Sink does what the docs say here. These would be changes of the design, so they need the owner's yes.
+Sink does what the docs say here. These would be changes of the design, so they need the owner's yes. **Built after the owner's yes (2026-12-30):** 4, 7, 9 and 10; the column "Today" tells how they were before.
 
 | # | Today | Idea | Size |
 | --- | --- | --- | --- |

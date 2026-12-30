@@ -25,6 +25,7 @@ Sink is universal: it speaks standard formats only, and has no code for one bran
 
 ### Cloud
 
+- While there is no provider, the **Add provider** card shows by itself. **Cancel** closes it, and **+** opens it again (owner, 2026-12-30).
 - **Add provider → Cloud** offers a short ready-made list of cloud services, such as Anthropic, OpenAI, OpenRouter, Google (in Google's own format) and OpenCode Go, each with its address and format filled in, and **Custom**, where the user enters the address and the format.
 - A provider added from a ready-made service that says how much of its plan is left (OpenCode Go) keeps that it was added as that service. It stops being that service once its address is changed to another one. Sink never works this out from an address.
 - Where a cloud service offers a sign-in that gives access to its models, Sink offers that sign-in first: the service's own sign-in page opens, and Sink keeps what the service gives back. Sink never sees the user's password. A service's sign-in is offered only once it has been checked to give that access.

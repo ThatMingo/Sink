@@ -155,8 +155,8 @@ try {
     .first()
     .click();
   await page.waitForTimeout(1500);
+  // This model has no levels, so the button opens the list itself.
   await page.locator('button.sink-pill[data-kind="picker"]').last().click();
-  await page.locator('button.sink-pill[data-kind="dropdown"]').first().click();
   await page.getByRole('option').first().waitFor({ timeout: 5000 });
   const list = await page.getByRole('option').allInnerTexts();
   check(

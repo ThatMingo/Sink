@@ -4,6 +4,8 @@ A provider is where models come from. Settings → **Providers** lists them with
 
 ## Add one
 
+While you have no provider, the card to add one is already open. Otherwise press **+**.
+
 - **Cloud:** **+** → **Cloud**, pick the service, paste the key, press **Add provider**. **Custom** takes any other address; it must start with `https://`.
 - **Your own server** (such as llama.cpp, Ollama, oMLX or LiteLLM): **+** → **Your own server**, with a name, its address, a key if it needs one, and the formats it speaks. Then **Add provider**. For Ollama tick **OpenAI-compatible** as well, since harnesses don't use the Ollama format. If it runs on the same computer as Sink in Docker, write `host.docker.internal` instead of `localhost`, such as `http://host.docker.internal:11434/v1`.
 - **A model that isn't listed:** add it by name on the provider's card.
@@ -13,7 +15,7 @@ Agents never get a key. Sink adds it to each model call. The card shows a provid
 
 ## Choose one for a chat
 
-The button at the right of the message box. A long list has a search field. **Choose a model** shows while none is chosen: Sink takes none of a cloud provider's list by itself, since a message can cost money. After that, new chats start with the one you used last.
+The button at the right of the message box. For a model with thinking levels it shows the level first; click the model's name there for the list. A long list has a search field. **Choose a model** shows while none is chosen: Sink takes none of a cloud provider's list by itself, since a message can cost money. After that, new chats start with the one you used last.
 
 ## What a model can do
 
