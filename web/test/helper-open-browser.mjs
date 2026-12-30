@@ -94,6 +94,43 @@ try {
   const back = page.getByRole('button', { name: 'Back to chat' });
   await page.screenshot({ path: '/tmp/helper-open-back.png' });
   check('says who asked', await page.getByText(`Asked by ask codex: approve ${mark}`).isVisible());
+  // In one row with Find and the Tile's x, also in a narrow window with a long name, and Find opens under it.
+  const inRow = async (what) => {
+    const find = page.getByRole('button', { name: /^Find in chat/ });
+    const [b, t, f, x] = await Promise.all(
+      [
+        back,
+        page.locator('[data-sink-back-to-chat] span[title]'),
+        find,
+        page.getByRole('button', { name: 'Close Chat' }),
+      ].map((l) => l.boundingBox()),
+    );
+    const middle = (r) => r.y + r.height / 2;
+    check(
+      `one row, ${what}`,
+      [b, t, f].every((r) => Math.abs(middle(r) - middle(x)) <= 1) &&
+        t.width > 40 &&
+        b.x + b.width <= t.x &&
+        t.x + t.width <= f.x &&
+        f.x + f.width <= x.x,
+      JSON.stringify({ b, t, f, x }),
+    );
+  };
+  await inRow('wide');
+  await page.setViewportSize({ width: 640, height: 900 });
+  await page.waitForTimeout(400);
+  await inRow('narrow');
+  await page.screenshot({ path: '/tmp/helper-open-back-narrow.png' });
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.getByRole('button', { name: /^Find in chat/ }).click();
+  const field = await page.getByPlaceholder('Find in chat…').boundingBox();
+  const row0 = await page.locator('[data-sink-back-to-chat]').boundingBox();
+  check(
+    'Find opens under the row',
+    field.y >= row0.y + row0.height,
+    JSON.stringify({ field, row0 }),
+  );
+  await page.getByRole('button', { name: 'Close find' }).click();
   await back.click();
   await page.getByText('state: done').first().waitFor();
   check('back in the chat that asked', (await back.count()) === 0);

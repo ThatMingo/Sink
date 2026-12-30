@@ -96,6 +96,19 @@ try {
   check('no "launched" as its report', (await sub.getByText('Async agent').count()) === 0);
   await page.screenshot({ path: '/tmp/subagent-page-done.png' });
 
+  // The Tile's x stays in reach, in one row with the way back.
+  const tileX = page.getByRole('button', { name: 'Close Chat' });
+  const xOnTop = await tileX.evaluate((el) => {
+    const r = el.getBoundingClientRect();
+    return el.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2));
+  });
+  const [xBox, backBox] = await Promise.all([
+    tileX.boundingBox(),
+    sub.getByRole('button', { name: 'Back to chat' }).boundingBox(),
+  ]);
+  const apart = xBox.y + xBox.height / 2 - backBox.y - backBox.height / 2;
+  check('the x is in reach, in one row', xOnTop && Math.abs(apart) <= 1, `${xOnTop} ${apart}`);
+
   // Back to the chat, then again from its row in Work.
   await sub.getByRole('button', { name: 'Back to chat' }).click();
   check('back shows the chat', (await sub.count()) === 0);
