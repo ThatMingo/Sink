@@ -19,6 +19,8 @@ import type { ChatImportFile, ChatImportResult } from '../types.js';
 import { readCodexSessionMetas } from './session-files.js';
 
 const FORK_TIMEOUT_MS = 2 * 60_000;
+const OTHER_MESSAGES =
+  'Codex already has this chat here with other messages in it, and Sink changes none.';
 
 interface CheckedChat {
   file: ChatImportFile;
@@ -100,16 +102,11 @@ export async function importCodexChats(opts: {
     }
   }
 
-  const place = async ({ name, file }: CheckedChat, orMore = false): Promise<string> => {
+  const place = async ({ name, file }: CheckedChat): Promise<string> => {
     const [, year, month, day] = CODEX_CHAT_FILE.exec(name)!;
     const target = path.join(codexHome, 'sessions', year!, month!, day!, name);
-    if (
-      !(await addNewFile(target, file, codexHome)) &&
-      !(await holdsSame(target, file, codexHome, { orMore }))
-    )
-      throw new Error(
-        'Codex already has this chat here with other messages in it, and Sink changes none.',
-      );
+    if (!(await addNewFile(target, file, codexHome)) && !(await holdsSame(target, file, codexHome)))
+      throw new Error(OTHER_MESSAGES);
     return target;
   };
 
@@ -129,35 +126,46 @@ export async function importCodexChats(opts: {
   await opts.withCodex(async (codex) => {
     for (const chat of fresh) {
       try {
-        // First the chats it goes on from: without them Codex can't open it.
+        // First the chats it goes on from, back to the first: without them Codex can't open it.
+        const before: string[] = [];
         const seen = new Set<string>();
-        for (let at = chat; at.meta.needsBasis;) {
-          const id = at.meta.forkedFrom!;
-          if (seen.has(id)) break;
-          seen.add(id);
-          const basis = bases.get(id);
-          if (!basis) {
-            if (byId.has(id)) break;
+        for (let { meta } = chat; meta.needsBasis && !seen.has(meta.id);) {
+          seen.add(meta.id);
+          const uploaded = bases.get(meta.forkedFrom!);
+          const there = byId.get(meta.forkedFrom!);
+          if (!uploaded && !there)
             throw new Error(
               'This chat goes on from another one, and the file of that one was not in the folder.',
             );
-          }
-          // It may have gone on here after the split: Codex reads it only up to there.
-          await place(basis, true);
-          at = basis;
+          // One that is here may have gone on after the split: Codex reads it only up to there.
+          if (
+            there &&
+            uploaded &&
+            !(await holdsSame(there.path, uploaded.file, codexHome, { orMore: true }))
+          )
+            throw new Error(OTHER_MESSAGES);
+          // An archived one was opened here before, and Codex opens it no more.
+          if (!there?.archived) before.unshift(there?.path ?? (await place(uploaded!)));
+          meta = (there ?? uploaded)!.meta;
         }
         const target = await place(chat);
-        const { thread } = await codex.request<{ thread: { id: string } }>(
-          'thread/fork',
-          {
-            threadId: '',
-            path: target,
-            cwd: projectPath,
-            modelProvider: route.provider,
-            ...(route.model ? { model: route.model } : {}),
-          },
-          FORK_TIMEOUT_MS,
-        );
+        const fork = (file: string, more: object = {}) =>
+          codex.request<{ thread: { id: string } }>(
+            'thread/fork',
+            {
+              threadId: '',
+              path: file,
+              cwd: projectPath,
+              modelProvider: route.provider,
+              ...(route.model ? { model: route.model } : {}),
+              ...more,
+            },
+            FORK_TIMEOUT_MS,
+          );
+        // Codex shows the messages of an earlier chat only once it has opened that one. A copy it doesn't keep opens it
+        // without changing its file.
+        for (const file of before) await fork(file, { ephemeral: true, excludeTurns: true });
+        const { thread } = await fork(target);
         const { version } = chat.meta;
         const newer = version && installedVersion && compareSemver(version, installedVersion) > 0;
         results.push({
