@@ -42,6 +42,7 @@ import {
   modelDisplayName,
   modelProviderLabel,
   newChatModel,
+  permissionChangeWaits,
   permissionModeGroupsFor,
   pickPermissionModes,
   sentEffort,
@@ -442,6 +443,11 @@ export function Composer({
     session?.signs.working ||
     session?.activeTurnId ||
     turns?.some((t) => t.status === 'running' || t.status === 'starting'),
+  );
+  const permissionWaits = permissionChangeWaits(
+    permissionModeGroups,
+    turns?.find((t) => t.status === 'running' || t.status === 'starting')?.permissionModesUsed,
+    session?.permissionModes,
   );
   // Its reply ended, but its background agents still work and it goes on after them.
   const agentsWork = Boolean(turns?.some((t) => t.agents?.length));
@@ -1310,6 +1316,16 @@ export function Composer({
           overflowY: 'auto',
         }}
       />
+
+      {/* Above the button it is about, inside the box: the box grows upward and its bottom edge stays. */}
+      {permissionWaits ? (
+        <span
+          role="status"
+          style={{ fontSize: 13, fontWeight: 600, lineHeight: 1.4, color: 'var(--warning)' }}
+        >
+          Permission change not applied until next turn. Press Stop to end this one now.
+        </span>
+      ) : null}
 
       <div
         className={phone ? 'sink-phone-composer-actions' : undefined}

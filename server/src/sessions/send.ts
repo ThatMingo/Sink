@@ -522,6 +522,7 @@ export async function sendTurn(
     harnessEvents: [],
     modelUsed: session.model ?? null,
     effortUsed: effortForTurn(session, sm.store.getCapabilities(session.harnessId)),
+    permissionModesUsed: { ...session.permissionModes },
   };
 
   sm.store.saveLiveTurn(turn);

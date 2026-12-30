@@ -66,3 +66,22 @@ export function pickPermissionModes(
   }
   return out;
 }
+
+/**
+ * Whether a permission choice made while the agent works waits for the next turn: it differs from what the running turn
+ * started with, and the harness takes it only then. False for a turn that doesn't say what it started with.
+ */
+export function permissionChangeWaits(
+  groups: HarnessPermissionModeGroup[],
+  startedWith: Record<string, string> | undefined,
+  chosen: Record<string, string> | undefined,
+): boolean {
+  if (!startedWith) return false;
+  const before = pickPermissionModes(groups, startedWith);
+  const now = pickPermissionModes(groups, chosen);
+  return groups.some(
+    (group) =>
+      now[group.id] !== before[group.id] &&
+      group.options.find((o) => o.id === now[group.id])?.fromNextTurn,
+  );
+}
