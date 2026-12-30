@@ -16,7 +16,7 @@ import {
   type Turn,
   hasChatSessions,
 } from '@sink/shared';
-import { askerOf } from '../lib/helper-links';
+import { askedBy, askerOf } from '../lib/helper-links';
 import { blankChatHarness, missingForChat } from '../lib/shown-harnesses';
 import { HelperLinksProvider } from './HelperLinks';
 import { parseLocalFileHref } from '../lib/code-editor-utils';
@@ -680,9 +680,7 @@ export function PhoneShell() {
                     {phoneSession ? phoneSession.customLabel || phoneSession.title : 'New session'}
                   </span>
                   <span className="sink-phone-session-project">
-                    {phoneAsker
-                      ? `Asked by ${phoneAsker.customLabel || phoneAsker.title}`
-                      : phoneProject.name}
+                    {phoneAsker ? askedBy(phoneAsker) : phoneProject.name}
                   </span>
                 </div>
               </div>

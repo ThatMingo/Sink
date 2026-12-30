@@ -93,7 +93,10 @@ try {
   // And back to the chat that asked, which has no such way itself.
   const back = page.getByRole('button', { name: 'Back to chat' });
   await page.screenshot({ path: '/tmp/helper-open-back.png' });
-  check('says who asked', await page.getByText(`Asked by ask codex: approve ${mark}`).isVisible());
+  check(
+    'says who asked',
+    await page.getByText(`Asked by “ask codex: approve ${mark}”`).isVisible(),
+  );
   // In one row with Find and the Tile's x, also in a narrow window with a long name, and Find opens under it.
   const inRow = async (what) => {
     const find = page.getByRole('button', { name: /^Find in chat/ });
@@ -292,6 +295,10 @@ try {
   await small.getByText(`Fake answer to: approve ${mark}`).first().waitFor();
   check('phone opens the helper', (await small.getByText('state: done').count()) === 0);
   await small.screenshot({ path: '/tmp/helper-open-phone-back.png' });
+  check(
+    'phone: says who asked',
+    await small.getByText(`Asked by “ask codex: approve ${mark}”`).isVisible(),
+  );
   await small.getByRole('button', { name: 'Back to the chat that asked' }).tap();
   await small.getByText('state: done').first().waitFor();
   check('phone: back in the chat that asked', true);
