@@ -14,7 +14,7 @@ import type { HarnessProvider } from '../src/connectors/types.js';
 import { ModelGateway } from '../src/model-gateway.js';
 import type { checkProviderListed } from '../src/provider-checks.js';
 import { ProviderModels } from '../src/provider-models.js';
-import { createTestWorkspace, defaultLiteLLMRuntime } from './test-helpers.js';
+import { byFormat, createTestWorkspace, defaultLiteLLMRuntime } from './test-helpers.js';
 
 // Local-model recovery, plan PR 7 (docs/WORK/local-models/RECOVERY-PLAN.md, item #5): the guard. A local model the
 // owner marked in Settings → Models as thinking (Low and High) and seeing pictures keeps both all the way: saved on the
@@ -48,7 +48,11 @@ async function throughSettings(): Promise<{ providers: HarnessProvider[]; cleanu
       ],
       checkedAt: new Date().toISOString(),
     } satisfies ProviderCheck,
-    listed: [],
+    listed: byFormat([
+      { id: 'qwen', format: 'openai' },
+      { id: 'plain', format: 'openai' },
+      { id: 'qwen', format: 'anthropic' },
+    ]),
   });
   const saved = () => ws.store.providers.list() as Provider[];
   const service = new ProviderModels({

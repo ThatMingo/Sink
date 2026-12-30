@@ -8,7 +8,12 @@ import { hasUsableProvider, providerOfModel } from '../src/connectors/harness-pr
 import type { HarnessProvider } from '../src/connectors/types.js';
 import type { checkProviderListed } from '../src/provider-checks.js';
 import { ProviderModels } from '../src/provider-models.js';
-import { createTestWorkspace, defaultLiteLLMRuntime, type TestWorkspace } from './test-helpers.js';
+import {
+  byFormat,
+  createTestWorkspace,
+  defaultLiteLLMRuntime,
+  type TestWorkspace,
+} from './test-helpers.js';
 
 // GPT's re-check of review checkpoint B (/mnt/project-files/public-plan/REVIEW-B-RECHECK.md, master 806d816), provider
 // lists and sizes: findings 8, 9, 10, 11 and 12 (partly fixed) and 19 (new). Each test failed on master 806d816.
@@ -56,7 +61,7 @@ function steeredChecks(dataDir: string, saved: () => Provider[]) {
       answers: [],
       checkedAt: new Date().toISOString(),
     } satisfies ProviderCheck,
-    listed: [],
+    listed: byFormat(answer.models),
   });
   const service = new ProviderModels({
     dataDir: fs.mkdtempSync(path.join(dataDir, 'pm-')),

@@ -4,6 +4,17 @@ Per `SINK-WEB.md` §7, every gap or macOS-to-web adaptation not explicitly decid
 
 **Don't read it whole: search it for your topic.** A decision that is replaced moves to [`docs/history/REPLACED-DECISIONS.md`](docs/history/REPLACED-DECISIONS.md), with what replaced it. Some older sections still tell of a way that later sections changed: the newer date wins.
 
+## Which models can't chat: only what the server says (2026-12-30)
+
+Read on 2026-12-30 in the source of the newest versions: oMLX 0.8.9, llama-swap v287, llama.cpp, LiteLLM 1.117.0-rc.1, Ollama.
+
+- **oMLX's `model_type` is read like `mode` and `type`.** It is in oMLX's ordinary model list, and is read wherever it appears, so it is no code for one brand. LiteLLM names the kind in `mode` when it knows the model. Ollama's list says nothing, so its embedding models still show.
+- **What goes in and comes out counts** (`architecture`, the shape OpenRouter, llama-swap and llama.cpp share), but only a plain answer: no text comes out, or only sound goes in. "Only pictures go in" doesn't count, because in llama-swap people write that by hand and may mean "pictures too". The marks `embeddings` and `reranker` count only when the list doesn't say that text comes out. In doubt a model shows.
+- **DFlash drafts are left to oMLX's own switch, Hide Helper Models** (owner). oMLX lists them as `llm`. Its status page knows better, but reading it would be code for one brand, and a guess from the name could hide a chat model.
+- **Decision models and MarkItDown joined the spec's kinds:** no agent can work with them, and the servers name them.
+- **Key missing is a status of its own,** for own servers and cloud: "Key not valid" was wrong when none was typed. Only for a provider that refuses (401 or 403) while Sink has no key, so servers without a key work as before.
+- **The harnesses' list is made fresh from what the server gave** each time it is asked for, with the filter and the names as saved now, instead of kept from the last check.
+
 ## Short rules (2026-12-30)
 
 - **One short rules file and pages beside it,** because newer models work better with few rules and with details they open when they need them ([Anthropic, 2026-07-24](https://claude.com/blog/the-new-rules-of-context-engineering-for-claude-5-generation-models), read 2026-12-30). The test for each line: would something go wrong without it?
