@@ -12,6 +12,13 @@ Per `SINK-WEB.md` §7, every gap or macOS-to-web adaptation not explicitly decid
 - **Status is a page, not a diary.** Every change used to add a full report to `SINK-STATUS.md`, which grew to 120,000 words that every agent was told to read first. Now it holds the plan and the lists; finished work gets a few lines in `docs/history/`, and the report stays in the pull request.
 - **Only replaced decisions leave this file,** and only when it was clear that they are replaced. When in doubt a decision stayed here.
 
+## Two older choices of the owner, written down late (2026-12-30)
+
+They stood only in private notes.
+
+- **What Sink is for:** open source, everyone runs their own copy, donations at most. Sink isn't hosted for others and nobody is charged (December 2026).
+- **Any agent may set up another harness,** for example Codex installing an MCP server for Claude Code (2026-12-07). The walls stand between Sink's secrets and all agents, not between the harnesses.
+
 ## The newest settings win (2026-12-29)
 
 - **When a save's answer and the live connection disagree, the live connection wins:** it keeps the order in which Sink saved. The answer is shown only when no change came in while the save was running, so a save also shows without a live connection.
