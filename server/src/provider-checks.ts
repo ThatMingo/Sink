@@ -131,8 +131,9 @@ const MAX_PAGES = 50;
 /** The whole check stops after this long, however many pages are left. */
 const TOTAL_MS = 30_000;
 /**
- * A model list's time: 20 seconds, as Sink allowed before step 10c (DECISIONS.md, "Is LiteLLM there?": a list is slow
- * while a machine behind the server is off or waking). Other questions keep 5 seconds (local-model recovery, PR 8, #1).
+ * A model list's time: 20 seconds, as Sink allowed before step 10c (docs/history/REPLACED-DECISIONS.md, "Is LiteLLM
+ * there?": a list is slow while a machine behind the server is off or waking). Other questions keep 5 seconds
+ * (local-model recovery, PR 8, #1).
  */
 const LIST_TIMEOUT_MS = 20_000;
 /** The most Sink reads of one answer (a long model list with descriptions is a few MB). */

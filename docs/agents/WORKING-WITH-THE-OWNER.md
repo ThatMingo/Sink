@@ -15,6 +15,7 @@ For agents that talk with the owner or plan work with them. The rules for the co
 
 ## Doing
 
+- **Look at how everything fits together, not only whether each piece works.** Before a new step, and after a round of fixes, ask: does this still make sense for someone using Sink? Tell the owner when it doesn't.
 - **Finish a step the owner said yes to.** But stop and ask when an important decision comes up: something people will notice, something hard to undo, or something that changes the goal. The next step waits for its own yes.
 - **Never swap an agreed way for another one.** If it can't be done as agreed, ask first. Say plainly when something is only a workaround.
 - **A fault that comes back means the design was wrong.** Find the cause and the whole kind of fault, not only the example, and replace instead of adding guards. Ask of every fault that loses data: can Sink ever remove something it didn't write?

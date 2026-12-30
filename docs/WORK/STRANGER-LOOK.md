@@ -6,10 +6,10 @@ A look at a completely fresh Sink (`master` 73de360) as someone who has never se
 
 **Fix 1, 2, 3, 5, 6, 7 and 8. Skip 4, for good.** The owner's reason: someone who installed Sink, did all the steps and chose to use Sink in the first place knows already what a harness is and which one they want. Don't propose a line under each harness, or the names in the Blank Chat, again.
 
-- **1, 2, 3 and 8 are built** (2026-12-27): `SINK-STATUS.md`, "The first screens".
-- **5 is built** (2026-12-27): `SINK-STATUS.md`, "Choosing a model".
-- **6 is built** (2026-12-27): `SINK-STATUS.md`, "A refused key".
-- **7 is built** (2026-12-27): `SINK-STATUS.md`, "Waiting for your answer".
+- **1, 2, 3 and 8 are built** (2026-12-27): `docs/history/2026-12.md`, "The first screens".
+- **5 is built** (2026-12-27): `docs/history/2026-12.md`, "Choosing a model".
+- **6 is built** (2026-12-27): `docs/history/2026-12.md`, "A refused key".
+- **7 is built** (2026-12-27): `docs/history/2026-12.md`, "Waiting for your answer".
 
 ## Findings, most important first
 

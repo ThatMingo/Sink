@@ -54,7 +54,9 @@ Sink is a web app for running coding agents ("harnesses": Claude Code, Codex, Pi
 ## Notes that go with a change
 
 - **All project knowledge lives in the repo docs,** never in private notes or an agent's memory: other agents must be able to read it. Private details are the exception: they don't belong here at all.
-- **`SINK-STATUS.md`** in the same branch (what changed, tests, what is parked), and **`DECISIONS.md`** when you made a choice. The spec in `docs/NEW DOCS/` changes only with the owner's yes, and then in the same branch.
+- **Finished work:** a few lines at the top of this month's file in `docs/history/` (what changed, and the pull request). The full report stays in the pull request. **`SINK-STATUS.md`** changes only when where we stand, what's next or a list changes, for example when something is parked or done.
+- **`DECISIONS.md`** when you made a choice, in a line or two: what and why. A decision you replace moves to `docs/history/REPLACED-DECISIONS.md` with what replaced it.
+- **The spec** in `docs/NEW DOCS/` changes only with the owner's yes, and then in the same branch.
 - **What users see changed?** Then its help page in `docs/help/` changes too, in short plain sentences, and the pull request adds a note for the next version in `changes/` (its `README.md` says how), never in `CHANGELOG.md` itself.
 
 ## Before handing over

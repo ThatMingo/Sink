@@ -1,6 +1,6 @@
 # Edit, reply, fork: plan (2026-12-26)
 
-The owner asked for: copy my prompt, edit a sent message, reply, fork, "where the harness supports it", and for other useful ideas. **Copy is built** (`SINK-STATUS.md`, "Copying your own message"). **The owner chose on 2026-12-26: Reply now (built), Fork, Edit and Retry right after going public.** Those three are not built.
+The owner asked for: copy my prompt, edit a sent message, reply, fork, "where the harness supports it", and for other useful ideas. **Copy is built** (`docs/history/2026-12.md`, "Copying your own message"). **The owner chose on 2026-12-26: Reply now (built), Fork, Edit and Retry right after going public.** Those three are not built.
 
 ## What was there already
 

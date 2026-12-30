@@ -98,7 +98,7 @@ Before each step: read "Parked for later" for items touching the same code (owne
 4. **M3d, the one role list.** Settings → Models dropdowns across providers, Claude Code's own choice, the one-time move of today's roles, spec changes above. Routes per role in the gateway.
 5. **M3e, roles next to the subscription.** Claude Code logged in, routes for roles to other providers, own-sign-in pass-through to Anthropic. Tested here with a stand-in "Anthropic"; the owner tests with the real subscription.
 6. ~~M3f, translation~~: dropped (2026-12-19, see above).
-7. **M3g, close.** Remove the old "key goes to the harness" code paths and today's per-provider roles (after the owner's OK that an older image no longer needs them), docs, then the GPT checkpoint review of M3 (`SINK-STATUS.md`, "Outside review checkpoints").
+7. **M3g, close.** Remove the old "key goes to the harness" code paths and today's per-provider roles (after the owner's OK that an older image no longer needs them), docs, then the GPT checkpoint review of M3 (`docs/history/2026-12.md`, "Outside review checkpoints").
 
 Parked items that fit: "Server Stats doesn't name a chat that compacts through LiteLLM" (step 1, the gateway sees compaction); the Usage Panel (`OPEN-QUESTIONS.md`), if the owner wants per-session token counts from the gateway; going-public step 10 (remove the old LiteLLM-only path) overlaps step 7.
 

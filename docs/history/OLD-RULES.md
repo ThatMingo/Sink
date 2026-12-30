@@ -125,6 +125,14 @@ Working rules (the owner's words, summarised):
 - Never ask for WireGuard keys. Keep keys out of docs.
 - Builders: read the docs, not just the design files. Remove only what you're told to; ask before removing anything else.
 
+From its top, replaced on 2026-12-30 by "a few lines in the history, the full report in the pull request":
+
+> **Keep this file up to date:** every change to the work (built, fixed, decided, parked) updates this file in the same step, including the "Parked for later" list.
+
+And the line the new `AGENTS.md` had for one day:
+
+> - **`SINK-STATUS.md`** in the same branch (what changed, tests, what is parked), and **`DECISIONS.md`** when you made a choice. The spec in `docs/NEW DOCS/` changes only with the owner's yes, and then in the same branch.
+
 And from its "After public" list: "New features or systems, not small behavior changes, wait until Sink is public (owner's rule). Each needs its own plan and the owner's OK first."
 
 ## `PHONE-PLAN.md`

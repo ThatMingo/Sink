@@ -134,7 +134,7 @@ Parked items that belong here and are taken along: a frozen agents' box (part 2)
 
 **Without Docker** (Sink straight on a Mac) there is no agents' box, so neither the list nor the button is shown.
 
-Afterwards it is covered by Review C (`SINK-STATUS.md`, "The whole plan from here").
+Afterwards it is covered by Review C (`docs/history/2026-12.md`, "The whole plan from here").
 
 ## Sources (2026-12-24)
 
