@@ -67,7 +67,7 @@ export function buildCodexPermissionModeGroups(
   const cantStart = sandboxed
     ? {}
     : { unavailable: true, unavailableReason: CODEX_SANDBOX_CANT_START_REASON };
-  return [
+  const groups: HarnessPermissionModeGroup[] = [
     CODEX_APPROVAL_GROUP,
     {
       id: 'codexSandboxMode',
@@ -100,6 +100,11 @@ export function buildCodexPermissionModeGroups(
       defaultValue: sandboxed ? 'workspace-write' : 'danger-full-access',
     },
   ];
+  // Codex's app server changes neither of them inside a running turn (0.180.0).
+  return groups.map((group) => ({
+    ...group,
+    options: group.options.map((option) => ({ ...option, fromNextTurn: true })),
+  }));
 }
 
 /**

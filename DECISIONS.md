@@ -251,6 +251,7 @@ The tint is 16% harness color in the theme's Panel color (26% for the phone's sl
 - **Codex gets Untrusted for every main chat that isn't free.** On request runs commands in its sandbox without asking, and without a sandbox (Docker) nearly everything. OpenAI's docs call Untrusted retired in its settings file; Codex 0.180.0 still takes it the way Sink gives it, and asks before commands and changes (tried 2026-12-30). When it goes, such a helper is refused, never started freer.
 - **A helper asked again follows anew,** or a main chat the owner made stricter would go on through a freer helper.
 - **Allow everything while Pi works: Sink answers the add-on's questions with Allow once.** Pi loads the add-on that asks only at its start, and starting it anew would cut off the reply. What Pi's rules deny stays denied until the next message.
+- **The message box says when a permission change waits for the next turn** (its first sentence in the words of the owner). Each harness marks the modes that wait (`fromNextTurn`); without a mark Sink says nothing, so it never claims a wait that isn't there. The turn keeps the modes it started with, so the line goes by itself when you change back or the turn ends. It stands inside the box because the box's bottom edge must not move.
 
 ## Claude Code is always started ready for Bypass Permissions (2026-12-27)
 

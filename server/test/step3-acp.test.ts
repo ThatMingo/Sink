@@ -283,6 +283,7 @@ describe('Step 3: an ACP session', () => {
         caps.permissionModeGroups![0].options.map((o) => o.id),
         ['ask', 'code'],
       );
+      assert.ok(caps.permissionModeGroups!.every((g) => g.options.every((o) => o.fromNextTurn)));
       assert.deepEqual(caps.slashCommands, [
         { name: 'review', description: 'Reviews', argumentHint: 'what' },
       ]);

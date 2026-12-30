@@ -318,6 +318,8 @@ export interface HarnessPermissionModeOption {
    * `unavailable` with its reason holds for a model that says nothing.
    */
   dependsOnModel?: boolean;
+  /** Chosen while the agent works, it counts only from the next turn. Set where the harness can't switch at once. */
+  fromNextTurn?: boolean;
 }
 
 export interface HarnessPermissionModeGroup {
@@ -781,6 +783,8 @@ export interface Turn {
   waitsForAgents?: boolean;
   modelUsed?: string | null;
   effortUsed?: string | null;
+  /** The chat's permission modes when the turn started; empty where the harness's defaults counted. */
+  permissionModesUsed?: Record<string, string>;
   canRetry?: boolean;
   canUndo?: boolean;
   undone?: boolean;

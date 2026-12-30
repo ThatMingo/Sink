@@ -35,6 +35,8 @@ export function buildPiPermissionModeGroups(
             ? "Pi's rules file decides: Ask or Deny, and your own rules (Settings → Harnesses → Pi)"
             : PI_PERMISSIONS_UNAVAILABLE_REASON,
           icon: 'hand',
+          // Pi loads the add-on that asks only when it starts. Allow everything counts at once (approvals.ts).
+          fromNextTurn: true,
           ...(permissionsInstalled
             ? {}
             : { unavailable: true, unavailableReason: PI_PERMISSIONS_UNAVAILABLE_REASON }),
