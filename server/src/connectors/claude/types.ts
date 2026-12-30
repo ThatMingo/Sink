@@ -8,6 +8,7 @@ import type {
   RateLimitInfo,
 } from '@sink/shared';
 import { buildAllowlistedHarnessEnv } from '../../agents/env.js';
+import type { Freedom, FreedomOfModes } from '../types.js';
 import {
   buildFileDiffsFromToolInput,
   type ClaudeEffortLevel,
@@ -98,6 +99,26 @@ export const CLAUDE_PERMISSION_MODE_GROUPS: HarnessPermissionModeGroup[] = [
     defaultValue: 'default',
   },
 ];
+
+const FREEDOM_OF: Record<string, Freedom> = {
+  plan: 'look',
+  default: 'ask',
+  dontAsk: 'ask',
+  acceptEdits: 'edit',
+  // Anthropic checks each action in Auto; no other harness has that check, so it isn't "everything" there.
+  auto: 'edit',
+  bypassPermissions: 'all',
+};
+const MODE_FOR: Record<Freedom, string> = {
+  look: 'plan',
+  ask: 'default',
+  edit: 'acceptEdits',
+  all: 'bypassPermissions',
+};
+export const CLAUDE_FREEDOM: FreedomOfModes = {
+  of: (modes) => FREEDOM_OF[modes.permissionMode] ?? 'ask',
+  modesFor: (freedom) => ({ permissionMode: MODE_FOR[freedom] }),
+};
 
 /**
  * Whether a model can have Claude Code's Auto: true, why not, or null when Claude Code hasn't listed the model yet (it

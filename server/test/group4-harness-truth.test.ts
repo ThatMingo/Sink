@@ -47,6 +47,7 @@ import {
   writeFakeClaudeSdk,
   fakeClaudeSdkEntry,
   writeFakeCodex,
+  installFakePiAddOn,
   writeFakePi,
 } from './fake-harnesses.js';
 import {
@@ -468,6 +469,7 @@ describe('Group 4 — Observations with a clear fix', () => {
 
   it("SINK-04: Pi's permission question is shown as Pi wrote it", () =>
     withWorkspace(async (ws) => {
+      installFakePiAddOn(ws);
       const command = 'echo one\n\nMatched nothing.\n\nrm -rf important';
       const title = `pi-kit permissions\n\n  bash: ${command}`;
       const fake = writeFakePi(ws, {
@@ -487,7 +489,7 @@ describe('Group 4 — Observations with a clear fix', () => {
         const asked: ConnectorApprovalRequest[] = [];
         await pi.sendTurn(
           turnContext(ws, await ws.store.createNewProject('perm'), {
-            permissionModes: { piPermissions: 'allow' },
+            permissionModes: { piPermissions: 'rules' },
             requestApproval: async (req) => {
               asked.push(req);
               const deny = req.options.find((o) => o.shortcut === 'deny')!;

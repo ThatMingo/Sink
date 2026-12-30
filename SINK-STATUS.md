@@ -22,9 +22,7 @@ Each step starts only after the owner's yes.
 
 ## Parked for later (agreed 2026-12-04)
 
-- **Four small faults from the ease-of-use report** (2026-12-29; numbers and details in [`EASE-OF-USE.md`](docs/WORK/EASE-OF-USE.md), "Small faults"). Nice to have, no hurry (owner). One small pull request could hold all four:
-  - (5) With nothing installed yet, two helper settings stand between Harness idle time and the **Install** buttons.
-  - (6) **Add provider** works with an empty key, and then says "Key not valid" instead of that the key is missing.
+- **Two small faults from the ease-of-use report** (2026-12-29; numbers and details in [`EASE-OF-USE.md`](docs/WORK/EASE-OF-USE.md), "Small faults"). Nice to have, no hurry (owner). One small pull request could hold both:
   - (8) When a model server is off, Pi's "Retrying" lines show program text.
   - (11) **New project** and **Clone repository** say "your Sink projects directory" instead of "the projects folder".
 - **Terminal helpers that stayed behind** (seen 2026-12-29 on the server that ran the checks; to look into, nothing changed yet). Twelve small programs (`python3 -u -c … pty …` with `/bin/sh -i`) still ran 10 to 12 days after their test runs had ended, and two `npm test` runs had hung for 4 days. It is the same helper that Sink's own Terminal starts (`server/src/terminal.ts`), so the question is: only the tests, or can Sink leave some behind too?
@@ -41,7 +39,8 @@ Each step starts only after the owner's yes.
 - **Small previews of attached photos** (2026-12-25): a photo is still fetched in full size (2 to 4 MB) for a picture of 260 by 200. A small copy made when it is attached would make them appear at once. Medium: it needs an image package on the server or a copy made by the browser, and old photos need one too.
 - **Screenshots from tool calls shown as pictures** (FEATURES.md, [S2]): still not built; the step now says that there was one.
 - **Seen by the first stranger, not looked into** (2026-12-25): after a reload the time of Pi's first message changed from `5s` to `0.0s`; a line "Pi UI: setWidget · agents" stood under a chat; the browser's log showed `net::ERR_ABORTED` for a **Clone** that worked.
-- **Before any harness is installed the message box says "Permission mode: Follow Pi's rules"** (second stranger, 2026-12-25). Small.
+- **A stricter permission mode chosen while the agent works** (2026-12-30, seen while fixing helper permissions): Pi and Codex take it only with the next message, but the message box shows it at once. Claude Code changes at once. Codex's Never, too, counts only from the next message. To decide: say so in the message box, or something better.
+- **Codex's Untrusted** (2026-12-30): OpenAI's docs call it retired in Codex's settings file ([page](https://learn.chatgpt.com/docs/agent-approvals-security)). Codex 0.180.0 still takes it from Sink. When a newer one doesn't, Sink needs another way to have Codex ask before each command.
 - **"Ask each time" with several harnesses** (2026-12-25, found while checking the stranger's report): the empty chat then takes the first connected harness without asking. Only **+** next to a project asks.
 - **Support for more model servers over time** (owner, 2026-12-25): the owner will look later at easing the "no code for one brand" rule further, the way each harness has its own support, and adding popular model servers one by one. Their worry: a new one comes out almost every day. Not a request to build now.
 - Claude Code's Auto for local models (2026-12-23, not asked for). Two ways exist: LiteLLM 1.107 or newer can answer the safety check with a model you choose ([`safeguards_classifier_model`](https://docs.litellm.ai/docs/claude_code_auto_mode)), or Claude Code's own older check, where the local model judges itself; Claude Code drops that one on 2027-02-16.

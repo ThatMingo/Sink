@@ -77,7 +77,7 @@ Built in part 4b, in Settings → Harnesses. See "Part 4b as built" for what dif
 | A helper sees only the task, not the boss's chat | Common (Claude Code) |
 | A boss sees only the helpers it asked itself, no other chat | Keeps chats apart |
 | Asking is marked "not read-only", so a harness set to ask the owner first also asks before it brings in a helper | The MCP standard. Real Codex did so |
-| A helper's model and permissions are those a new chat of the owner with that agent starts with, unless the boss names a model or effort, or the owner chose others in Settings → Harnesses (permission mode: since 2026-12-27) | The Composer and helper chats now share that rule |
+| A helper's model and permissions are those a new chat of the owner with that agent starts with, unless the boss names a model or effort, or the owner chose others in Settings → Harnesses (permission mode: since 2026-12-27, also the asking chat's own since 2026-12-30) | The Composer and helper chats now share that rule |
 | An agent may also ask a second chat on its own harness | So Pi on one model can ask Pi on another |
 | What the owner is typing (in a new chat or in the helper chat) stays, and a boss's message never goes in the owner's queue | |
 | "Finished" and "failed" alerts for a helper come only when its boss no longer works; approvals always come | The boss hears it otherwise |
