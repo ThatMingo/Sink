@@ -2,6 +2,39 @@
 
 What is new in each version of Sink, in plain words. What is coming in the next one: [`changes/`](changes/). How a version is released: [`docs/RELEASES.md`](docs/RELEASES.md).
 
+## 0.1.1
+
+Faults fixed, most of them found by the first people who use Sink. After the update you don't have to do anything by hand.
+
+**Agents and their permissions**
+
+- **Claude Code has its own standard instructions again.** In Sink it ran without them, for example without the rules to ask before steps that are hard to undo and to report failures honestly. New chats have them now; an older chat gets them after `/compact`. Each request gets about 2,000 tokens longer, which you may notice with a local model that has a small context.
+- **Claude Code's own memory works,** as in the Terminal: it can keep notes about a project in its own folder.
+- **Pi stops asking when you choose Allow everything while it works.** Before, that counted only from your next message.
+- **Helper chats can follow the permissions of the main chat.** Before, they couldn't. In Settings → Harnesses, on each harness's card, set "Default permission mode when asked" to **Same as the main chat**. Until you choose it, nothing changes.
+- **The message box no longer shows a new permission mode as if it already counted.** Codex, added (ACP) agents and sometimes Pi take a change only from the next turn, and the message box now says so.
+
+**Models**
+
+- **Models that can't chat, such as Whisper on oMLX, are gone from the model lists** when the server says what they are. oMLX lists DFlash helper models as normal chat models; to hide them, turn on **Hide Helper Models** in oMLX.
+- **A model name you add or remove on a provider's card reaches the agents at once.**
+- **A provider that wants a key and has none now says "Key missing".** Before, it said that the key was wrong.
+
+**Layout and programs**
+
+- **Save in Edit Layout always saves.** It could say "The same part of the layout changed on another device", again and again, although no other device was open. If another window really changed the same part, the last Save counts.
+- **A program you stopped can be started again right away.** Its port could still be taken for a moment. Also, in rare cases a running program was missing in Running Processes.
+
+**Small things on the screen**
+
+- In a narrow Sidebar or Right Bar, the icons and the Settings gear stand in the middle.
+- In Sink installed as an app, every empty place in the top row moves the window, and a double-click there works as in other windows.
+- The scroll bars in Settings are at the edge, not beside the switches.
+- The view buttons at the top right no longer touch the window's edge, the search button and the x at the top of the Chat are the same size, and the Files Panel keeps the same distance from its edge as the other Panels.
+- With no harness installed, the message box no longer names a permission mode of Pi, and in Settings → Harnesses **Available to install** comes before the settings for helpers.
+- In Settings → General, "Tell me about new versions" is now called **Check for updates** and does the same. The version there is just the number, such as "0.1.1".
+- The help pages say more exactly what Undo takes back, and which agents use the numbers in Settings → Models.
+
 ## 0.1.0
 
 The first public version. It is early: use it, but expect faults and changes. Sink is a web app for working with coding agents. You run it on your own computer or server and open it in a browser.
