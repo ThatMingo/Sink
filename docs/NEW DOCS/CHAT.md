@@ -115,6 +115,8 @@ How the Chat shows a session, how the composer talks to the agent, and how Sink 
 - A file link that no Module that's On can open is grayed out and says which Module to turn on.
 - Web links open in the default browser.
 - The file path in a step row is a file link.
+- In a reply, a file name in code style is a file link when that file is in the project (owner, 2026-12-30). It keeps its code look.
+- Such a name may leave out the folders in front, when only one file in the project fits. A name that fits several files stays plain text, and so does everything else in code style.
 
 ## Composer
 

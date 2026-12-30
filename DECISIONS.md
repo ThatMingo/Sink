@@ -4,6 +4,15 @@ Per `SINK-WEB.md` §7, every gap or macOS-to-web adaptation not explicitly decid
 
 **Don't read it whole: search it for your topic.** A decision that is replaced moves to [`docs/history/REPLACED-DECISIONS.md`](docs/history/REPLACED-DECISIONS.md), with what replaced it. Some older sections still tell of a way that later sections changed: the newer date wins.
 
+## File names in a reply are links (owner, 2026-12-30)
+
+- **The server says which names are files, the screen never guesses.** All names on screen are asked together, and again when a reply ends or Sink sees files change, because agents name files before they make them.
+- **A name without its folders counts only when one file fits,** because agents mostly write `player.gd` for `scripts/player.gd`. With several, a wrong file would be worse than no link. A file at the top of the project wins, since its name is its whole path.
+- **Not found by a short name:** files in `node_modules`, in folders Git ignores, and in projects of more than 20,000 files. Their whole path still works. Plain words without a dot (`main`) count only at the top (`Makefile`).
+- **Only in replies,** not in the user's own messages and not inside code blocks.
+- **While the Code Editor is Off the names are grayed out** like every other file link (`CHAT.md`, "Links").
+- **A `%20` in a file link is read as a space on the computer too,** as the phone already did.
+
 ## Short rules (2026-12-30)
 
 - **One short rules file and pages beside it,** because newer models work better with few rules and with details they open when they need them ([Anthropic, 2026-07-24](https://claude.com/blog/the-new-rules-of-context-engineering-for-claude-5-generation-models), read 2026-12-30). The test for each line: would something go wrong without it?

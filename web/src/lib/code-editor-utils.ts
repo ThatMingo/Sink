@@ -113,8 +113,8 @@ export function parseLocalFileHref(
     raw = raw.slice(0, raw.indexOf('#'));
   }
 
-  // Strip :line or :line:col suffix
-  const colonMatch = /:(\d+)(?::(\d+))?$/.exec(raw);
+  // Strip :line, :line:col or :line-line suffix
+  const colonMatch = /:(\d+)(?::(\d+)|-\d+)?$/.exec(raw);
   if (colonMatch) {
     if (line === undefined) line = Number.parseInt(colonMatch[1], 10);
     if (column === undefined && colonMatch[2]) column = Number.parseInt(colonMatch[2], 10);
@@ -145,6 +145,31 @@ export function parseLocalFileHref(
     ...(line !== undefined && Number.isFinite(line) && line > 0 ? { line } : {}),
     ...(column !== undefined && Number.isFinite(column) && column > 0 ? { column } : {}),
   };
+}
+
+/** The project file that a clicked link opens: as `parseLocalFileHref`, with `%20` and the like read as in any link. */
+export function linkedProjectFile(
+  href: string,
+  projectRoot?: string | null,
+): ParsedLocalFileLink | null {
+  const parsed = parseLocalFileHref(href, projectRoot);
+  if (href.trim().startsWith('file://')) return parsed;
+  try {
+    if (!parsed) return parseLocalFileHref(decodeURIComponent(href), projectRoot);
+    const path = decodeURIComponent(parsed.path);
+    if (/^[\\/]/.test(path) || path.includes('\0') || path.split(/[\\/]/).includes('..'))
+      return null;
+    return { ...parsed, path };
+  } catch {
+    // Keep a literal percent sign.
+    return parsed;
+  }
+}
+
+/** A link to a file of the project that `linkedProjectFile` reads back, whatever characters its name has. */
+export function projectFileHref({ path, line, column }: ParsedLocalFileLink): string {
+  const place = line === undefined ? '' : `:${line}${column === undefined ? '' : `:${column}`}`;
+  return path.split('/').map(encodeURIComponent).join('/') + place;
 }
 
 /**

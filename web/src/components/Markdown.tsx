@@ -1,11 +1,21 @@
 import { MermaidBlock } from './MermaidBlock';
-import { memo, useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
-import { Marked, type Tokens } from 'marked';
+import {
+  memo,
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+  type CSSProperties,
+} from 'react';
+import { Lexer, Marked, type Links, type Tokens } from 'marked';
 import DOMPurify from 'dompurify';
 import hljs from 'highlight.js';
 import { parseUnifiedDiff, type DiffLine, type FileDiff } from '@sink/shared';
 import { SinkIcon, SinkIconButton } from './primitives';
 import { useSettingsOptional } from '../state/settings-context';
+import { useNamedFileHrefs } from '../lib/named-files';
 import { saveSetting } from '../lib/save-setting';
 
 /* ----------------------------------------------------------------------------
@@ -195,6 +205,10 @@ function ensureMarkdownStyles(): void {
 .sink-md-link-local[data-clickable="true"]:hover {
   text-decoration: underline;
 }
+/* A file name in code style keeps its look and takes the link's color. */
+.sink-md .sink-md-link-local code {
+  color: inherit;
+}
 /* In the link's own room on the left, so a line never ends between the icon and the link's first word. */
 .sink-md-link-icon {
   position: absolute;
@@ -308,6 +322,38 @@ const FILE_SVG =
   '<path d="M9 2.5V6h3.5"/>' +
   '</svg></span>';
 
+function fileLinkHtml(href: string, inner: string): string {
+  return `<span class="sink-md-link-local" data-sink-file-href="${escapeHtml(href)}" role="button" tabindex="0">${FILE_SVG}<span>${inner}</span></span>`;
+}
+
+/** Words in code style that aren't inside a link: they may name a file. */
+const CODE_OPEN = '<code class="sink-inline-code" data-sink-code="">';
+const CODE_IN_HTML = new RegExp(`${CODE_OPEN}([^<]*)</code>`, 'g');
+
+const HTML_CHARS: Record<string, string> = {
+  '&amp;': '&',
+  '&lt;': '<',
+  '&gt;': '>',
+  '&quot;': '"',
+  '&nbsp;': '\u00a0',
+};
+
+/** The words in code style in a cleaned piece of HTML, as written. */
+export function codeWordsIn(html: string): string[] {
+  return [...html.matchAll(CODE_IN_HTML)].map((m) =>
+    m[1].replace(/&(?:amp|lt|gt|quot|nbsp);/g, (char) => HTML_CHARS[char]),
+  );
+}
+
+/** The same HTML with links around the words in code style that have one, in the order of `codeWordsIn`. */
+export function withFileLinks(html: string, hrefs: Array<string | null>): string {
+  let at = 0;
+  return html.replace(CODE_IN_HTML, (code) => {
+    const href = hrefs[at++];
+    return href ? fileLinkHtml(href, code) : code;
+  });
+}
+
 /**
  * How a piece of Markdown is read. `phone`: the phone page's rules (line
  * breaks kept, only Sink's own images). `userText`: a message the user typed:
@@ -349,16 +395,19 @@ function createMarkedInstance({ phone, userText, documentHtml }: MarkedFlavor): 
         return `<pre><code class="hljs${cleanLang ? ` language-${escapeHtml(cleanLang)}` : ''}">${highlighted}</code></pre>`;
       },
       codespan({ text }: Tokens.Codespan) {
-        return `<code class="sink-inline-code">${text}</code>`;
+        return `${CODE_OPEN}${escapeHtml(text)}</code>`;
       },
       link({ href, title, tokens }: Tokens.Link) {
-        const inner = this.parser.parseInline(tokens);
+        // A name that is a link already stays the link it is.
+        const inner = this.parser
+          .parseInline(tokens)
+          .replaceAll(CODE_OPEN, '<code class="sink-inline-code">');
         const safeHref = (href ?? '').trim();
         if (isExternalHref(safeHref) && isSafeExternalHref(safeHref)) {
           const titleAttr = title ? ` title="${escapeHtml(title)}"` : '';
           return `<a href="${escapeHtml(safeHref)}" target="_blank" rel="noopener noreferrer" class="sink-md-link-ext"${titleAttr}>${EXTERNAL_SVG}<span>${inner}</span></a>`;
         }
-        return `<span class="sink-md-link-local" data-sink-file-href="${escapeHtml(safeHref)}" role="button" tabindex="0">${FILE_SVG}<span>${inner}</span></span>`;
+        return fileLinkHtml(safeHref, inner);
       },
     },
   });
@@ -377,11 +426,16 @@ function markedFor(flavor: MarkedFlavor): Marked {
   return m;
 }
 
-function renderSanitizedHtml(rawMarkdown: string, flavor: MarkedFlavor): string {
-  const rendered = markedFor(flavor).parse(rawMarkdown, {
-    async: false,
-  });
-  const html = typeof rendered === 'string' ? rendered : '';
+/** The HTML of a piece of text. `links`: the addresses that stand elsewhere in the whole text. */
+export function markdownPieceHtml(text: string, flavor: MarkedFlavor, links: Links = {}): string {
+  const marked = markedFor(flavor);
+  const lexer = new Lexer(marked.defaults);
+  Object.assign(lexer.tokens.links, links);
+  return marked.parser(lexer.lex(text));
+}
+
+function renderSanitizedHtml(rawMarkdown: string, flavor: MarkedFlavor, links: Links): string {
+  const html = markdownPieceHtml(rawMarkdown, flavor, links);
   return DOMPurify.sanitize(html, {
     USE_PROFILES: { html: true, svg: true, svgFilters: false },
     ADD_ATTR: ['target', 'rel', 'title', 'aria-hidden', 'data-sink-file-href', 'role', 'tabindex'],
@@ -754,6 +808,8 @@ interface MarkdownSegment {
   /** The Markdown of a text, the code of a code block. */
   content: string;
   lang?: string;
+  /** Text only: the addresses it uses that stand further down or up (`[text][1]` with `[1]: https://…`), as JSON. */
+  links?: string;
   /** Code only: whether its closing fence is there yet. */
   complete?: boolean;
 }
@@ -767,6 +823,17 @@ export function codeBlockClosed(raw: string): boolean {
   if (lines.length < 2) return false;
   const close = /^ {0,3}(`{3,}|~{3,})[ \t]*$/.exec(lines.at(-1) ?? '');
   return !!close && close[1][0] === open[1][0] && close[1].length >= open[1].length;
+}
+
+/** Of all addresses in the whole text, those that a piece of it may use. */
+function linksUsedIn(text: string, links: Links): string | undefined {
+  const names = Object.keys(links);
+  if (names.length === 0) return undefined;
+  const words = text.toLowerCase().replace(/\s+/g, ' ');
+  const used = names.filter((name) => words.includes(`[${name}]`));
+  return used.length > 0
+    ? JSON.stringify(Object.fromEntries(used.map((name) => [name, links[name]])))
+    : undefined;
 }
 
 /** A piece of text ends at the first block (paragraph, list, table…) that brings it to this many characters. */
@@ -783,7 +850,10 @@ export function splitMarkdownSegments(markdown: string, flavor: MarkedFlavor): M
   let text = '';
 
   const flushText = () => {
-    if (text.trim().length > 0) segments.push({ kind: 'text', content: text });
+    if (text.trim().length > 0) {
+      const links = linksUsedIn(text, tokens.links);
+      segments.push({ kind: 'text', content: text, ...(links ? { links } : {}) });
+    }
     text = '';
   };
 
@@ -812,13 +882,54 @@ const MarkdownPiece = memo(function MarkdownPiece({
   phone,
   userText,
   documentHtml,
-}: MarkedFlavor & { text: string }) {
-  const html = useMemo(
-    () => renderSanitizedHtml(text, { phone, userText, documentHtml }),
-    [text, phone, userText, documentHtml],
+  links,
+  namesIn,
+  canOpenFiles,
+  localFileDisabledReason,
+}: MarkedFlavor & {
+  text: string;
+  links?: string;
+  namesIn?: string;
+  canOpenFiles: boolean;
+  localFileDisabledReason: string;
+}) {
+  const ref = useRef<HTMLDivElement>(null);
+  const plain = useMemo(
+    () =>
+      renderSanitizedHtml(
+        text,
+        { phone, userText, documentHtml },
+        links ? (JSON.parse(links) as Links) : {},
+      ),
+    [text, phone, userText, documentHtml, links],
   );
-  return <div dangerouslySetInnerHTML={{ __html: html }} />;
+  const words = useMemo(() => (namesIn ? codeWordsIn(plain) : []), [namesIn, plain]);
+  const html = withFileLinks(plain, useNamedFileHrefs(namesIn, words));
+
+  // Keep clickable state and tooltip in step on the file links, before they are seen.
+  useLayoutEffect(() => {
+    for (const node of ref.current?.querySelectorAll('[data-sink-file-href]') ?? []) {
+      if (canOpenFiles) {
+        const href = node.getAttribute('data-sink-file-href') ?? '';
+        node.setAttribute('data-clickable', 'true');
+        node.setAttribute('title', `Open ${readableHref(href)}`);
+      } else {
+        node.removeAttribute('data-clickable');
+        node.setAttribute('title', localFileDisabledReason);
+      }
+    }
+  }, [html, canOpenFiles, localFileDisabledReason]);
+
+  return <div ref={ref} dangerouslySetInnerHTML={{ __html: html }} />;
 });
+
+function readableHref(href: string): string {
+  try {
+    return decodeURIComponent(href);
+  } catch {
+    return href;
+  }
+}
 
 /**
  * The text of a reply that is still being written, without a last line that says nothing yet: a "-" alone under a line
@@ -839,6 +950,8 @@ export interface MarkdownProps {
   documentHtml?: boolean;
   className?: string;
   style?: CSSProperties;
+  /** The project whose files the names in code style may stand for: such a name becomes a link. */
+  namesIn?: string;
   /** Opens a local file href (e.g. `src/Nav.tsx:42`). Omit when Code Editor is Off or unplaced. */
   onOpenLocalFile?: (href: string) => void;
   /** Tooltip shown on local file links when `onOpenLocalFile` is omitted. */
@@ -857,6 +970,7 @@ const MarkdownText = memo(function MarkdownText({
   phone = false,
   userText = false,
   documentHtml = false,
+  namesIn,
   className,
   style,
   onOpenLocalFile,
@@ -864,7 +978,6 @@ const MarkdownText = memo(function MarkdownText({
   codeWrap,
 }: MarkdownProps & { codeWrap: boolean }) {
   const content = growing ? withoutHalfLine(written) : written;
-  const containerRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     ensureMarkdownStyles();
@@ -875,28 +988,10 @@ const MarkdownText = memo(function MarkdownText({
     return splitMarkdownSegments(content, { phone, userText, documentHtml });
   }, [content, phone, userText, documentHtml]);
 
-  // Keep clickable state and tooltip synchronized on sanitized local file link spans
-  useEffect(() => {
-    const el = containerRef.current;
-    if (!el) return;
-    const links = el.querySelectorAll<HTMLElement>('[data-sink-file-href]');
-    for (const node of links) {
-      const href = node.getAttribute('data-sink-file-href') ?? '';
-      if (onOpenLocalFile) {
-        node.setAttribute('data-clickable', 'true');
-        node.setAttribute('title', `Open ${href}`);
-      } else {
-        node.removeAttribute('data-clickable');
-        node.setAttribute('title', localFileDisabledReason);
-      }
-    }
-  }, [segments, onOpenLocalFile, localFileDisabledReason]);
-
   if (!content) return null;
 
   return (
     <div
-      ref={containerRef}
       className={['sink-md', codeWrap ? 'sink-md-wrap' : '', className ?? '']
         .filter(Boolean)
         .join(' ')}
@@ -942,6 +1037,10 @@ const MarkdownText = memo(function MarkdownText({
             phone={phone}
             userText={userText}
             documentHtml={documentHtml}
+            links={seg.links}
+            namesIn={namesIn}
+            canOpenFiles={onOpenLocalFile !== undefined}
+            localFileDisabledReason={localFileDisabledReason}
           />
         ),
       )}

@@ -1169,6 +1169,11 @@ export interface FileFindResponse {
   paths: string[];
 }
 
+/** For each asked name that is a file of the project: its path in the project. */
+export interface NamedFilesResponse {
+  files: Record<string, string>;
+}
+
 export interface FileMarksResponse {
   /** Git single-letter status per visible file path (M, A, D, U, R, C). */
   git: Record<string, string>;

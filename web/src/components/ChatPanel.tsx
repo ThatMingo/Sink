@@ -265,6 +265,7 @@ interface TurnViewProps {
   phone: boolean;
   turn: Turn;
   harness: HarnessStatus | null;
+  projectId?: string;
   settings: SinkSettings;
   stepsPanelVisible: boolean;
   hideFilesChanged: boolean;
@@ -280,6 +281,7 @@ interface TurnViewProps {
 const TurnView = memo(function TurnView({
   phone,
   turn,
+  projectId,
   undoRefused,
   hideFilesChanged,
   harness,
@@ -388,6 +390,7 @@ const TurnView = memo(function TurnView({
 
           <ReplyRows
             turn={turn}
+            projectId={projectId}
             phone={phone}
             settings={settings}
             stepsPanelVisible={stepsPanelVisible}
@@ -1329,6 +1332,7 @@ export function ChatPanel({
                         <TurnView
                           phone={phone}
                           turn={turn}
+                          projectId={project?.id}
                           harness={harnessMap.get(turn.harnessId) ?? null}
                           settings={settings}
                           stepsPanelVisible={stepsPanelVisible}
@@ -1469,6 +1473,7 @@ export function ChatPanel({
       <SubagentPage
         session={session}
         turns={turns}
+        projectId={project?.id}
         settings={settings}
         phone={phone}
         onOpenLocalHref={onOpenLocalHref}

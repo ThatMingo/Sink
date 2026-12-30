@@ -1,0 +1,3 @@
+- New: click a file name in an agent's reply to open the file. A name in code style, such as `player.gd`, is a link when that file is in the project.
+- Fixed: links whose address stands further down in the text (`[text][1]`) work in the chat.
+- Fixed: code in a sentence keeps what stands between `<` and `>`, such as `Array<String>`.
