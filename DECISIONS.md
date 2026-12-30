@@ -4,6 +4,14 @@ Per `SINK-WEB.md` §7, every gap or macOS-to-web adaptation not explicitly decid
 
 **Don't read it whole: search it for your topic.** A decision that is replaced moves to [`docs/history/REPLACED-DECISIONS.md`](docs/history/REPLACED-DECISIONS.md), with what replaced it. Some older sections still tell of a way that later sections changed: the newer date wins.
 
+## Importing chats: the window (2026-12-30)
+
+- **It asks for `~/.claude/projects`, not `.claude`.** That folder holds only chats, so the browser never gets hold of sign-ins and settings. Someone who picks `.claude`, or one project's folder, still gets the right list.
+- **The browser reads only the start and the end of each chat** for the list: chats can be over 100 MB, and the newest title stands at the end.
+- **How a harness keeps its chats is one entry in the harness table** (`chatFiles` in `shared/src/harnesses.ts`), used by the browser for the list. A harness without it has no Import chats.
+- **A chat goes up after the files beside it,** so an upload that breaks off leaves no half chat. The import has no row in Transfers: its window shows the progress.
+- **A chat found in two folders is listed once,** its newest copy.
+
 ## Importing chats: the server's part, Claude Code first (2026-12-30)
 
 Plan: [`MOVE-CHATS-PLAN.md`](docs/WORK/MOVE-CHATS-PLAN.md). Checked with Claude Code 2.1.358 and the Agent SDK 0.3.358, the newest on that day.

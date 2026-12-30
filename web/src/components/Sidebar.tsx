@@ -38,11 +38,13 @@ import {
 } from './primitives';
 import { reportTo } from '../lib/report-error';
 import { closeNote, dotLabel, programOfChat } from '../lib/chat-program';
+import { importHarness } from '../lib/chat-folder';
 import { shownHarnessIds } from '../lib/shown-harnesses';
 import type { ProjectDialogAsk } from './layout/EditLayoutContext';
 import { works } from '../lib/session-works';
 import { helpersRowKey, splitHelpers } from '../lib/helper-rows';
 import { CloneRepositoryDialog } from './CloneRepositoryDialog';
+import { ImportChatsDialog } from './ImportChatsDialog';
 import { DeleteSessionDialog } from './DeleteSessionDialog';
 import { collectProjectSigns, HarnessDot, HelpersRow, SessionRow } from './SessionRows';
 
@@ -142,6 +144,8 @@ export function ProjectsSessionsPanel({
   const [newProjectError, setNewProjectError] = useState<string | null>(null);
   const [newProjectBusy, setNewProjectBusy] = useState(false);
 
+  const [importTarget, setImportTarget] = useState<Project | null>(null);
+  const importFrom = importHarness(settings.harnesses.added, harnesses);
   const [cloneOpen, setCloneOpen] = useState(false);
   const [openFolderOpen, setOpenFolderOpen] = useState(false);
   const [browseData, setBrowseData] = useState<BrowseFoldersResponse | null>(null);
@@ -887,7 +891,7 @@ export function ProjectsSessionsPanel({
           style={{
             position: 'fixed',
             zIndex: 400,
-            ...clampPopupCoords(projectMenu.x, projectMenu.y, 240, 280),
+            ...clampPopupCoords(projectMenu.x, projectMenu.y, 240, 320),
           }}
         >
           <SinkPopup
@@ -929,6 +933,17 @@ export function ProjectsSessionsPanel({
                   const p = projectMenu.project;
                   setProjectMenu(null);
                   onCopyText(p.path, 'Project path');
+                },
+              },
+              {
+                id: 'import-chats',
+                icon: 'download',
+                label: 'Import chats…',
+                disabled: !importFrom || projectMenu.project.missing,
+                second: importFrom ? undefined : 'No installed harness can take in chats',
+                onClick: () => {
+                  setImportTarget(projectMenu.project);
+                  setProjectMenu(null);
                 },
               },
               ...(onSetProjectIcon
@@ -1118,6 +1133,16 @@ export function ProjectsSessionsPanel({
 
       {cloneOpen ? (
         <CloneRepositoryDialog onClose={() => setCloneOpen(false)} onOpenFolder={onOpenFolder} />
+      ) : null}
+
+      {importTarget && importFrom ? (
+        <ImportChatsDialog
+          project={importTarget}
+          harnessId={importFrom}
+          harnessName={harnessInfo(importFrom, settings.harnesses.added).displayName}
+          onCopyText={onCopyText}
+          onClose={() => setImportTarget(null)}
+        />
       ) : null}
 
       {/* Open Folder Dialog */}

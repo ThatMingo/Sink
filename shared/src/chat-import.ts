@@ -22,3 +22,33 @@ export interface ImportedChat {
 export interface ImportChatsResponse {
   chats: ImportedChat[];
 }
+
+/** One chat found in a folder of someone's own computer, before anything is sent. */
+export interface FoundChat {
+  /** Its path, as the browser gave it. */
+  path: string;
+  /** What it is uploaded as (`relativePath`). */
+  name: string;
+  /** Files the harness keeps beside it, which go along. */
+  sideFiles: Array<{ path: string; relativePath: string }>;
+}
+
+/** What the list says about a chat. */
+export interface ChatFacts {
+  title: string | null;
+  /** The project folder it was made in, on that computer. */
+  folder: string | null;
+  /** When its last message was written (ms). */
+  lastUsedAt: number | null;
+}
+
+/** How a harness keeps its chats on someone's own computer, for the browser to list them. */
+export interface ChatFiles {
+  /** The folder to choose, as one can paste it in a file window on a Mac or Linux. */
+  folder: string;
+  windowsFolder: string;
+  /** The chats among all files of the chosen folder, which may also be one above or below `folder`. */
+  find(paths: readonly string[]): FoundChat[];
+  /** From the file's first and last part (`tail` is empty when `head` is all of it). Null when it isn't a chat. */
+  describe(head: string, tail: string): ChatFacts | null;
+}

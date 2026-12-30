@@ -6,20 +6,13 @@ import crypto from 'node:crypto';
 import path from 'node:path';
 import readline from 'node:readline';
 import type { Readable } from 'node:stream';
+import { CLAUDE_CHAT_FILE, CLAUDE_SIDE_FILE } from '@sink/shared';
 import { compareSemver } from '../../semver.js';
 import { WorkspaceCallError } from '../../workspace/errors.js';
 import { workspaceHost } from '../../workspace/host.js';
 import type { ChatImportFile, ChatImportResult } from '../types.js';
 import type { ClaudeSdkModule, ClaudeSessionStore } from './sdk-types.js';
 import { claudeProjectsDir, claudeSessionFolders } from './session-store.js';
-
-const UUID = '[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}';
-/** A chat's own file. */
-const CHAT_FILE = new RegExp(`^(${UUID})\\.jsonl$`);
-/** What Claude Code keeps in the folder beside it: its subagents' chats, and large tool outputs the chat points to. */
-const SIDE_FILE = new RegExp(
-  `^(${UUID})/(?:subagents|tool-results)(?:/[A-Za-z0-9_-][A-Za-z0-9._-]*)+$`,
-);
 
 const WRITE_TIMEOUT_MS = 5 * 60_000;
 
@@ -158,7 +151,7 @@ export async function importClaudeChats(opts: {
   const results: ChatImportResult[] = [];
   const chats: Array<{ file: ChatImportFile; id: string; checked: CheckedChat }> = [];
   for (const file of files) {
-    const id = CHAT_FILE.exec(file.relativePath)?.[1];
+    const id = CLAUDE_CHAT_FILE.exec(file.relativePath)?.[1];
     if (!id) {
       // Files beside a chat go with it, below.
       if (!file.relativePath.includes('/'))
@@ -202,7 +195,7 @@ export async function importClaudeChats(opts: {
     // The chat itself goes in last, so Claude Code never sees one whose other files are still on their way.
     let clash = false;
     for (const side of files) {
-      if (SIDE_FILE.exec(side.relativePath)?.[1] !== id) continue;
+      if (CLAUDE_SIDE_FILE.exec(side.relativePath)?.[1] !== id) continue;
       const to = path.join(target, side.relativePath);
       if (!(await addFile(to, side)) && !(await same(to, side))) clash = true;
       if (clash) break;

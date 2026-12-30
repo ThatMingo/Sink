@@ -2,7 +2,7 @@
 
 People who already use agents on their own computer asked to bring certain chats into Sink, and to take them out again. The first users who asked have Claude Code chats, some from the Claude desktop app, some from the Terminal. Ordinary chats (without a project) aren't needed. The owner wants the other harnesses in the plan too.
 
-**The owner said yes on 2026-12-30: import first, then export.** It is for 0.2.0. Step 1 is built (2026-12-30); nothing shows on the screen before step 2.
+**The owner said yes on 2026-12-30: import first, then export.** It is for 0.2.0. Steps 1 and 2 are built (2026-12-30): Claude Code chats can move.
 
 ## In short
 
@@ -15,7 +15,7 @@ People who already use agents on their own computer asked to bring certain chats
 
 **Import:** right-click a project → **Import chats**.
 
-1. A window says which folder to choose on your computer, for example `.claude`, and how to reach it, because a Mac hides folders that start with a dot.
+1. A window says which folder to choose on your computer, for example `.claude/projects`, and how to reach it, because a Mac hides folders that start with a dot.
 2. The window lists the chats it finds, by the folder they were made in, with name and date. You tick the ones you want. The list is made in your browser: **only the ticked chats are sent to Sink.**
 3. They appear in the project, with their history, and go on from there.
 

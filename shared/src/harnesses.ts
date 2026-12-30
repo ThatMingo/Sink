@@ -1,3 +1,5 @@
+import type { ChatFiles } from './chat-import.js';
+import { CLAUDE_CHAT_FILES } from './claude-chat-files.js';
 import { SIGN_IN_PROVIDER } from './harness-sign-in.js';
 import type { Provider } from './providers.js';
 import { compareSemver } from './semver.js';
@@ -51,6 +53,8 @@ export interface HarnessTraits {
    * server/test/tested-versions.test.ts keeps Pi's and Claude Code's equal to the packages the tests run with.
    */
   testedVersion: string | null;
+  /** Its chats can be brought in from someone's own computer (Import chats): how they lie there. Null: it has no way. */
+  chatFiles: ChatFiles | null;
 }
 
 const DEFAULTS: HarnessTraits = {
@@ -69,6 +73,7 @@ const DEFAULTS: HarnessTraits = {
   platformPackagePrefix: null,
   providersPerSession: 'one',
   testedVersion: null,
+  chatFiles: null,
 };
 
 const BUILT_IN: Record<'claude' | 'codex' | 'pi' | 'dsh', HarnessTraits> = {
@@ -83,6 +88,7 @@ const BUILT_IN: Record<'claude' | 'codex' | 'pi' | 'dsh', HarnessTraits> = {
     imageTypes: ['image/jpeg', 'image/png', 'image/gif', 'image/webp'],
     files: 'pdf-and-text',
     testedVersion: '2.1.357',
+    chatFiles: CLAUDE_CHAT_FILES,
   },
   codex: {
     ...DEFAULTS,
