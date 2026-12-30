@@ -1285,6 +1285,16 @@ export function Composer({
         </span>
       ) : null}
 
+      {/* A permission change that waits: with the other warnings, above the text */}
+      {permissionWaits ? (
+        <span
+          role="status"
+          style={{ fontSize: 13, fontWeight: 600, lineHeight: 1.4, color: 'var(--warning)' }}
+        >
+          Permission change not applied until next turn. Press Stop to end this one now.
+        </span>
+      ) : null}
+
       {/* Message Textarea */}
       <textarea
         ref={textareaRef}
@@ -1316,16 +1326,6 @@ export function Composer({
           overflowY: 'auto',
         }}
       />
-
-      {/* Above the button it is about, inside the box: the box grows upward and its bottom edge stays. */}
-      {permissionWaits ? (
-        <span
-          role="status"
-          style={{ fontSize: 13, fontWeight: 600, lineHeight: 1.4, color: 'var(--warning)' }}
-        >
-          Permission change not applied until next turn. Press Stop to end this one now.
-        </span>
-      ) : null}
 
       <div
         className={phone ? 'sink-phone-composer-actions' : undefined}
