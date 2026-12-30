@@ -2,7 +2,7 @@
 import type { HarnessId, ImportChatsRequest, ImportChatsResponse } from '@sink/shared';
 import { DetailedError, Upload as TusUpload } from 'tus-js-client';
 import { eachOf, type LocalChat } from '../lib/chat-folder';
-import { requestJson } from './api';
+import { api, requestJson } from './api';
 import { newTransferId } from './transfers';
 
 /** As in transfers.ts: pieces of 8 MB, tried again after a lost connection. */
@@ -116,6 +116,12 @@ export async function importChats(opts: {
       `/api/projects/${encodeURIComponent(projectId)}/import-chats`,
       { method: 'POST', body: JSON.stringify(body), signal },
     );
+  }
+  for (const chat of chats) {
+    const added = answer.chats.find((c) => c.file === chat.name && c.status === 'added');
+    // Without it the chat still has the name its harness gives it.
+    if (chat.rename && added?.sessionId)
+      await api.updateSession(added.sessionId, { customLabel: chat.rename }).catch(() => undefined);
   }
   return chats.map((chat): ChatOutcome => {
     const why = failed.get(chat);

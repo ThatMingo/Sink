@@ -12,6 +12,7 @@ import { labelWithShortcut } from '../lib/shortcut-labels';
 import {
   harnessColor as colorOf,
   harnessInfo,
+  harnessTraits,
   listHarnessIds,
   type BrowseFoldersResponse,
   type HarnessId,
@@ -44,6 +45,7 @@ import type { ProjectDialogAsk } from './layout/EditLayoutContext';
 import { works } from '../lib/session-works';
 import { helpersRowKey, splitHelpers } from '../lib/helper-rows';
 import { CloneRepositoryDialog } from './CloneRepositoryDialog';
+import { ExportChatDialog } from './ExportChatDialog';
 import { ImportChatsDialog } from './ImportChatsDialog';
 import { DeleteSessionDialog } from './DeleteSessionDialog';
 import { collectProjectSigns, HarnessDot, HelpersRow, SessionRow } from './SessionRows';
@@ -145,6 +147,7 @@ export function ProjectsSessionsPanel({
   const [newProjectBusy, setNewProjectBusy] = useState(false);
 
   const [importTarget, setImportTarget] = useState<Project | null>(null);
+  const [exportTarget, setExportTarget] = useState<Session | null>(null);
   const importFrom = importHarnesses(settings.harnesses.added, harnesses);
   const [cloneOpen, setCloneOpen] = useState(false);
   const [openFolderOpen, setOpenFolderOpen] = useState(false);
@@ -1072,6 +1075,16 @@ export function ProjectsSessionsPanel({
                 },
               },
             ];
+            if (harnessTraits(s.harnessId).chatFiles)
+              entries.push({
+                id: 'export-chat',
+                icon: 'file',
+                label: 'Export for another Sink…',
+                onClick: () => {
+                  setSessionMenu(null);
+                  setExportTarget(s);
+                },
+              });
             if (proc) {
               entries.push({
                 id: 'close-harness',
@@ -1145,6 +1158,14 @@ export function ProjectsSessionsPanel({
           defaultHarness={settings.harnesses.defaultHarness}
           onCopyText={onCopyText}
           onClose={() => setImportTarget(null)}
+        />
+      ) : null}
+
+      {exportTarget ? (
+        <ExportChatDialog
+          session={exportTarget}
+          harnessName={harnessInfo(exportTarget.harnessId, settings.harnesses.added).displayName}
+          onClose={() => setExportTarget(null)}
         />
       ) : null}
 

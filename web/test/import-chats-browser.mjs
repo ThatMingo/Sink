@@ -204,6 +204,60 @@ try {
   check('and its chats are listed', true);
   await dialog.getByRole('button', { name: 'Cancel' }).click();
 
+  // The chat goes to another Sink (here: another project) as a file, under the name the user gave it.
+  const panel = page.locator('[aria-label="Projects and sessions"]');
+  await session.first().click({ button: 'right' });
+  await page.getByText('Rename', { exact: true }).click();
+  await page.getByRole('dialog').locator('input').fill('Login, second try');
+  await page.keyboard.press('Enter');
+  await panel.getByText('Login, second try').click({ button: 'right' });
+  await shot('7-menu');
+  await page.getByText('Export for another Sink…').click();
+  const exporting = page.getByRole('dialog', { name: 'Export for another Sink' });
+  check('Export says that passwords can be in it', /passwords/.test(await exporting.innerText()));
+  await shot('8-export');
+  const download = page.waitForEvent('download');
+  await exporting.getByRole('button', { name: 'Export', exact: true }).click();
+  const saved = await download;
+  check(
+    'the file is named like the chat',
+    saved.suggestedFilename() === 'login-second-try.sinkchat',
+  );
+  const exported = path.join(home, 'chat.sinkchat');
+  await saved.saveAs(exported);
+  await exporting.waitFor({ state: 'detached' });
+
+  await page.getByRole('button', { name: 'New project or open folder' }).click();
+  await page.getByText('New project…').click();
+  await page.getByLabel('Project folder name').fill('second-sink');
+  await page.getByRole('button', { name: 'Create project' }).click();
+  await panel.getByText('second-sink', { exact: true }).click({ button: 'right' });
+  await page.getByText('Import chats…').click();
+  await dialog.getByRole('tab', { name: 'Codex' }).click();
+  const chooseFile = async (file) => {
+    const chooser = page.waitForEvent('filechooser');
+    await dialog.getByRole('button', { name: 'Choose exported file…' }).click();
+    await (await chooser).setFiles(file);
+  };
+  const half = path.join(home, 'half.sinkchat');
+  fs.writeFileSync(half, fs.readFileSync(exported).subarray(0, -10));
+  await chooseFile(half);
+  await dialog.getByText('This file is not whole').waitFor();
+  check('half a file is refused', true);
+  sent.length = 0;
+  await chooseFile(exported);
+  await tickBox('Login, second try').waitFor();
+  check('the chat in the file is ticked', (await go.innerText()) === 'Import 1 chat');
+  await shot('9-from-file');
+  await go.click();
+  await dialog.locator('[data-sink-import-result=added]').waitFor();
+  check('it was sent with its side files', sent.length === 6, sent.join());
+  await dialog.getByRole('button', { name: 'Done' }).click();
+  if ((await panel.getByText('Login, second try').count()) < 2)
+    await panel.getByText('second-sink', { exact: true }).click();
+  await panel.getByText('Login, second try').nth(1).waitFor();
+  check('it is in the other project, with its name', true);
+
   // A chat that Claude Code still writes in changes after the folder was chosen.
   await openDialog();
   await choose(claude);

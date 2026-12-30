@@ -30,6 +30,8 @@ export interface LocalChat {
   lastUsedAt: number;
   file: File;
   sideFiles: Array<{ relativePath: string; file: File }>;
+  /** The name the user gave it in the Sink it comes from. */
+  rename?: string;
 }
 
 export interface ChatGroup {

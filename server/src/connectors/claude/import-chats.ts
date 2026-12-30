@@ -41,7 +41,7 @@ async function checkChat(file: ChatImportFile, sessionId: string): Promise<Check
 }
 
 /** The folder of a project's chats, named by the SDK itself: how Claude Code makes the name is its own business. */
-async function chatFolder(
+export async function chatFolder(
   mod: ClaudeSdkModule,
   store: ClaudeSessionStore,
   projectPath: string,

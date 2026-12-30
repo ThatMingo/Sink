@@ -1,7 +1,14 @@
 // Import chats: brings chats of a harness from this computer into a project (PROJECTS-SESSIONS.md, "Sessions").
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
-import { harnessTraits, type HarnessId, type Project } from '@sink/shared';
+import {
+  CHAT_PACKAGE_EXTENSION,
+  harnessInfo,
+  harnessTraits,
+  type HarnessId,
+  type Project,
+} from '@sink/shared';
 import { groupChats, readChatFolder, type LocalChat } from '../lib/chat-folder';
+import { readChatPackage } from '../lib/chat-package-file';
 import { formatDate } from '../lib/file-kinds';
 import { importChats, type ChatOutcome } from '../state/chat-import';
 import {
@@ -82,6 +89,7 @@ export function ImportChatsDialog({
   const [ticked, setTicked] = useState<ReadonlySet<string>>(new Set());
   const [open, setOpen] = useState<ReadonlySet<string>>(new Set());
   const pickRef = useRef<HTMLInputElement>(null);
+  const pickFileRef = useRef<HTMLInputElement>(null);
   const running = useRef<AbortController | null>(null);
   useEffect(() => () => running.current?.abort(), []);
 
@@ -116,6 +124,29 @@ export function ImportChatsDialog({
     setOpen(new Set([first.folder]));
     setTicked(new Set());
     setStage({ at: 'tick', chats: found });
+  };
+
+  /** A chat from another Sink: it says itself which harness it is of. */
+  const readExported = async (file: File | undefined) => {
+    if (!file) return;
+    const stop = new AbortController();
+    running.current = stop;
+    setWarning(null);
+    try {
+      const { harnessId: of, chat } = await readChatPackage(file);
+      if (stop.signal.aborted) return;
+      if (!harnesses.some((h) => h.id === of))
+        throw new Error(
+          `This is a chat of ${harnessInfo(of, undefined).displayName}, which isn't installed in this Sink.`,
+        );
+      setChosen(of);
+      setOpen(new Set([chat.folder]));
+      setTicked(new Set([chat.name]));
+      setStage({ at: 'tick', chats: [chat] });
+    } catch (err) {
+      if (!stop.signal.aborted)
+        setWarning(err instanceof Error ? err.message : 'The file could not be read.');
+    }
   };
 
   const send = async (all: LocalChat[]) => {
@@ -329,6 +360,12 @@ export function ImportChatsDialog({
       warning={warning ?? undefined}
       okLabel={reading ? 'Looking for chats…' : 'Choose folder…'}
       okDisabled={reading}
+      secondaryAction={{
+        label: 'Choose exported file…',
+        kind: 'secondary',
+        disabled: reading,
+        onClick: () => pickFileRef.current?.click(),
+      }}
       onCancel={onClose}
       onConfirm={() => pickRef.current?.click()}
     >
@@ -374,6 +411,9 @@ export function ImportChatsDialog({
         Your browser may ask whether to upload everything in the folder. Sink only makes a list of
         the chats, here in your browser. Nothing is sent before you tick chats and press Import.
       </span>
+      <span style={{ fontSize: 13, lineHeight: '18px', color: 'var(--text-3)' }}>
+        A chat from another Sink comes as a file, made there with “Export for another Sink”.
+      </span>
       {reading && stage.total > 0 ? (
         <SinkProgress
           pct={(stage.done / stage.total) * 100}
@@ -381,6 +421,18 @@ export function ImportChatsDialog({
           ariaLabel="Looking for chats"
         />
       ) : null}
+      <input
+        ref={pickFileRef}
+        type="file"
+        hidden
+        accept={CHAT_PACKAGE_EXTENSION}
+        data-sink-import-pick-file=""
+        onChange={(ev) => {
+          const file = ev.target.files?.[0];
+          ev.target.value = '';
+          void readExported(file);
+        }}
+      />
       <input
         ref={pickRef}
         type="file"

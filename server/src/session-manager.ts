@@ -104,6 +104,7 @@ import {
   markProjectHarnessSessionsReadOnly,
   refreshProjectSessions,
 } from './sessions/transcripts.js';
+import { exportChat } from './sessions/export-chat.js';
 import { importChats } from './sessions/import-chats.js';
 import { backgroundDone, BackgroundWork } from './sessions/background.js';
 import type { AgentGit } from './agent-git.js';
@@ -650,6 +651,10 @@ export class SessionManager {
       .listProjects()
       .filter((p) => this.hasActiveWorkInProject(p.id))
       .map((p) => p.path);
+  }
+
+  exportChat(sessionId: string): ReturnType<typeof exportChat> {
+    return exportChat(this, sessionId);
   }
 
   exportSessionMarkdown(sessionId: string): Promise<{ filename: string; markdown: string }> {

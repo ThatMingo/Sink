@@ -8,6 +8,7 @@ import { execFile } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { Readable } from 'node:stream';
+import { buffer } from 'node:stream/consumers';
 import { after, before, describe, it } from 'node:test';
 import { promisify } from 'node:util';
 import { harnessTraits, type HarnessId } from '@sink/shared';
@@ -116,6 +117,39 @@ if (agent in CHAT_AGENTS) {
         }),
       )
       .then(() => ({ answer, status, errors, asked }));
+  };
+
+  /** Exports a chat that holds "gooseberry", takes it into a second Sink, and goes on with it there. */
+  const moveOn = async (from: HarnessConnector, chatId: string) => {
+    const files = await Promise.all(
+      (await from.exportChat!(project.path, chatId)).map(async (f) => {
+        const body = await buffer(await f.open());
+        assert.equal(body.length, f.size);
+        return { relativePath: f.relativePath, open: () => Readable.from([body]) };
+      }),
+    );
+    const second = fs.mkdtempSync(path.join(ws.rootDir, 'second-sink-'));
+    const [projectPath, dataDir] = [path.join(second, 'app'), path.join(second, 'data')];
+    fs.mkdirSync(projectPath);
+    fs.mkdirSync(dataDir);
+    const there = create({ dataDir, harnessesDir, litellm: runtime });
+    try {
+      const [added] = await there.importChats!(projectPath, files);
+      assert.equal(added?.status, 'added', added?.message);
+      const { turns } = await there.loadSessionTranscript(projectPath, added.externalSessionId!);
+      assert.equal(turns.length, 2, 'both turns came along');
+      const before = model.asked.length;
+      const chat = { id: added.externalSessionId! };
+      const said = await send(there, 'and in the second Sink', chat, 'deny', {
+        projectPath,
+        dataDir,
+      });
+      assert.deepEqual([said.status, said.errors], ['completed', []]);
+      const asked = JSON.stringify(model.asked.slice(before));
+      assert.ok(asked.includes('gooseberry') && asked.includes('which word was it'), asked);
+    } finally {
+      await there.closeAllProcesses();
+    }
   };
 
   describe(`Sink with the real ${agent}`, () => {
@@ -273,6 +307,7 @@ if (agent in CHAT_AGENTS) {
             model.asked.slice(before).some((b) => JSON.stringify(b).includes('gooseberry')),
             'the model got the earlier message',
           );
+          await moveOn(c, chat.id);
         });
       });
 
@@ -322,6 +357,7 @@ if (agent in CHAT_AGENTS) {
             'the model got the earlier message',
           );
           assert.equal((await take()).status, 'there', 'also after it went on');
+          await moveOn(c, chat.id);
         });
       });
 

@@ -1,7 +1,7 @@
 // The fake Claude Code takes in chats (web/test/import-chats-browser.mjs): it keeps them in memory, lists them, and
 // shows each user message with the answer that follows. What the real one does with a file: import-claude-chats.test.ts.
 import { Readable } from 'node:stream';
-import { text } from 'node:stream/consumers';
+import { buffer } from 'node:stream/consumers';
 import type { Turn } from '@sink/shared';
 import type { ChatImportFile, HarnessConnector } from '../src/connectors/types.js';
 
@@ -9,15 +9,18 @@ interface FakeChat {
   id: string;
   projectPath: string;
   lines: Array<{ type?: string; timestamp?: string; message?: { content?: unknown } }>;
-  sideFiles: number;
+  files: Array<{ relativePath: string; body: Buffer }>;
 }
 
 export function fakeChatImport(): Pick<
   HarnessConnector,
-  'importChats' | 'listSessions' | 'loadSessionTranscript'
+  'importChats' | 'exportChat' | 'listSessions' | 'loadSessionTranscript'
 > {
   const chats = new Map<string, FakeChat>();
-  const read = (file: ChatImportFile) => text(file.open() as Readable);
+  const read = async (file: ChatImportFile) => ({
+    relativePath: file.relativePath,
+    body: await buffer(file.open()),
+  });
   return {
     async importChats(projectPath, files) {
       // Long enough to be seen.
@@ -26,7 +29,8 @@ export function fakeChatImport(): Pick<
       for (const file of files) {
         if (file.relativePath.includes('/')) continue;
         const id = file.relativePath.replace(/\.jsonl$/, '');
-        const body = await read(file);
+        const own = await read(file);
+        const body = own.body.toString('utf8');
         if (!body.endsWith('\n')) {
           results.push({
             file: file.relativePath,
@@ -35,7 +39,7 @@ export function fakeChatImport(): Pick<
           });
           continue;
         }
-        const there = chats.has(id);
+        const there = chats.get(id)?.projectPath === projectPath;
         if (!there)
           chats.set(id, {
             id,
@@ -44,7 +48,12 @@ export function fakeChatImport(): Pick<
               .split('\n')
               .filter(Boolean)
               .map((line) => JSON.parse(line) as FakeChat['lines'][number]),
-            sideFiles: files.filter((f) => f.relativePath.startsWith(`${id}/`)).length,
+            files: [
+              own,
+              ...(await Promise.all(
+                files.filter((f) => f.relativePath.startsWith(`${id}/`)).map(read),
+              )),
+            ],
           });
         results.push({
           file: file.relativePath,
@@ -54,12 +63,19 @@ export function fakeChatImport(): Pick<
       }
       return results;
     },
+    async exportChat(_projectPath, externalSessionId) {
+      return (chats.get(externalSessionId)?.files ?? []).map(({ relativePath, body }) => ({
+        relativePath,
+        size: body.length,
+        open: async () => Readable.from([body]),
+      }));
+    },
     async listSessions(projectPath) {
       return [...chats.values()]
         .filter((c) => c.projectPath === projectPath)
         .map((c) => ({
           externalSessionId: c.id,
-          title: `Imported with ${c.sideFiles} side files`,
+          title: `Imported with ${c.files.length - 1} side files`,
           createdAt: c.lines.find((l) => l.timestamp)?.timestamp ?? new Date().toISOString(),
           lastActivityAt:
             c.lines.findLast((l) => l.timestamp)?.timestamp ?? new Date().toISOString(),

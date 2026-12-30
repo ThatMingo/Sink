@@ -115,6 +115,7 @@ import { SharedWatch } from './shared-watch';
 import { detectNotificationSupport } from '../lib/notification-support';
 import { focusMessageBox } from '../lib/message-box-focus';
 import { reportLoadError, reportTo } from '../lib/report-error';
+import { sessionFileName } from '../lib/session-file-name';
 import {
   canShareFiles,
   downloadsReplaceSink,
@@ -1819,13 +1820,7 @@ export function SinkProvider({ children }: { children: ReactNode }) {
     async (sessionId: string) => {
       const md = await api.exportSessionMarkdown(sessionId);
       const session = sessionsRef.current.find((s) => s.id === sessionId);
-      const safeName =
-        (session?.customLabel || session?.title || 'session')
-          .normalize('NFC')
-          .toLowerCase()
-          .replace(/[^\p{L}\p{N}]+/gu, '-')
-          .slice(0, 60)
-          .replace(/^-+|-+$/g, '') || 'session';
+      const safeName = sessionFileName(session);
       if (downloadsReplaceSink() && canShareFiles()) {
         const file = fileToShare(`${safeName}.md`, [md]);
         const save = async (): Promise<void> => {

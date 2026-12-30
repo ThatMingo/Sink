@@ -70,6 +70,7 @@ import {
 } from '../harness-providers.js';
 import { codexSandboxStarts, resetCodexSandboxCheck } from './sandbox.js';
 import { createCodexSignIn } from './sign-in.js';
+import { exportCodexChat } from './export-chat.js';
 import { importCodexChats } from './import-chats.js';
 import { scanCodexSessionsOnDisk } from './session-files.js';
 import { closeThreadPasses, CODEX_SIGN_IN_PROVIDER, openCodexThread } from './threads.js';
@@ -604,6 +605,10 @@ export function createCodexConnectorObject(codex: CodexRuntime): HarnessConnecto
       }
 
       await codex.withOneShotClient(resolvedProject, dataDir, deleteViaClient);
+    },
+
+    exportChat(_projectPath, threadId) {
+      return exportCodexChat(getCodexHomeDir(opts.dataDir), threadId);
     },
 
     async importChats(projectPath, files) {

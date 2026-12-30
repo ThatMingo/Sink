@@ -100,10 +100,13 @@ export async function importCodexChats(opts: {
     }
   }
 
-  const place = async ({ name, file }: CheckedChat): Promise<string> => {
+  const place = async ({ name, file }: CheckedChat, orMore = false): Promise<string> => {
     const [, year, month, day] = CODEX_CHAT_FILE.exec(name)!;
     const target = path.join(codexHome, 'sessions', year!, month!, day!, name);
-    if (!(await addNewFile(target, file, codexHome)) && !(await holdsSame(target, file, codexHome)))
+    if (
+      !(await addNewFile(target, file, codexHome)) &&
+      !(await holdsSame(target, file, codexHome, { orMore }))
+    )
       throw new Error(
         'Codex already has this chat here with other messages in it, and Sink changes none.',
       );
@@ -139,7 +142,8 @@ export async function importCodexChats(opts: {
               'This chat goes on from another one, and the file of that one was not in the folder.',
             );
           }
-          await place(basis);
+          // It may have gone on here after the split: Codex reads it only up to there.
+          await place(basis, true);
           at = basis;
         }
         const target = await place(chat);
