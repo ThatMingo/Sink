@@ -127,7 +127,7 @@ Checked in the code and in [Anthropic's rules](https://code.claude.com/docs/en/l
 
 ## After M6, before public
 
-In this order, as in `SINK-STATUS.md`, "The whole plan from here":
+In this order, as in `docs/history/2026-12.md`, "The whole plan from here":
 
 1. **A walk through Sink with the owner,** to cut clicks. The open GitHub issues are sorted first; two of them concern the iPhone app (a blank screen, and no way back after a download). Also on the list: the many loading circles for one wait (owner, 2026-12-26): Projects tab, project row, session row and chat.
    How it goes (changed by the owner on 2026-12-27; the first plan went area by area):

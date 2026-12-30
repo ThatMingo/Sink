@@ -82,7 +82,7 @@ How Sink finds, connects to and uses coding-agent harnesses. Sessions are descri
 
 ## Harness sign-in
 
-Built (see `SINK-STATUS.md`, "Going public", step 9).
+Built (see `docs/history/2026-12.md`, "Going public", step 9).
 
 - Claude Code and Codex can each use their own harness sign-in, such as a Claude or ChatGPT subscription. Each harness's card in Settings → Harnesses has **Use own sign-in**, with **Log in** (see "Connection").
 - Sink never sees the password of a harness sign-in. The harness keeps its own login.

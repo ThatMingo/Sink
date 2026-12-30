@@ -2,7 +2,7 @@
 
 **This is history** (since 2026-12-30): how things stood in December, with reasons that are still good to know. It holds no rules any more; those are in [`AGENTS.md`](../../AGENTS.md).
 
-Written so a lead agent who was away can pick up without the backup lead's private notes. Everything here comes from the owner in conversation, or from the backup lead's own notes. **Where this file disagrees with `docs/NEW DOCS/`, the docs win.** Read `SINK-STATUS.md` and `AGENTS.md` first; this file adds what they lack.
+Written so a lead agent who was away can pick up without the backup lead's private notes. Everything here comes from the owner in conversation, or from the backup lead's own notes. **Where this file disagrees with `docs/NEW DOCS/`, the docs win.** Read `SINK-STATUS.md` and `AGENTS.md` first.
 
 **Data-loss PRs (2026-12-20):** PRs 290 (queue), 291 (harness folders plus Pi rules file editable in Settings), 292 (limits) and 293 (login) are **merged**, with CI green on ARM and Intel/AMD. 1,183 tests passed (2 known root failures); no test was deleted or weakened. Their own attack review fixed two more problems (a crash mid-Steer could lose the message; "Checking which account…" could stick after Log in). Not tested: live chats on real accounts. **Next: GPT checks M3 once, then M4.** **Update 2026-12-21: development is paused and M4 waits until the local-model recovery is done (`SINK-STATUS.md`, `docs/WORK/local-models/`).** **Update 2026-12-22: the recovery is done, M3 is closed, M4 is being built.** **Update 2026-12-23: M4 is done and live on the VPS.**
 

@@ -23,7 +23,7 @@
 ## Checklist
 
 - [ ] Branch made from an up-to-date `master` (not working on `master` itself)
-- [ ] `SINK-STATUS.md` updated (and `DECISIONS.md` if I made a choice)
+- [ ] A few lines in this month's file in `docs/history/` (`SINK-STATUS.md` if a list or the plan changed, `DECISIONS.md` if I made a choice)
 - [ ] No new packages, or the owner said yes to each one (name it)
 - [ ] Formatted with `npm run format` only (never `npx prettier` or an editor's own formatter)
 - [ ] `npm run lint` passes

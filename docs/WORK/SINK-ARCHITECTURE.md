@@ -1,6 +1,6 @@
 # Sink's architecture for going public: today, the recommended design, and the plan
 
-**Status (2026-12-23): approved by the owner on 2026-12-16 (section 10), and mostly built.** M0 to M5 are built (2026-12-24); M6 has a plan, `M6-PLAN.md`, and is not started. The short list of what comes next is in `SINK-STATUS.md`, "The whole plan from here". This is the full plan with its reasons. It was written on 2026-12-16 and kept outside the repo until 2026-12-22. The code points at its section numbers, so don't renumber them.
+**Status (2026-12-23): approved by the owner on 2026-12-16 (section 10), and mostly built.** M0 to M5 are built (2026-12-24); M6 has a plan, `M6-PLAN.md`, and is not started. The short list of what comes next is in `SINK-STATUS.md`, "What's next". This is the full plan with its reasons. It was written on 2026-12-16 and kept outside the repo until 2026-12-22. The code points at its section numbers, so don't renumber them.
 
 **How to read it:**
 - "Today" means Sink on 2026-12-16, before any of this was built. "You" is the owner.
@@ -350,7 +350,7 @@ Programs are started as `agent`, in their folder, with the settings Core gives. 
 - `lsof` and `du` run in the service, so `sink-tools.ts` moves there.
 
 ### 5.6 Version compatibility
-- Both images carry one version number (for example `1.4.0`), and compose sets both from one setting, `SINK_VERSION`. The `latest` tag stays for people who want it; once Sink has real releases it means the newest release (`SINK-STATUS.md`, "Going public", step 15).
+- Both images carry one version number (for example `1.4.0`), and compose sets both from one setting, `SINK_VERSION`. The `latest` tag stays for people who want it; once Sink has real releases it means the newest release (`docs/history/2026-12.md`, "Going public", step 15).
 - The first message on each connection carries the protocol version (a single whole number, raised only when an old partner can no longer understand a new message) and the build id.
 - Core accepts a service with the same protocol number. Anything else gets no work, and Sink shows: "The Workspace is version X; this Sink needs Y. Update both images to the same version." It never "tries anyway".
 - A self-built Workspace image (section 7.6) is built `FROM` Sink's Workspace image of the same version, so it carries a matching service.
@@ -708,7 +708,7 @@ Run twice. First on a cloud test machine: Linux, Intel/AMD, Docker Engine 29.9, 
 
 Each milestone can be several small pull requests. Each ends with a test that must pass before the next starts. None leaves a "later" piece.
 
-**State on 2026-12-23:** M0 to M4 done, M4 live on the owner's VPS (`M4-PLAN.md`); M5 and M6 not started. An extra GPT review comes before M5 (owner, 2026-12-23; `SINK-STATUS.md`, "The whole plan from here").
+**State on 2026-12-23:** M0 to M4 done, M4 live on the owner's VPS (`M4-PLAN.md`); M5 and M6 not started. An extra GPT review comes before M5 (owner, 2026-12-23; `docs/history/2026-12.md`, "The whole plan from here").
 
 **M0. Finish what stands either way.** PR 187 (Debian 13, build cache limit), PR 188 (backups before a new version), branch `-13e` (Preview and dsh behind HTTPS; needs testing, then a PR). These stay valid in the new design.
 *Proof:* CI green; a Sink behind an HTTPS proxy opens a Preview.
