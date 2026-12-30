@@ -38,10 +38,14 @@ export async function readChatLines(
     );
 }
 
-async function digest(body: Readable): Promise<string> {
+async function digest(body: Readable): Promise<[hash: string, size: number]> {
   const hash = crypto.createHash('sha256');
-  for await (const chunk of body) hash.update(chunk as Buffer);
-  return hash.digest('hex');
+  let size = 0;
+  for await (const chunk of body) {
+    hash.update(chunk as Buffer);
+    size += (chunk as Buffer).length;
+  }
+  return [hash.digest('hex'), size];
 }
 
 const isKind = (err: unknown, kind: WorkspaceCallError['kind']): boolean =>
@@ -81,14 +85,22 @@ export async function addNewFile(
   }
 }
 
-/** Whether the file in the Workspace holds the same as this one: left by an earlier import. */
+/**
+ * Whether the file in the Workspace holds the same as this one: left by an earlier import. With `orMore` it may also
+ * have gone on after that.
+ */
 export async function holdsSame(
   target: string,
   file: ChatImportFile,
   within: string,
+  { orMore = false } = {},
 ): Promise<boolean> {
   const { client } = await workspaceHost();
-  const there = await client.read(target, { within, timeoutMs: WRITE_TIMEOUT_MS });
-  const [a, b] = await Promise.all([digest(there.body), digest(file.open())]);
-  return a === b;
+  const [wanted, size] = await digest(file.open());
+  const there = await client.read(target, {
+    within,
+    timeoutMs: WRITE_TIMEOUT_MS,
+    ...(orMore && size > 0 ? { range: { start: 0, end: size - 1 } } : {}),
+  });
+  return (await digest(there.body))[0] === wanted;
 }

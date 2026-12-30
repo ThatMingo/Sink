@@ -135,12 +135,16 @@ export async function scanCodexSessionsOnDisk(
   return discovered;
 }
 
+export interface CodexChatOnDisk {
+  meta: CodexChatMeta;
+  archived: boolean;
+  path: string;
+}
+
 /** What the first line of every chat file of Codex says, also of the archived ones. Unreadable files are left out. */
-export async function readCodexSessionMetas(
-  codexHome: string,
-): Promise<Array<{ meta: CodexChatMeta; archived: boolean }>> {
+export async function readCodexSessionMetas(codexHome: string): Promise<CodexChatOnDisk[]> {
   const { client } = await workspaceHost();
-  const found: Array<{ meta: CodexChatMeta; archived: boolean }> = [];
+  const found: CodexChatOnDisk[] = [];
   for (const [folder, archived] of [
     ['sessions', false],
     ['archived_sessions', true],
@@ -155,7 +159,7 @@ export async function readCodexSessionMetas(
         for await (const chunk of head.body) chunks.push(chunk as Buffer);
         const line = Buffer.concat(chunks).toString('utf8').split('\n', 1)[0]!;
         const meta = readCodexChatMeta(JSON.parse(line));
-        if (meta) found.push({ meta, archived });
+        if (meta) found.push({ meta, archived, path: file.path });
       } catch {
         // Unreadable, or not a chat.
       }

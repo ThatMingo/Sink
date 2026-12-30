@@ -76,6 +76,7 @@ describe('Importing Codex chats', () => {
           request: async (method: string, params: Record<string, unknown>) => {
             assert.equal(method, 'thread/fork');
             asked.push(params);
+            if (params.ephemeral) return { thread: { id: 'not kept' } };
             const from = path.basename(String(params.path)).slice(-42, -6);
             const copy = id(900 + asked.length + fs.readdirSync(path.join(codexHome)).length * 10);
             const day = path.join(codexHome, 'sessions/2026/12/30');
@@ -153,13 +154,49 @@ describe('Importing Codex chats', () => {
     ];
     const [missing] = await take(files.slice(0, 2));
     assert.match(missing?.message ?? '', /goes on from another one/);
-    const results = await take(files);
+    const asked: Record<string, unknown>[] = [];
+    const results = await take(files, asked);
     assert.deepEqual(
       results.map((r) => [r.file, r.status]),
       [[name(3), 'added']],
     );
+    assert.deepEqual(
+      asked.map((a) => [path.basename(String(a.path)), a.ephemeral === true]),
+      [
+        [name(1), true],
+        [name(2), true],
+        [name(3), false],
+      ],
+      'Codex opens the earlier ones first, the oldest before the others, and keeps no copy of them',
+    );
     for (const n of [1, 2, 3])
       assert.ok(fs.existsSync(path.join(dataDir, `codex/sessions/2026/12/0${n}`, name(n))));
+  });
+
+  it('goes on from an earlier chat that is here, also when that one went on or was archived', async () => {
+    const files = [file(name(3), chat(3, split(2))), file(`basis/${name(2)}`, chat(2))];
+    const codexHome = path.join(dataDir, 'codex');
+    for (const [folder, text, wanted] of [
+      ['sessions/2026/12/02', chat(2) + lines({ type: 'event_msg' }), [name(2), name(3)]],
+      ['archived_sessions', chat(2), [name(3)]],
+      ['sessions/2026/12/02', chat(2, {}, 'something else'), null],
+    ] as const) {
+      fs.rmSync(codexHome, { recursive: true, force: true });
+      const there = path.join(codexHome, folder, name(2));
+      fs.mkdirSync(path.dirname(there), { recursive: true });
+      fs.writeFileSync(there, text);
+      const asked: Record<string, unknown>[] = [];
+      const [result] = await take(files, asked);
+      assert.equal(result?.status, wanted ? 'added' : 'refused', result?.message);
+      if (wanted)
+        assert.deepEqual(
+          asked.map((a) => path.basename(String(a.path))),
+          wanted,
+        );
+      const copies = Object.keys(all(codexHome)).filter((f) => f.endsWith(name(2)));
+      assert.equal(copies.length, 1, 'no second file of the same chat');
+      assert.equal(fs.readFileSync(there, 'utf8'), text);
+    }
   });
 
   it('refuses what is no chat of the user, with the reason, and takes the rest', async () => {
