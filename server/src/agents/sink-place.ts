@@ -6,8 +6,10 @@
 //   Codex's, dsh's) is shared with the owner, their editors and the agents, and any of them can change it at any time.
 // - In such a folder Sink only ever ADDS a file under a name that is free: it never writes over a file and never
 //   deletes one. A check that a file is still Sink's and the change after it are two steps, and someone else's edit can
-//   land between them; adding under a free name can't lose anything. So old files stay (they are small, and only a
-//   new model list makes a new one); a tidy-up the owner presses and confirms is parked.
+//   land between them; adding under a free name can't lose anything. So old files stay: a new one comes only with
+//   new content, never at a mere start of a program. Codex's model list can be 12 MB (hundreds of models, each with
+//   Codex's own instructions), so a second copy of the same content must never be made. A tidy-up the owner presses
+//   and confirms is parked.
 // - Sink adds files only in a folder it made itself (a fresh random name, made with a create that fails if anything
 //   is there) and checks that it still is that folder each time, before adding: a real folder (not a link) holding
 //   Sink's note with the secret word kept in Sink's own data folder. A folder put in its place, a link, or a folder
@@ -15,7 +17,7 @@
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
-import { WorkspaceCallError } from '../workspace/errors.js';
+import { isWorkspaceAway, WorkspaceCallError } from '../workspace/errors.js';
 import { workspaceHost } from '../workspace/host.js';
 import { writeFileAtomic } from '../fs-utils.js';
 
@@ -31,8 +33,8 @@ const noteText = (word: string) =>
 
 /** The file mode of what Sink adds: the harness (agents' group) reads it. */
 export const SINK_FILE_MODE = 0o660;
-/** A file bigger than this at the name Sink wanted is not Sink's (only read to compare). */
-const MAX_COMPARE_BYTES = 4 * 1024 * 1024;
+/** How many names one content can have: its first, and the next ones when someone changed the file at the one before. */
+const NAMES_PER_CONTENT = 5;
 
 interface Place {
   name: string;
@@ -160,8 +162,9 @@ const sha256 = (text: string) => crypto.createHash('sha256').update(text, 'utf8'
 /**
  * Adds a file with `content` to Sink's own place in `harnessFolder` and returns its path. Sink never writes over or
  * deletes anything there: the file is named after its content and made with a create that fails when the name is
- * taken. A file already at that name is used only when it holds exactly `content` (two programs starting with the
- * same settings share it); anything else there is left alone and the content goes to a fresh random name.
+ * taken. A file already at that name is used only when it holds exactly `content`, whatever its size (programs
+ * starting with the same settings share it). Anything else there is left alone and the content goes to its next name,
+ * which follows from the content too, so the next start finds that file again instead of adding one more.
  * `stem` and `ext` make the name (`model-catalog`, `.json` → `model-catalog-<16 hex>.json`).
  */
 export async function addSinkFile(
@@ -174,29 +177,37 @@ export async function addSinkFile(
   const folder = await sinkPlace(dataDir, harnessFolder);
   const within = path.dirname(path.resolve(harnessFolder));
   const { client } = await workspaceHost();
-  const names = [
-    `${stem}-${sha256(content).slice(0, 16)}${ext}`,
-    ...Array.from({ length: 4 }, () => `${stem}-${crypto.randomBytes(8).toString('hex')}${ext}`),
-  ];
-  for (const [index, name] of names.entries()) {
-    const file = path.join(folder, name);
+  const bytes = Buffer.from(content, 'utf8');
+  for (let nth = 0; nth < NAMES_PER_CONTENT; nth++) {
+    const id = sha256(nth === 0 ? content : `${nth}\0${content}`).slice(0, 16);
+    const file = path.join(folder, `${stem}-${id}${ext}`);
+    // Looked at first, so a list that is there already isn't sent again.
+    if (await holdsExactly(file, bytes, within)) return file;
     try {
-      await client.write(file, content, { within, exclusive: true, mode: SINK_FILE_MODE });
+      await client.write(file, bytes, { within, exclusive: true, mode: SINK_FILE_MODE });
       return file;
     } catch (err) {
       if (!(err instanceof WorkspaceCallError && err.kind === 'already_exists'))
         throw refusedOutside(folder, err);
     }
-    // The content-named file is there already: used only when it is a plain file with exactly this content.
-    if (index === 0 && (await holdsExactly(file, content, within))) return file;
+    // Taken: by another start with the same content a moment ago, or by something else.
+    if (await holdsExactly(file, bytes, within)) return file;
   }
   throw new Error(`Could not add a file of Sink's in ${folder}: every name tried was taken.`);
 }
 
-async function holdsExactly(file: string, content: string, within: string): Promise<boolean> {
+/**
+ * Whether `file` is a plain file holding exactly `bytes`. When the Workspace doesn't answer, that is no "no": it
+ * throws, so a slow moment never makes another copy.
+ */
+async function holdsExactly(file: string, bytes: Buffer, within: string): Promise<boolean> {
   const { client } = await workspaceHost();
-  const st = await client.stat(file, { within }).catch(() => null);
-  if (st?.type !== 'file') return false;
-  const read = await client.readBytes(file, MAX_COMPARE_BYTES, { within }).catch(() => null);
-  return read?.data.toString('utf8') === content;
+  const unknown = (err: unknown) => {
+    if (isWorkspaceAway(err)) throw err;
+    return null;
+  };
+  const st = await client.stat(file, { within }).catch(unknown);
+  if (st?.type !== 'file' || st.size !== bytes.length) return false;
+  const read = await client.readBytes(file, bytes.length, { within }).catch(unknown);
+  return read?.data.equals(bytes) ?? false;
 }
