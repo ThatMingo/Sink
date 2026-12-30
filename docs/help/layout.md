@@ -15,4 +15,4 @@ The screen is made of Panels. Some are in the big area in the middle, others in 
 - **Keyboard shortcuts:** Settings → **Keyboard**.
 - **Sink as an app, in a window of its own:** in Chrome or Edge on a computer, open the browser's menu and look for the entry that installs the page. It is there when Sink's address starts with `https://`. Then click the small arrow at the top right of the new window once: Sink fills the window up to its top edge, and an empty place there moves the window. The same arrow takes it back. In Safari the strip at the top stays.
 
-The layout is saved on the server, so it is the same in every browser. Phones have a layout of their own.
+The layout is saved on the server, so it is the same in every browser. When two windows change the same part, the last **Save** counts. Phones have a layout of their own.

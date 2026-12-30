@@ -2,6 +2,12 @@
 
 **None of these count any more.** They moved here word for word from [`DECISIONS.md`](../../DECISIONS.md), each with what replaced it, so that nobody builds by them or tries the same thing twice without knowing.
 
+## Edit Layout: a clash with another device (2026-12-04)
+
+**Replaced by:** "Save in Edit Layout always saves" (2026-12-30).
+
+- If concurrent placements conflict, Save reports the conflict and keeps the draft open.
+
 ## Harnesses, Models & Step 1 Scope
 
 **Replaced by:** the providers ("Step 10c", 2026-12-15) and "Sink's generated files in its own folder" (2026-12-20).

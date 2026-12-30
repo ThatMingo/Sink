@@ -1,0 +1,1 @@
+- Fixed: **Save** in Edit Layout could say "The same part of the layout changed on another device", again and again, although no other device was open. Save now always saves. If another window really changed the same part, the last Save counts.
