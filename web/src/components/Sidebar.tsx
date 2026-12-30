@@ -1111,7 +1111,7 @@ export function ProjectsSessionsPanel({
             }
             return (
               <SinkPopup
-                width={230}
+                width={250}
                 ariaLabel="Session actions"
                 onClose={() => setSessionMenu(null)}
                 items={entries}

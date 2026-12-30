@@ -5,8 +5,10 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { Readable } from 'node:stream';
+import { text } from 'node:stream/consumers';
 import { after, beforeEach, describe, it } from 'node:test';
 import type { CodexRpcClient } from '../src/connectors/codex-rpc.js';
+import { exportCodexChat } from '../src/connectors/codex/export-chat.js';
 import { importCodexChats } from '../src/connectors/codex/import-chats.js';
 import { importPiChats } from '../src/connectors/pi/import-chats.js';
 import { getHandOffDir, getPiAgentDir } from '../src/agents/paths.js';
@@ -197,6 +199,35 @@ describe('Importing Codex chats', () => {
       assert.equal(copies.length, 1, 'no second file of the same chat');
       assert.equal(fs.readFileSync(there, 'utf8'), text);
     }
+  });
+
+  it('is exported with every chat it goes on from, also an archived one', async () => {
+    const codexHome = path.join(dataDir, 'codex');
+    const put = (folder: string, n: number, text: string) => {
+      fs.mkdirSync(path.join(codexHome, folder), { recursive: true });
+      fs.writeFileSync(path.join(codexHome, folder, name(n)), text);
+    };
+    put('sessions/2026/12/03', 3, chat(3, split(2)));
+    put('archived_sessions', 2, chat(2, split(1)));
+    const out = () => exportCodexChat(codexHome, id(3));
+    await assert.rejects(out(), /no longer has the file/);
+    put('sessions/2026/12/01', 1, chat(1));
+    // Older Codex versions copied everything: such a chat goes alone.
+    put('sessions/2026/12/04', 4, chat(4, { forked_from_id: id(1) }));
+    const files = await out();
+    assert.deepEqual(
+      await Promise.all(files.map(async (f) => [f.relativePath, await text(await f.open())])),
+      [
+        [name(3), chat(3, split(2))],
+        [`basis/${name(2)}`, chat(2, split(1))],
+        [`basis/${name(1)}`, chat(1)],
+      ],
+    );
+    assert.deepEqual(
+      (await exportCodexChat(codexHome, id(4))).map((f) => f.relativePath),
+      [name(4)],
+    );
+    assert.deepEqual(await exportCodexChat(codexHome, id(9)), []);
   });
 
   it('refuses what is no chat of the user, with the reason, and takes the rest', async () => {

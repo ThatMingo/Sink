@@ -61,7 +61,7 @@ How the user keeps up with agents from a phone. Terms are defined in `TERMS.md`.
 - On the phone page, choosing a model closes the model list and shows the model and effort picker again.
 - On the phone page, the back arrow closes the model list without changing the model.
 - The phone page's message box shows how full the session's context window is, with the same rules as the composer (see `CHAT.md`).
-- The phone page offers no session actions, such as **Rename**, **Pin**, **Export as Markdown**, **Undo turn**, **Hand off** or deleting a session.
+- The phone page offers no session actions, such as **Rename**, **Pin**, **Export as Markdown**, **Export for another Sink**, **Undo turn**, **Hand off** or deleting a session.
 
 ## Phone Settings
 

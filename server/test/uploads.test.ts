@@ -123,6 +123,18 @@ describe('Transfers: resumable uploads (tus)', () => {
       assert.ok(placed.equals(data));
     }));
 
+  it('takes an empty file, which is whole at once', () =>
+    withSink(async ({ base, headers, project }) => {
+      const res = await createUpload(base, headers, 0, {
+        projectId: project.id,
+        targetDir: '',
+        relativePath: 'empty.txt',
+        batchId: 'batch-eeeeeeee',
+      });
+      assert.equal(res.status, 201, await res.clone().text());
+      assert.equal(fs.readFileSync(path.join(project.path, 'empty.txt'), 'utf8'), '');
+    }));
+
   it('keeps a dropped folder together and never overwrites: the folder gets "copy"', () =>
     withSink(async ({ base, headers, project }) => {
       fs.mkdirSync(path.join(project.path, 'assets'));

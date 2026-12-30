@@ -206,7 +206,7 @@ try {
 
   // The chat goes to another Sink (here: another project) as a file, under the name the user gave it.
   const panel = page.locator('[aria-label="Projects and sessions"]');
-  await session.first().click({ button: 'right' });
+  await panel.getByText('Imported with 5 side files').click({ button: 'right' });
   await page.getByText('Rename', { exact: true }).click();
   await page.getByRole('dialog').locator('input').fill('Login, second try');
   await page.keyboard.press('Enter');

@@ -31,6 +31,7 @@ Every feature of Sink, one feature per line. Each line starts with the feature's
 - [S1] There is one Chat. It shows the active session.
 - [S1] Sessions started outside Sink show up and can be continued in Sink.
 - [S2] Import chats of a harness from the user's own computer into a project, and continue them there.
+- [S2] Export a chat as a file for another Sink, and import it there.
 - [S1] Sink keeps a session copy of every session, readable even after its harness is uninstalled.
 - [S1] A session copy is deleted only when the session's deletion is certain.
 - [S1] The approval sign on session rows.

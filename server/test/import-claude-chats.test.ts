@@ -7,7 +7,13 @@ import type { AddressInfo } from 'node:net';
 import os from 'node:os';
 import path from 'node:path';
 import { after, before, describe, it } from 'node:test';
-import type { ImportedChat, Session, Turn } from '@sink/shared';
+import {
+  chatPackageNoteRange,
+  readChatPackageNote,
+  type ImportedChat,
+  type Session,
+  type Turn,
+} from '@sink/shared';
 import { createSinkServer } from '../src/app.js';
 import { createClaudeConnector } from '../src/connectors/claude.js';
 import {
@@ -128,6 +134,8 @@ async function upload(importId: string, relativePath: string, text: string): Pro
     },
   });
   if (made.status !== 201) return made.status;
+  // An empty file is whole with that, as for the browser's upload library.
+  if (body.length === 0) return 204;
   const sent = await fetch(new URL(made.headers.get('location')!, `${base}/api/uploads`), {
     method: 'PATCH',
     headers: {
@@ -204,6 +212,48 @@ describe('Importing Claude Code chats', () => {
       ],
     );
     assert.equal(fs.readdirSync(path.join(ws.dataDir, 'tmp', 'chat-imports')).length, 0);
+  });
+
+  it('exports it again for another Sink: every file as it was, behind a note', async () => {
+    const project = await newProject();
+    const id = crypto.randomUUID();
+    const files = {
+      [`${id}.jsonl`]: chat(id, ['Grüße 🙂'], '2026-11-01T10:00:00Z'),
+      [`${id}/subagents/agent-a1.jsonl`]: '{"type":"user","isSidechain":true}\n',
+      [`${id}/tool-results/b2.txt`]: '',
+    };
+    const [added] = await importFiles(project.id, files);
+    fs.writeFileSync(path.join(folderOf(project), id, 'other.txt'), 'not part of a chat');
+    const address = `${base}/api/sessions/${added!.sessionId}/export-chat`;
+    assert.equal((await fetch(address)).status, 401);
+    const res = await fetch(address, { headers });
+    assert.equal(res.status, 200);
+    const bytes = Buffer.from(await res.arrayBuffer());
+    assert.equal(Number(res.headers.get('content-length')), bytes.length);
+    const { from, to } = chatPackageNoteRange(bytes.subarray(0, 64).toString());
+    const note = readChatPackageNote(bytes.subarray(from, to).toString());
+    assert.deepEqual([note.harnessId, note.name, note.renamed], ['claude', 'Grüße 🙂', false]);
+    let at = to;
+    const back = note.files.map(({ relativePath, size }) => {
+      at += size;
+      return [relativePath, bytes.subarray(at - size, at).toString()];
+    });
+    assert.equal(at, bytes.length);
+    assert.equal(back[0]![0], `${id}.jsonl`, 'the chat itself stands first');
+    assert.deepEqual(Object.fromEntries(back), files);
+
+    await fetch(`${base}/api/sessions/${added!.sessionId}`, {
+      method: 'PATCH',
+      headers: { ...headers, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ customLabel: 'Mine' }),
+    });
+    const again = await (await fetch(address, { headers })).text();
+    assert.match(again, /"name":"Mine","renamed":true/);
+
+    fs.rmSync(folderOf(project), { recursive: true });
+    const gone = await fetch(address, { headers });
+    assert.equal(gone.status, 404);
+    assert.match(((await gone.json()) as { error: string }).error, /no longer has the file/);
   });
 
   it('never writes over a chat that is there', async () => {

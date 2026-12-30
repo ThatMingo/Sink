@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import { FileStore } from '@tus/file-store';
-import { Server as TusServer, type Upload } from '@tus/server';
+import { EVENTS, Server as TusServer, type Upload } from '@tus/server';
 import { isTransferId } from '@sink/shared';
 import {
   newUploadBatchState,
@@ -165,6 +165,19 @@ export function createUploadManager(opts: {
     return { importId, relativePath };
   };
 
+  // An empty file is whole as soon as it's announced, and tus looks at it once more before it answers. So what is moved
+  // away is another empty file, and tus's own goes after the answer (POST_FINISH, below).
+  const finishedFile = async (upload: Upload): Promise<string> => {
+    const file = path.join(opts.directory, upload.id);
+    if (upload.size !== 0) return file;
+    await fs.promises.writeFile(`${file}.empty`, '');
+    return `${file}.empty`;
+  };
+  const forgetNote = (upload: Upload) => {
+    if (upload.size !== 0)
+      fs.rm(path.join(opts.directory, `${upload.id}.json`), { force: true }, () => {});
+  };
+
   const server = new TusServer({
     path: UPLOADS_PATH,
     relativeLocation: true,
@@ -181,14 +194,13 @@ export function createUploadManager(opts: {
     async onUploadFinish(_req, upload) {
       const chat = chatImport(upload);
       if (chat) {
-        const file = path.join(opts.directory, upload.id);
-        await opts.chatImports.take(chat.importId, chat.relativePath, file);
-        fs.rm(`${file}.json`, { force: true }, () => {});
+        await opts.chatImports.take(chat.importId, chat.relativePath, await finishedFile(upload));
+        forgetNote(upload);
         return {};
       }
       const meta = await checkMeta(upload);
       const batch = batchFor(meta.batchId, meta.projectId, meta.targetDir);
-      const tempPath = path.join(opts.directory, upload.id);
+      const tempPath = await finishedFile(upload);
       let saved: Array<{ name: string; path: string }>;
       try {
         saved = await saveUploadedProjectFiles(
@@ -207,7 +219,7 @@ export function createUploadManager(opts: {
       } catch (err) {
         reject(409, err instanceof Error ? err.message : 'Could not save the file');
       }
-      fs.rm(`${tempPath}.json`, { force: true }, () => {});
+      forgetNote(upload);
       opts.onPlaced(
         meta.projectId,
         saved.map((s) => s.path),
@@ -218,6 +230,11 @@ export function createUploadManager(opts: {
       if (err instanceof TusRejection) return { status_code: err.status_code, body: err.body };
       return undefined;
     },
+  });
+
+  server.on(EVENTS.POST_FINISH, (_req, _res, upload) => {
+    const file = path.join(opts.directory, upload.id);
+    for (const left of [file, `${file}.json`]) fs.rm(left, { force: true }, () => {});
   });
 
   const timer = setInterval(() => void manager.cleanUp(), 60 * 60 * 1000);

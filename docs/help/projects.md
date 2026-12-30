@@ -5,7 +5,7 @@ The Projects Panel lists projects and the sessions (chats) in them.
 - **New project, Clone repository, Open folder:** the **+** at the top of the Panel. **Open folder** takes a folder inside the folder of all projects, not that folder itself.
 - **New session:** point at a project, press its **+**, then choose one of the installed harnesses.
 - **Right-click a project:** copy its path, change its icon, **Import chats**, or **Remove from Sink**. Removing asks first, leaves the folder where it is, and asks whether to keep Sink's own data about it.
-- **Right-click a session:** rename, pin, export as Markdown, delete. While its harness program runs, there is also **Close** with the harness's name. Some harnesses can't delete a chat.
+- **Right-click a session:** rename, pin, export as Markdown, export for another Sink, delete. While its harness program runs, there is also **Close** with the harness's name. Some harnesses can't delete a chat.
 - **A lock on a session** means that it can only be read. The Chat says why, for example that its harness isn't signed in.
 - **The dot at a harness icon** is green while that session's harness program runs.
 - **Order:** drag projects. Sessions are sorted by last use, pinned ones first.
@@ -31,3 +31,17 @@ This brings Claude Code, Codex and Pi chats from your own computer into a projec
 - **What doesn't come along:** **Undo turn** for the old messages, permissions, sign-ins, skills and the harness's memory. Old messages still name the folders of your computer.
 - **After 30 days** Claude Code deletes chats that nobody used, unless its settings say otherwise. You can still read Sink's copy.
 - It works on a computer, not on the phone.
+
+## Export for another Sink
+
+This takes a chat from one Sink to another, and you go on with it there, with the same harness.
+
+1. Right-click the chat, press **Export for another Sink…**, then **Export**. Your browser saves one file, ending in `.sinkchat`.
+2. In the other Sink, put the project's files in place first. Then right-click the project, press **Import chats…**, then **Choose exported file…**.
+3. Press **Import**.
+
+- **Private things:** the file holds the whole chat, also what the agent read and what its commands printed. That can include passwords. Give it only to people who may see all of it.
+- **The chat in the first Sink stays.** The two don't know of each other: what you write in one doesn't show in the other.
+- **Taking a Claude Code chat back** to the Sink it came from: that Sink says "Already here" and keeps its own. Delete it there first if you want the newer one.
+- **While the agent works** in the chat, it can't be exported. Wait until it's done.
+- It works for Claude Code, Codex and Pi. To read or share a chat as text, use **Export as Markdown**.
