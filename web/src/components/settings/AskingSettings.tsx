@@ -5,6 +5,7 @@ import {
   type HarnessId,
   type HarnessModelOption,
   type HarnessPermissionModeGroup,
+  isAcpHarnessId,
   type Provider,
 } from '@sink/shared';
 import { useState } from 'react';
@@ -89,6 +90,7 @@ export function AskingLimits({
 }
 
 const NEW_CHAT = 'Same as a new chat';
+const MAIN_CHAT = 'Same as the main chat';
 
 const LINE = { display: 'flex', alignItems: 'center', gap: 8, minHeight: 28, fontSize: 12 };
 const WORDS = { flex: 1, minWidth: 0, color: 'var(--text-2)' };
@@ -144,23 +146,32 @@ function ModeWhenAsked({
   group,
   first,
   chosen,
+  likeMain,
+  mainNote,
+  onLikeMain,
   onChoose,
 }: {
   harnessName: string;
   group: HarnessPermissionModeGroup;
   first: boolean;
   chosen: string;
+  /** The helper has the permissions of the chat that asks: one choice for all groups, on the first line. */
+  likeMain: boolean;
+  mainNote: string;
+  onLikeMain: () => void;
   onChoose: (mode: string) => void;
 }) {
   const what = first ? 'permission mode' : (group.label ?? 'permissions').toLowerCase();
   const usual = group.options.find((o) => o.id === group.defaultValue)?.label;
   const mode = group.options.find((o) => o.id === chosen);
-  const shown = !chosen
-    ? { label: NEW_CHAT, note: usual }
-    : {
-        label: mode?.label ?? chosen,
-        note: !mode || (mode.unavailable && !mode.dependsOnModel) ? 'not offered now' : undefined,
-      };
+  const shown = likeMain
+    ? { label: MAIN_CHAT }
+    : !chosen
+      ? { label: NEW_CHAT, note: usual }
+      : {
+          label: mode?.label ?? chosen,
+          note: !mode || (mode.unavailable && !mode.dependsOnModel) ? 'not offered now' : undefined,
+        };
   return (
     <StartsWith
       words={`Default ${what} when asked`}
@@ -173,7 +184,27 @@ function ModeWhenAsked({
           onChoose(id);
         };
         return [
-          { id: '__same__', label: NEW_CHAT, second: usual, chosen: !chosen, onClick: choose('') },
+          {
+            id: '__same__',
+            label: NEW_CHAT,
+            second: usual,
+            chosen: !likeMain && !chosen,
+            onClick: choose(''),
+          },
+          ...(first
+            ? [
+                {
+                  id: '__main__',
+                  label: MAIN_CHAT,
+                  second: mainNote,
+                  chosen: likeMain,
+                  onClick: () => {
+                    close();
+                    onLikeMain();
+                  },
+                },
+              ]
+            : []),
           ...group.options.map((o) => ({
             id: o.id,
             label: o.label,
@@ -183,7 +214,7 @@ function ModeWhenAsked({
                 ? o.unavailableReason
                 : o.description,
             disabled: Boolean(o.unavailable && !o.dependsOnModel),
-            chosen: chosen === o.id,
+            chosen: !likeMain && chosen === o.id,
             onClick: choose(o.id),
           })),
         ];
@@ -215,12 +246,14 @@ export function HarnessAskingPart({
     onChange({ models: id ? { ...others, [harnessId]: id } : others });
   };
   const modes = asking.permissionModes[harnessId] ?? {};
+  const likeMain = asking.likeMainChat.includes(harnessId);
   const chooseMode = (groupId: string, mode: string) => {
     const { [harnessId]: _old, ...others } = asking.permissionModes;
     const { [groupId]: _mode, ...rest } = modes;
     const now = mode ? { ...rest, [groupId]: mode } : rest;
     onChange({
       permissionModes: Object.keys(now).length ? { ...others, [harnessId]: now } : others,
+      ...(likeMain ? { likeMainChat: asking.likeMainChat.filter((id) => id !== harnessId) } : {}),
     });
   };
   const allowed = (key: 'mayNotAsk' | 'mayNotBeAsked') => !asking[key].includes(harnessId);
@@ -267,13 +300,20 @@ export function HarnessAskingPart({
               ];
             }}
           />
-          {permissionModeGroups.map((group, i) => (
+          {(likeMain ? permissionModeGroups.slice(0, 1) : permissionModeGroups).map((group, i) => (
             <ModeWhenAsked
               key={group.id}
               harnessName={harnessName}
               group={group}
               first={i === 0}
               chosen={modes[group.id] ?? ''}
+              likeMain={likeMain}
+              mainNote={
+                isAcpHarnessId(harnessId)
+                  ? 'Only when it asks itself'
+                  : 'Never more than the main chat may'
+              }
+              onLikeMain={() => onChange({ likeMainChat: [...asking.likeMainChat, harnessId] })}
               onChoose={(mode) => chooseMode(group.id, mode)}
             />
           ))}

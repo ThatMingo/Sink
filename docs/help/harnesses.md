@@ -18,9 +18,10 @@ An agent can give a task to another one, for example "ask Codex to check this". 
 
 - Claude Code, Codex, Pi and added agents can ask and be asked. dsh can't yet.
 - Each card has two switches: whether the harness can ask others, and whether others can ask it.
-- Under them stands how the harness starts when another agent asks it. Set it once, and "ask Codex to check this" is enough. It counts for new helpers only, not for chats you start yourself.
+- Under them stands how the harness starts when another agent asks it. It counts for new helpers only, not for chats you start yourself.
   - **Default model when asked:** used when you name no model. You can name another model or effort in the chat, such as "use Haiku in Claude Code, medium".
   - **Default permission mode when asked:** what the helper may do without asking you. Codex also has **Default sandbox when asked**. The asking agent can't change these, also not when you tell it to: set them here, or change them in the helper's own chat.
-  - **Same as a new chat** is the choice at first; the gray word beside it says what that is. A Claude Code helper then asks you before most edits and commands. With **Bypass Permissions** it asks nothing.
+  - **Same as the main chat** gives a helper what the chat that asks may do then, never more, also on another harness. An added agent follows only its own kind.
+  - **Same as a new chat** is the choice at first; the gray word beside it says what that is. A Claude Code helper then asks you before most edits and commands.
 - How many helpers may work at once is set at the top of the same page.
 - Stop on the asking chat stops its helpers too.

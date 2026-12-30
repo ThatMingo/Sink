@@ -2,7 +2,7 @@
 
 - **"No models yet"** on a harness: no provider has a model in a format that this harness uses, and it isn't signed in. See the formats in [harnesses.md](harnesses.md), and the provider's status in Settings → **Providers**.
 - **"Codex didn't start. Codex said: …"**: the words after it are Codex's own reason. On an older Sink the card says "Codex app-server exited (code=1…)" when there is no provider yet: update Sink, or first add a provider.
-- **A provider is Offline or Not running:** *Offline*: nothing answers at that address. *Not running*: the computer answers, but not at that port. **Key refused** or **Key not valid**: enter the key again.
+- **A provider is Offline or Not running:** *Offline*: nothing answers at that address. *Not running*: the computer answers, but not at that port. **Key missing**, **refused** or **not valid**: enter the key.
 - **"… is offline, so … can't answer":** that model's server is off. The message says what uses it: this chat, or a Claude Code role. Turn the server on, or choose another model: in the model picker for a chat, in Settings → **Models** for a role. Claude Code's web page reading (Fetch) uses the **Haiku** role.
 - **A model isn't in the picker:** look at the provider's card. **Only models starting with** may hide it. If the server doesn't list it, add it by name.
 - **"not offered now" beside a chosen model:** the server answers, but doesn't list that model now. Until it does, a Claude Code role uses Claude Code's own choice. **"provider removed"**: choose another model.

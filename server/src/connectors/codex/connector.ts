@@ -55,6 +55,7 @@ import {
   CODEX_CAPABILITY_NOTES,
   resolveAskApprovalPolicy,
   resolveCodexSandboxMode,
+  CODEX_FREEDOM,
 } from './types.js';
 import type { CodexRuntime } from './runtime.js';
 import { handOffAttachment } from '../../agents/handoff.js';
@@ -970,6 +971,8 @@ export function createCodexConnectorObject(codex: CodexRuntime): HarnessConnecto
         });
       }
     },
+
+    freedom: CODEX_FREEDOM,
 
     async setPermissionModes(sessionId: string, modes: Record<string, string>): Promise<void> {
       const prev = sessionOverrides.get(sessionId) ?? {};

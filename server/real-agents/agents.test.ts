@@ -4,9 +4,11 @@
 //   SINK_REAL_AGENT=codex SINK_REAL_HARNESSES=<folder the agent is installed in> node --import tsx \
 //     --import ./server/test/workspace-for-tests.ts --test server/real-agents/agents.test.ts
 import assert from 'node:assert/strict';
+import { execFile } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { after, before, describe, it } from 'node:test';
+import { promisify } from 'node:util';
 import { harnessTraits, type HarnessId } from '@sink/shared';
 import { AgentDoor } from '../src/agent-door.js';
 import { getCodexHomeDir } from '../src/agents/paths.js';
@@ -195,6 +197,32 @@ if (agent in CHAT_AGENTS) {
         );
         assert.deepEqual(yes.asked, ['Apply file changes'], `asked: ${JSON.stringify(yes)}`);
         assert.equal(fs.readFileSync(file('patch-yes.txt'), 'utf8'), 'patched\n');
+      });
+
+    // Until 2026-12-30 Sink's chats ran without them: the SDK leaves them out unless asked.
+    if (agent === 'claude')
+      it('gives the model Claude Code’s own standard instructions, in a new and in a reopened chat', async () => {
+        // The last block; the ones before it only say how the program was started.
+        const instructions = (from: number) => {
+          const body = model.asked.slice(from).findLast((b) => b.tools?.length);
+          return (body?.system as { text: string }[] | undefined)?.at(-1)?.text ?? '';
+        };
+        let from = model.asked.length;
+        const bin = path.join(harnessesDir, 'node_modules/.bin/claude');
+        await promisify(execFile)(bin, ['-p', 'hello', '--model', 'qwen'], {
+          cwd: project.path,
+          env: { ...process.env, ANTHROPIC_BASE_URL: model.address, ANTHROPIC_API_KEY: 'none' },
+          timeout: 60_000,
+        });
+        const own = instructions(from);
+        assert.ok(own.length > 1_000, `by hand: ${own}`);
+        const chat = { id: null as string | null };
+        for (const text of ['hello', 'and again']) {
+          from = model.asked.length;
+          const said = await open((c) => send(c, text, chat));
+          assert.deepEqual([said.status, said.errors], ['completed', []]);
+          assert.equal(instructions(from), own, 'the same as when run by hand');
+        }
       });
 
     if (agent === 'claude') {
@@ -546,6 +574,28 @@ esac
         assert.equal(opened.result!.modelProvider, 'openai');
         assert.equal(opened.result!.approvalsReviewer, 'user');
       });
+
+    // A friend's Pi helper went on asking after they chose Allow everything in its chat (2026-12-30).
+    if (agent === 'pi')
+      it('stops asking when the user chooses Allow everything in the middle of a reply', () =>
+        open(async (c) => {
+          let chosen = false;
+          const got = await send(
+            c,
+            'please run: touch allowed.txt',
+            { id: null },
+            'deny',
+            { sessionId: 'switched', permissionModes: { piPermissions: 'rules' } },
+            () => {
+              if (chosen) return;
+              chosen = true;
+              void c.setPermissionModes!('switched', { piPermissions: 'allow' });
+            },
+          );
+          assert.deepEqual(got.asked, [], JSON.stringify(got));
+          assert.equal(fs.existsSync(path.join(project.path, 'allowed.txt')), true);
+          assert.equal(got.status, 'completed', got.errors.join('\n'));
+        }));
 
     // Pi once gave its messages about compacting another name, and Sink showed nothing any more (the big test, E3).
     if (agent === 'pi')

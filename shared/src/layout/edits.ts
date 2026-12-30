@@ -1252,8 +1252,12 @@ function returnToLastPlace(layout: LayoutState, panelId: ActivePanelId): LayoutS
   if (same && !same.items.some(isSpacerId)) {
     same.items.push(panelId);
   } else {
+    // The same opening runs on more than one copy of the layout and must give the same section (see `standardTileId`).
+    const taken = takenIds(next);
+    let id = `sec-${panelId}`;
+    for (let n = 2; taken.has(id); n++) id = `sec-${panelId}-${n}`;
     sections.push({
-      id: nextId('sec'),
+      id,
       items: [panelId],
       activeItemId: panelId,
       weight:

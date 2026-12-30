@@ -402,6 +402,19 @@ export type ProgramNews =
       clearedScope?: LimitScope;
     };
 
+/**
+ * How much an agent may do before the owner is asked, from the least: only look, ask before each change, change the
+ * project's files, everything. A mode between two of them counts as the lower one.
+ */
+export const FREEDOMS = ['look', 'ask', 'edit', 'all'] as const;
+export type Freedom = (typeof FREEDOMS)[number];
+
+export interface FreedomOfModes {
+  of(modes: Record<string, string>): Freedom;
+  /** The modes that come closest to it without more freedom, or asking the owner first where the harness has none. */
+  modesFor(freedom: Freedom): Record<string, string>;
+}
+
 export interface HarnessConnector {
   readonly id: HarnessId;
   readonly displayName: string;
@@ -554,6 +567,9 @@ export interface HarnessConnector {
     /** The chat's model: a mode can depend on it. */
     model?: string | null,
   ): Promise<void>;
+
+  /** How much its permission modes let an agent do, for helpers that have the permissions of a chat on another harness. */
+  freedom?: FreedomOfModes;
 
   /**
    * Before a message is sent with `next` permission modes in place of the chat's `saved` ones: the words that ask the

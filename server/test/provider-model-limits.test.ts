@@ -8,7 +8,7 @@ import type { HarnessProvider } from '../src/connectors/types.js';
 import type { checkProviderListed } from '../src/provider-checks.js';
 import { ProviderModels } from '../src/provider-models.js';
 import { SinkStore } from '../src/store.js';
-import { createTestWorkspace, defaultLiteLLMRuntime } from './test-helpers.js';
+import { byFormat, createTestWorkspace, defaultLiteLLMRuntime } from './test-helpers.js';
 
 // Going public, step 10a (PROVIDERS.md "Model limits", "Harnesses and providers"): Settings → Models has a row for
 // each chat model of each provider, and the user's own numbers win over the provider's. Claude Code's roles are one
@@ -27,7 +27,7 @@ function providerService(
       models,
       checkedAt: new Date().toISOString(),
     } satisfies ProviderCheck,
-    listed: [],
+    listed: byFormat(models),
   });
   return new ProviderModels({
     dataDir: fs.mkdtempSync(path.join(dataDir, 'pm-')),

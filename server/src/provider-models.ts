@@ -84,10 +84,20 @@ export class ProviderModels {
     string,
     { stamp: string; number: number; check: Promise<ProviderCheck> }
   >();
-  /** Each provider's latest check, with the stamp of what it asked with. */
+  /**
+   * Each provider's latest check, with the stamp of what it asked with. `models` is what its lists gave, before the
+   * filter and without the names added by hand: those are applied as they are saved now, each time (GPT's logic audit, 6).
+   */
   private readonly latest = new Map<
     string,
-    { stamp: string; check: ProviderCheck; address: string; formats: string; key: string }
+    {
+      stamp: string;
+      check: ProviderCheck;
+      models: ProviderModel[];
+      address: string;
+      formats: string;
+      key: string;
+    }
   >();
   /** Per provider: the number of the newest check started. Only that check may change what Sink knows (re-check 4, 43). */
   private readonly started = new Map<string, number>();
@@ -184,25 +194,20 @@ export class ProviderModels {
       // be another account, with other models).
       const latest = this.latest.get(provider.id);
       const asked = askedAt(provider, key);
-      const last =
+      const current =
         latest &&
         latest.address === asked.address &&
         latest.formats === asked.formats &&
         latest.key === asked.key
-          ? latest.check
+          ? latest
           : undefined;
+      const last = current?.check;
       // Right after Sink starts, until the first check ends: the last list this address gave this account. Its key was
       // accepted then (a refused one ends the list), so the harnesses have their models from the start.
       const kept = latest
         ? []
         : provider.formats.flatMap((f) => this.keptList(provider, f, key) ?? []);
-      const listed =
-        last?.models ??
-        chatModels(
-          provider,
-          kept.flatMap((l) => l.models),
-          key,
-        );
+      const listed = chatModels(provider, current?.models ?? kept.flatMap((l) => l.models), key);
       const models: HarnessProvider['models'] = {};
       for (const format of formats) {
         models[format] = listed
@@ -326,11 +331,12 @@ export class ProviderModels {
     const extra = shown
       .flatMap((l) => l.models)
       .filter((m) => !read.some((x) => x.id === m.id && x.format === m.format));
+    const models = [...read, ...extra];
     if (extra.length) {
-      check.models = chatModels(provider, [...read, ...extra], key);
+      check.models = chatModels(provider, models, key);
       check.keptFrom = shown.map((l) => l.listedAt).sort()[0];
     }
-    this.latest.set(provider.id, { stamp, check, ...askedAt(provider, key) });
+    this.latest.set(provider.id, { stamp, check, models, ...askedAt(provider, key) });
     this.providersChanged();
     return check;
   }

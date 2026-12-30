@@ -1,0 +1,3 @@
+- Fixed: models that can't chat, such as Whisper on oMLX, no longer show in the model lists. For DFlash models, turn on **Hide Helper Models** in oMLX.
+- Fixed: a model name you add or remove on a provider's card reaches the agents at once.
+- Changed: a provider that wants a key and has none now says **Key missing**.

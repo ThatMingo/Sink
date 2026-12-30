@@ -39,7 +39,9 @@ import { setWorkspaceHost } from '../src/workspace/host.js';
 import { startWorkspace } from '../src/workspace/index.js';
 import { createAcpConnector } from '../src/connectors/acp.js';
 import { createDshConnector, DSH_PACKAGE } from '../src/connectors/dsh.js';
-import { buildCodexPermissionModeGroups } from '../src/connectors/codex/types.js';
+import { CLAUDE_FREEDOM } from '../src/connectors/claude/types.js';
+import { buildPiPermissionModeGroups, PI_FREEDOM } from '../src/connectors/pi/permissions.js';
+import { buildCodexPermissionModeGroups, CODEX_FREEDOM } from '../src/connectors/codex/types.js';
 import type { SinkConfig } from '../src/config.js';
 import { buildClaudeApprovalRequest } from '../src/connectors/claude/approvals.js';
 import type { HarnessConnector, SendTurnContext } from '../src/connectors/types.js';
@@ -1141,6 +1143,7 @@ const sink = createSinkServer({
     dsh: createDshConnector({ ...harnessOptions, port: port + 3 }),
     claude: {
       ...fakeClaude,
+      freedom: CLAUDE_FREEDOM,
       signIn: fakeSignIn('claude', 'paste-code'),
       // Like real Claude Code inside a provider's chat: it reports its own effort levels for that provider's model with
       // the first message (local-model recovery, plan PR 1).
@@ -1200,6 +1203,7 @@ const sink = createSinkServer({
     },
     codex: {
       ...fakeConnector('codex'),
+      freedom: CODEX_FREEDOM,
       signIn: fakeSignIn('codex', 'device-code'),
       // Codex's real Approval policy and Sandbox. SINK_FAKE_CODEX_SANDBOX=off: its own sandbox can't start, as in
       // Sink's container.
@@ -1226,6 +1230,7 @@ const sink = createSinkServer({
     },
     pi: {
       ...fakeConnector('pi'),
+      freedom: PI_FREEDOM,
       // Pi's own rules file, opened and saved from Settings → Harnesses → Pi, as with the real Pi.
       rulesFile: piRulesFile(config.dataDir),
       // Pi's real model list: LiteLLM's models and each provider in Settings → Providers as its own group (going
@@ -1236,7 +1241,7 @@ const sink = createSinkServer({
         const models = createPiModels(runtime as unknown as PiRuntime).mergeModels(
           litellm.getRuntimeConfig(),
         );
-        return { ...caps, models };
+        return { ...caps, models, permissionModeGroups: buildPiPermissionModeGroups(true) };
       },
     },
   },

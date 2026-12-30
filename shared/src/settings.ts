@@ -59,6 +59,8 @@ export interface AskingSettings {
   models: Partial<Record<HarnessId, string>>;
   /** The permission modes a new helper chat starts with, per harness and group; without one they are a new chat's. */
   permissionModes: Partial<Record<HarnessId, Record<string, string>>>;
+  /** Harnesses whose helper chats have the permissions of the chat that asks instead; what `permissionModes` says waits. */
+  likeMainChat: HarnessId[];
   /** How many helpers may work at the same time for one chat, and in one project. */
   perChat: number;
   perProject: number;
@@ -143,6 +145,7 @@ export const DEFAULT_SETTINGS: SinkSettings = {
       mayNotBeAsked: [],
       models: {},
       permissionModes: {},
+      likeMainChat: [],
       perChat: 4,
       perProject: 8,
     },

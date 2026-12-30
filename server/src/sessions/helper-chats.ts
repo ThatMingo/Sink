@@ -1,6 +1,7 @@
 // Agents asking other agents (docs/WORK/ASK-ANY-AGENT-PLAN.md, part 1). An agent (the boss) asks through Sink's door
 // (agent-door.ts); Sink opens a normal chat on the other agent (a helper chat) in the same project and hands its answer
 // back. What the boss may do is checked here on every call, from the chat its pass belongs to.
+import { isDeepStrictEqual } from 'node:util';
 import {
   type ApprovalRequest,
   type AskingSettings,
@@ -24,6 +25,7 @@ import {
   type AgentToolAnswer,
   type AgentToolCall,
 } from '../agent-door.js';
+import { FREEDOMS } from '../connectors/types.js';
 import { helpPagesFolder } from '../help-pages.js';
 import type { SessionManager } from '../session-manager.js';
 import { StoreError } from '../store.js';
@@ -568,8 +570,12 @@ export class HelperChats {
       textArg(args, 'effort'),
     );
 
-    const permissionModes = helper ? undefined : this.permissionModes(agent, model);
     const startModel = model ?? this.defaultModel(agent.id, agent.caps);
+    const likeMainChat = this.followsBoss(agent.id, helper)
+      ? this.modesLikeBoss(boss, agent, helper ? (model ?? helper.model ?? startModel) : startModel)
+      : undefined;
+    const permissionModes =
+      likeMainChat ?? (helper ? undefined : this.permissionModes(agent, startModel));
     if (!helper && !startModel && agent.caps.models.length > 0)
       throw refuse(
         `No model is chosen for ${agent.id}, and Sink takes none by chance. Name one (see list_agents), or ask the owner to set its model when asked in Settings → Harnesses.`,
@@ -590,6 +596,7 @@ export class HelperChats {
     const askedBy: AskedBy = {
       ...reply,
       order: ++this.order,
+      likeMainChat,
       mayStart,
       starts: () => {
         mayStart();
@@ -599,7 +606,11 @@ export class HelperChats {
     let started: { session: Session; turn?: Turn };
     try {
       started = helper
-        ? await this.sm.sendTurn(helper.id, { text: task, model, effort }, { askedBy })
+        ? await this.sm.sendTurn(
+            helper.id,
+            { text: task, model, effort, permissionModes },
+            { askedBy },
+          )
         : await this.sm.createSessionAndSend(
             {
               projectId: boss.projectId,
@@ -680,24 +691,67 @@ export class HelperChats {
    */
   private permissionModes(
     agent: ReturnType<HelperChats['agent']>,
-    model?: string,
+    model: string,
+    chosen: Record<string, string> = this.asking.permissionModes[agent.id] ?? {},
+    whose = 'the owner chose for it when asked',
   ): Record<string, string> {
-    const { caps } = agent;
-    const id = model ?? this.defaultModel(agent.id, caps);
-    const groups = permissionModeGroupsFor(
-      caps.permissionModeGroups ?? [],
-      caps.models.find((m) => m.id === id),
-    );
-    const chosen = this.asking.permissionModes[agent.id] ?? {};
+    const groups = this.modeGroups(agent.caps, model);
     for (const [groupId, modeId] of Object.entries(chosen)) {
       const mode = groups.find((g) => g.id === groupId)?.options.find((o) => o.id === modeId);
       // One that only this model can't have (Claude Code's Auto) gives way to the default, as in any chat.
       if (mode && (!mode.unavailable || mode.dependsOnModel)) continue;
       throw refuse(
-        `${agent.name} can't be asked now: the permission mode the owner chose for it when asked, "${mode?.label ?? modeId}", can't be had${mode?.unavailableReason ? ` (${mode.unavailableReason})` : ''}. Only the owner can change it, in Settings → Harnesses.`,
+        `${agent.name} can't be asked now: the permission mode ${whose}, "${mode?.label ?? modeId}", can't be had${mode?.unavailableReason ? ` (${mode.unavailableReason})` : ''}. Only the owner can change it, in Settings → Harnesses.`,
       );
     }
     return pickPermissionModes(groups, chosen);
+  }
+
+  private modeGroups(caps: HarnessCapabilitiesCache, model: string | null | undefined) {
+    const option = caps.models.find((m) => m.id === model);
+    return permissionModeGroupsFor(caps.permissionModeGroups ?? [], option);
+  }
+
+  /**
+   * Whether this task brings the asking chat's permissions along. A helper asked again gets them anew, so that a main
+   * chat the owner made stricter doesn't go on through a freer helper; not when the owner chose others in its own chat.
+   */
+  private followsBoss(id: HarnessId, helper: Session | null): boolean {
+    if (!this.asking.likeMainChat.includes(id)) return false;
+    if (!helper) return true;
+    const given = helper.helperOf?.likeMainChat;
+    return Boolean(given && isDeepStrictEqual(given, { ...helper.permissionModes }));
+  }
+
+  /**
+   * The permissions the asking chat has at this moment, for a helper. On the same harness its very modes. On another one
+   * the modes that come closest and give no more freedom, or that ask the owner first; never a looser one instead. An
+   * added harness doesn't say what its modes allow: asked by another harness it starts as a new chat does, and what it
+   * asks another harness for counts as a chat that asks before each change.
+   */
+  private modesLikeBoss(
+    boss: Session,
+    agent: ReturnType<HelperChats['agent']>,
+    model: string,
+  ): Record<string, string> {
+    const whose = 'of the chat that asks';
+    if (boss.harnessId === agent.id)
+      return this.permissionModes(agent, model, boss.permissionModes ?? {}, whose);
+    const { freedom } = this.sm.connector(agent.id);
+    if (!freedom) return pickPermissionModes(this.modeGroups(agent.caps, model), undefined);
+    const bossCaps = this.sm.store.getCapabilities(boss.harnessId);
+    const bossModes = pickPermissionModes(
+      this.modeGroups(bossCaps, boss.model ?? bossCaps.defaultModel),
+      boss.permissionModes,
+    );
+    const wanted = this.sm.connector(boss.harnessId).freedom?.of(bossModes) ?? 'ask';
+    const modes = pickPermissionModes(this.modeGroups(agent.caps, model), freedom.modesFor(wanted));
+    const rank = (f: (typeof FREEDOMS)[number]) => FREEDOMS.indexOf(f);
+    if (rank(freedom.of(modes)) > Math.max(rank(wanted), rank('ask')))
+      throw refuse(
+        `${agent.name} can't be asked now: its helpers have the permissions of your chat, and it has no mode now that allows no more than yours. Only the owner can change that, in Settings → Harnesses.`,
+      );
+    return modes;
   }
 
   private effort(

@@ -25,7 +25,7 @@ export interface LayoutSyncDeps {
   retryMs?: number;
 }
 
-type Updater = (prev: LayoutState) => LayoutState;
+export type Updater = (prev: LayoutState) => LayoutState;
 
 /** One change made here that the server hasn't confirmed yet. */
 interface Change {
@@ -45,6 +45,8 @@ function record(value: unknown): value is Record<string, unknown> {
 
 function same(a: unknown, b: unknown): boolean {
   if (Object.is(a, b)) return true;
+  // Saving works the shares of a split out again, which can move their last digit.
+  if (typeof a === 'number' && typeof b === 'number') return Math.abs(a - b) < 1e-9;
   if (Array.isArray(a) && Array.isArray(b))
     return a.length === b.length && a.every((value, i) => same(value, b[i]));
   if (!record(a) || !record(b)) return false;
@@ -55,11 +57,8 @@ function same(a: unknown, b: unknown): boolean {
   );
 }
 
-function editConflict(): never {
-  throw new Error(
-    'The same part of the layout changed on another device. Your Edit Layout changes are still open.',
-  );
-}
+/** Another window changed the same part as the draft, so the two can't be put together. */
+class EditClash extends Error {}
 
 function hasId(value: unknown): value is Record<string, unknown> & { id: string } {
   return record(value) && typeof value.id === 'string';
@@ -102,16 +101,59 @@ function mergeEdit(before: unknown, draft: unknown, current: unknown): unknown {
     );
   }
 
-  return editConflict();
+  throw new EditClash();
 }
 
+/**
+ * The layout that Save in Edit Layout mode saves: the draft, with what another window changed elsewhere meanwhile.
+ * When both changed the same part, the last Save decides the whole arrangement: Save asks nothing (LAYOUT.md), and
+ * refusing it would leave the user stuck, since pressing Save again would clash again.
+ */
 function mergeLayoutDraft(base: LayoutState, draft: LayoutState, saved: LayoutState): LayoutState {
   // A Panel that merely opened since is taken out here and put back at the end: it's no edit of the layout.
   const opened = panelsOpenedSince(base, saved);
   const current = opened.length
     ? { ...opened.reduce(removePanelFromLayout, saved), lastPlace: base.lastPlace }
     : saved;
-  const merged: LayoutState = {
+  return opened.reduce(
+    (layout, id) => (findPanelLocation(layout, id) ? layout : revealPanel(layout, id)),
+    normalizeLayoutState(mergeArrangement(base, draft, current)),
+  );
+}
+
+function mergeArrangement(
+  base: LayoutState,
+  draft: LayoutState,
+  current: LayoutState,
+): LayoutState {
+  const draftWins: LayoutState = {
+    ...current,
+    containers: draft.containers,
+    mainTiles: draft.mainTiles,
+    floatings: draft.floatings,
+    popupSizes: draft.popupSizes,
+    lastPlace: draft.lastPlace,
+    hideContainerToggleButtons: draft.hideContainerToggleButtons,
+  };
+  let merged: LayoutState;
+  try {
+    merged = mergeParts(base, draft, current);
+  } catch (error) {
+    if (error instanceof EditClash) return draftWins;
+    throw error;
+  }
+  const sections = [
+    ...CONTAINER_IDS.flatMap((id) => merged.containers[id].sections),
+    ...listAllTiles(merged.mainTiles).map((tile) => tile.section),
+    ...merged.floatings.flatMap((floating) => floating.sections),
+  ];
+  const items = sections.flatMap((section) => section.items);
+  // The same Panel went to one place here and to another there.
+  return new Set(items).size === items.length ? merged : draftWins;
+}
+
+function mergeParts(base: LayoutState, draft: LayoutState, current: LayoutState): LayoutState {
+  return {
     ...current,
     containers: mergeEdit(
       base.containers,
@@ -144,17 +186,24 @@ function mergeLayoutDraft(base: LayoutState, draft: LayoutState, saved: LayoutSt
       current.hideContainerToggleButtons,
     ) as boolean,
   };
-  const sections = [
-    ...CONTAINER_IDS.flatMap((id) => merged.containers[id].sections),
-    ...listAllTiles(merged.mainTiles).map((tile) => tile.section),
-    ...merged.floatings.flatMap((floating) => floating.sections),
-  ];
-  const items = sections.flatMap((section) => section.items);
-  if (new Set(items).size !== items.length) return editConflict();
-  return opened.reduce(
-    (layout, id) => (findPanelLocation(layout, id) ? layout : revealPanel(layout, id)),
-    normalizeLayoutState(merged),
-  );
+}
+
+/**
+ * Edit Layout mode's own copy of the layout. `base` is what the draft started from. A change that applies at once
+ * (a divider, showing or hiding) goes into both, so that `base` and `draft` differ only by the edits that wait for
+ * Save, and `base` and the saved layout only by what another window did.
+ */
+export interface LayoutEdit {
+  base: LayoutState;
+  draft: LayoutState;
+}
+
+export function applyLiveChange(edit: LayoutEdit, updater: Updater): LayoutEdit {
+  const apply = (layout: LayoutState) => {
+    const next = updater(layout);
+    return next === layout ? layout : normalizeLayoutState(next);
+  };
+  return { base: apply(edit.base), draft: apply(edit.draft) };
 }
 
 /**
@@ -210,7 +259,7 @@ export class LayoutSync {
     this.schedule();
   }
 
-  /** Saves a whole layout now (Save in Edit Layout mode). */
+  /** Saves a whole layout now (Save in Edit Layout mode). `editBase`: what the edits started from. */
   replace(next: LayoutState, editBase?: LayoutState): Promise<LayoutState> {
     return this.enqueue(async (generation) => {
       const held = new Set(this.pending);
@@ -230,7 +279,7 @@ export class LayoutSync {
       const saved = await this.deps.reset();
       if (generation !== this.generation) return this.shown;
       this.pending = this.pending.filter((change) => !held.has(change));
-      this.adopt(saved, true);
+      this.adopt(this.newest(saved), true);
       return this.shown;
     });
   }
@@ -269,6 +318,11 @@ export class LayoutSync {
 
   private newId(): string {
     return this.deps.newId?.() ?? Math.random().toString(36).slice(2) + Date.now().toString(36);
+  }
+
+  /** Another device may have saved again before this answer came. */
+  private newest(answer: LayoutState): LayoutState {
+    return (answer.revision ?? 0) >= (this.server.revision ?? 0) ? answer : this.server;
   }
 
   private withOpen(layout: LayoutState): LayoutState {
@@ -363,9 +417,7 @@ export class LayoutSync {
         if (generation !== this.generation) return;
         this.pending = this.pending.filter((change) => !held.has(change));
         this.unanswered = [];
-        // Another device may have saved again before this answer came.
-        const newest = (saved.revision ?? 0) >= (this.server.revision ?? 0) ? saved : this.server;
-        this.adopt(newest, true);
+        this.adopt(this.newest(saved), true);
         return;
       } catch (err) {
         if (generation !== this.generation) return;
