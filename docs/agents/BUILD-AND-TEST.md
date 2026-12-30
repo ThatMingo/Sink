@@ -15,6 +15,10 @@ npm run lint           # ESLint: likely bugs (after a build, so it can read shar
 
 Known old failures: 2 unit tests fail when run as root (file-permission tests). Everything else should pass.
 
+- **One test file:** `node --import tsx --import ./server/test/workspace-for-tests.ts --test <file>`.
+- **As root those 2 tests can't tell you anything,** but GitHub runs them as a normal user. When you touch them: `npm run build`, then the same command behind `runuser -u nobody -- env HOME=/tmp/x PATH=$PATH`.
+- **A second copy of the code to compare with** (`git worktree`) needs its own `node_modules` whose `@sink/*` links point into that copy, or it builds with the first copy's `shared/`.
+
 GitHub runs the same on every pull request (**Checks**), and builds the two Docker images, starts the real two boxes with them and tries to break out of the agents' box (**Docker image**, `.github/ci/two-boxes.mjs`; run it yourself when you touch `Dockerfile`, `docker/`, the compose file or the network code: `docs/DEPLOY.md`, "Running the images on your Mac"). The most important browser tests run there too (**Browser tests**). All three must be green. Every night **Newest agents** tries Sink with the newest harnesses (`server/real-agents/`) and opens an issue when one breaks Sink; after such a fix, raise that harness's `testedVersion` in `shared/src/harnesses.ts`. A merge reaches only `edge`; people get releases (`docs/RELEASES.md`: how to prepare one; only the owner presses the button). Deploying to the VPS: `docs/DEPLOY.md`; `compose.playground.yaml` is the only compose file.
 
 **Fake Sink** (fake harnesses, fake LiteLLM, no keys or models needed):
