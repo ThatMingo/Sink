@@ -108,7 +108,6 @@ Each step starts only after the owner's yes.
 - **Claude-only fields to a role on another model** (M3, 2026-12-19): in a chat on Claude Code's own model, a role on a provider's model gets requests as Claude Code makes them for Claude (thinking, newer betas, context settings); an own server may refuse some. The fix is Claude Code's per-model capability settings (`ANTHROPIC_DEFAULT_*_MODEL_SUPPORTED_CAPABILITIES`), once checked on a real Claude Code. In a chat on a provider's model, Local models already turns those off.
 - **Small things from the logic audit** (2026-12-27, part C of [`AUDIT-LOGIC-2026-12-27.md`](docs/WORK/AUDIT-LOGIC-2026-12-27.md)); none of them loses work:
   - Restart in Run starts a second copy when the first can't be stopped within 3 seconds (rare).
-  - Agents are offered a removed model name until the next check, usually seconds.
   - Unused code: about 26 names and `web/src/state/turn-deltas.ts`.
   - The old Ask/Auto value is still carried beside the real permission modes.
   - The check for harness names misses many mentions of dsh.
