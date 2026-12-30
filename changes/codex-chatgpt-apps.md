@@ -1,0 +1,2 @@
+- Fixed: a new Codex chat with a model from your providers could start with up to 200,000 tokens when Codex was also logged in with ChatGPT, because Codex put every tool of your ChatGPT apps into the first message. These chats now go without the ChatGPT apps. OpenAI's models on your ChatGPT login keep them.
+- Fixed: an agent that asked for a model by a name that two providers have thought a helper had a question. Sink now says that no helper was started, and which names to use.

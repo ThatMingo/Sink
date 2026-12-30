@@ -2178,6 +2178,12 @@ The rules for helpers and the reasons are in `docs/WORK/ASK-ANY-AGENT-PLAN.md` (
 - **All cloud providers in one Cloud row at the end** (same day, owner's OK): they are rarely opened. It counts saved settings too, so they can't be missed behind two closed rows.
 - **Closed again each time Settings opens:** the closed page is short enough to show everything else.
 
+## ChatGPT apps only for OpenAI's models in Codex (owner, 2026-12-30)
+
+- **Codex's own `features.apps` is off in each chat on a Settings → Providers model** (`codex/threads.ts`), given with the chat like Sink's other settings for it, so `config.toml` stays untouched and a chat on Codex's own sign-in in the same program keeps the apps. Codex 0.180.0 (the newest, 2026-12-30) loads the apps of the ChatGPT account for every model, and gives a model it doesn't know all their tools in full ([openai/codex issue 56820](https://github.com/openai/codex/issues/56820), open).
+- **What it costs:** a provider's model can't use the ChatGPT apps, also when the owner's `config.toml` turns them on. The owner chose this over leaving it.
+- **Not chosen for now:** `supports_search_tool` in the model list Sink gives Codex, which hides the tools behind OpenAI's `tool_search`. It needs a model server and a model that know that tool (`SINK-STATUS.md`, Parked).
+
 ## Who answers Codex's approvals (2026-12-23)
 
 - **Always the user.** Codex can also let an AI reviewer answer, and since 0.180.0 does so by default for OpenAI's models. Sink's Approvals belong to the user (CHAT.md), so Sink names the user with every request, the same way it already names the Approval policy and the Sandbox.
