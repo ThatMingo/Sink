@@ -280,7 +280,7 @@ The tint is 16% harness color in the theme's Panel color (26% for the phone's sl
 - **Codex gets Untrusted for every main chat that isn't free.** On request runs commands in its sandbox without asking, and without a sandbox (Docker) nearly everything. OpenAI's docs call Untrusted retired in its settings file; Codex 0.180.0 still takes it the way Sink gives it, and asks before commands and changes (tried 2026-12-30). When it goes, such a helper is refused, never started freer.
 - **A helper asked again follows anew,** or a main chat the owner made stricter would go on through a freer helper.
 - **Allow everything while Pi works: Sink answers the add-on's questions with Allow once.** Pi loads the add-on that asks only at its start, and starting it anew would cut off the reply. What Pi's rules deny stays denied until the next message.
-- **The message box says when a permission change waits for the next turn** (its first sentence in the words of the owner). Each harness marks the modes that wait (`fromNextTurn`); without a mark Sink says nothing, so it never claims a wait that isn't there. The turn keeps the modes it started with, so the line goes by itself when you change back or the turn ends. It stands inside the box because the box's bottom edge must not move.
+- **The message box says when a permission change waits for the next turn** (its first sentence in the words of the owner). Each harness marks the modes that wait (`fromNextTurn`); without a mark Sink says nothing, so it never claims a wait that isn't there. The turn keeps the modes it started with, so the line goes by itself when you change back or the turn ends. It stands above the text, where the box's other warnings are (owner, 2026-12-30), and inside the box because the box's bottom edge must not move.
 
 ## Claude Code is always started ready for Bypass Permissions (2026-12-27)
 
@@ -2177,6 +2177,12 @@ The rules for helpers and the reasons are in `docs/WORK/ASK-ANY-AGENT-PLAN.md` (
 - **Saved settings stay and are counted on the closed heading.** Nothing is cleaned up by itself; Reset removes them.
 - **All cloud providers in one Cloud row at the end** (same day, owner's OK): they are rarely opened. It counts saved settings too, so they can't be missed behind two closed rows.
 - **Closed again each time Settings opens:** the closed page is short enough to show everything else.
+
+## ChatGPT apps only for OpenAI's models in Codex (owner, 2026-12-30)
+
+- **Codex's own `features.apps` is off in each chat on a Settings → Providers model** (`codex/threads.ts`), given with the chat like Sink's other settings for it, so `config.toml` stays untouched and a chat on Codex's own sign-in in the same program keeps the apps. Codex 0.180.0 (the newest, 2026-12-30) loads the apps of the ChatGPT account for every model, and gives a model it doesn't know all their tools in full ([openai/codex issue 56820](https://github.com/openai/codex/issues/56820), open).
+- **What it costs:** a provider's model can't use the ChatGPT apps, also when the owner's `config.toml` turns them on. The owner chose this over leaving it.
+- **Not chosen for now:** `supports_search_tool` in the model list Sink gives Codex, which hides the tools behind OpenAI's `tool_search`. It needs a model server and a model that know that tool (`SINK-STATUS.md`, Parked).
 
 ## Who answers Codex's approvals (2026-12-23)
 

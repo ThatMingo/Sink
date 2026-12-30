@@ -25,6 +25,7 @@ import {
   testProvider,
   type TestWorkspace,
 } from '../test/test-helpers.js';
+import { startStandInChatGpt } from './stand-in-chatgpt.js';
 import { ANSWER, askTool, startStandInModel, type StandInModel } from './stand-in-model.js';
 
 const agent = process.env.SINK_REAL_AGENT ?? '';
@@ -573,6 +574,60 @@ esac
         assert.ok(opened, 'Codex says who answers when it opens a chat');
         assert.equal(opened.result!.modelProvider, 'openai');
         assert.equal(opened.result!.approvalsReviewer, 'user');
+      });
+
+    // Signed in with ChatGPT, Codex gave a local model every tool of the owner's ChatGPT apps in full, 200,000 tokens
+    // before the first word (2026-12-30, openai/codex issue 56820). A stand-in for ChatGPT has one app here.
+    if (agent === 'codex')
+      it('keeps the ChatGPT apps from a provider’s model, in a new, a reopened and a moved chat', async () => {
+        const chatgpt = await startStandInChatGpt();
+        const own = createTestWorkspace();
+        const home = getCodexHomeDir(own.dataDir);
+        fs.mkdirSync(home, { recursive: true });
+        fs.writeFileSync(path.join(home, 'auth.json'), chatgpt.login);
+        fs.writeFileSync(
+          path.join(home, 'config.toml'),
+          `chatgpt_base_url = "${chatgpt.address}/backend-api/"\nopenai_base_url = "${model.address}/v1"\n[features]\nenable_request_compression = false\n`,
+        );
+        const providers = ['box-1', 'box-2'].map((id) =>
+          testProvider({ id, name: id, address: `${model.address}/v1` }),
+        );
+        const litellm = defaultLiteLLMRuntime({ providers, signIns: ['codex'] });
+        const openOwn = async (use: (c: HarnessConnector) => Promise<unknown>) => {
+          const c = create({ dataDir: own.dataDir, harnessesDir, litellm: () => litellm });
+          try {
+            await use(c);
+          } finally {
+            await c.closeAllProcesses();
+          }
+        };
+        /** Everything the model was sent for one message. */
+        const sentFor = async (c: HarnessConnector, chat: { id: string | null }, name: string) => {
+          const before = model.asked.length;
+          const turn = await send(c, 'hello', chat, 'deny', {
+            model: name,
+            litellm,
+            dataDir: own.dataDir,
+          });
+          assert.deepEqual([turn.status, turn.errors], ['completed', []], name);
+          return JSON.stringify(model.asked.slice(before));
+        };
+        try {
+          const chat = { id: null as string | null };
+          // One program for all of them, so that OpenAI's model shows that the apps are there to be had.
+          await openOwn(async (c) => {
+            await sentFor(c, { id: null }, OPENAI_MODEL);
+            assert.ok(chatgpt.listed() > 0, 'OpenAI’s model: Codex asks for the apps');
+            assert.ok(!(await sentFor(c, chat, 'sink-box-1/qwen')).includes(chatgpt.app), 'new');
+          });
+          await openOwn(async (c) => {
+            assert.ok(!(await sentFor(c, chat, 'sink-box-1/qwen')).includes(chatgpt.app), 'again');
+            assert.ok(!(await sentFor(c, chat, 'sink-box-2/qwen')).includes(chatgpt.app), 'moved');
+          });
+        } finally {
+          await chatgpt.close();
+          own.cleanup();
+        }
       });
 
     // A friend's Pi helper went on asking after they chose Allow everything in its chat (2026-12-30).

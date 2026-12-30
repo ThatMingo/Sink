@@ -13,9 +13,11 @@ Faults fixed, most of them found by the first people who use Sink. After the upd
 - **Pi stops asking when you choose Allow everything while it works.** Before, that counted only from your next message.
 - **Helper chats can follow the permissions of the main chat.** Before, they couldn't. In Settings → Harnesses, on each harness's card, set "Default permission mode when asked" to **Same as the main chat**. Until you choose it, nothing changes.
 - **The message box no longer shows a new permission mode as if it already counted.** Codex, added (ACP) agents and sometimes Pi take a change only from the next turn, and the message box now says so.
+- **When two providers have a model of the same name,** an agent that asks for a helper by that name now reads that none was started, and which names to use. Before, it thought that the helper had a question.
 
 **Models**
 
+- **A Codex chat on a model from your providers no longer starts with up to 200,000 tokens.** That happened when Codex was also logged in with ChatGPT: it put every tool of your ChatGPT apps, such as GitHub or Gmail, into the first message. These chats now go without the ChatGPT apps. OpenAI's models on your ChatGPT login keep them.
 - **Models that can't chat, such as Whisper on oMLX, are gone from the model lists** when the server says what they are. oMLX lists DFlash helper models as normal chat models; to hide them, turn on **Hide Helper Models** in oMLX.
 - **A model name you add or remove on a provider's card reaches the agents at once.**
 - **A provider that wants a key and has none now says "Key missing".** Before, it said that the key was wrong.
