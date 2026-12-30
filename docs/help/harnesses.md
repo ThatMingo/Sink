@@ -8,7 +8,6 @@ A harness is an agent program. Sink runs Claude Code, Codex, Pi and dsh, and oth
 - **Sign in with a plan** (Claude Code, Codex): turn on **Use own sign-in** on the card, then **Log in**. Codex shows a code to type on its page; the button next to it copies it. Every agent in this Sink can read that login, because all agents run as the same user.
 - **Use it with a provider instead:** nothing to do on the card. Add the provider in Settings → **Providers**, then pick its model in the chat.
 - **Which provider formats fit:** Claude Code uses Anthropic. Codex uses OpenAI-compatible, and needs the server's Responses API. Pi and dsh use OpenAI-compatible and Google.
-- **Claude Code's memory:** it can keep notes about a project in its own folder, as in the Terminal. To turn that off, ask it to set `autoMemoryEnabled` to `false` in its own settings.
 - **Another agent that speaks ACP:** **Add harness**, with a name and its start command. It gets the provider you choose, but some, such as OpenCode, only offer the models from their own settings.
 - **dsh** shows its own page in the place of the Chat.
 - **Default harness and idle time** are at the top. The first harness you install becomes the default one. A harness program that isn't used closes after the idle time; the chat stays and goes on with the next message.
