@@ -222,4 +222,4 @@ docker build --target workspace -t sink-workspace-check:local .
 SINK_IMAGE=sink-check:local SINK_WORKSPACE_IMAGE=sink-workspace-check:local node .github/ci/two-boxes.mjs
 ```
 
-The last line is the same check GitHub runs: it starts the two boxes, uses them, tries to break out, and removes them again. To use them yourself, run `docker compose -f compose.playground.yaml up --pull never` with the same two settings plus `SINK_USER` and `SINK_PASS`; Sink opens on `http://127.0.0.1:3088`. Most testing uses the fake Sink instead (see `AGENTS.md`).
+The last line is the same check GitHub runs: it starts the two boxes, uses them, tries to break out, and removes them again. To use them yourself, run `docker compose -f compose.playground.yaml up --pull never` with the same two settings plus `SINK_USER` and `SINK_PASS`; Sink opens on `http://127.0.0.1:3088`. Most testing uses the fake Sink instead (see [`BUILD-AND-TEST.md`](agents/BUILD-AND-TEST.md)).

@@ -4,6 +4,16 @@ Read this first in any new chat about Sink. It says where things stand, what com
 
 **Keep this file up to date:** every change to the work (built, fixed, decided, parked) updates this file in the same step, including the "Parked for later" list.
 
+## The rules are cleaned up (owner, 2026-12-30)
+
+The owner asked whether passing remarks had become rules by accident. Some had. The owner went through one list of all of them and said yes to the result. **Docs only, no code changed.**
+
+- **`AGENTS.md` is less than half as long.** It holds only what an agent would get wrong without being told. The code map, how to build and test, and how to work with the owner are pages of their own in `docs/agents/`.
+- **Gone:** phone screens belong to Codex; new features wait until Sink is public. **Changed:** what may wait, updates that need something by hand, reviews, when to stop and ask, watching pull requests, and the checks before handing over, which now fit the change.
+- **Nothing is lost:** the old wording is in [`docs/history/OLD-RULES.md`](docs/history/OLD-RULES.md), with a table of what changed.
+- **Next:** this file and `DECISIONS.md` get shorter in a pull request of their own.
+- **Local models:** nothing changes, and their protection stays first in the rules. **Functionality removed:** none. **Tests removed or weakened:** none; GitHub still runs all of them on every pull request.
+
 ## Sink is public (2026-12-29)
 
 The move of [`PUBLIC-MOVE.md`](docs/WORK/PUBLIC-MOVE.md) is done. **Docs only, no code changed.**
@@ -1938,7 +1948,7 @@ The full plan with its reasons is now in the repo: [`docs/WORK/SINK-ARCHITECTURE
 
 ## What lives where (in this folder)
 
-- `AGENTS.md` (`CLAUDE.md` points to it): the front door for any AI agent: read order, rules, how to build, run the fake Sink and test, and where to start an audit (2026-12-07).
+- `AGENTS.md` (`CLAUDE.md` points to it): the front door for any AI agent: the rules, and links to everything else.
 - `docs/NEW DOCS/`: **the spec.** 22 docs written by the owner for the macOS version. `FEATURES.md` is the checklist of every feature. `docs/WORK/` is old working material, not the spec.
 - `sink-design/`: the design files. They show the look and the components; their contents (lists of Panels, sample data) are examples, never fixed lists.
 - `SINK-WEB.md`: the build brief. Only what changes because Sink is a web app on a VPS. The docs win where it disagrees with them (rewritten 2026-12-03; the earlier version caused many bugs).
@@ -1947,7 +1957,9 @@ The full plan with its reasons is now in the repo: [`docs/WORK/SINK-ARCHITECTURE
 - The earlier GPT audit (`SINK-CODE-AUDIT-EXPANDED.md`, 74 findings) is fixed, each finding with a test.
 - `docs/WORK/local-models/`: the local-model investigation (2026-12-21): what Sink lost, with evidence and verdicts. Read before touching anything about models, thinking, images or Providers.
 - `docs/WORK/SINK-ARCHITECTURE.md`: the full plan of the two-box design (Core and Workspace), milestones M0 to M6, with the reasons, the tests done first and the sources. The code points at its sections.
-- `docs/WORK/HANDOVER.md`: handover notes (2026-12-20): milestone state, the owner's working rules, review workflow, decisions and reasons, CI runner, parked ideas. Docs only, no code changed.
+- `docs/agents/`: the code map, how to build and test, and how to work with the owner.
+- `docs/history/`: old rules and finished plans, word for word. Nothing in it is a rule.
+- `docs/WORK/HANDOVER.md`: handover notes (2026-12-20): milestone state, decisions and reasons, CI runner, parked ideas. History, no rules.
 
 ## Where the build stands
 
@@ -2685,7 +2697,7 @@ GitHub stopped starting jobs on 2026-12-09 ("recent account payments have failed
 
 ## After public (big ideas, owner 2026-12-09)
 
-New features or systems, not small behavior changes, wait until Sink is public (owner's rule). Each needs its own plan and the owner's OK first.
+New features or systems, not small behavior changes. Each needs its own plan and the owner's yes first.
 
 - **A proper version of Sink without Docker** (owner, 2026-12-28; listed only, nothing gets built now): a second way beside Docker, which stays the recommended one. It is more open: people choose their own protection, and agents can use the programs on the computer. The start is there: "Without Docker, only to try Sink out" in `docs/INSTALL.md`. Missing: one command to install and update, starting by itself with the computer, a safer place for Sink's keys, a clear warning, tests on Mac and Linux. A rough guess: 3 to 5 pull requests, and every later change has to work both ways. **Not decided:** how often it gets updates. The owner thought of slower updates for it; Claude's advice is the same version for both at the same time, Docker fully supported and this one "best effort".
 - **A page with graphs of what is used in Sink** (owner, 2026-12-28; listed only, nothing gets built now): how much and for what, such as tokens over time per model, harness and project. The owner also asked about a button that resets the token count. **Advice, not decided:** don't delete the numbers; let that page show a time range instead ("since", the last 7 days).
@@ -2842,7 +2854,7 @@ New features or systems, not small behavior changes, wait until Sink is public (
   - Unused code: about 26 names and `web/src/state/turn-deltas.ts`.
   - The old Ask/Auto value is still carried beside the real permission modes.
   - The check for harness names misses many mentions of dsh.
-  - Phone (Codex): a queued message can't be swiped away, as `PHONE-REMOTE.md` says.
+  - Phone: a queued message can't be swiped away, as `PHONE-REMOTE.md` says.
 
 ## Stopping programs, redone with control groups (2026-12-19)
 
@@ -3153,8 +3165,8 @@ The owner added a server and its tab never came: the switch was only on the serv
 
 - **Codex sandbox test leaves a probe folder behind on one machine** (Qwen review N7, 2026-12-10): `codex-sandbox.test.ts` failed there ("leaves nothing behind"); it passes here as root and as uid 1000. The cleanup swallows its own error (`server/src/connectors/codex/sandbox.ts`), so the cause is hidden. Look again if it shows up on another machine.
 - **Owner's notes from 2026-12-10** (parked, not looked into yet):
-  - **Mermaid diagrams don't draw on the phone** (phone UI, Codex's part). Desktop draws them since PR 109.
-  - **The code block's Wrap button makes the whole Chat jump** when clicked (desktop, Claude's part; Wrap came in 2026-12-09, "Wrap code in Chat code blocks").
+  - **Mermaid diagrams don't draw on the phone**. Desktop draws them since PR 109.
+  - **The code block's Wrap button makes the whole Chat jump** when clicked (desktop; Wrap came in 2026-12-09, "Wrap code in Chat code blocks").
   - **Markdown in the Composer** (owner's idea): today the Composer is plain text with list continuation only (PR 121's choice). Size and direction to explain to the owner before it goes into a plan.
 
 - **A "typing" cursor while an agent works** (owner's idea, 2026-12-09; not built): while an agent works, the Chat's typing cursor blinks, then types a short phrase, pauses, deletes it and starts again (timings to tune). The phrases mostly match the current step ("running commands", "checking the files", "searching the web"); now and then a phrase is an obvious joke, such as "should I apt upgrade && update or rm -rf?", or "they are in the walls" followed by "nobody will believe you". A setting turns the jokes off. Jokes show only now and then, on long waits such as a long stretch of code writing (owner, 2026-12-09).
@@ -3164,8 +3176,8 @@ The owner added a server and its tab never came: the switch was only on the serv
 - **Old build tags in the registry** (2026-12-18): each merge leaves `build-<commit>-arm64` and `build-<commit>-amd64` next to `latest`. Harmless, but they pile up; clean up old ones now and then (GitHub → Packages), or add a clean-up step later.
 - **Report the upload library's background folder bug upstream, then remove Sink's workaround** (owner OK'd the workaround, 2026-12-09, PR 112). `@tus/file-store` (2.1.2, the newest) starts making its folder in the background when it is created and throws from there if that fails, which nothing can catch. Sink skips that step (`UploadFileStore` in `server/src/uploads.ts`). Next: report it to the tus-node-server project (owner's OK needed before posting anything there); once a release fixes it, update the package and delete `UploadFileStore`. The test in `server/test/uploads.test.ts` fails if an update brings the step back, so it shows when to look.
 - **A late harness event can mark a finished turn as running again** (found 2026-12-09 while fixing PR 111, not looked into further): text, thinking and step events set the turn to "running". If one arrives after the harness said "completed" (before the turn is closed), the saved turn says "running" while it already has an end time. No harness was seen doing this; every connector checked sends "completed" last.
-- **Show pictures an agent makes in the Chat** (owner, 2026-12-09, desktop and phone): when an agent makes or changes an SVG or a picture file, or generates a picture, the reply shows a small preview of it; a click opens it large (like Claude's own chat). Today the owner, on the phone, didn't see the SVG at all, only the agent saying it was made. Notes for the builder (looked at quickly, not designed): `docs/NEW DOCS/CHAT.md` covers images in messages and attached images, not pictures an agent writes to a file, so the owner OKs a doc rule first; the reply's **Files changed** list (`web/src/components/FilesChanged.tsx`, used by `ChatPanel.tsx`) already knows each changed file, and pictures can load through Sink's file address (`/fs/raw`, sealed since audit finding 16), the same way the Files Panel shows them; the phone's Chat is Codex's part. Check which harnesses report a generated picture at all (not only a file write). The large view exists since 2026-12-25 (`web/src/components/ImagePreview.tsx`); finding the pictures an agent made is what is left.
-- **Phone Files shows an SVG as code** (owner, 2026-12-09): opening an SVG in the phone's Files shows its text, not the picture, so the owner had to go to the laptop. Cause: the phone's picture list (`IMAGE_FILE` in `web/src/components/PhoneFiles.tsx`) leaves out `svg`; the desktop Files Panel's list has it. Owner's wish (2026-12-09): an SVG opens as the picture, with a small button that switches between the picture and its code, like **Diagram / Code** on a Mermaid diagram in the Chat. Codex designs and builds it (the owner: Codex works on the phone, Claude on the rest of the app).
+- **Show pictures an agent makes in the Chat** (owner, 2026-12-09, desktop and phone): when an agent makes or changes an SVG or a picture file, or generates a picture, the reply shows a small preview of it; a click opens it large (like Claude's own chat). Today the owner, on the phone, didn't see the SVG at all, only the agent saying it was made. Notes for the builder (looked at quickly, not designed): `docs/NEW DOCS/CHAT.md` covers images in messages and attached images, not pictures an agent writes to a file, so the owner OKs a doc rule first; the reply's **Files changed** list (`web/src/components/FilesChanged.tsx`, used by `ChatPanel.tsx`) already knows each changed file, and pictures can load through Sink's file address (`/fs/raw`, sealed since audit finding 16), the same way the Files Panel shows them. Check which harnesses report a generated picture at all (not only a file write). The large view exists since 2026-12-25 (`web/src/components/ImagePreview.tsx`); finding the pictures an agent made is what is left.
+- **Phone Files shows an SVG as code** (owner, 2026-12-09): opening an SVG in the phone's Files shows its text, not the picture, so the owner had to go to the laptop. Cause: the phone's picture list (`IMAGE_FILE` in `web/src/components/PhoneFiles.tsx`) leaves out `svg`; the desktop Files Panel's list has it. Owner's wish (2026-12-09): an SVG opens as the picture, with a small button that switches between the picture and its code, like **Diagram / Code** on a Mermaid diagram in the Chat.
 - **Found forgotten in the 2026-12-09 check** (owner: "we do not want to lose it"). These were open but on no list:
   - **Features still missing from `FEATURES.md`** (from the 2026-12-07 check under "Plan, in order" item 2; the small batch built the rest): **Hand off**; **Locate Folder**, and a moved or renamed folder staying the same project; **Open on iPhone** (QR); **Edit a sent message** and **Retry a turn** (checked for each harness 2026-12-26: Claude Code, Codex and Pi can; plan in `docs/WORK/MESSAGE-ACTIONS-PLAN.md`, after going public); the "Dropped for the web" lines in `DECISIONS.md` for features with no web meaning (Open in Terminal app, Open in default app, drag out to Finder, the External copy of a harness, asking about old processes at launch, Add folder).
   - **Long files** ("Plan, in order" item 5, next step 2; the old working notes were removed on 2026-12-29): shorten `DECISIONS.md` and this file.
@@ -3224,11 +3236,4 @@ The owner added a server and its tab never came: the switch was only on the serv
 
 ## How the owner wants to work
 
-- The owner isn't technical and doesn't read code; English isn't their first language. Explain in plain words, make technical calls yourself, ask when something is genuinely theirs to decide.
-- Slow, one step at a time, short answers. Always full commands and full prompts, never "add this line".
-- No shortcuts on the long-term setup: each tool's documented, standard way. No automatic features nobody asked for. Tools update to the latest version (no pinning).
-- Official, credible tools; no "slop". Community extensions for Pi and dsh are fine.
-- Keep junk off the machines; clean up after yourself.
-- Nothing in front of harnesses: pure pass-through, no prompts or workflows added to them.
-- Never ask for WireGuard keys. Keep keys out of docs.
-- Builders: read the docs, not just the design files. Remove only what you're told to; ask before removing anything else.
+Moved on 2026-12-30 to [`docs/agents/WORKING-WITH-THE-OWNER.md`](docs/agents/WORKING-WITH-THE-OWNER.md).

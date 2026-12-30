@@ -36,7 +36,7 @@ Something in Sink may be broken, or a test is out of date. Ask an agent to find 
 
 <details><summary>For the agent that fixes this</summary>
 
-[The run](${runUrl}). Each is \`web/test/<name>-browser.mjs\`; after a build, \`node web/test/run-browser-tests.mjs <name>\` runs it (\`AGENTS.md\`, "Browser tests"). Never weaken a test to get it green.
+[The run](${runUrl}). Each is \`web/test/<name>-browser.mjs\`; after a build, \`node web/test/run-browser-tests.mjs <name>\` runs it (\`docs/agents/BUILD-AND-TEST.md\`, "Browser tests"). Never weaken a test to get it green.
 ${broken.map((t) => `\n**${t.name}**\n\n\`\`\`text\n${t.output}\n\`\`\`\n`).join('')}
 </details>
 

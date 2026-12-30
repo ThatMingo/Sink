@@ -2,7 +2,7 @@
 //   node web/test/run-browser-tests.mjs                     all of them (GitHub, every night)
 //   node web/test/run-browser-tests.mjs --most-important    the short list below (GitHub, every pull request)
 //   node web/test/run-browser-tests.mjs composer-basics providers    only these
-// After `npm run build`, with PLAYWRIGHT_MODULE set as for one test by hand (AGENTS.md, "Browser tests").
+// After `npm run build`, with PLAYWRIGHT_MODULE set as for one test by hand (docs/agents/BUILD-AND-TEST.md, "Browser tests").
 // BROWSER_TESTS_AT_ONCE (3) says how many run beside each other, BROWSER_TESTS_DIR (/tmp/browser-tests) where the logs and
 // pictures go, with result.json. One that fails is tried once more, alone: a busy machine is no fault of Sink. It is then named in the
 // result, so a test that needs its second try every time is seen.
