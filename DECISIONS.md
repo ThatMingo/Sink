@@ -23,6 +23,12 @@ Read on 2026-12-30 in the source of the newest versions: oMLX 0.8.9, llama-swap 
 - **Status is a page, not a diary.** Every change used to add a full report to `SINK-STATUS.md`, which grew to 120,000 words that every agent was told to read first. Now it holds the plan and the lists; finished work gets a few lines in `docs/history/`, and the report stays in the pull request.
 - **Only replaced decisions leave this file,** and only when it was clear that they are replaced. When in doubt a decision stayed here.
 
+## Icons stand in the middle of a narrow Sidebar (2026-12-30)
+
+- **The spec changed:** icons start at the top left, but in a Sidebar or Right Bar too narrow for its Panels they now stand in the middle across, the gear too. The owner reported them as off center; the coordinating agent chose this, and the owner sees it with the pull request. Align still wins, and only a direction someone chose is saved, so an untouched section follows the width.
+- **"Too narrow" is the bar's own width,** not that of a section in it: a wide bar split into small sections keeps its icons at the left, and Edit Layout mode moves none.
+- **Dockview's frame is never smaller than 100 by 100,** with no option for it (8.11.1, the newest, read in its code on 2026-12-30). In a narrower Sidebar everything was drawn wider than the Sidebar. `DockGrid.tsx` sets that minimum to 0 through a private field; `web/test/narrow-bar-icons-browser.mjs` fails if a new Dockview changes it.
+
 ## Two older choices of the owner, written down late (2026-12-30)
 
 They stood only in private notes.

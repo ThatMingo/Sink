@@ -20,6 +20,15 @@ import { useEditLayout } from './EditLayoutContext';
 
 const MENU_WIDTH = 236;
 
+/** Where a section's icons sit across while nobody chose: the center in a Sidebar or Right Bar too narrow for its Panels. */
+function defaultIconsX(sectionId: string | undefined): SectionAlignEdge {
+  const element = sectionId
+    ? document.querySelector(`[data-section-id="${CSS.escape(sectionId)}"]`)
+    : null;
+  const x = element && getComputedStyle(element).getPropertyValue('--sink-icons-x').trim();
+  return x === 'center' ? 'center' : 'start';
+}
+
 export function PanelOptionsMenu() {
   const { isEditMode, layout, optionsMenu, closeOptionsMenu, mutateDraft } = useEditLayout();
 
@@ -99,7 +108,9 @@ export function PanelOptionsMenu() {
     }
 
     const section = optionsMenu.sectionId ? findSection(layout, optionsMenu.sectionId) : undefined;
-    const align: SectionAlign = section?.align ?? { x: 'start', y: 'start' };
+    const chosen: SectionAlign = section?.align ?? {};
+    // What the menu names is where the icons sit now, also when nobody chose.
+    const align = { x: chosen.x ?? defaultIconsX(section?.id), y: chosen.y ?? 'start' };
     if (submenu === 'align' && section) {
       const pick = (next: SectionAlign) => () => {
         mutateDraft((prev) => setSectionAlign(prev, section.id, next));
@@ -124,14 +135,14 @@ export function PanelOptionsMenu() {
           id: `align-x-${edge}`,
           label,
           chosen: align.x === edge,
-          onClick: pick({ ...align, x: edge }),
+          onClick: pick({ ...chosen, x: edge }),
         })),
         { type: 'section', label: 'Up and down' },
         ...names.y.map(([edge, label]) => ({
           id: `align-y-${edge}`,
           label,
           chosen: align.y === edge,
-          onClick: pick({ ...align, y: edge }),
+          onClick: pick({ ...chosen, y: edge }),
         })),
       ];
     }

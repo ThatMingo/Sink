@@ -4,6 +4,9 @@
  */
 export const PANEL_PAD = 'var(--sink-panel-pad, 10px)';
 
+/** The left padding of what stands beside a list inside the Panel: its distance from that list, not from the edge. */
+export const padAfter = (list: boolean) => (list ? '8px' : PANEL_PAD);
+
 /**
  * The room a Panel's top row leaves free at its right end for the button in its corner: the close button (x) of its
  * Tile, or its options button in Edit Layout mode. The section of a Panel alone in its place sets --sink-close-room;

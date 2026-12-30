@@ -645,3 +645,4 @@ Every layout rule decided in chat, with its date. Each one is also written into 
 - 2026-12-04: A Sidebar or Right Bar section of icons is as tall as its icons need; a narrow section wraps them and grows, the same in and out of Edit Layout mode.
 - 2026-12-04: Panel options close on a choice, a click outside, or Esc, and only one is open at a time; opening Settings closes any open popup.
 - 2026-12-05: In a Sidebar or Right Bar a Panel adds no padding of its own (the Container pads it), the same for every Panel; in Tiles and popups the Panel padding 10 stays.
+- 2026-12-30: In a Sidebar or Right Bar too narrow for its Panels, icons sit in the middle across by default (changes the top left of 2026-12-04 there). Align still wins.

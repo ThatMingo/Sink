@@ -359,9 +359,9 @@ function sanitizeStringArray(raw: unknown): string[] {
 const ALIGN_EDGES: readonly SectionAlignEdge[] = ['start', 'center', 'end'];
 function sanitizeAlign(raw: unknown): SectionAlign | undefined {
   if (!isPlainObject(raw)) return undefined;
-  const x = ALIGN_EDGES.includes(raw.x as SectionAlignEdge) ? (raw.x as SectionAlignEdge) : 'start';
-  const y = ALIGN_EDGES.includes(raw.y as SectionAlignEdge) ? (raw.y as SectionAlignEdge) : 'start';
-  return x === 'start' && y === 'start' ? undefined : { x, y };
+  const x = ALIGN_EDGES.find((edge) => edge === raw.x);
+  const y = ALIGN_EDGES.find((edge) => edge === raw.y);
+  return x || y ? { ...(x ? { x } : {}), ...(y ? { y } : {}) } : undefined;
 }
 
 export function normalizeVisibleWeights(
@@ -478,7 +478,7 @@ function sanitizeSection(
   };
 }
 
-/** Sets where a section's icons sit. Top-left is the default and isn't stored. */
+/** Sets where a section's icons sit. Only a direction someone chose is stored. */
 export function setSectionAlign(
   layout: LayoutState,
   sectionId: string,
