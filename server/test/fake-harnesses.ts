@@ -141,6 +141,8 @@ export interface FakeClaudeState {
   }>;
   started: number;
   modelEnvironments: Array<{ opus?: string; sonnet?: string; haiku?: string; subagent?: string }>;
+  /** The program each start runs in place of Claude Code, through Sink's launcher as the real SDK does; none when left out. */
+  program?: { command: string; args: string[] };
   /** Each start's whole environment. */
   envs: Array<Record<string, string | undefined>>;
   /** The MCP servers Sink gave each start. */
@@ -231,6 +233,7 @@ export function query({ prompt, options }) {
   state.mcpServers.push(options.mcpServers);
   state.askedWhenUnchecked = options.askWhenAutoModeCannotCheck;
   state.systemPrompt = options.systemPrompt;
+  if (state.program) options.spawnClaudeCodeProcess({ ...state.program, cwd: options.cwd, env: options.env, signal: options.abortController.signal }).on("error", () => {});
   state.modelEnvironments.push({
     opus: options.env.ANTHROPIC_DEFAULT_OPUS_MODEL,
     sonnet: options.env.ANTHROPIC_DEFAULT_SONNET_MODEL,
