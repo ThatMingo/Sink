@@ -22,9 +22,8 @@ Each step starts only after the owner's yes.
 
 ## Parked for later (agreed 2026-12-04)
 
-- **Four small faults from the ease-of-use report** (2026-12-29; numbers and details in [`EASE-OF-USE.md`](docs/WORK/EASE-OF-USE.md), "Small faults"). Nice to have, no hurry (owner). One small pull request could hold all four:
+- **Three small faults from the ease-of-use report** (2026-12-29; numbers and details in [`EASE-OF-USE.md`](docs/WORK/EASE-OF-USE.md), "Small faults"). Nice to have, no hurry (owner). One small pull request could hold all three:
   - (5) With nothing installed yet, two helper settings stand between Harness idle time and the **Install** buttons.
-  - (6) **Add provider** works with an empty key, and then says "Key not valid" instead of that the key is missing.
   - (8) When a model server is off, Pi's "Retrying" lines show program text.
   - (11) **New project** and **Clone repository** say "your Sink projects directory" instead of "the projects folder".
 - **Terminal helpers that stayed behind** (seen 2026-12-29 on the server that ran the checks; to look into, nothing changed yet). Twelve small programs (`python3 -u -c … pty …` with `/bin/sh -i`) still ran 10 to 12 days after their test runs had ended, and two `npm test` runs had hung for 4 days. It is the same helper that Sink's own Terminal starts (`server/src/terminal.ts`), so the question is: only the tests, or can Sink leave some behind too?
@@ -109,7 +108,6 @@ Each step starts only after the owner's yes.
 - **Small things from the logic audit** (2026-12-27, part C of [`AUDIT-LOGIC-2026-12-27.md`](docs/WORK/AUDIT-LOGIC-2026-12-27.md)); none of them loses work:
   - Restart in Run starts a second copy when the first can't be stopped within 3 seconds (rare).
   - A late answer to Reset shows an older layout for a while; the saved one is right.
-  - Agents are offered a removed model name until the next check, usually seconds.
   - Unused code: about 26 names and `web/src/state/turn-deltas.ts`.
   - The old Ask/Auto value is still carried beside the real permission modes.
   - The check for harness names misses many mentions of dsh.

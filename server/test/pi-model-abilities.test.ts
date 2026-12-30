@@ -15,7 +15,7 @@ import type { HarnessProvider, LiteLLMRuntimeConfig } from '../src/connectors/ty
 import type { checkProviderListed } from '../src/provider-checks.js';
 import { ProviderModels } from '../src/provider-models.js';
 import { ModelGateway } from '../src/model-gateway.js';
-import { createTestWorkspace } from './test-helpers.js';
+import { byFormat, createTestWorkspace } from './test-helpers.js';
 
 // Local-model recovery, plan PR 3 (docs/WORK/local-models/RECOVERY-PLAN.md): what the user said in Settings → Models
 // reaches Pi in Pi's own model fields (Pi's docs, models.md "Map thinking levels"): `reasoning`, `thinkingLevelMap` and
@@ -159,7 +159,7 @@ describe("Pi gets what a model can do in Pi's own fields", () => {
           models: [{ id: 'qwen', format: 'openai' }],
           checkedAt: new Date().toISOString(),
         } satisfies ProviderCheck,
-        listed: [],
+        listed: byFormat([{ id: 'qwen', format: 'openai' }]),
       });
       const service = new ProviderModels({
         dataDir: fs.mkdtempSync(path.join(ws.dataDir, 'pm-')),
