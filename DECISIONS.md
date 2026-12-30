@@ -171,6 +171,12 @@ The tint is 16% harness color in the theme's Panel color (26% for the phone's sl
 - **The options button uses the same room (owner, 2026-12-28).** In Edit Layout mode it had an empty row above the title, so every Panel jumped down 44 px. It now sits where the x sits, in every place, and the room is still called `--sink-close-room`. What doesn't fit beside it is cut off, never under it.
 - **No x** on a Tile too small for its Panel (it shows icons), and on Settings and Edit Layout, which are only a button.
 
+## Save in Edit Layout always saves (2026-12-30)
+
+- **What went wrong:** with one window open, Save could say "The same part of the layout changed on another device", again on every press. Dragging a divider and showing or hiding apply at once, to the saved layout and to the draft, but not to the copy of where the edit started. After a Panel had moved next to it, the same drag gave other numbers in each, and Save took the window's own change for another device's.
+- **Now** `applyLiveChange` puts such a change into the start and the draft alike, so only another window's changes differ. All of them come through one door, `updateLayout`, also showing the Chat when a session opens.
+- **A real clash** (two windows moved the same thing) no longer refuses the Save: the last Save decides, as LAYOUT.md's "without asking anything" and Group 5 say. The refusal had no way out but Exit, which drops the edits. The cost: the other window's arrangement is replaced without a word.
+
 ## Panels that open without being placed first (2026-12-27)
 
 - **Why:** people added the Code Editor and Preview to their layout only so that opening a file wouldn't give a message. VS Code and JetBrains apps open them without being asked to place them first.
@@ -528,7 +534,7 @@ Tests: `shared/test/group5-layout.test.ts`, `server/test/group5-layout.test.ts`,
 - **A layout with missing parts** is refused (400) instead of being filled in, which emptied the window.
 - **Two devices:** every save has a revision. A device that is behind gets the newer layout, puts its own unsaved changes on it, and saves again. Before, the last device to save wiped out the other's changes.
 - **What is open belongs to the device:** choosing a session on one device no longer switches the other. The last choice is still what a new sign-in starts with.
-- **Save in Edit Layout mode** asks nothing (LAYOUT.md), so when two devices both edit the layout, the last Save decides the whole arrangement.
+- **Save in Edit Layout mode** asks nothing (LAYOUT.md), so when two devices both edit the same part of the layout, the last Save decides the whole arrangement. What another device changed elsewhere is kept (2026-12-30: "Save in Edit Layout always saves").
 - **A failed layout save** is said once, kept and tried again (before: silently dropped). Closing the page sends what is waiting. Changes made while Save runs are kept.
 - **Sink never places a Panel by itself:** an unplaced Panel goes back to its last place or stays out. A Container that is Off stays Off. Keyboard and menu actions say "Place the … Panel with Add Panel". (Changed 2026-12-27: see "Panels that open without being placed first".)
 - **Opening a session shows the Chat** (LAYOUT.md); it used to stay hidden.
@@ -706,7 +712,7 @@ dsh:
 - Each Panel uses compact working-size thresholds on both axes with a separate 24 CSS pixel reopening margin for the axis that caused collapse. The numerical thresholds are implementation choices because the design boards omit a complete minimum-size table. Space for an icon stays available. A browser page that is smaller than the layout's minimum gets a scrollable workspace and a Reset Layout notice.
 - Add Panel reads the draft. It highlights placed Panels and labels the unplaced group. Hidden Tiles and Containers retain their Panel placements. A Panel whose Module is Off is disabled with the reason. Server Stats remains unavailable pending its implementation round.
 - Edits that change placement stay in the draft until Save. Live resizing and visibility changes persist through Exit. Edit Layout overlays load on demand. A visible Git badge refreshes on project or repository changes, and its watch ends with the last visible consumer.
-- Per-user layout revisions and damaged-file recovery remain in use. Save combines unrelated changes from another device. If concurrent placements conflict, Save reports the conflict and keeps the draft open.
+- Per-user layout revisions and damaged-file recovery remain in use. Save combines unrelated changes from another device.
 
 ### Dropped for the web
 

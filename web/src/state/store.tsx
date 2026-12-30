@@ -74,7 +74,7 @@ import {
 } from '../lib/media-prefs';
 import { getSystemTheme, subscribeToSystemTheme } from '../lib/system-theme';
 import type { ToastItem, ToastTone } from '../components/ToastBanner';
-import { LayoutSync } from './layout-sync';
+import { LayoutSync, type Updater } from './layout-sync';
 import { LiveSettings } from './live-settings';
 import {
   ApiError,
@@ -261,6 +261,8 @@ export interface SinkContextValue {
   updateSettings: (patch: UpdateSettingsRequest) => Promise<SinkSettings>;
   resetSettings: () => Promise<SinkSettings>;
   updateLayout: (patch: Partial<LayoutState> | ((prev: LayoutState) => LayoutState)) => void;
+  /** Edit Layout mode takes over what this window changes at once. Returns how to stop. */
+  followLayoutChanges: (listener: (updater: Updater) => void) => () => void;
   replaceLayout: (nextLayout: LayoutState, editBase?: LayoutState) => Promise<LayoutState>;
   resetLayout: () => Promise<LayoutState>;
   stopAllWork: () => Promise<void>;
@@ -511,10 +513,21 @@ export function SinkProvider({ children }: { children: ReactNode }) {
     });
   };
 
+  const layoutListenerRef = useRef<((updater: Updater) => void) | null>(null);
+  const followLayoutChanges = useCallback((listener: (updater: Updater) => void) => {
+    layoutListenerRef.current = listener;
+    return () => {
+      if (layoutListenerRef.current === listener) layoutListenerRef.current = null;
+    };
+  }, []);
+
   const updateLayout = useCallback(
-    (patch: Partial<LayoutState> | ((prev: LayoutState) => LayoutState)) => {
+    (patch: Partial<LayoutState> | Updater) => {
       if (isPhoneRef.current) return;
-      layoutSync.update(typeof patch === 'function' ? patch : (prev) => ({ ...prev, ...patch }));
+      const updater: Updater =
+        typeof patch === 'function' ? patch : (prev) => ({ ...prev, ...patch });
+      layoutSync.update(updater);
+      layoutListenerRef.current?.(updater);
     },
     [layoutSync],
   );
@@ -1557,16 +1570,11 @@ export function SinkProvider({ children }: { children: ReactNode }) {
   const removeProject = useCallback(
     async (projectId: string, deleteSinkData: boolean) => {
       await api.removeProject(projectId, deleteSinkData);
-      setProjects((prev) => {
-        const remaining = prev.filter((p) => p.id !== projectId);
-        if (layoutRef.current.activeProjectId === projectId) {
-          updateLayout({
-            activeProjectId: remaining[0]?.id ?? null,
-            activeSessionId: null,
-          });
-        }
-        return remaining;
-      });
+      const remaining = projectsRef.current.filter((p) => p.id !== projectId);
+      setProjects((prev) => prev.filter((p) => p.id !== projectId));
+      if (layoutRef.current.activeProjectId === projectId) {
+        updateLayout({ activeProjectId: remaining[0]?.id ?? null, activeSessionId: null });
+      }
       setSessions((prev) => prev.filter((s) => s.projectId !== projectId));
     },
     [updateLayout],
@@ -2092,6 +2100,7 @@ export function SinkProvider({ children }: { children: ReactNode }) {
       updateSettings,
       resetSettings,
       updateLayout,
+      followLayoutChanges,
       replaceLayout,
       resetLayout,
       stopAllWork,
@@ -2187,6 +2196,7 @@ export function SinkProvider({ children }: { children: ReactNode }) {
       updateSettings,
       resetSettings,
       updateLayout,
+      followLayoutChanges,
       replaceLayout,
       resetLayout,
       stopAllWork,

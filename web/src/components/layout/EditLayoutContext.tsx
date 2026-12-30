@@ -35,6 +35,7 @@ import {
   type PlaceableItemId,
   type TileDropZone,
 } from '@sink/shared';
+import { applyLiveChange, type LayoutEdit, type Updater } from '../../state/layout-sync';
 import { useSink } from '../../state/store';
 import { ICON_MAP, SinkIcon, type SinkIconName } from '../primitives';
 
@@ -303,7 +304,15 @@ export function EditLayoutProvider({
 
   const [isEditMode, setIsEditMode] = useState(false);
   const [savingEditMode, setSavingEditMode] = useState(false);
+  // The ref is always the newest; the state only draws it.
+  const editRef = useRef<LayoutEdit | null>(null);
   const [draftLayout, setDraftLayout] = useState<LayoutState | null>(null);
+  const setEdit = useCallback((next: LayoutEdit | null) => {
+    editRef.current = next;
+    setDraftLayout(next?.draft ?? null);
+  }, []);
+  /** What this window changed at once while a Save is under way: it isn't in the layout being saved. */
+  const duringSaveRef = useRef<Updater[] | null>(null);
 
   const [openIconPopup, setOpenIconPopup] = useState<OpenIconPopupState | null>(null);
   const [collapsedPanels, setCollapsedPanels] = useState<Set<PanelId>>(() => new Set());
@@ -319,8 +328,6 @@ export function EditLayoutProvider({
   const [stepsJumpTarget, setStepsJumpTarget] = useState<StepsJumpTarget | null>(null);
 
   const isEditModeRef = useRef(isEditMode);
-  const draftLayoutRef = useRef(draftLayout);
-  const editBaseRef = useRef<LayoutState | null>(null);
   const committedLayoutRef = useRef(committedLayout);
   const dragItemRef = useRef<DragItem | null>(dragItem);
   const hoverTargetRef = useRef<DropHoverTarget>(hoverTarget);
@@ -329,7 +336,6 @@ export function EditLayoutProvider({
   const ghostPosition = useRef({ x: 0, y: 0, offsetX: 0, offsetY: 0 });
 
   isEditModeRef.current = isEditMode;
-  draftLayoutRef.current = draftLayout;
   committedLayoutRef.current = committedLayout;
   dragItemRef.current = dragItem;
 
@@ -353,26 +359,29 @@ export function EditLayoutProvider({
   // Keep navigation state (active project/session/expanded trees) in sync with draftLayout
   // so saving Edit Layout never reverts project/session selection made while editing.
   useEffect(() => {
-    if (!isEditMode) return;
-    setDraftLayout((prev) => {
-      if (!prev) return prev;
-      if (
-        prev.activeProjectId === committedLayout.activeProjectId &&
-        prev.activeSessionId === committedLayout.activeSessionId &&
-        sameOrder(prev.expandedProjectIds, committedLayout.expandedProjectIds) &&
-        sameOrder(prev.expandedHarnessGroups, committedLayout.expandedHarnessGroups)
-      ) {
-        return prev;
-      }
-      return {
-        ...prev,
+    const edit = editRef.current;
+    if (!isEditMode || !edit) return;
+    const { draft } = edit;
+    if (
+      draft.activeProjectId === committedLayout.activeProjectId &&
+      draft.activeSessionId === committedLayout.activeSessionId &&
+      sameOrder(draft.expandedProjectIds, committedLayout.expandedProjectIds) &&
+      sameOrder(draft.expandedHarnessGroups, committedLayout.expandedHarnessGroups)
+    ) {
+      return;
+    }
+    setEdit({
+      ...edit,
+      draft: {
+        ...draft,
         activeProjectId: committedLayout.activeProjectId,
         activeSessionId: committedLayout.activeSessionId,
         expandedProjectIds: committedLayout.expandedProjectIds,
         expandedHarnessGroups: committedLayout.expandedHarnessGroups,
-      };
+      },
     });
   }, [
+    setEdit,
     isEditMode,
     committedLayout.activeProjectId,
     committedLayout.activeSessionId,
@@ -471,30 +480,26 @@ export function EditLayoutProvider({
     [],
   );
 
-  const mutateDraft = useCallback((updater: (prev: LayoutState) => LayoutState) => {
-    if (!isEditModeRef.current) return;
-    setDraftLayout((prev) => {
-      const base = prev ?? cloneLayoutState(committedLayoutRef.current);
-      const next = updater(base);
-      return next === base ? base : normalizeLayoutState(next);
-    });
-  }, []);
-
-  const commitLiveLayout = useCallback(
-    (updater: (prev: LayoutState) => LayoutState) => {
-      sink.updateLayout((prev) => {
-        const next = updater(prev);
-        return next === prev ? prev : normalizeLayoutState(next);
-      });
-      if (isEditModeRef.current) {
-        setDraftLayout((prev) => {
-          if (!prev) return prev;
-          const next = updater(prev);
-          return next === prev ? prev : normalizeLayoutState(next);
-        });
-      }
+  const mutateDraft = useCallback(
+    (updater: Updater) => {
+      const edit = editRef.current;
+      if (!edit) return;
+      const next = updater(edit.draft);
+      if (next !== edit.draft) setEdit({ ...edit, draft: normalizeLayoutState(next) });
     },
-    [sink],
+    [setEdit],
+  );
+
+  // Every change this window makes at once also goes into the open edit, whoever makes it.
+  const { followLayoutChanges, updateLayout: commitLiveLayout } = sink;
+  useEffect(
+    () =>
+      followLayoutChanges((updater) => {
+        if (!editRef.current) return;
+        duringSaveRef.current?.push(updater);
+        setEdit(applyLiveChange(editRef.current, updater));
+      }),
+    [followLayoutChanges, setEdit],
   );
 
   const clearDragState = useCallback(() => {
@@ -514,42 +519,44 @@ export function EditLayoutProvider({
     setOpenIconPopup(null);
     setOptionsMenu(null);
     setAddPanelOpen(false);
-    editBaseRef.current = committedLayoutRef.current;
-    setDraftLayout(cloneLayoutState(committedLayoutRef.current));
+    setEdit({
+      base: committedLayoutRef.current,
+      draft: cloneLayoutState(committedLayoutRef.current),
+    });
     setIsEditMode(true);
-  }, []);
+  }, [setEdit]);
 
   const exitEditMode = useCallback(() => {
     clearDragState();
     setOptionsMenu(null);
     setAddPanelOpen(false);
     setAddPanelAnchorEl(null);
-    editBaseRef.current = null;
-    setDraftLayout(null);
+    setEdit(null);
     setIsEditMode(false);
     setOpenIconPopup(null);
-  }, [clearDragState]);
+  }, [clearDragState, setEdit]);
 
   const saveEditMode = useCallback(async (): Promise<boolean> => {
-    if (!isEditModeRef.current) return true;
-    let toSave = draftLayoutRef.current ?? committedLayoutRef.current;
-    let base = editBaseRef.current ?? committedLayoutRef.current;
+    if (!editRef.current) return true;
     setSavingEditMode(true);
     try {
       // A change made while a save is under way is saved too.
-      for (;;) {
-        await sink.replaceLayout(toSave, base);
-        const latest = draftLayoutRef.current ?? toSave;
-        if (latest === toSave) break;
-        base = toSave;
-        toSave = latest;
+      while (editRef.current) {
+        const saving: LayoutEdit = editRef.current;
+        const live: Updater[] = [];
+        duringSaveRef.current = live;
+        await sink.replaceLayout(saving.draft, saving.base);
+        const latest: LayoutEdit | null = editRef.current;
+        if (!latest || latest.draft === saving.draft) break;
+        // What was just saved is the new start, with what changed at once meanwhile.
+        const start = live.reduce(applyLiveChange, { base: saving.draft, draft: saving.draft });
+        setEdit({ base: start.base, draft: latest.draft });
       }
       clearDragState();
       setOptionsMenu(null);
       setAddPanelOpen(false);
       setAddPanelAnchorEl(null);
-      editBaseRef.current = null;
-      setDraftLayout(null);
+      setEdit(null);
       setIsEditMode(false);
       setOpenIconPopup(null);
       return true;
@@ -561,9 +568,10 @@ export function EditLayoutProvider({
       });
       return false;
     } finally {
+      duringSaveRef.current = null;
       setSavingEditMode(false);
     }
-  }, [clearDragState, sink]);
+  }, [clearDragState, setEdit, sink]);
 
   const openOptionsMenu = useCallback((target: OptionsMenuTarget) => {
     setAddPanelOpen(false);
@@ -759,9 +767,7 @@ export function EditLayoutProvider({
 
   const revealPanelById = useCallback(
     (panelId: PanelId) => {
-      const current = isEditModeRef.current
-        ? (draftLayoutRef.current ?? committedLayoutRef.current)
-        : committedLayoutRef.current;
+      const current = editRef.current?.draft ?? committedLayoutRef.current;
       const enabled = enabledModulesRef.current;
       // Sink never changes the layout by itself to make room for a Panel.
       if (!canRevealPanel(current, panelId, enabled)) return;
