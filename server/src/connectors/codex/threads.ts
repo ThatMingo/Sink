@@ -7,6 +7,9 @@ import type { SendTurnContext } from '../types.js';
 import type { CodexRuntime } from './runtime.js';
 import type { CodexProcessEntry } from './types.js';
 
+/** Codex's own provider, for the models of its ChatGPT sign-in. */
+export const CODEX_SIGN_IN_PROVIDER = 'openai';
+
 export interface OpenedCodexThread {
   thread: CodexThread;
   model?: string;
@@ -27,6 +30,11 @@ export interface OpenedCodexThread {
  * Whether the owner is asked before another agent is brought in stays Codex's own rule for tools that aren't read-only:
  * it asks, except with full access and approvals off; with approvals off inside its sandbox it refuses. That fits: a
  * Codex that is kept inside the project can't get out by asking an agent that isn't.
+ *
+ * `provider`: whose model the chat uses. Signed in with ChatGPT, Codex gives every chat the tools of the apps connected
+ * to that account. OpenAI's models get them behind a search; a model Codex doesn't know gets each one in full, which
+ * filled the first message of a local model with 200,000 tokens (openai/codex issue 56820, open; Codex 0.180.0). So
+ * chats on a Settings → Providers model go without the apps (owner, 2026-12-30). MCP servers the owner added stay.
  */
 export async function openCodexThread(
   entry: CodexProcessEntry,
@@ -34,12 +42,14 @@ export async function openCodexThread(
   log: CodexRuntime['log'],
   method: 'thread/start' | 'thread/resume' | 'thread/fork',
   params: Record<string, unknown>,
+  provider: string,
 ): Promise<OpenedCodexThread> {
   const door = await openDoorFor(ctx, log);
   const git = await openGitFor(ctx, log);
   const passes = [door, git].filter((p) => p !== null);
   const env = { ...chatMarkEnv(ctx), ...git?.env };
   const config = {
+    ...(provider === CODEX_SIGN_IN_PROVIDER ? {} : { 'features.apps': false }),
     ...(door
       ? {
           mcp_servers: {

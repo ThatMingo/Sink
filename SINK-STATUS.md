@@ -22,6 +22,7 @@ Each step starts only after the owner's yes.
 
 ## Parked for later (agreed 2026-12-04)
 
+- **Try ChatGPT apps behind Codex's search for models from Providers** (owner, 2026-12-30: "on later date we should test"). Today they go without the apps (`DECISIONS.md`, "ChatGPT apps only for OpenAI's models in Codex"). With `supports_search_tool: true` in the model list Sink gives Codex, the real Codex 0.180.0 sent about 7,000 tokens instead of 74,000, with the apps behind `tool_search` (only the request was looked at). To test with real servers (oMLX, Strata, llama.cpp) and local models: whether they accept that tool and use it, and whether they still find Codex's subagent and goal tools, which go behind the search too. Codex's own problem: [issue 56820](https://github.com/openai/codex/issues/56820); look first whether it is solved.
 - **Two small faults from the ease-of-use report** (2026-12-29; numbers and details in [`EASE-OF-USE.md`](docs/WORK/EASE-OF-USE.md), "Small faults"). Nice to have, no hurry (owner). One small pull request could hold both:
   - (8) When a model server is off, Pi's "Retrying" lines show program text.
   - (11) **New project** and **Clone repository** say "your Sink projects directory" instead of "the projects folder".

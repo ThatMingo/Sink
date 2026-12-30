@@ -321,7 +321,7 @@ describe('asking an agent', () => {
     assert.equal(ws.store.getSession(named.helper)!.model, `${pc}/qwen`);
     refused(
       await callTool(door, 'ask_agent', { agent: 'codex', task: 'x', model: 'qwen' }),
-      /Several models are called "qwen": qwen · Mac, qwen · PC\./,
+      /^No helper was started\. Several models are called "qwen"\. Call ask_agent again with .*: "qwen · Mac", "qwen · PC"\.$/,
     );
   });
 
