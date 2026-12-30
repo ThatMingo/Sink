@@ -125,6 +125,19 @@ await phone.screenshot({ path: `${shots}/phone-models.png` });
 await button(phone, 'Back to message box').click();
 await list(phone).waitFor({ state: 'detached' });
 assert.equal(await phone.locator('[data-phone-dock="model"]').count(), 0);
+// With levels it goes back to the model and its level.
+await phone.goto(base);
+const withLevels = phone.locator('.sink-phone-tree-session', { hasText: 'with steps' });
+await project.waitFor();
+if ((await project.getAttribute('aria-expanded')) === 'false') await project.click();
+await withLevels.click();
+await button(phone, 'Model and effort').click();
+await slider(phone).waitFor();
+await phone.locator('[data-phone-dock="model"] [data-kind="dropdown"]').click();
+await list(phone).waitFor();
+await button(phone, 'Back to model and effort').click();
+await list(phone).waitFor({ state: 'detached' });
+await slider(phone).waitFor();
 
 // 4: no provider, so the card to add one is there.
 const card = page.locator('[data-sink-provider-new]');
