@@ -547,6 +547,28 @@ esac
         assert.equal(opened.result!.approvalsReviewer, 'user');
       });
 
+    // A friend's Pi helper went on asking after they chose Allow everything in its chat (2026-12-30).
+    if (agent === 'pi')
+      it('stops asking when the user chooses Allow everything in the middle of a reply', () =>
+        open(async (c) => {
+          let chosen = false;
+          const got = await send(
+            c,
+            'please run: touch allowed.txt',
+            { id: null },
+            'deny',
+            { sessionId: 'switched', permissionModes: { piPermissions: 'rules' } },
+            () => {
+              if (chosen) return;
+              chosen = true;
+              void c.setPermissionModes!('switched', { piPermissions: 'allow' });
+            },
+          );
+          assert.deepEqual(got.asked, [], JSON.stringify(got));
+          assert.equal(fs.existsSync(path.join(project.path, 'allowed.txt')), true);
+          assert.equal(got.status, 'completed', got.errors.join('\n'));
+        }));
+
     // Pi once gave its messages about compacting another name, and Sink showed nothing any more (the big test, E3).
     if (agent === 'pi')
       it('says how full the context is, that Pi compacts, and why an answer stopped short', async () => {

@@ -157,6 +157,8 @@ export interface AskedBy {
   turnId: string;
   /** When it asked, among all asks and Stops (`HelperChats.mayReturn`). */
   order: number;
+  /** The permission modes it gets from the chat that asks (`HelperMark.likeMainChat`). */
+  likeMainChat?: Record<string, string>;
   /** Throws when the ask may not start any more: starting waits for the Workspace, and much can change meanwhile. */
   mayStart(): void;
   /** The same, right before the reply is saved and counts itself. */
@@ -541,6 +543,7 @@ export async function sendTurn(
       turnId,
       owed: true,
       task: turn.userMessage.text.trim().slice(0, HELPER_TASK_CHARS),
+      ...(origin.askedBy.likeMainChat ? { likeMainChat: origin.askedBy.likeMainChat } : {}),
     };
   } else if (!news && !isPhoneMessageId(phoneMessageId)) {
     session.draft = emptyDraft();

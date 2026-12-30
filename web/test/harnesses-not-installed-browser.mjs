@@ -180,8 +180,21 @@ try {
     1,
   );
   await page.screenshot({ path: `${shots}/plus-menu-none.png` });
+  await page.keyboard.press('Escape');
+  const mode = page.getByRole('button', { name: 'No harness is installed', exact: true });
+  same("the message box names no harness's permission mode", await mode.isDisabled(), true);
+  same('nor its rules', await page.getByRole('button', { name: /Permission mode/ }).count(), 0);
+  menu = await plusMenu();
   await menu.getByText('No harness installed', { exact: true }).click();
   await page.getByText('Available to install', { exact: true }).waitFor();
+  const top = async (words) =>
+    (await page.getByText(words, { exact: true }).first().boundingBox()).y;
+  same(
+    'Install stands above the helper settings',
+    (await top('Available to install')) < (await top('Helpers at once for one chat')),
+    true,
+  );
+  await page.screenshot({ path: `${shots}/settings-harnesses-none.png` });
   same(
     'and leads to Install for all four',
     await page.getByRole('button', { name: /^Install/ }).count(),

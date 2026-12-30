@@ -244,6 +244,14 @@ The tint is 16% harness color in the theme's Panel color (26% for the phone's sl
 - **A setting, not a word in the chat.** An agent that could name the mode could also free itself through a helper. Asking the owner each time would make it safe, but is more to build and more to answer.
 - **A chosen mode that can't be had stops the helper.** In a chat the owner sees that the mode changed; a helper starts unseen, and Codex's default without its sandbox is full access.
 
+## "Same as the main chat" for helpers (2026-12-30)
+
+- **A choice, not the new default.** As the default, an update would give the helpers of every chat in Bypass the same freedom without anybody choosing it.
+- **Four steps of freedom compare the harnesses** (`FREEDOMS` in `connectors/types.ts`: look, ask, edit, everything); each connector says which its modes are. A mode in between counts as the lower one, so Claude Code's Auto, whose check only Anthropic does, gives no other harness everything. An added (ACP) harness only names its modes, so Sink guesses nothing there.
+- **Codex gets Untrusted for every main chat that isn't free.** On request runs commands in its sandbox without asking, and without a sandbox (Docker) nearly everything. OpenAI's docs call Untrusted retired in its settings file; Codex 0.180.0 still takes it the way Sink gives it, and asks before commands and changes (tried 2026-12-30). When it goes, such a helper is refused, never started freer.
+- **A helper asked again follows anew,** or a main chat the owner made stricter would go on through a freer helper.
+- **Allow everything while Pi works: Sink answers the add-on's questions with Allow once.** Pi loads the add-on that asks only at its start, and starting it anew would cut off the reply. What Pi's rules deny stays denied until the next message.
+
 ## Claude Code is always started ready for Bypass Permissions (2026-12-27)
 
 The other way was to end the program and start it again in Bypass. That can't work in the middle of a reply, and Claude Code has an option for exactly this. The mode a chat starts in stays its own, and only the owner's pick changes it.

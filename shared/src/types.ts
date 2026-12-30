@@ -458,6 +458,11 @@ export interface HelperMark {
   owed?: boolean;
   /** How the task it asked last begins: the asking step finds its helper by it until the answer names the helper. */
   task?: string;
+  /**
+   * The permission modes it was given because helpers of its harness have those of the chat that asks (Settings →
+   * Harnesses). While the chat still has them, the next task brings the asking chat's modes of that moment.
+   */
+  likeMainChat?: Record<string, string>;
 }
 
 /** How much of a task a HelperMark keeps. */

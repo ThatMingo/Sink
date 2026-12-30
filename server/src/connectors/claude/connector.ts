@@ -49,6 +49,7 @@ import {
   CLI_PACKAGE_NAME,
   SDK_PACKAGE_NAME,
   VALID_EFFORT_LEVELS,
+  CLAUDE_FREEDOM,
 } from './types.js';
 import type { ClaudeRuntime } from './runtime.js';
 import { readClaudePlanUsage } from './rate-limits.js';
@@ -996,6 +997,8 @@ export function createClaudeConnectorObject(claude: ClaudeRuntime): HarnessConne
       }
       sessionModeOverrides.set(sessionId, mode);
     },
+
+    freedom: CLAUDE_FREEDOM,
 
     async setPermissionModes(
       sessionId: string,

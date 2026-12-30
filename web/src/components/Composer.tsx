@@ -81,6 +81,8 @@ import { ComposerModelList } from './ComposerModelList';
 import { QueueEditField } from './QueueEditField';
 import { PhoneModelListHeader } from './PhoneBackButton';
 
+const NO_HARNESS = 'No harness is installed';
+
 /* ----------------------------------------------------------------------------
  * Props Contract (used inline in ChatPanel AND standalone when detached)
  * ---------------------------------------------------------------------------- */
@@ -287,6 +289,7 @@ export function Composer({
     [harnesses, activeHarnessId],
   );
   const activeCaps = capabilities[activeHarnessId];
+  const noHarness = !session && !harnesses.some(showsHarness);
   const harnessHex = resolveHarnessHex(activeHarnessId, settings.harnesses.colors);
   const harnessMeta = harnessInfo(activeHarnessId, settings.harnesses.added);
   const harnessDisplayName = activeHarness?.displayName ?? harnessMeta.displayName;
@@ -453,7 +456,7 @@ export function Composer({
       return session?.readOnlyReason || 'This session is read-only';
     if (!hasChatSessions(activeHarnessId)) return 'dsh is used in its own page, in the Chat place';
     if (!activeHarness) return 'No harness available';
-    if (!session && !harnesses.some(showsHarness)) return 'No harness is installed';
+    if (noHarness) return NO_HARNESS;
     if (activeHarness.connectionState === 'not_installed') {
       return `${activeHarness.displayName} is not installed`;
     }
@@ -462,7 +465,7 @@ export function Composer({
       return activeHarness.disconnectReason || `${activeHarness.displayName} is disconnected`;
     }
     return null;
-  }, [project, isReadOnly, session, harnesses, activeHarness, activeHarnessId, boxWait]);
+  }, [project, isReadOnly, session, noHarness, activeHarness, activeHarnessId, boxWait]);
 
   const inputDisabled = Boolean(disabledReason);
   const checking = !isWorking && activeHarness?.connectionState === 'checking';
@@ -1337,9 +1340,9 @@ export function Composer({
           iconSize={phone ? 22 : undefined}
           surface="composer"
           active={openPopup === 'mode'}
-          disabled={inputDisabled}
-          label={permissionToolbarLabel}
-          title={permissionToolbarLabel}
+          disabled={inputDisabled || noHarness}
+          label={noHarness ? NO_HARNESS : permissionToolbarLabel}
+          title={noHarness ? NO_HARNESS : permissionToolbarLabel}
           onClick={() => setOpenPopup((cur) => (cur === 'mode' ? null : 'mode'))}
         />
 
