@@ -37,7 +37,7 @@ Sink is a web app for running coding agents ("harnesses": Claude Code, Codex, Pi
 ## Rules for the product
 
 - **Sink routes requests but does not change their content.** It decides where a request goes (which Provider, model, key) and passes the rest through unchanged: thinking, effort, tools, images. Anything else needs the owner's yes first. Harness programs stay as their makers ship them, and Sink adds no prompts of its own (`SINK-WEB.md`, section 3).
-- **Sink never changes or deletes a file it didn't make.** It only adds files of its own, in its own place (`getSinkGeneratedDir`, `addSinkFile`), and points the harness at them. What merely looks like Sink's is not proof. The one exception: Pi's rules file, which Sink makes when there is none and saves only when the owner presses Save. Why: `DECISIONS.md`, "In a harness folder Sink only adds files".
+- **Sink never changes or deletes a file it didn't make.** It only adds files of its own, in its own place (`getSinkGeneratedDir`, `addSinkFile`), and points the harness at them. What merely looks like Sink's is not proof. It deletes only its own old, unused lists of Codex's models. The one exception: Pi's rules file, which Sink makes when there is none and saves only when the owner presses Save. Why: `DECISIONS.md`, "In a harness folder Sink only adds files".
 - **Every Panel in every Container behaves the same:** no special cases for one Panel in layout code.
 
 ## Branches and pull requests

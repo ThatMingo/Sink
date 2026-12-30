@@ -10,6 +10,9 @@
 //   new content, never at a mere start of a program. Codex's model list can be 12 MB (hundreds of models, each with
 //   Codex's own instructions), so a second copy of the same content must never be made. A tidy-up the owner presses
 //   and confirms is parked.
+// - The one exception (owner, 2026-12-30): Codex's model lists, which add up to gigabytes. Sink deletes an old one
+//   itself, but only a file whose whole content is still what its name says (the full SHA-256; the Workspace checks it
+//   on the file it took away, and puts back anything else), older than a day, and not used by a program or a start.
 // - Sink adds files only in a folder it made itself (a fresh random name, made with a create that fails if anything
 //   is there) and checks that it still is that folder each time, before adding: a real folder (not a link) holding
 //   Sink's note with the secret word kept in Sink's own data folder. A folder put in its place, a link, or a folder
@@ -27,6 +30,12 @@ const PLACE_NAME = /^sink-[0-9a-f]{16}$/;
 const WORD = /^[0-9a-f]{32}$/;
 const NOTE_FILE = 'MADE-BY-SINK.txt';
 const noteText = (word: string) =>
+  'Sink made this folder and adds the files it generates for this harness here.\n' +
+  "Sink never changes a file here, and removes only its own old lists of Codex's models that nothing changed or uses.\n" +
+  'Old files can be deleted when no program of this harness runs.\n' +
+  `Sink's mark: ${word}\n`;
+/** The note of a place made before Sink removed old model lists: that place is still Sink's. */
+const olderNoteText = (word: string) =>
   'Sink made this folder and adds the files it generates for this harness here.\n' +
   'Sink never changes or removes a file here; old ones can be deleted when no program of this harness runs.\n' +
   `Sink's mark: ${word}\n`;
@@ -93,7 +102,8 @@ async function stillSinks(full: string, word: string, within: string): Promise<b
   const noteSt = await client.stat(note, { within }).catch(() => null);
   if (noteSt?.type !== 'file') return false;
   const read = await client.readBytes(note, 4096, { within }).catch(() => null);
-  return read?.data.toString('utf8') === noteText(word);
+  const text = read?.data.toString('utf8');
+  return text === noteText(word) || text === olderNoteText(word);
 }
 
 async function makePlace(dataDir: string, folder: string, within: string): Promise<string> {
@@ -174,24 +184,37 @@ export async function addSinkFile(
   ext: string,
   content: string,
 ): Promise<string> {
+  return (await add(dataDir, harnessFolder, stem, ext, content, 16)).file;
+}
+
+async function add(
+  dataDir: string,
+  harnessFolder: string,
+  stem: string,
+  ext: string,
+  content: string,
+  digits: number,
+): Promise<{ file: string; made: boolean }> {
   const folder = await sinkPlace(dataDir, harnessFolder);
   const within = path.dirname(path.resolve(harnessFolder));
   const { client } = await workspaceHost();
   const bytes = Buffer.from(content, 'utf8');
   for (let nth = 0; nth < NAMES_PER_CONTENT; nth++) {
-    const id = sha256(nth === 0 ? content : `${nth}\0${content}`).slice(0, 16);
+    // Only the first name can have all 64 digits, which is what says "this content" to the tidy-up below.
+    const id =
+      nth === 0 ? sha256(content).slice(0, digits) : sha256(`${nth}\0${content}`).slice(0, 16);
     const file = path.join(folder, `${stem}-${id}${ext}`);
     // Looked at first, so a list that is there already isn't sent again.
-    if (await holdsExactly(file, bytes, within)) return file;
+    if (await holdsExactly(file, bytes, within)) return { file, made: false };
     try {
       await client.write(file, bytes, { within, exclusive: true, mode: SINK_FILE_MODE });
-      return file;
+      return { file, made: true };
     } catch (err) {
       if (!(err instanceof WorkspaceCallError && err.kind === 'already_exists'))
         throw refusedOutside(folder, err);
     }
     // Taken: by another start with the same content a moment ago, or by something else.
-    if (await holdsExactly(file, bytes, within)) return file;
+    if (await holdsExactly(file, bytes, within)) return { file, made: false };
   }
   throw new Error(`Could not add a file of Sink's in ${folder}: every name tried was taken.`);
 }
@@ -210,4 +233,97 @@ async function holdsExactly(file: string, bytes: Buffer, within: string): Promis
   if (st?.type !== 'file' || st.size !== bytes.length) return false;
   const read = await client.readBytes(file, bytes.length, { within }).catch(unknown);
   return read?.data.equals(bytes) ?? false;
+}
+
+// ---- Codex's model lists: the only files here that Sink also deletes ----------------------------------------------
+
+const MODEL_LIST_STEM = 'codex-models';
+/** Exactly the names Sink gives these lists: the whole SHA-256 of the content. Older Sinks' lists have other names. */
+const MODEL_LIST_NAME = /^codex-models-([0-9a-f]{64})\.json$/;
+const OLD_AFTER_MS = 24 * 60 * 60_000;
+
+/** When each list was last given to a Codex about to start, by path: it may not have read it yet. */
+const givenAt = new Map<string, number>();
+/** One add or delete of a list at a time, so a list is never deleted between being found and being given. */
+let listTurn: Promise<unknown> = Promise.resolve();
+
+function inTurn<T>(work: () => Promise<T>): Promise<T> {
+  const run = listTurn.then(work);
+  listTurn = run.catch(() => undefined);
+  return run;
+}
+
+/** Adds Codex's model list (as {@link addSinkFile}). A new one is the moment to delete old ones, in the background. */
+export async function addCodexModelList(
+  dataDir: string,
+  harnessFolder: string,
+  content: string,
+): Promise<string> {
+  const { file, made } = await inTurn(async () => {
+    const added = await add(dataDir, harnessFolder, MODEL_LIST_STEM, '.json', content, 64);
+    givenAt.set(added.file, Date.now());
+    return added;
+  });
+  if (made)
+    void deleteOldModelLists(dataDir, harnessFolder).catch((err: unknown) => {
+      // Nothing is lost: the next new list tries again.
+      if (!isWorkspaceAway(err)) console.warn(`[sink] Old Codex model lists stay: ${String(err)}`);
+    });
+  return file;
+}
+
+/**
+ * Deletes Sink's own old lists of Codex's models (owner, 2026-12-30) and returns their names. A running Codex needs the
+ * list it was started with for each new chat, so one that any program names stays; when Sink can't ask which programs
+ * run, everything stays. A list that is needed again later is simply added again.
+ */
+export async function deleteOldModelLists(
+  dataDir: string,
+  harnessFolder: string,
+  now: () => number = Date.now,
+): Promise<string[]> {
+  const folder = await sinkPlace(dataDir, harnessFolder);
+  const within = path.dirname(path.resolve(harnessFolder));
+  const { client } = await workspaceHost();
+  const old = (await client.list(folder, { within })).entries.filter(
+    (e) =>
+      MODEL_LIST_NAME.test(e.name) &&
+      e.type === 'file' &&
+      !e.symlink &&
+      now() - e.mtimeMs > OLD_AFTER_MS,
+  );
+  const deleted: string[] = [];
+  for (const { name } of old) {
+    const file = path.join(folder, name);
+    const gone = await inTurn(async () => {
+      if (now() - (givenAt.get(file) ?? -Infinity) <= OLD_AFTER_MS) return false;
+      // Programs by their whole command line, and every process, also one left by an earlier Sink.
+      const [{ processes }, programs] = await Promise.all([client.processes(), client.programs()]);
+      if (
+        processes.some((p) => p.command.includes(name)) ||
+        programs.some((p) => !p.gone && p.args.some((arg) => arg.includes(name)))
+      )
+        return false;
+      try {
+        await client.delete({
+          path: file,
+          within,
+          ifMatch: { sha256: MODEL_LIST_NAME.exec(name)![1]! },
+        });
+        return true;
+      } catch (err) {
+        // Changed by someone, or gone already: not Sink's to delete.
+        if (
+          err instanceof WorkspaceCallError &&
+          (err.kind === 'changed' || err.kind === 'not_found')
+        )
+          return false;
+        throw err;
+      }
+    });
+    if (!gone) continue;
+    givenAt.delete(file);
+    deleted.push(name);
+  }
+  return deleted;
 }
