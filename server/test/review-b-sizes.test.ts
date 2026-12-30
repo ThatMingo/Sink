@@ -9,7 +9,12 @@ import type { HarnessProvider } from '../src/connectors/types.js';
 import type { checkProviderListed } from '../src/provider-checks.js';
 import { ProviderModels } from '../src/provider-models.js';
 import { fakeClaudeSdkEntry, turnContext, writeFakeClaudeSdk } from './fake-harnesses.js';
-import { createTestWorkspace, defaultLiteLLMRuntime, type TestWorkspace } from './test-helpers.js';
+import {
+  byFormat,
+  createTestWorkspace,
+  defaultLiteLLMRuntime,
+  type TestWorkspace,
+} from './test-helpers.js';
 
 // Review checkpoint B, findings 8, 9, 10, 11 and 13 (docs/WORK/REVIEW-B.md): model sizes that fit, the right
 // server and key for a size, lists that match the provider's settings, each way into Claude Code keeping its own model
@@ -61,7 +66,7 @@ function providerService(
       models: models(provider),
       checkedAt: new Date().toISOString(),
     } satisfies ProviderCheck,
-    listed: [],
+    listed: byFormat(models(provider)),
   });
   return new ProviderModels({
     dataDir: dir,

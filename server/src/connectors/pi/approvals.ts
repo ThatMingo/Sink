@@ -152,6 +152,17 @@ export function createPiApprovals(pi: PiRuntime): PiApprovals {
       return;
     }
 
+    // Allow everything, but the add-on that asks is there: the owner chose it while this Pi works, which has the add-on
+    // until its next start, or added it to their own Pi. Sink answers the add-on's questions then. Pi's other questions,
+    // and what the rules deny, stay as they are.
+    if (
+      pi.permissionModeBySession.get(proc.sessionId) === 'allow' &&
+      buildPermissionSelectApprovalRequest(req, proc)
+    ) {
+      pi.writeJsonLine(proc, { type: 'extension_ui_response', id: req.id, value: 'Allow once' });
+      return;
+    }
+
     // 2. Interactive dialog methods (`confirm`, `select`, `input`, `editor`)
     if (!turn) {
       // No active turn to show UI; cancel gracefully so Pi does not deadlock.

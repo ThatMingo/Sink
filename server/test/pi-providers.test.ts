@@ -16,6 +16,7 @@ import {
 import { ModelGateway } from '../src/model-gateway.js';
 import type { HarnessProvider, LiteLLMRuntimeConfig } from '../src/connectors/types.js';
 import type { checkProviderListed } from '../src/provider-checks.js';
+import { byFormat } from './test-helpers.js';
 import { ProviderModels } from '../src/provider-models.js';
 
 // Going public, step 7a (PROVIDERS.md "Harnesses and providers"): Pi uses every OpenAI-compatible provider in
@@ -189,7 +190,7 @@ describe("step 7a: Pi's providers", () => {
         models: listed.map((id) => ({ id, format: 'openai' as const })),
         checkedAt: new Date().toISOString(),
       } satisfies ProviderCheck,
-      listed: [],
+      listed: byFormat(listed.map((id) => ({ id, format: 'openai' as const }))),
     });
     const service = new ProviderModels({
       dataDir: dir,

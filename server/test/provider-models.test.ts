@@ -118,7 +118,8 @@ describe('step 4: a provider that cannot be reached keeps its last list (finding
     fs.writeFileSync(kept, JSON.stringify(saved));
     const p = own(url);
     const refused = await service(dir, () => [p]).check(p);
-    assert.equal(refused.status, 'key_refused');
+    // No key was sent, so none was refused: the card says that it is missing.
+    assert.equal(refused.status, 'key_missing');
     assert.deepEqual(ids(refused), []);
     await new Promise<void>((r) => refusing.close(() => r()));
     fs.rmSync(dir, { recursive: true, force: true });
@@ -344,6 +345,32 @@ describe('step 4: when providers are checked', () => {
       checks.map((c) => c.providerId),
       ['p1', 'c1'],
     );
+    fs.rmSync(dir, { recursive: true, force: true });
+  });
+});
+
+describe('an edit reaches the agents at once, before the next check (logic audit, G6)', () => {
+  it('removed and added names, and the filter, over the list the server gave', async () => {
+    const dir = tmp();
+    const box = await openAIBox(['qwen-a', 'llama-b']);
+    let provider = own(box.url, { manualModels: ['old-name'] });
+    const models = service(dir, () => [provider]);
+    const names = () => models.harnessProviders()[0].models.openai?.map((m) => m.name);
+    await models.check(provider);
+    assert.deepEqual(names(), ['qwen-a', 'llama-b', 'old-name']);
+
+    provider = own(box.url, { manualModels: ['new-name'] });
+    assert.deepEqual(names(), ['qwen-a', 'llama-b', 'new-name']);
+    provider = own(box.url, { modelPrefixes: { openai: ['qwen'] } });
+    assert.deepEqual(names(), ['qwen-a']);
+    provider = own(box.url);
+    assert.deepEqual(names(), ['qwen-a', 'llama-b'], 'a wider filter brings the models back');
+
+    // The same while the server is off: the last list stays, with the edit applied.
+    await box.close();
+    await models.check(provider);
+    provider = own(box.url, { manualModels: ['new-name'] });
+    assert.deepEqual(names(), ['qwen-a', 'llama-b', 'new-name']);
     fs.rmSync(dir, { recursive: true, force: true });
   });
 });

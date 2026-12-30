@@ -130,6 +130,8 @@ export interface ClaudeSdkOptions {
   settingSources?: Array<'user' | 'project' | 'local'>;
   stderr?: (data: string) => void;
   spawnClaudeCodeProcess?: ReturnType<typeof import('../claude-spawn.js').claudeCodeSpawner>;
+  /** Claude Code's own instructions. The SDK can also add to or replace them; Sink never does (SINK-WEB.md, section 3). */
+  systemPrompt?: { type: 'preset'; preset: 'claude_code' };
   thinking?: ClaudeThinkingConfig;
 }
 

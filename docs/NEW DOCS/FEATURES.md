@@ -537,8 +537,8 @@ Every feature of Sink, one feature per line. Each line starts with the feature's
 - [S4] Formats: OpenAI-compatible, Anthropic, Google (Gemini API) and Ollama; more than one per provider, except Google's, which stands alone.
 - [S4] Cloud: a ready-made list of services plus Custom; the service's sign-in first, a key otherwise.
 - [S4] Your own server: name, address, key when needed, formats, and an optional "Only models starting with" filter per format.
-- [S4] Status of an own server: Online, Offline, Not running or Key refused, from Sink's own direct check.
-- [S4] Status of a cloud provider: Connected, Key not valid, Out of credit, Rate limited or Can't reach.
+- [S4] Status of an own server: Online, Offline, Not running, Key refused or Key missing, from Sink's own direct check.
+- [S4] Status of a cloud provider: Connected, Key not valid, Key missing, Out of credit, Rate limited or Can't reach.
 - [S4] The provider's own error message, word for word.
 - [S4] What a provider offers: Sink asks the standard addresses and shows what answered and what didn't.
 - [S4] Each provider lists its own models, read in full; no model names built in.

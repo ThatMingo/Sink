@@ -24,6 +24,7 @@ import sinkAgents, { SINK_PI_DOOR_ENV } from '../src/connectors/pi-extensions/si
 import type { ConnectorApprovalRequest, SendTurnContext } from '../src/connectors/types.js';
 import {
   fakeClaudeSdkEntry,
+  installFakePiAddOn,
   turnContext,
   withEnv,
   writeFakeClaudeSdk,
@@ -324,10 +325,30 @@ describe('Codex gets the tools to ask other agents', () => {
       );
     }));
 
+  // Codex gave a local model every tool of the owner's ChatGPT apps in full: 200,000 tokens before the first word.
+  it("a provider's model goes without the ChatGPT apps, new, reopened or moved; OpenAI's own keeps them", async () => {
+    const appsIn = (params: Record<string, unknown>) =>
+      (params.config as Record<string, unknown> | undefined)?.['features.apps'];
+    const signedIn = defaultLiteLLMRuntime({ providers: [testProvider()], signIns: ['codex'] });
+    const own = { model: 'sink-signin/gpt-5.4', litellm: signedIn };
+    await withCodex({ resumeProvider: 'another' }, async ({ send, sent }) => {
+      await send({});
+      await send({ sessionId: 'moved', externalSessionId: 'old' });
+      for (const method of ['thread/start', 'thread/resume', 'thread/fork'])
+        assert.deepEqual(sent(method).map(appsIn), [false], method);
+    });
+    await withCodex({ resumeProvider: 'another' }, async ({ send, sent }) => {
+      await send(own);
+      await send({ ...own, sessionId: 'moved', externalSessionId: 'old' });
+      for (const method of ['thread/start', 'thread/resume', 'thread/fork'])
+        assert.deepEqual(sent(method).map(appsIn), [undefined], method);
+    });
+  });
+
   it('no tools in a helper chat, and no pass is left when a chat could not start', async () => {
     await withCodex({}, async ({ send, sent }) => {
       await send({});
-      assert.equal('config' in sent('thread/start')[0], false);
+      assert.deepEqual(sent('thread/start')[0].config, { 'features.apps': false });
     });
     await withCodex({ fail: ['thread/start'] }, async ({ send }) => {
       const door = fakeDoor();
@@ -413,6 +434,7 @@ describe('Pi gets the tools to ask other agents', () => {
   ): Promise<void> {
     await withWorkspace(async (ws) => {
       const fake = writeFakePi(ws, fakeOpts);
+      installFakePiAddOn(ws);
       await withEnv({ SINK_PI_BIN: fake.bin }, async () => {
         const litellm = defaultLiteLLMRuntime({ providers: [testProvider()] });
         const pi = createPiConnector({
@@ -547,6 +569,7 @@ describe('Pi gets the tools to ask other agents', () => {
     const cards: ConnectorApprovalRequest[] = [];
     await withPi({ promptEvents: [{ type: 'agent_start' }, ...events] }, async ({ send }) =>
       send('one', {
+        permissionModes: { piPermissions: 'rules' },
         requestApproval: async (card) => {
           cards.push(card);
           return { approvalId: card.id, optionId: card.options[0].id } as Awaited<
@@ -587,6 +610,37 @@ describe('Pi gets the tools to ask other agents', () => {
       question(`bash: ${ASK}`),
     ]);
     assert.deepEqual([command.command, command.toolInput], [`  bash: ${ASK}`, undefined]);
+  });
+
+  // A friend's Pi helper went on asking after they chose Allow everything in its chat (2026-12-30).
+  it('asks nothing more once the owner chose Allow everything, also in the middle of a reply', async () => {
+    const events = { promptEvents: [{ type: 'agent_start' }], laterEvents: [question('bash: ls')] };
+    const answers = async (start: string, change?: string) => {
+      const cards: ConnectorApprovalRequest[] = [];
+      let given: unknown;
+      await withPi(events, async ({ pi, fake, send }) => {
+        await send('one', {
+          permissionModes: { piPermissions: start },
+          onEvent: (e) => {
+            if (change && e.type !== 'completed')
+              void pi.setPermissionModes!('one', { piPermissions: change });
+          },
+          requestApproval: async (card) => {
+            cards.push(card);
+            const deny = card.options.find((o) => o.role === 'deny')!;
+            return { approvalId: card.id, optionId: deny.id } as Awaited<
+              ReturnType<SendTurnContext['requestApproval']>
+            >;
+          },
+        });
+        given = fake.sent().find((m) => m.type === 'extension_ui_response')?.value;
+      });
+      return [cards.length, given];
+    };
+    assert.deepEqual(await answers('rules'), [1, 'Deny']);
+    assert.deepEqual(await answers('rules', 'allow'), [0, 'Allow once']);
+    // An add-on the owner put in their own Pi.
+    assert.deepEqual(await answers('allow'), [0, 'Allow once']);
   });
 
   it('says in words what Pi wants, not the name of its add-on (owner, 2026-12-27)', async () => {

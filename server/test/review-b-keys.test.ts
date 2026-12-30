@@ -23,6 +23,7 @@ import type { checkProviderListed } from '../src/provider-checks.js';
 import { ProviderModels } from '../src/provider-models.js';
 import { turnContext, withEnv } from './fake-harnesses.js';
 import {
+  byFormat,
   createMockConnector,
   createTestSessionManager,
   createTestWorkspace,
@@ -342,7 +343,7 @@ readline.createInterface({ input: process.stdin }).on('line', (line) => {
         models: [{ id: 'llama', format: 'openai' }],
         checkedAt: new Date().toISOString(),
       } satisfies ProviderCheck,
-      listed: [],
+      listed: byFormat([{ id: 'llama', format: 'openai' }]),
     });
     const service = new ProviderModels({
       dataDir: dir,

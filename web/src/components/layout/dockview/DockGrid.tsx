@@ -242,6 +242,27 @@ function applySizes(api: DockviewApi, root: DockNode, width: number, height: num
   return true;
 }
 
+/** Dockview's frame around the grid, as far as this file uses it. Not part of Dockview's public API. */
+interface DockShell {
+  _middleColumn?: {
+    minimumSize: number;
+    _splitview?: { viewItems: { view: { minimumSize: number } }[] };
+  };
+}
+
+/**
+ * Lets the grid be as narrow and as low as its box. Dockview (8.11.1) lays its frame out at 100 by 100 at least, with no
+ * option for it, so in a narrower Sidebar everything was drawn wider than the Sidebar and nothing could be centered.
+ * The places in the grid keep their own minimum sizes.
+ */
+function dropFrameMinimum(api: DockviewApi) {
+  const column = (api as unknown as { component?: { _shellManager?: DockShell } }).component
+    ?._shellManager?._middleColumn;
+  if (!column) return;
+  column.minimumSize = 0;
+  for (const item of column._splitview?.viewItems ?? []) item.view.minimumSize = 0;
+}
+
 /** Reads every node's size along its parent's axis from Dockview, keyed by Sink's ids. */
 export function readSizes(root: DockNode, json: SerializedDockview): Map<string, number> {
   const sizes = new Map<string, number>();
@@ -516,7 +537,10 @@ export function DockGrid({
       >
         <DockviewReact
           components={components}
-          onReady={(event: DockviewReadyEvent) => setApi(event.api)}
+          onReady={(event: DockviewReadyEvent) => {
+            dropFrameMinimum(event.api);
+            setApi(event.api);
+          }}
           theme={theme}
           disableDnd
           disableFloatingGroups

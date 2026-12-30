@@ -158,7 +158,7 @@ There is only ever one composer.
 - A Panel that has one size, such as Settings or Edit Layout, opens a popup exactly as big as the Panel. That popup can't be resized.
 - When every Panel in a section shows as an icon, the section has no tabs: it shows all the icons at once, and each opens its own popup. Settings and Edit Layout count as icons here, because each is a button. The icons follow the section's shape: side by side when the section is wider than tall, one under another when it's taller than wide, and onto the next line when there's no more room. Resizing the section rearranges them. In a Sidebar or Right Bar, a section of icons is as tall as its icons need, so a narrow section grows to fit them and none is cut off. A section that mixes a Panel shown in full with icons keeps its tabs.
 - In Edit Layout mode, clicking the Edit Layout Panel's icon opens Add Panel, Save and Exit in its popup.
-- Icons sit a small, equal margin from their section's edges. By default they sit at the top left. **Align**, in a section's options in Edit Layout mode, places them left, center or right, and top, middle or bottom. Each section keeps its own Align, saved with the layout.
+- Icons sit a small, equal margin from their section's edges. By default they sit at the top left. In a Sidebar or Right Bar that is too narrow for its Panels and shows only icons, they sit in the middle across by default. **Align**, in a section's options in Edit Layout mode, places them left, center or right, and top, middle or bottom. Each section keeps its own Align, saved with the layout.
 - Edit Layout mode never moves an icon or changes the size of a section in a Container. Its outlines draw over the edges that are already there.
 
 ### Signs on tabs and icons

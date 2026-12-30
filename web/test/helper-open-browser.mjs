@@ -150,6 +150,48 @@ try {
     await codex.getByText('Default sandbox when asked').isVisible(),
   );
   await page.screenshot({ path: '/tmp/helper-open-card.png' });
+  const codexMode = (name) => async () => {
+    await modeLine.locator('..').getByRole('button').click();
+    await codex.getByText(name, { exact: true }).last().click();
+  };
+  await codexMode('Same as the main chat')();
+  await until('the main chat to be saved', async () =>
+    (await saved()).likeMainChat.includes('codex'),
+  );
+  await codex.getByText('Default sandbox when asked').waitFor({ state: 'detached' });
+  check(
+    'one choice for the sandbox too, and the chosen mode is kept',
+    (await saved()).permissionModes.codex?.codexAskPolicy === 'never',
+  );
+  await page.screenshot({ path: '/tmp/helper-open-main-chat.png' });
+  const bossOf = async (piPermissions) => {
+    const made = await ctx.request.post(base + '/api/sessions', {
+      data: {
+        projectId,
+        harnessId: 'pi',
+        text: `ask codex: hey ${mark}`,
+        permissionModes: { piPermissions },
+      },
+    });
+    const { id } = (await made.json()).session;
+    await until('the chat to end', async () => (await lastTurn(id)).completedAt);
+    return (await get('/api/bootstrap')).sessions.find((s) => s.helperOf?.sessionId === id)
+      ?.permissionModes;
+  };
+  const free = await bossOf('allow');
+  check(
+    'a free main chat has a free helper',
+    free?.codexAskPolicy === 'never',
+    JSON.stringify(free),
+  );
+  const strict = await bossOf('rules');
+  check(
+    'one that asks has one that asks',
+    strict?.codexAskPolicy === 'untrusted',
+    JSON.stringify(strict),
+  );
+  await codexMode('Never')();
+  await until('the own mode again', async () => (await saved()).likeMainChat.length === 0);
   await page.keyboard.press('Escape');
 
   // It holds: Claude Code is refused now, Pi isn't, and its helper runs on the chosen model.
@@ -229,6 +271,7 @@ try {
           mayNotBeAsked: [],
           models: {},
           permissionModes: {},
+          likeMainChat: [],
           perChat: 4,
           perProject: 8,
         },

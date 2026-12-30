@@ -49,6 +49,16 @@ Wait for the green tick before you redeploy. If you redeploy too early, the two 
 - **Throwing the agents' box away:** remove the container **workspace** of the Sink stack, then this stack's two volumes ending in `_sink_data` and `_sink_projects`. Look at the start of the names: another Sink on the same server has volumes with the same endings. Leave `_sink_core`: it has your chats, settings and keys. Then deploy the stack again.
 - **A new `SINK_PASS`:** in the stack's environment, then redeploy.
 
+## Removing old copies of Codex's model list
+
+Sink 0.1.0 saved Codex's model list again with each message in a Codex chat; with hundreds of models each copy is about 12 MB. Newer versions save it once, but the old copies stay in `/data/harness-config/sink-generated` until you remove them. Paste this into Sink's Terminal:
+
+```sh
+cd /data/harness-config/sink-generated && used=$(cat /proc/[0-9]*/cmdline 2>/dev/null | tr '\0' '\n' | grep -o 'model-catalog-[0-9a-f]*\.json' | sort -u) && find . -type f -path './sink-*/model-catalog-*.json' -mmin +60 | grep -vF "${used:-none}" | xargs -r rm -- ; du -sh .
+```
+
+It removes only these copies, only when older than an hour, and keeps each one that a running Codex was started with: without it, that Codex can't open a new chat. Codex chats can stay open. Your chats, settings and logins are elsewhere and aren't touched. The last line shows how big the folder is now.
+
 ## Claude Code's role mappings became one list (one time, M3, 2026-12-19)
 
 Before M3 each provider had its own Claude Code role list (Opus, Sonnet, Haiku, Helper). Now Settings → Models has one list, where each role can be any provider's model. At the first start Sink moved **one** old list into it: LiteLLM's, or, if LiteLLM had none, the first provider's that had one. Other providers' old role choices were not moved (they stay in the settings file, so an older Sink still reads them). Nothing to do if you only used LiteLLM's list. Otherwise open Settings → Models once and check each role. A role whose provider or model is not offered right now works as if it were unset, and Settings says "not offered now" next to it.

@@ -1,0 +1,1 @@
+- New: when you change the permission mode while the agent works and the harness takes it only from the next turn, the message box says so. Claude Code takes the change at once.

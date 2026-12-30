@@ -1,0 +1,4 @@
+/* A Sidebar or Right Bar too narrow for its Panels shows only icons: they stand in the middle, unless Align says else. */
+.sink-side-panel[data-narrow]:has([data-too-narrow]):not(:has([data-full-panel])) {
+  --sink-icons-x: center;
+}

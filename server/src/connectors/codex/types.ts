@@ -13,7 +13,12 @@ import {
   type CodexSandboxMode,
   type CodexSandboxPolicy,
 } from '../codex-rpc.js';
-import type { LiteLLMRuntimeConfig, SendTurnContext, TokenSourceRef } from '../types.js';
+import type {
+  FreedomOfModes,
+  LiteLLMRuntimeConfig,
+  SendTurnContext,
+  TokenSourceRef,
+} from '../types.js';
 
 export const DEFAULT_CODEX_EFFORT_LEVELS: EffortLevelOption[] = [
   { id: 'low', label: 'Low', description: 'Faster responses with lighter reasoning' },
@@ -62,7 +67,7 @@ export function buildCodexPermissionModeGroups(
   const cantStart = sandboxed
     ? {}
     : { unavailable: true, unavailableReason: CODEX_SANDBOX_CANT_START_REASON };
-  return [
+  const groups: HarnessPermissionModeGroup[] = [
     CODEX_APPROVAL_GROUP,
     {
       id: 'codexSandboxMode',
@@ -95,7 +100,33 @@ export function buildCodexPermissionModeGroups(
       defaultValue: sandboxed ? 'workspace-write' : 'danger-full-access',
     },
   ];
+  // Codex's app server changes neither of them inside a running turn (0.180.0).
+  return groups.map((group) => ({
+    ...group,
+    options: group.options.map((option) => ({ ...option, fromNextTurn: true })),
+  }));
 }
+
+/**
+ * On request lets Codex run what its sandbox allows and decide itself when to ask, so a chat that asks before each change
+ * gives Untrusted, and one that only looks Read-only too. Without a sandbox (Docker) On request hardly ever asks.
+ */
+export const CODEX_FREEDOM: FreedomOfModes = {
+  of: ({ codexAskPolicy, codexSandboxMode }) => {
+    if (codexSandboxMode === 'read-only') return 'look';
+    if (codexAskPolicy === 'untrusted') return 'ask';
+    return codexAskPolicy === 'never' && codexSandboxMode === 'danger-full-access' ? 'all' : 'edit';
+  },
+  modesFor: (freedom) => ({
+    codexAskPolicy: freedom === 'all' ? 'never' : 'untrusted',
+    codexSandboxMode:
+      freedom === 'all'
+        ? 'danger-full-access'
+        : freedom === 'look'
+          ? 'read-only'
+          : 'workspace-write',
+  }),
+};
 
 export const CODEX_CAPABILITIES: Record<HarnessCapabilityKey, CapabilityState> = {
   streaming: 'available',

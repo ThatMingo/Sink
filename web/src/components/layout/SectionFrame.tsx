@@ -84,9 +84,12 @@ function buildDragSource(panelId: PanelId, sectionId: string, host: SectionHost)
 }
 
 const FLEX_EDGE = { start: 'flex-start', center: 'center', end: 'flex-end' } as const;
-/** Icons sit where the section's Align says (top-left unless chosen), in a row or a column. */
+/**
+ * Icons sit where the section's Align says, in a row or a column. When nobody chose: at the top left, or in the middle
+ * across when the whole Sidebar or Right Bar is too narrow for its Panels (--sink-icons-x, set in narrow-bar.css).
+ */
 function iconPlacement(column: boolean, align: SectionAlign | undefined): CSSProperties {
-  const x = FLEX_EDGE[align?.x ?? 'start'];
+  const x = align?.x ? FLEX_EDGE[align.x] : 'var(--sink-icons-x, flex-start)';
   const y = FLEX_EDGE[align?.y ?? 'start'];
   return column
     ? { flexDirection: 'column', justifyContent: y, alignItems: x, alignContent: x }
@@ -644,6 +647,7 @@ export function SectionFrame({
         data-section-id={section.id}
         data-icon-group={stackVertical ? 'column' : 'row'}
         data-collapsed="true"
+        data-too-narrow={panelIds.some((id) => (collapseAxes.get(id) ?? 0) & 1) || undefined}
         data-content-min={
           inHorizontalBar ? contentSizes.current.get(activePanelId)?.min : undefined
         }
@@ -792,6 +796,7 @@ export function SectionFrame({
     <div
       ref={rootRef}
       data-section-id={section.id}
+      data-full-panel
       onPointerDown={handleSectionPointerDown}
       onContextMenu={handleSectionContextMenu}
       style={{

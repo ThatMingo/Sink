@@ -562,14 +562,35 @@ function notChat(m: Record<string, unknown>): boolean {
   // The Gemini API lists what each model can do; one that can't hold a chat (`generateContent`) is not offered.
   const methods = m.supportedGenerationMethods;
   if (Array.isArray(methods) && !methods.includes('generateContent')) return true;
-  const mode = m.mode ?? m.type;
-  if (typeof mode !== 'string') return false;
-  return isNotChatKind(mode);
+  // `mode` is LiteLLM's word and `model_type` oMLX's. A `mode` decides alone: `type` can mean something else beside it.
+  const kinds = typeof m.mode === 'string' ? [m.mode] : [m.type, m.model_type];
+  if (kinds.some((kind) => typeof kind === 'string' && isNotChatKind(kind))) return true;
+  return typeof m.mode !== 'string' && noTextChat(m);
+}
+
+/**
+ * Whether what a model takes in and gives out, as its list reports it, leaves no room for a chat: OpenRouter's
+ * `architecture`, which llama-swap and llama.cpp report too. Only a plain answer counts, so that a model that can chat
+ * never disappears: nothing but pictures, sound, video or numbers comes out, or nothing but sound goes in (speech to
+ * text). llama-swap's `embeddings` and `reranker` marks count unless the list also says that text comes out.
+ */
+function noTextChat(m: Record<string, unknown>): boolean {
+  const part = (v: unknown) =>
+    v && typeof v === 'object' && !Array.isArray(v) ? (v as Record<string, unknown>) : {};
+  const words = (v: unknown) =>
+    Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string') : [];
+  const architecture = part(m.architecture);
+  const goesIn = words(architecture.input_modalities);
+  const comesOut = words(architecture.output_modalities);
+  if (comesOut.length > 0 && comesOut.every(isNotChatKind)) return true;
+  if (goesIn.length > 0 && goesIn.every((kind) => kind === 'audio')) return true;
+  const marks = part(m.capabilities);
+  return comesOut.length === 0 && (marks.embeddings === true || marks.reranker === true);
 }
 
 /**
  * Whether a kind a provider names is one that can't hold a chat (PROVIDERS.md "Models"): one of the 12 non-chat kinds
- * LiteLLM names, or the same kind in another server's words. The kind is read whole, as words (`text-to-image`,
+ * LiteLLM names, a decision model, MarkItDown, or the same kind in another server's words. The kind is read whole, as words (`text-to-image`,
  * `textToImage` and `text2image` are the same), so one that merely holds such a word, as `chat_with_images` does,
  * stays offered, as does any kind Sink doesn't know (local-model recovery PR 10; GPT's review, 7, and re-check, D).
  */
@@ -588,18 +609,22 @@ const NOT_CHAT_KINDS = [
   // Something other than text comes out: image_generation, video, audio_speech, text_to_image, image_to_video.
   /^(image|video|audio|speech|music)(_(generation|generator|editing|edits?|speech|synthesis))?$/,
   /_to_(images?|videos?|audio|speech|music|3d)$/,
-  /^(tts|voice_cloning)$/,
+  // audio_tts, audio_stt and audio_sts (speech to speech) are oMLX's words.
+  /^(audio_)?(tts|sts)$/,
+  /^voice_cloning$/,
   // Speech written down: audio_transcription, speech_to_text.
   // A bare `translation` is text in, text out: a chat kind (GPT's second re-check).
   /^(audio_|speech_)?transcriptions?$/,
   /^(audio|speech)_translations?$/,
-  /^((audio|speech)_to_text|(automatic_)?speech_recognition|asr|stt)$/,
+  /^((audio|speech)_to_text|(automatic_)?speech_recognition|asr|(audio_)?stt)$/,
   // Numbers for search and sorting: embedding, text_embeddings, embed, rerank.
   /(^|_)embed(dings?|ders?)?$/,
   /(^|_)feature_extraction$/,
   /^sentence_similarity$/,
   /^(text_)?(rerank|reranker|reranking|ranking)$/,
   /^(ocr|moderations?|vector_stores?|search|batch|batches|files?)$/,
+  // Picks one of the given answers (oMLX's decision, llama.cpp's decisions), or only turns a file into text (oMLX).
+  /^(decisions?|markitdown)$/,
 ];
 
 function modelsOf(
@@ -883,10 +908,14 @@ const refused = (r: Reply) => isHttp(r) && (r.status === 401 || r.status === 403
 
 /**
  * Own servers: Online, Offline, Not running, Key refused. Cloud: Connected, Key not valid, Out of credit, Rate
- * limited, Can't reach. Only the main replies decide (each model list's first page, or the server itself); a
+ * limited, Can't reach. Either says Key missing when it refuses and Sink has no key to send. Only the main replies decide (each model list's first page, or the server itself); a
  * later page or a side question keeps its own row (review A re-check, finding 15).
  */
-export function statusFrom(type: Provider['type'], replies: Reply[]): ProviderStatus {
+export function statusFrom(
+  type: Provider['type'],
+  replies: Reply[],
+  hasKey: boolean,
+): ProviderStatus {
   const http = replies.filter(isHttp);
   const main = replies.filter((r) => r.main);
   const mainHttp = main.filter(isHttp);
@@ -894,7 +923,7 @@ export function statusFrom(type: Provider['type'], replies: Reply[]): ProviderSt
     // Any model list that refuses the key is a refused key, even when another format's list takes it: a harness
     // using that format would be refused. Only a model list (or the server itself) speaks for the key: a refused
     // /metrics alone doesn't (review A re-check 2, finding 15).
-    if (mainHttp.some(refused)) return 'key_refused';
+    if (mainHttp.some(refused)) return hasKey ? 'key_refused' : 'key_missing';
     if (http.length) return 'online';
     return replies.some((r) => r.kind === 'network' && r.code === 'ECONNREFUSED')
       ? 'not_running'
@@ -904,7 +933,7 @@ export function statusFrom(type: Provider['type'], replies: Reply[]): ProviderSt
   // The provider answered, but its model list didn't: reachable, and nothing is known about the key.
   if (!mainHttp.length) return 'connected';
   const decides = mainHttp;
-  if (decides.some(refused)) return 'key_not_valid';
+  if (decides.some(refused)) return hasKey ? 'key_not_valid' : 'key_missing';
   if (decides.some((r) => r.status === 402)) return 'out_of_credit';
   if (decides.some((r) => r.status === 429)) return 'rate_limited';
   return 'connected';
@@ -926,6 +955,7 @@ function messageOf(
   const match: Partial<Record<ProviderStatus, (r: Reply) => boolean>> = {
     key_refused: refused,
     key_not_valid: refused,
+    key_missing: refused,
     out_of_credit: (r) => isHttp(r) && r.status === 402,
     rate_limited: (r) => isHttp(r) && r.status === 429,
   };
@@ -1358,7 +1388,7 @@ export async function checkProviderListed(
       replies.push({ ...reply, main: true });
     }
   }
-  const status = statusFrom(provider.type, replies);
+  const status = statusFrom(provider.type, replies, Boolean(key));
   // PROVIDERS.md: a provider's error message shows next to its status, also when it answers (a 400 on a bad key).
   // Only for a provider that otherwise works: a refused key or another problem was found some other way, and says so.
   const keyNotTested = (status === 'connected' || status === 'online') && openLists;
