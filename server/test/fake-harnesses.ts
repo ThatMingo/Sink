@@ -148,6 +148,8 @@ export interface FakeClaudeState {
   noAuto?: string[];
   /** `askWhenAutoModeCannotCheck` of the last start. */
   askedWhenUnchecked?: boolean;
+  /** Which instructions Sink asked for at the last start. */
+  systemPrompt?: unknown;
   /** Called inside `setModel`, before it answers: a test changes something while Sink waits for the switch. */
   whileSettingModel?: () => void | Promise<void>;
   /** Claude Code's `/usage` answer when Sink asks (unset: no plan, as with a key); `usageAsked` counts the asks. */
@@ -217,6 +219,7 @@ export function query({ prompt, options }) {
   state.envs.push({ ...options.env });
   state.mcpServers.push(options.mcpServers);
   state.askedWhenUnchecked = options.askWhenAutoModeCannotCheck;
+  state.systemPrompt = options.systemPrompt;
   state.modelEnvironments.push({
     opus: options.env.ANTHROPIC_DEFAULT_OPUS_MODEL,
     sonnet: options.env.ANTHROPIC_DEFAULT_SONNET_MODEL,

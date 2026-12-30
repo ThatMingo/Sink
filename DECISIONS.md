@@ -24,6 +24,12 @@ They stood only in private notes.
 - **When a save's answer and the live connection disagree, the live connection wins:** it keeps the order in which Sink saved. The answer is shown only when no change came in while the save was running, so a save also shows without a live connection.
 - **No number on every saved version of the settings:** it would change what is saved and exported, and the live connection's order is enough.
 
+## Claude Code gets its own standard instructions (owner, 2026-12-30)
+
+- **Sink asks the Agent SDK for Claude Code's own system prompt** (`systemPrompt`, preset `claude_code`), with nothing added. Left out, the SDK sends a minimal prompt without the safety rules, so Claude Code didn't run as its maker ships it ([Anthropic's page](https://code.claude.com/docs/en/agent-sdk/modifying-system-prompts), read 2026-12-30; Agent SDK and Claude Code 0.3.358 / 2.1.358). Nobody had chosen that.
+- **Claude Code's own memory comes with it** and stays on, as in the Terminal. It writes in its own folder in the agents' home; Claude Code's setting `autoMemoryEnabled` turns it off.
+- **Older chats keep the instructions they began with until they are compacted.** That is Claude Code's own way. Its `snapshot: false` would change them at once, but then every request builds the prompt anew, the saved prompt cache is lost, and Anthropic advises against it.
+
 ## Licenses (2026-12-29)
 
 - **The notices are made from what the build really puts into the page,** and from everything those packages need, because some (Mammoth) come with others' code already inside. A list kept by hand would go out of date.

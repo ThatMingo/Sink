@@ -322,6 +322,8 @@ export function createClaudeProcesses(claude: ClaudeRuntime): ClaudeProcesses {
     const sdkOptions: ClaudeSdkOptions = {
       cwd: ctx.projectPath,
       env,
+      // Claude Code's own standard instructions, as in the Terminal. Left out, the SDK sends a minimal prompt without them.
+      systemPrompt: { type: 'preset', preset: 'claude_code' },
       includePartialMessages: true,
       forwardSubagentText: true,
       thinking: { type: 'adaptive', display: 'summarized' },
