@@ -28,7 +28,7 @@ Settings → **Models**, in the provider's fold-out. For a cloud provider, searc
 - **Thinks** and **Levels:** whether the model thinks, and which levels the model picker offers. Claude Code has no Off: it shows the other levels you ticked.
 - **Sees images:** at **No**, Sink refuses pictures for this model before sending.
 - **Not set** uses what the provider reports, if it says anything. Your own setting always wins.
-- **ChatGPT apps in Codex** (such as Gmail) work only with OpenAI's models on Codex's own sign-in. For other models their tools take too much room.
+- **ChatGPT apps in Codex,** such as Gmail, work only with OpenAI's models on Codex's own sign-in.
 
 ## Claude Code's roles
 
