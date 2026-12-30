@@ -366,7 +366,7 @@ Every feature of Sink, one feature per line. Each line starts with the feature's
 - [S4] Duplicate.
 - [S3] Move by dragging.
 - [S4] Act on several items at once.
-- [S3] Delete to the Trash.
+- [S3] Delete, for good, after asking.
 - [S3] Never overwrites: a copy gets "copy" in its name.
 - [S3] Reveal in Finder.
 - [S3] Copy Path.
