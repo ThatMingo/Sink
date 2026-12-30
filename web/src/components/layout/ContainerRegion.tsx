@@ -17,11 +17,17 @@ import {
   type MainEdge,
   type SpacerId,
 } from '@sink/shared';
-import { CONTAINER_CONTROLS, containerMinimum } from '../../lib/layout-sizing';
+import {
+  CONTAINER_CONTROLS,
+  containerMinimum,
+  iconsMinimum,
+  narrowForPanels,
+} from '../../lib/layout-sizing';
 import { useSink } from '../../state/store';
 import { SinkIconButton, SinkPill } from '../primitives';
 import { useEditLayout } from './EditLayoutContext';
 import { SectionLayout } from './SectionLayout';
+import '../../styles/narrow-bar.css';
 
 interface ContainerRegionProps {
   containerId: ContainerId;
@@ -265,10 +271,11 @@ export function ContainerRegion({
   const markers = edit.dragItem?.kind === 'panel' && edit.dragPointer?.containerId === containerId;
   const hot =
     edit.hoverTarget?.kind === 'container-insert' && edit.hoverTarget.containerId === containerId;
-  // Keep the frame inset at normal widths and give it back before clipping an icon.
+  // Keep the frame inset at normal widths and give it back before clipping an icon. Counted from what the icons need, not
+  // from the Container's own minimum, which is a little wider: that difference would all end up on their right.
   const sidePadding = horizontal
     ? 0
-    : Math.min(10, Math.max(0, (size - containerMinimum(container, 'row')) / 2));
+    : Math.min(10, Math.max(0, (size - iconsMinimum(container, 'row')) / 2));
   const edge: MainEdge =
     containerId === 'sidebar'
       ? 'right'
@@ -287,6 +294,7 @@ export function ContainerRegion({
       role={horizontal ? (containerId === 'topBar' ? 'banner' : 'contentinfo') : 'complementary'}
       aria-label={CONTAINER_LABELS[containerId]}
       data-container-id={containerId}
+      data-narrow={(!horizontal && narrowForPanels(container, size - 2 * sidePadding)) || undefined}
       className={horizontal ? 'sink-bar' : 'sink-side-panel'}
       style={{
         width: horizontal ? '100%' : size,

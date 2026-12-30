@@ -45,7 +45,7 @@ import { subscribeFilesReveal, takeFilesReveal } from '../state/files-reveal';
 import { startDownload, startUpload } from '../state/transfers';
 import { fsChangedTopic } from '../state/workspace-events';
 import { DownloadZipDialog } from './DownloadZipDialog';
-import { CLOSE_ROOM } from './panelPadding';
+import { CLOSE_ROOM, PANEL_PAD, padAfter } from './panelPadding';
 import {
   SinkDialog,
   SinkEmptyState,
@@ -827,7 +827,7 @@ export function FilesPanel() {
   // ---- Layout ----
   const showPlaces = width >= 560;
   const iconTile = 108;
-  const contentWidth = Math.max(120, width - (showPlaces ? 176 : 0) - 16);
+  const contentWidth = Math.max(120, width - (showPlaces ? 176 : 0) - 20);
   const iconsPerRow = Math.max(1, Math.floor(contentWidth / iconTile));
 
   const crumbs = useMemo(() => {
@@ -1281,7 +1281,7 @@ export function FilesPanel() {
           style={{
             width: 176,
             flex: 'none',
-            padding: '12px 8px',
+            padding: `12px 8px 12px ${PANEL_PAD}`,
             boxSizing: 'border-box',
             borderRight: '1px solid var(--stroke-1)',
             overflowY: 'auto',
@@ -1347,7 +1347,7 @@ export function FilesPanel() {
             display: 'flex',
             alignItems: 'center',
             gap: 6,
-            padding: `8px calc(8px + ${CLOSE_ROOM}) 6px 8px`,
+            padding: `8px calc(${PANEL_PAD} + ${CLOSE_ROOM}) 6px ${padAfter(showPlaces)}`,
             minWidth: 0,
             flexWrap: 'wrap',
           }}
@@ -1479,7 +1479,7 @@ export function FilesPanel() {
               flex: 'none',
               overflow: 'hidden',
               scrollbarGutter: 'stable',
-              padding: '4px 8px 0',
+              padding: `4px ${PANEL_PAD} 0 ${padAfter(showPlaces)}`,
             }}
           >
             <div
@@ -1526,8 +1526,8 @@ export function FilesPanel() {
               prefs.view === 'columns'
                 ? 0
                 : prefs.view === 'list' && !foundEntries
-                  ? '2px 8px 8px'
-                  : '4px 8px 8px',
+                  ? `2px ${PANEL_PAD} 8px ${padAfter(showPlaces)}`
+                  : `4px ${PANEL_PAD} 8px ${padAfter(showPlaces)}`,
             boxSizing: 'border-box',
             outline: dropTarget === 'here' ? '2px solid var(--accent)' : 'none',
             outlineOffset: -2,

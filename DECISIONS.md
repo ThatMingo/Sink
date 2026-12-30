@@ -4,6 +4,12 @@ Per `SINK-WEB.md` §7, every gap or macOS-to-web adaptation not explicitly decid
 
 **Don't read it whole: search it for your topic.** A decision that is replaced moves to [`docs/history/REPLACED-DECISIONS.md`](docs/history/REPLACED-DECISIONS.md), with what replaced it. Some older sections still tell of a way that later sections changed: the newer date wins.
 
+## Icons stand in the middle of a narrow Sidebar (2026-12-30)
+
+- **The spec changed:** icons start at the top left, but in a Sidebar or Right Bar too narrow for its Panels they now stand in the middle across, the gear too. The owner reported them as off center; the coordinating agent chose this, and the owner sees it with the pull request. Align still wins, and only a direction someone chose is saved, so an untouched section follows the width.
+- **"Too narrow" is the bar's own width,** not that of a section in it: a wide bar split into small sections keeps its icons at the left, and Edit Layout mode moves none.
+- **Dockview's frame is never smaller than 100 by 100,** with no option for it (8.11.1, the newest, read in its code on 2026-12-30). In a narrower Sidebar everything was drawn wider than the Sidebar. `DockGrid.tsx` sets that minimum to 0 through a private field; `web/test/narrow-bar-icons-browser.mjs` fails if a new Dockview changes it.
+
 ## Short rules (2026-12-30)
 
 - **One short rules file and pages beside it,** because newer models work better with few rules and with details they open when they need them ([Anthropic, 2026-07-24](https://claude.com/blog/the-new-rules-of-context-engineering-for-claude-5-generation-models), read 2026-12-30). The test for each line: would something go wrong without it?
