@@ -7,6 +7,7 @@ import assert from 'node:assert/strict';
 import { execFile } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
+import { Readable } from 'node:stream';
 import { after, before, describe, it } from 'node:test';
 import { promisify } from 'node:util';
 import { harnessTraits, type HarnessId } from '@sink/shared';
@@ -224,6 +225,55 @@ if (agent in CHAT_AGENTS) {
           assert.deepEqual([said.status, said.errors], ['completed', []]);
           assert.equal(instructions(from), own, 'the same as when run by hand');
         }
+      });
+
+    if (agent === 'claude')
+      it('goes on with a chat imported from another computer, which remembers what was said there', async () => {
+        const mac = fs.mkdtempSync(path.join(ws.rootDir, 'other-computer-'));
+        const [folder, settings] = [path.join(mac, 'app'), path.join(mac, 'settings')];
+        fs.mkdirSync(folder);
+        const bin = path.join(harnessesDir, 'node_modules/.bin/claude');
+        await promisify(execFile)(bin, ['-p', 'my word is gooseberry', '--model', 'qwen'], {
+          cwd: folder,
+          env: {
+            ...process.env,
+            CLAUDE_CONFIG_DIR: settings,
+            ANTHROPIC_BASE_URL: model.address,
+            ANTHROPIC_API_KEY: 'none',
+          },
+          timeout: 60_000,
+        });
+        const names = fs.readdirSync(path.join(settings, 'projects'), {
+          recursive: true,
+          encoding: 'utf8',
+        });
+        const file = path.join(
+          settings,
+          'projects',
+          names.find((n) => n.endsWith('.jsonl'))!,
+        );
+        const saved = fs.readFileSync(file);
+        fs.rmSync(mac, { recursive: true });
+
+        await open(async (c) => {
+          const [added] = await c.importChats!(project.path, [
+            { relativePath: path.basename(file), open: () => Readable.from([saved]) },
+          ]);
+          assert.equal(added?.status, 'added', added?.message);
+          const chat = { id: added.externalSessionId! };
+          const listed = await c.listSessions(project.path);
+          assert.ok(listed.some((s) => s.externalSessionId === chat.id));
+          const { turns } = await c.loadSessionTranscript(project.path, chat.id);
+          assert.equal(turns[0]?.userMessage.text, 'my word is gooseberry');
+          const before = model.asked.length;
+          const said = await send(c, 'and which word was it', chat);
+          assert.deepEqual([said.status, said.errors], ['completed', []]);
+          assert.equal(chat.id, added.externalSessionId, 'it is still the same chat');
+          assert.ok(
+            model.asked.slice(before).some((b) => JSON.stringify(b).includes('gooseberry')),
+            'the model got the earlier message',
+          );
+        });
       });
 
     if (agent === 'claude') {

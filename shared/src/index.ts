@@ -1,5 +1,6 @@
 export * from './added-harnesses.js';
 export * from './approval-form.js';
+export * from './chat-import.js';
 export * from './approval-option.js';
 export * from './attachment-rules.js';
 export * from './effort-levels.js';

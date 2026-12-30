@@ -4,6 +4,18 @@ Per `SINK-WEB.md` §7, every gap or macOS-to-web adaptation not explicitly decid
 
 **Don't read it whole: search it for your topic.** A decision that is replaced moves to [`docs/history/REPLACED-DECISIONS.md`](docs/history/REPLACED-DECISIONS.md), with what replaced it. Some older sections still tell of a way that later sections changed: the newer date wins.
 
+## Importing chats: the server's part, Claude Code first (2026-12-30)
+
+Plan: [`MOVE-CHATS-PLAN.md`](docs/WORK/MOVE-CHATS-PLAN.md). Checked with Claude Code 2.1.358 and the Agent SDK 0.3.358, the newest on that day.
+
+- **The folder's name comes from the SDK,** which Sink asks to list the project's chats. How Claude Code makes that name from the path is its own business and may change.
+- **The files beside a chat go in first, the chat itself last,** so Claude Code never lists one that is only half there. After an import that broke off, equal files are accepted; different ones are left alone and that chat is refused.
+- **An imported file carries the time of the import, not its old one.** Claude Code deletes chats whose file is older than 30 days, so with the old time a chat could be gone at the next start. Sink adds the oldest chat first, so their order stays right.
+- **A file that ends in the middle of a line is refused,** because Claude Code would write its next message onto the cut line. Sink doesn't repair it: it never rewrites a chat.
+- **A chat made with a newer Claude Code than Sink has is still taken in,** with a hint to update. Whether an older one can go on with it isn't known, so Sink doesn't forbid it.
+- **Chats over 128 MB are refused:** Sink can't show them.
+- **The files come up through the normal uploads** and wait in Sink's data folder until all are there, at most a day.
+
 ## Which models can't chat: only what the server says (2026-12-30)
 
 Read on 2026-12-30 in the source of the newest versions: oMLX 0.8.9, llama-swap v287, llama.cpp, LiteLLM 1.117.0-rc.1, Ollama.
@@ -1842,7 +1854,7 @@ The owner picked five of the gaps found by going through `FEATURES.md` line by l
 
 - **What guards it:** `server/test/harness-folders-untouched.test.ts` and `server/test/harness-folder-fence.test.ts`. Sink's own place is `server/src/agents/sink-place.ts` (`getSinkGeneratedDir`), next to the harnesses' folders; the harness is pointed at it by a flag, an add-on or an environment variable. New files go there with `addSinkFile`, which never writes over anything. No fingerprints, no name patterns.
 - **The rule:** in a harness's settings folder (Pi's, Codex's, dsh's) Sink only ever ADDS a file under a name that is free. It never writes over a file there and never deletes one. GPT reproduced both other ways losing the owner's text: Codex's model list was written over at a fixed name (also after Sink's folder was swapped for a link to a personal folder), and Pi's providers file was deleted after a "still unchanged" check that an editor's save can slip past. Any check followed by a change is two steps, and in a shared folder someone else's edit can land between them; creating under a free name is one step that fails safely. This replaces "removed only if unchanged" and "written only when it changed" from the second re-check.
-- **One addition, for importing chats** (owner, 2026-12-30; not built yet): when the user presses Import, Sink may add the chat as a new file in the harness's own folder, never over an existing one. Harnesses list only chats that lie there. Plan: `docs/WORK/MOVE-CHATS-PLAN.md`.
+- **One addition, for importing chats** (owner, 2026-12-30): when the user presses Import, Sink may add the chat as a new file in the harness's own folder, never over an existing one. Harnesses list only chats that lie there. Plan: `docs/WORK/MOVE-CHATS-PLAN.md`.
 - **Files are named after their content** (`providers-<16 hex>.json`, `model-catalog-<16 hex>.json`, `providers-overlay-<16 hex>.yaml`, the first 16 digits of a SHA-256 of the text) and made with a create that fails when the name is taken. Programs started with the same settings share one file (a file already at that name is used only when it is a plain file holding exactly that text); anything else there is left alone and the text goes to a fresh random name.
 - **Old files stay** (owner, 2026-12-20): a new file appears only when a model or provider list changes. A tidy-up the owner presses and confirms is parked; nothing is ever removed automatically.
 - **A file already there is compared whole, whatever its size** (2026-12-30). Codex's model list is not "a few KB", as this page said: Codex 0.180.0 refuses an entry without Codex's own instructions (about 18 KB), so 600 models make 12 MB. Sink read only up to 4 MB to compare, took every bigger list for someone else's and added a new copy at each message (57 GB on the owner's server). Now the size is compared first, then every byte. When someone did change the file, the next name follows from the content too, so later starts find that copy again. When the Workspace doesn't answer, Sink stops with the error instead of adding a copy. Not done: leaving models out of the list to make it small, because Codex's agents can look up the models in it (`list_agent_models`).

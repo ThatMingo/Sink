@@ -44,6 +44,11 @@ How projects and sessions work, and how the Project–Sessions Panel shows them.
 - **Export as Markdown** saves the session's conversation from its session copy as a Markdown file, in a place the user chooses.
 - Apart from **Rename**, **Pin**, **Export as Markdown**, **Close harness**, **Add folder**, **Added folders** (see `HARNESSES.md`), **Undo turn** and **Hand off** (see `CHAT.md`), Sink offers no session action the harness doesn't have.
 - Sessions started outside Sink, for example in a terminal, show in the tree when the harness keeps them for that project's folder or for one of the project's worktrees. They can be opened and continued in Sink.
+- **Import chats** (owner, 2026-12-30) brings chosen chats of a harness from the user's own computer into a project, where they are continued like any other session. Only the chats the user ticks are sent to Sink.
+- An imported chat is added to the harness's own chats as new files, unchanged. A chat that the project already has is never written over; the user is told that it is there.
+- Sink makes the session copy of an imported chat at once. The chats keep their order: the one used last stands first.
+- A file that isn't a whole chat of that harness is refused, with the reason. The other chosen chats are still imported.
+- Harnesses that offer no way to take in a chat have no **Import chats** (dsh and added harnesses today).
 - A session with a turn in progress outside Sink opens read-only until that turn ends.
 - Sink keeps a session copy of every session.
 - A session whose harness is no longer installed stays in the tree as a read-only session. The Chat shows its session copy and says that the harness isn't installed.

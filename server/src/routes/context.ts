@@ -31,6 +31,7 @@ import type { UpdateCheck } from '../update-check.js';
 import type { ProviderPlanUsage } from '../provider-plan-usage.js';
 import { TransferRegistry } from '../transfers.js';
 import { isMessageId } from '../phone-message-ids.js';
+import { ChatImports } from '../chat-imports.js';
 import { createUploadManager } from '../uploads.js';
 
 export interface RouteDependencies {
@@ -260,7 +261,9 @@ export function createRouteContext(deps: RouteDependencies) {
   });
 
   // SINK-WEB.md section 9: resumable uploads (tus). Pieces wait in the data folder until a file is whole.
+  const chatImports = new ChatImports(path.join(config.dataDir, 'tmp', 'chat-imports'));
   const uploads = createUploadManager({
+    chatImports,
     directory: path.join(config.dataDir, 'tmp', 'uploads'),
     getProject: (id) => filesRoots.asProject(id) ?? store.getProject(id) ?? undefined,
     isPrivate: async (id, rel) => {
@@ -291,6 +294,7 @@ export function createRouteContext(deps: RouteDependencies) {
     upload,
     fsUpload,
     uploads,
+    chatImports,
     getProjectOrThrow,
     getFsRootOrThrow,
     worktreeStore,

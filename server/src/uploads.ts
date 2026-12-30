@@ -10,6 +10,7 @@ import {
   validateSingleName,
   type UploadBatchState,
 } from './file-explorer.js';
+import type { ChatImports } from './chat-imports.js';
 import { ProjectFiles } from './project-files.js';
 import { StoreError } from './store.js';
 
@@ -93,6 +94,8 @@ export function createUploadManager(opts: {
   /** Files Panel roots: a target that is one of Sink's private files is refused. */
   isPrivate?: (projectId: string, relPath: string) => Promise<boolean>;
   onPlaced: (projectId: string, paths: string[]) => void;
+  /** Uploads that name an `importId` are chats to import: they wait there instead of going into a project. */
+  chatImports: ChatImports;
 }): UploadManager {
   fs.mkdirSync(opts.directory, { recursive: true });
   const batches = new Map<string, Batch>();
@@ -147,6 +150,21 @@ export function createUploadManager(opts: {
     return { ...meta, project };
   };
 
+  const chatImport = (upload: Upload) => {
+    const importId = upload.metadata?.importId;
+    if (!importId) return null;
+    const relativePath = upload.metadata?.relativePath ?? '';
+    try {
+      opts.chatImports.check(importId, relativePath, upload.size ?? 0);
+    } catch (err) {
+      reject(
+        err instanceof StoreError ? err.statusCode : 400,
+        err instanceof Error ? err.message : 'Invalid path',
+      );
+    }
+    return { importId, relativePath };
+  };
+
   const server = new TusServer({
     path: UPLOADS_PATH,
     relativeLocation: true,
@@ -157,10 +175,17 @@ export function createUploadManager(opts: {
     // Sink owns the finished file: it's moved into the project, so tus must not delete it later.
     disableTerminationForFinishedUploads: true,
     async onUploadCreate(_req, upload) {
-      await checkMeta(upload);
+      if (!chatImport(upload)) await checkMeta(upload);
       return {};
     },
     async onUploadFinish(_req, upload) {
+      const chat = chatImport(upload);
+      if (chat) {
+        const file = path.join(opts.directory, upload.id);
+        await opts.chatImports.take(chat.importId, chat.relativePath, file);
+        fs.rm(`${file}.json`, { force: true }, () => {});
+        return {};
+      }
       const meta = await checkMeta(upload);
       const batch = batchFor(meta.batchId, meta.projectId, meta.targetDir);
       const tempPath = path.join(opts.directory, upload.id);
@@ -267,6 +292,7 @@ export function createUploadManager(opts: {
       } catch {
         // Nothing expired, or the folder is busy: try again next hour.
       }
+      await opts.chatImports.cleanUp();
       const now = Date.now();
       for (const [id, b] of batches) if (now - b.touchedAt > UPLOAD_KEEP_MS) batches.delete(id);
     },

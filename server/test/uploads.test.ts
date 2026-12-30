@@ -5,6 +5,7 @@ import path from 'node:path';
 import type { AddressInfo } from 'node:net';
 import { describe, it } from 'node:test';
 import { createSinkServer } from '../src/app.js';
+import { ChatImports } from '../src/chat-imports.js';
 import { createUploadManager } from '../src/uploads.js';
 import { createMockConnector, createTestWorkspace } from './test-helpers.js';
 
@@ -305,7 +306,12 @@ describe('Transfers: resumable uploads (tus)', () => {
       return (mkdir as (...args: unknown[]) => void)(target, ...rest);
     }) as typeof fs.mkdir;
     try {
-      createUploadManager({ directory: folder, getProject: () => null, onPlaced: () => {} });
+      createUploadManager({
+        directory: folder,
+        getProject: () => null,
+        onPlaced: () => {},
+        chatImports: new ChatImports(path.join(folder, 'chats')),
+      });
     } finally {
       fs.mkdir = mkdir;
     }

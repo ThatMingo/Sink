@@ -2,7 +2,7 @@
 
 People who already use agents on their own computer asked to bring certain chats into Sink, and to take them out again. The first users who asked have Claude Code chats, some from the Claude desktop app, some from the Terminal. Ordinary chats (without a project) aren't needed. The owner wants the other harnesses in the plan too.
 
-**The owner said yes on 2026-12-30: import first, then export.** Not built yet: it is for 0.2.0, and building starts after the bug fixes of 0.1.1.
+**The owner said yes on 2026-12-30: import first, then export.** It is for 0.2.0. Step 1 is built (2026-12-30); nothing shows on the screen before step 2.
 
 ## In short
 
@@ -77,4 +77,4 @@ Checked 2026-12-30 in the newest programs and in their official docs. "Tried" me
 1. **May Sink put an imported chat into the harness's own folder?** Today's rule: Sink adds files only in its own place. Claude Code lists only chats in its own folder, and Codex refused a file from elsewhere. **Yes,** but only when the owner presses Import, only as a new file, never over an existing one. Without it, import for Codex isn't possible, and a Claude Code chat would get into Claude Code's list only with its first new message.
 2. **Export in the same version, or later?** **Import first** (steps 1 to 3), since that is what people need to start with Sink, and Export right after it.
 
-The spec (`PROJECTS-SESSIONS.md`, `FEATURES.md`) gets its new lines in the first pull request; the owner sees their wording there.
+The spec (`PROJECTS-SESSIONS.md`, `FEATURES.md`) gets its new lines in the first pull request; the owner sees their wording there. The lines about Export come with step 4.

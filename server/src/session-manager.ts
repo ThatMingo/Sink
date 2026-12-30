@@ -9,6 +9,7 @@ import {
   type CreateSessionRequest,
   type DiagnosticsReport,
   type HarnessId,
+  type ImportedChat,
   harnessInfo,
   type HarnessStatus,
   type HarnessUpdateResponse,
@@ -30,6 +31,7 @@ import { ChangeTracker } from './change-tracker.js';
 import type { SinkConfig } from './config.js';
 import type { HarnessConnectors } from './connectors/index.js';
 import type {
+  ChatImportFile,
   ConnectorApprovalRequest,
   ConnectorTurnEvent,
   HarnessConnector,
@@ -102,6 +104,7 @@ import {
   markProjectHarnessSessionsReadOnly,
   refreshProjectSessions,
 } from './sessions/transcripts.js';
+import { importChats } from './sessions/import-chats.js';
 import { backgroundDone, BackgroundWork } from './sessions/background.js';
 import type { AgentGit } from './agent-git.js';
 import type { PackageRequests } from './package-requests.js';
@@ -385,6 +388,14 @@ export class SessionManager {
     await this.store.refreshProjectFolders();
     const projects = this.store.listProjects().filter((p) => !p.missing);
     await Promise.allSettled(projects.map((p) => this.refreshProjectSessions(p.id)));
+  }
+
+  importChats(
+    projectId: string,
+    harnessId: HarnessId,
+    files: ChatImportFile[],
+  ): Promise<ImportedChat[]> {
+    return importChats(this, projectId, harnessId, files);
   }
 
   getSessionTranscript(sessionId: string): Promise<SessionTranscriptResponse> {

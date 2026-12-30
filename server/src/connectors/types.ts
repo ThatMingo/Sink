@@ -1,3 +1,4 @@
+import type { Readable } from 'node:stream';
 import type { AgentDoorPass } from '../agent-door.js';
 import type { AgentGitPass } from '../agent-git.js';
 import type { ModelGateway } from '../model-gateway.js';
@@ -137,6 +138,21 @@ export interface DiscoveredExternalSession {
   worktreeBranch?: string | null;
   model?: string | null;
   raw?: unknown;
+}
+
+/** One file of the chats someone imports, by its path in the harness's own folder for a project's chats. */
+export interface ChatImportFile {
+  relativePath: string;
+  /** Reads it from the start; it can be opened more than once. */
+  open(): Readable;
+}
+
+export interface ChatImportResult {
+  file: string;
+  externalSessionId?: string;
+  /** `there`: the harness has this chat for the project already; nothing was changed. */
+  status: 'added' | 'there' | 'refused';
+  message?: string;
 }
 
 export interface LoadedSessionTranscript {
@@ -518,6 +534,12 @@ export interface HarnessConnector {
     externalSessionId: string,
     options?: { dataDir?: string; externalSessionPath?: string | null },
   ): Promise<void>;
+
+  /**
+   * Adds chats from someone's own computer to the harness's own chats of this project, where it can continue them.
+   * Only ever new files: nothing that is there is changed. Absent: the harness offers no way.
+   */
+  importChats?(projectPath: string, files: ChatImportFile[]): Promise<ChatImportResult[]>;
 
   /**
    * Lazily starts a harness process if needed, sends the pure pass-through turn,
