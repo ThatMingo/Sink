@@ -61,7 +61,7 @@ after(async () => {
   else process.env.CLAUDE_CONFIG_DIR = oldConfigDir;
 });
 
-const MAC = '/Users/someone/code/app';
+const MAC = '/Users/you/code/app';
 
 /** A chat as Claude Code on a Mac writes it: one question and answer for each text. */
 function chat(id: string, texts: string[], at: string, version = '2.1.300'): string {
