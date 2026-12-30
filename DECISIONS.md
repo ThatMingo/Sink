@@ -2,6 +2,12 @@
 
 Per `SINK-WEB.md` §7, every gap or macOS-to-web adaptation not explicitly decided in the product docs is recorded below (one line each: what was decided and why).
 
+## Short rules (2026-12-30)
+
+- **One short rules file and pages beside it,** because newer models work better with few rules and with details they open when they need them ([Anthropic, 2026-07-24](https://claude.com/blog/the-new-rules-of-context-engineering-for-claude-5-generation-models), read 2026-12-30). The test for each line: would something go wrong without it?
+- **Plain links, not Claude Code's skills or rule folders:** Codex and other agents must be able to read the same pages.
+- **Old wording is kept in `docs/history/OLD-RULES.md`,** not only in Git, because its reasons are worth finding.
+
 ## The newest settings win (2026-12-29)
 
 - **When a save's answer and the live connection disagree, the live connection wins:** it keeps the order in which Sink saved. The answer is shown only when no change came in while the save was running, so a save also shows without a live connection.
@@ -1861,6 +1867,7 @@ The owner picked five of the gaps found by going through `FEATURES.md` line by l
 
 ## In a harness folder Sink only adds files (GPT's third M3 re-check, two critical findings; owner's OK 2026-12-20)
 
+- **What guards it:** `server/test/harness-folders-untouched.test.ts` and `server/test/harness-folder-fence.test.ts`. Sink's own place is `server/src/agents/sink-place.ts` (`getSinkGeneratedDir`), next to the harnesses' folders; the harness is pointed at it by a flag, an add-on or an environment variable. New files go there with `addSinkFile`, which never writes over anything. No fingerprints, no name patterns.
 - **The rule:** in a harness's settings folder (Pi's, Codex's, dsh's) Sink only ever ADDS a file under a name that is free. It never writes over a file there and never deletes one. GPT reproduced both other ways losing the owner's text: Codex's model list was written over at a fixed name (also after Sink's folder was swapped for a link to a personal folder), and Pi's providers file was deleted after a "still unchanged" check that an editor's save can slip past. Any check followed by a change is two steps, and in a shared folder someone else's edit can land between them; creating under a free name is one step that fails safely. This replaces "removed only if unchanged" and "written only when it changed" from the second re-check.
 - **Files are named after their content** (`providers-<16 hex>.json`, `model-catalog-<16 hex>.json`, `providers-overlay-<16 hex>.yaml`, the first 16 digits of a SHA-256 of the text) and made with a create that fails when the name is taken. Programs started with the same settings share one file (a file already at that name is used only when it is a plain file holding exactly that text); anything else there is left alone and the text goes to a fresh random name.
 - **Old files stay** (owner, 2026-12-20): a new file appears only when a model or provider list changes, a few KB each. A tidy-up the owner presses and confirms is parked; nothing is ever removed automatically.

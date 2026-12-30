@@ -1,0 +1,22 @@
+# Code map
+
+Sink is a web app for running coding agents ("harnesses": Claude Code, Codex, Pi, dsh, ACP agents) through one interface, with a Dockview layout, Modules (File Explorer, Code Editor, Git, Terminal, Run, Test, Preview, Server Stats…) and a phone layout. It runs on the owner's Mac for testing and on a VPS in Docker. Both have **ARM (arm64)** processors, others have Intel/AMD, so the images are built for both, each on its own kind of GitHub machine (`docs/CI-RUNNER.md`). Node 22.19+ (24 is the version used everywhere, see `.nvmrc`), TypeScript, npm workspaces: `shared/`, `server/`, `web/` (React + Vite), `workspace/` (the workspace service of the new design: Sink starts it and moves to it step by step, plan M2).
+
+Where things live. `docs/WORK/SPILLAGE-PLAN.md` is the cleanup plan that moves code toward this map, step by step.
+
+- `shared/src/`: code both server and screen use. `layout/` is the saved layout record and the edits on it, one file per job: `types.ts` (ids and the record's shape), `panels.ts` (`PANEL_REGISTRY`: every Panel and how it behaves), `migrate.ts` (new, check, repair, migrate, reset), `queries.ts`, `edits.ts`, `invariants.ts`; `layout.ts` only gathers their public names. `types.ts` is the messages between server and screen and the harness list.
+- `server/src/`: the server. `workspace/` is Sink's side of the workspace service (calls with time limits, every answer checked, live connections that reconnect, the service Sink starts itself or, in its own box, connects to). `two-boxes.ts` is what Core needs to run beside a Workspace box (`docs/WORK/M4-PLAN.md`). `connectors/` is the **harness code**: one connector per harness (Pi, Claude Code, Codex, dsh, ACP), the only place for harness differences. A big connector is a file that only puts together its folder (`pi/`, `claude/`, `codex/`): the parts share one object (`runtime.ts`), and `connector.ts` is what the rest of Sink calls. `session-manager.ts` runs sessions and turns (the class lists what it does; the work is in `sessions/`), `routes.ts` lists every group of web addresses in the order they are checked, and `routes/` holds one file per group (`context.ts` is what they share), `store.ts` is what Sink saves. Terminal, Run/Test (`process-runner.ts`), Git, files, uploads, Preview each have their own file.
+- `web/src/`: the screen (React). `components/layout/` is the layout (Dockview through `dockview/DockGrid.tsx`, sections, Containers, Floatings, Edit Layout); `components/` the Panels and Settings (`settings/` one file per section, more to come); `state/` the screen state (`store.tsx`) and server calls (`api.ts`); `lib/` small helpers.
+- `workspace/src/`: the workspace service (plan `SINK-ARCHITECTURE.md`, section 5): the small program in the Workspace box that Core asks for files, programs and ports there. Its language is `shared/src/workspace-protocol.ts`.
+- `Dockerfile` (targets `core`, `workspace` and the optional `https`), `docker/` (each box's start script and settings files) and `compose.playground.yaml`: the two boxes Sink runs in on a server, and the optional one for an `https://` address.
+
+## Fences (checked by `server/test/boundaries.test.ts`, part of `npm test`)
+
+1. Only the harness code (`server/src/connectors/`, later `shared/src/harnesses.ts`) compares against a harness name. Elsewhere, ask what a harness can do (its capabilities), not which one it is.
+2. Layout code never asks for one Panel by name. How a Panel behaves comes from `PANEL_REGISTRY`.
+3. The shared layout record holds only its own size limits (used when a saved layout is checked); screen-only pixel rules belong to the screen's layout code.
+4. Only `server/src/agents/` (every program an agent can change or that runs agent code), `server/src/sink-tools.ts` (Sink's own helpers), `server/src/internet-gateway.ts` (Squid, the agents' way to the internet) and `workspace/src/programs/` (the workspace service's) start programs.
+5. No source file over 1,500 lines; the listed big files may only shrink.
+6. Core touches the Workspace's files (projects, worktrees, harness folders and settings, the agents' home) only through the workspace service (`server/src/workspace/`). Every other server file that uses `node:fs` is listed with the Sink-side thing it touches, and none hands a Workspace path to a file function.
+
+Today's breaks are in the test's known lists. Don't add to them: put the code where it belongs. When you fix one, lower its entry (the test tells you to).

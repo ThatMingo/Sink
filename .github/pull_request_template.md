@@ -6,6 +6,11 @@
 
 ## Why
 
+## Local models, removed things, tests
+
+<!-- Say each one, "none" if so: what changes for local models; existing functionality removed or
+     reduced; tests removed or weakened, why, and what replaces them. -->
+
 ## Tested
 
 <!-- What you ran and what passed: npm test, typecheck, the browser tests near the change,

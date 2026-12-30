@@ -1,5 +1,7 @@
 # Handover: what the repo did not yet say (2026-12-20)
 
+**This is history** (since 2026-12-30): how things stood in December, with reasons that are still good to know. It holds no rules any more; those are in [`AGENTS.md`](../../AGENTS.md).
+
 Written so a lead agent who was away can pick up without the backup lead's private notes. Everything here comes from the owner in conversation, or from the backup lead's own notes. **Where this file disagrees with `docs/NEW DOCS/`, the docs win.** Read `SINK-STATUS.md` and `AGENTS.md` first; this file adds what they lack.
 
 **Data-loss PRs (2026-12-20):** PRs 290 (queue), 291 (harness folders plus Pi rules file editable in Settings), 292 (limits) and 293 (login) are **merged**, with CI green on ARM and Intel/AMD. 1,183 tests passed (2 known root failures); no test was deleted or weakened. Their own attack review fixed two more problems (a crash mid-Steer could lose the message; "Checking which account…" could stick after Log in). Not tested: live chats on real accounts. **Next: GPT checks M3 once, then M4.** **Update 2026-12-21: development is paused and M4 waits until the local-model recovery is done (`SINK-STATUS.md`, `docs/WORK/local-models/`).** **Update 2026-12-22: the recovery is done, M3 is closed, M4 is being built.** **Update 2026-12-23: M4 is done and live on the VPS.**
@@ -31,28 +33,11 @@ Written so a lead agent who was away can pick up without the backup lead's priva
 
 Goals: Sink is the one familiar, safe, self-contained place for all harnesses and subscriptions, and stays flexible, not tied to one use. It should end: too many windows, commands and configs; losing track of which chat, project or terminal is where; different key combinations per harness; per-harness config quirks; junk and one-off scripts on the computer. It is used from phones, tablets and computers, so remote and phone use matter. It is open source and self-hosted. Security: standard designs and plain explanations. Sink's aim is fewer clicks, not more.
 
-Working rules (the owner's words, summarised):
-1. **Numbered merge order.** Always list PRs as a numbered list in the order to merge, merge steps first, one complete list, only ready PRs. Say where other agents' open PRs fit and whether they conflict. The owner merges; agents never merge.
-2. **Parallel PRs must not conflict.** Put each PR's `SINK-STATUS.md` and `DECISIONS.md` additions at different spots. Check this before reporting.
-3. **No bandaids.** A recurring bug means the approach was wrong: find the root cause and the bug class, ask "was the design wrong?", and replace instead of layering guards. Fix the whole class, not the example. No "choices for later"; do the full proper fix. Many GPT reviews are fine; rushed patch-on-patch replies are the problem.
-4. **Never silently swap an approved approach.** Twice this cost the owner a lot (Stop: the "simpler fix" PR 248 instead of control groups; limits: per sign-in swapped for per chat). If something cannot be done as approved, stop and ask first. Label any workaround plainly. Pushing back is always welcome, but openly, in the chat with the owner (2026-12-27): "Please do not discuss one with me then do other".
-5. **Hostile self-review before reporting.** Try to break your own fix the way GPT would: neighbouring cases, the bug class, timer paths (a "refusal after its own reset" fix once caused a 0 ms busy loop). GPT should confirm, not discover. Also review Claude's and Codex's PRs line by line for out-of-order or missed events, error handling, stale state and Undo or import, besides running tests.
-6. **Never delete or weaken a test, and never remove code outside the scope.** Every PR lists each removed or changed test and function. Diff the test list against master before reporting. Every thread lists any removed or changed behaviour (especially local-model features) before building and checks before and after that nothing was dropped.
-7. **Local models are a priority.** Login or limit logic must never block local models or other providers. Local-model features were once dropped silently over several days; that must not happen again.
-8. **Questions are often curiosity, not steering.** Explain without changing work or messaging threads. If unsure, ask "want me to act on this?"
-9. **Plain English**, short, no jargon names, no misused analogies, one recommendation, say plainly how big a suggestion is (small, medium, big; number of PRs) and whether it changes direction. One thing at a time. Big ideas go on the "After public" list.
-10. **Keep work moving**: queue enough work that does not need the owner (prep, tests, throwaway draft branches) so nights are not wasted. Keep it tidy: resolve threads when done to save tokens.
-11. **Check the repo before answering design questions**, not notes alone. Before a step, check the Parked list for items touching the same code and do them in that step.
-12. Prefer industry standards; say which option is standard and which is custom. Choose for quality, not cost. Never run `npx prettier`; only `npm run format`.
-13. Prompts for Codex or GPT: always the whole prompt, never add-ons, with the Terminal branch-setup commands (git status, switch master, pull, new branch) before it. Threads must not reply to merge, CI or GitHub events (waking an idle thread with an expired cache is costly).
-14. **Never tell the owner to copy or paste compose files.** Their Dockhand stack is git-connected: they press Update after the green tick.
+**The working rules moved on 2026-12-30** to [`WORKING-WITH-THE-OWNER.md`](../agents/WORKING-WITH-THE-OWNER.md); their old wording is in [`OLD-RULES.md`](../history/OLD-RULES.md).
 
 ## 3. Review workflow
 
-- **Claude reviews Codex's bug fixes.** **Codex/GPT reviews milestones and checkpoints** (`SINK-STATUS.md`, "Outside review checkpoints"). Codex also does bug finding and phone work.
-- A checkpoint closes only after a GPT re-check and the owner's OK. Use a fresh GPT chat per review; the report lands in `docs/WORK/REVIEW-*.md` as a draft PR. Verify every outside finding with a failing test first (repro scripts kept with the GPT rounds).
-- After each GPT report: sort findings by root cause into causes, propose the fewest PRs, get the owner's OK, build, reproduce every original finding on master and show it passes on the result, then write the next GPT prompt.
-- The local reviewer "qwen38-flash-next" is good (verify test-first); plain local Qwen rubber-stamps, use it only for explaining.
+**How reviews go now:** [`WORKING-WITH-THE-OWNER.md`](../agents/WORKING-WITH-THE-OWNER.md), "Reviews by another model".
 
 **History of the rounds.**
 - M2: six GPT rounds (PRs 229, 237, 244, 249, 251, then the Mac recheck). Findings: competing saves, programs outliving shutdown, big images crashing the Workspace, lock turns per folder, Stop silent on a list failure. The macOS shows no process environment, so env marks cannot work on a Mac (Mac = best effort; Linux standard = control groups). Closed by the bar in section 1.
