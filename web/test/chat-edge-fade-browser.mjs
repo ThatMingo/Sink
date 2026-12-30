@@ -70,6 +70,7 @@ const topEdge = (page) =>
             bottom: r.bottom,
             onTop: b.contains(hit),
             backing: getComputedStyle(b).backgroundColor !== 'rgba(0, 0, 0, 0)',
+            blur: getComputedStyle(b).backdropFilter,
           };
         }),
     };
@@ -214,6 +215,11 @@ try {
           check(
             `${at}: Find and the x stay on top, on a backing of their own`,
             t.buttons.every((b) => b.onTop && b.backing),
+            JSON.stringify(t),
+          );
+          check(
+            `${at}: no blur behind them (it can make Chrome on a Mac flash)`,
+            t.buttons.length === 2 && t.buttons.every((b) => b.blur === 'none'),
             JSON.stringify(t),
           );
           if (process.env.SHOTS_DIR)
