@@ -89,6 +89,13 @@ Looked up on 2026-12-28: Caddy 2.11.9 ([automatic HTTPS](https://caddyserver.com
 - **Not by asking GitHub** which commit a version has: that needs the internet and the switch for updates.
 - **Not known means the build is shown.** Never the other way round.
 
+## "What's new" after an update (2026-12-30)
+
+- **Sink remembers what was shown, not each browser** (`notes-seen` in its data folder): a new browser can't tell a new Sink from an updated one, and closing it once should be enough.
+- **Three points the owner left open, taken the simplest way:** it shows on the phone too; who skipped versions sees all of them in one window; a new version's notes before the update stay on GitHub.
+- **A used Sink without that file counts as 0.1.0,** the first public version: seeing a note twice is better than missing one.
+- **The notes are `CHANGELOG.md` inside the image,** not fetched from GitHub: they fit the version that runs, and work without internet and with **Check for updates** off. So a pull request that changes that file runs the image check.
+
 ## Sink in the title strip (2026-12-28)
 
 - **Window Controls Overlay,** the browsers' own way for this (`display_override` in the web manifest; MDN and Chrome's docs, read 2026-12-28). Only Chrome and Edge have it, and only the user can switch it on. No package.

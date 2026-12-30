@@ -11,6 +11,25 @@ export interface UpdateStatus {
   newer: string | null;
 }
 
+/** What changed in one version, in Markdown (CHANGELOG.md). */
+export interface VersionNotes {
+  version: string;
+  text: string;
+}
+
+/** The "What's new" window (docs/NEW DOCS/SETTINGS.md, "New versions"). */
+export interface WhatsNew {
+  /** The version that runs. */
+  version: string;
+  /** Every version's notes, newest first. */
+  notes: VersionNotes[];
+  /** How many of them, from the top, came with an update and nobody has seen: the window opens by itself for these. */
+  unseen: number;
+}
+
+/** Every version's notes, on GitHub. */
+export const CHANGELOG_PAGE = `https://github.com/${SINK_REPOSITORY}/blob/master/CHANGELOG.md`;
+
 /** The notes of one release. */
 export const releasePage = (version: string): string =>
   `https://github.com/${SINK_REPOSITORY}/releases/tag/v${version}`;

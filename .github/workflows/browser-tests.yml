@@ -10,7 +10,7 @@ name: Browser tests
 
 on:
   pull_request:
-    paths: ['**', '!**/*.md', 'docs/help/**']
+    paths: ['**', '!**/*.md', 'docs/help/**', 'CHANGELOG.md']
   schedule:
     - cron: '23 3 * * *' # 3:23 at night, UTC
   workflow_dispatch:

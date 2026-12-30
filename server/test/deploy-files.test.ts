@@ -274,12 +274,17 @@ describe('Deploy files', () => {
       .split('\n')
       .filter((line) => line.trim() && !line.trim().startsWith('#'));
     // Only .md files: anything else could change what is in the images.
-    assert.deepEqual(rules, ["    paths: ['**', '!**/*.md', 'docs/help/**']"]);
+    assert.deepEqual(rules, ["    paths: ['**', '!**/*.md', 'docs/help/**', 'CHANGELOG.md']"]);
     assert.equal(onPullRequest('browser-tests.yml').trim(), rules[0]!.trim());
     // Unit tests read some of the notes (LAYOUT.md, FEATURES.md…).
     assert.equal(onPullRequest('checks.yml'), '');
-    // The images copy no notes and nothing of the docs folder but the help pages.
-    assert.doesNotMatch(read('Dockerfile'), /^COPY .*(\.md\b|\bdocs\b(?!\/help ))/m);
+    // The images copy no notes but CHANGELOG.md, and nothing of the docs folder but the help pages.
+    const dockerfile = read('Dockerfile');
+    assert.match(dockerfile, /^COPY CHANGELOG\.md \.\/$/m);
+    assert.doesNotMatch(
+      dockerfile.replace('COPY CHANGELOG.md ./', ''),
+      /^COPY .*(\.md\b|\bdocs\b(?!\/help ))/m,
+    );
   });
 
   it('unit tests that hang are stopped, with the container they run in', () => {

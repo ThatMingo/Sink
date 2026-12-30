@@ -426,6 +426,7 @@ function mergeSettingsWithDefaults(
     general: {
       detailedLog: false,
       newVersions: boolOr(src.general?.newVersions, defaults.general.newVersions),
+      whatsNew: boolOr(src.general?.whatsNew, defaults.general.whatsNew),
     },
     appearance: {
       theme:
@@ -2124,6 +2125,7 @@ export class SinkStore {
             ? patch.general.detailedLog
             : cur.general.detailedLog,
         newVersions: patch.general?.newVersions ?? cur.general.newVersions,
+        whatsNew: patch.general?.whatsNew ?? cur.general.whatsNew,
       },
       appearance: {
         ...cur.appearance,

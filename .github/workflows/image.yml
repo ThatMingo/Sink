@@ -6,7 +6,7 @@
 #   person would, and tries to break out of the agents' box, as an agent and as root in it. Nothing is published.
 #   The small optional https box (Caddy) is built, checked and published with them.
 #   Not for a pull request that changes only notes (.md files): none of them goes into the images, but the help pages
-#   (docs/help/) do, so those count.
+#   (docs/help/) and CHANGELOG.md do, so those count.
 # - Merge to master: the same, then each processor pushes the images it just checked under
 #   a build tag (build-<commit>-arm64, build-<commit>-amd64), and when both are done the
 #   last job joins the two halves into one name in GitHub's container registry (Docker
@@ -25,8 +25,8 @@ name: Docker image
 on:
   pull_request:
     # One other file in the pull request is enough and the whole workflow runs. Checks always runs: tests read notes.
-    # The help pages (docs/help/) are the only notes that go into an image, so they count as code here.
-    paths: ['**', '!**/*.md', 'docs/help/**']
+    # The help pages (docs/help/) and CHANGELOG.md are the only notes that go into an image, so they count as code here.
+    paths: ['**', '!**/*.md', 'docs/help/**', 'CHANGELOG.md']
   push:
     branches: [master]
   workflow_dispatch:

@@ -43,7 +43,13 @@ export function PhoneModelServers() {
   );
 }
 
-export function PhoneGeneral({ onStopWork }: { onStopWork: (kind: StopWorkKind) => void }) {
+export function PhoneGeneral({
+  onStopWork,
+  onWhatsNew,
+}: {
+  onStopWork: (kind: StopWorkKind) => void;
+  onWhatsNew: () => void;
+}) {
   const { agentsBox } = useSink();
   const { devices, others, busy, signOutOthers } = useSignedInDevices(true);
   const [version, setVersion] = useState<DiagnosticsReport | null>(null);
@@ -91,6 +97,7 @@ export function PhoneGeneral({ onStopWork }: { onStopWork: (kind: StopWorkKind) 
       <GroupTitle>Version</GroupTitle>
       <Group>
         <InfoRow label={version ? versionText(version) : 'Loading…'} />
+        <Row label="What’s new" next onClick={onWhatsNew} />
       </Group>
     </>
   );

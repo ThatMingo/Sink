@@ -88,7 +88,8 @@ import { ModelsSettings } from './settings/ModelsSettings';
 import { ChatSettings } from './settings/ChatSettings';
 import { NotificationsSettings } from './settings/NotificationsSettings';
 import { LayoutSettings } from './settings/LayoutSettings';
-import { NEW_VERSIONS_SEARCH_ITEM } from './settings/NewVersionsSettings';
+import { NEW_VERSIONS_SEARCH_ITEM, WHATS_NEW_SEARCH_ITEM } from './settings/NewVersionsSettings';
+import { WhatsNewWindow } from './WhatsNewWindow';
 import { GeneralSettings } from './settings/GeneralSettings';
 import { reportError, reportTo } from '../lib/report-error';
 
@@ -336,6 +337,7 @@ const SEARCH_INDEX: readonly SearchableSetting[] = [
     keywords: 'build commit update image workspace',
   },
   NEW_VERSIONS_SEARCH_ITEM,
+  WHATS_NEW_SEARCH_ITEM,
   {
     id: 'general-diagnostics',
     section: 'general',
@@ -479,6 +481,8 @@ function useSettingsModalState(props: SettingsModalProps) {
   const [diagnostics, setDiagnostics] = useState<DiagnosticsReport | null>(null);
   const [diagnosticsLoading, setDiagnosticsLoading] = useState(false);
   const [resetConfirmOpen, setResetConfirmOpen] = useState(false);
+  const [whatsNewOpen, setWhatsNewOpen] = useState(false);
+  const closeWhatsNew = useCallback(() => setWhatsNewOpen(false), []);
   const [resetLayoutConfirmOpen, setResetLayoutConfirmOpen] = useState(false);
   const [pendingTurnOff, setPendingTurnOff] = useState<{
     plan: ModuleTurnOffPlan;
@@ -504,6 +508,7 @@ function useSettingsModalState(props: SettingsModalProps) {
           openPicker ||
           colorPickerHarness ||
           resetConfirmOpen ||
+          whatsNewOpen ||
           resetLayoutConfirmOpen ||
           deleteConfirmHarness ||
           updateConfirmHarness ||
@@ -523,6 +528,7 @@ function useSettingsModalState(props: SettingsModalProps) {
     openPicker,
     colorPickerHarness,
     resetConfirmOpen,
+    whatsNewOpen,
     resetLayoutConfirmOpen,
     deleteConfirmHarness,
     updateConfirmHarness,
@@ -853,7 +859,10 @@ function useSettingsModalState(props: SettingsModalProps) {
     diagnosticsLoading,
     setDiagnosticsLoading,
     resetConfirmOpen,
+    whatsNewOpen,
+    closeWhatsNew,
     setResetConfirmOpen,
+    setWhatsNewOpen,
     resetLayoutConfirmOpen,
     setResetLayoutConfirmOpen,
     pendingTurnOff,
@@ -907,6 +916,8 @@ export function SettingsModal(props: SettingsModalProps) {
     setUpdateConfirmHarness,
     runUpdate,
     resetConfirmOpen,
+    whatsNewOpen,
+    closeWhatsNew,
     setResetConfirmOpen,
     resetLayoutConfirmOpen,
     setResetLayoutConfirmOpen,
@@ -1379,6 +1390,8 @@ export function SettingsModal(props: SettingsModalProps) {
           }).catch(reportTo('Could not reset the settings'));
         }}
       />
+
+      {whatsNewOpen ? <WhatsNewWindow onClose={closeWhatsNew} /> : null}
 
       <TurnOffModuleDialog
         plan={pendingTurnOff?.plan ?? null}

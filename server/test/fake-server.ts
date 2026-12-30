@@ -16,6 +16,7 @@
  * SINK_FAKE_PLAN_USAGE=<5-hour %>,<weekly %> is what Claude Code answers when Sink asks where the plan's limits stand
  * (unset: no Claude chat is open).
  * SINK_FAKE_NEW_VERSION=1.5.0 is a newer Sink released on GitHub.
+ * SINK_FAKE_WHATS_NEW=on: this Sink was updated from 0.1.0 to 0.3.0, so "What's new" opens by itself.
  * SINK_FAKE_NOT_INSTALLED=pi,dsh starts without those harnesses (Install and Uninstall work on the fakes);
  * SINK_FAKE_NO_MODELS=pi,claude has them installed, but with no provider and no sign-in to get a model from.
  * SINK_FAKE_PROVIDER_CHECK_MS sets how often Sink checks own servers again; SINK_FAKE_REFUSE_MODEL=<picker name> makes
@@ -45,6 +46,7 @@ import type { HarnessConnector, SendTurnContext } from '../src/connectors/types.
 import { LiteLLMManager } from '../src/litellm.js';
 import { SinkStore } from '../src/store.js';
 import { UpdateCheck } from '../src/update-check.js';
+import { WhatsNewNotes } from '../src/whats-new.js';
 import { AgentsBox } from '../src/agents-box.js';
 import { SystemPackages } from '../src/system-packages.js';
 import { startInstallDoor } from '../src/install-door.js';
@@ -1067,6 +1069,31 @@ const agentsBox =
 // Set up GitHub and Log in to GitHub, without GitHub: a new App's code is `good-code`, every login is `fake-user`.
 globalThis.fetch = fakeGitHubFetch(globalThis.fetch);
 
+/** Three versions, the newest too long for its window. */
+const FAKE_CHANGELOG = `# Changes
+
+## 0.3.0
+
+File names in a reply are links now, and old chats can move into Sink.
+
+### New
+
+- **File names are links:** click one in a reply, and the file opens. [How it works](https://github.com/ThatMingo/Sink).
+- **Move your chats into Sink:** chats you had outside Sink can come in.
+
+### Fixed
+
+${Array.from({ length: 24 }, (_, i) => `- Small fix number ${i + 1}, which people notice in their daily work with Sink.`).join('\n')}
+
+## 0.2.0
+
+- **Helpers** can have the permissions of the main chat.
+
+## 0.1.0
+
+The first public version.
+`;
+
 const sink = createSinkServer({
   networkWall,
   systemPackages,
@@ -1078,6 +1105,17 @@ const sink = createSinkServer({
     allowed: () => store.getSettings().general.newVersions,
     fetch: async () => Response.json({ tag_name: `v${process.env.SINK_FAKE_NEW_VERSION}` }),
   }),
+  ...(process.env.SINK_FAKE_WHATS_NEW
+    ? {
+        whatsNew: new WhatsNewNotes({
+          dataDir: config.dataDir,
+          version: '0.3.0',
+          changelog: FAKE_CHANGELOG,
+          fresh: false,
+          allowed: () => store.getSettings().general.whatsNew,
+        }),
+      }
+    : {}),
   // A real service's usage address is fixed, so it can't point at a stand-in: every key is refused here, and nothing
   // leaves this machine.
   planUsageFetch: async () => new Response('{}', { status: 401 }),

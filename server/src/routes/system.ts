@@ -9,6 +9,7 @@ import {
   type PlanLimitsCheck,
   type ProviderPlanCheck,
   type UpdateStatus,
+  type WhatsNew,
   showsHarness,
 } from '@sink/shared';
 import { buildUsageSummary, type UsageSignIn } from '../usage.js';
@@ -80,6 +81,16 @@ export function registerSystemRoutes(router: Router, ctx: RouteContext): void {
       res.json((await ctx.updates?.status()) ?? none);
     }),
   );
+
+  router.get('/whats-new', (_req, res) => {
+    const none: WhatsNew = { version: config.sinkVersion, notes: [], unseen: 0 };
+    res.json(ctx.whatsNew?.status() ?? none);
+  });
+
+  router.post('/whats-new/seen', (_req, res) => {
+    ctx.whatsNew?.markSeen();
+    res.json({ ok: true });
+  });
 
   router.get(
     '/storage',

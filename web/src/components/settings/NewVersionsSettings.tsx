@@ -12,6 +12,40 @@ export const NEW_VERSIONS_SEARCH_ITEM = {
   keywords: 'new versions release notes available github newest upgrade automatic',
 } as const;
 
+export const WHATS_NEW_SEARCH_ITEM = {
+  id: 'general-whats-new',
+  section: 'general',
+  label: 'Show what’s new after an update',
+  keywords: "what's new changelog release notes changes window popup first launch",
+} as const;
+
+/** Settings → General: whether "What's new" opens by itself. The button beside the version works either way. */
+export function WhatsNewSetting({
+  on,
+  highlighted,
+  onUpdateSettings,
+}: {
+  on: boolean;
+  highlighted: boolean;
+  onUpdateSettings: (patch: UpdateSettingsRequest) => Promise<unknown>;
+}) {
+  return (
+    <SettingRow
+      id={WHATS_NEW_SEARCH_ITEM.id}
+      highlighted={highlighted}
+      label={WHATS_NEW_SEARCH_ITEM.label}
+      sub="A window with the changes opens once, the first time you open Sink after an update."
+      control={
+        <SinkToggle
+          checked={on}
+          onChange={(checked) => saveSetting(onUpdateSettings, { general: { whatsNew: checked } })}
+          label={WHATS_NEW_SEARCH_ITEM.label}
+        />
+      }
+    />
+  );
+}
+
 /**
  * Settings → General, under Version: whether Sink may ask for its newest release, and how to update when there is one.
  * Nothing shows in a copy of Sink that isn't from an image.

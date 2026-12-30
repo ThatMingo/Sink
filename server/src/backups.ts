@@ -1,5 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import { NOTES_SEEN_FILE } from './whats-new.js';
 
 /**
  * A copy of Sink's own files before a new version first saves them (going public, step 13; review A finding 1).
@@ -16,6 +17,19 @@ const LAST_BUILD_FILE = 'last-build';
 export const BACKUPS_KEPT = 5;
 /** A file bigger than this is left out of the copy (the settings and keys are a few KB). */
 const LARGEST_FILE = 20 * 1024 * 1024;
+
+/** Made at every start, before the user has saved anything. */
+const NOT_SAVED_BY_USER = new Set(['session-secret', LAST_BUILD_FILE, NOTES_SEEN_FILE]);
+
+/** Whether this Sink was used before: false at the very first start. */
+export function hasSavedFiles(dataDir: string): boolean {
+  return (
+    fs.existsSync(dataDir) &&
+    fs
+      .readdirSync(dataDir, { withFileTypes: true })
+      .some((e) => e.isFile() && !NOT_SAVED_BY_USER.has(e.name))
+  );
+}
 
 export type BackupResult =
   | { kind: 'no-build' }
@@ -62,7 +76,7 @@ export function backupBeforeNewBuild(
         .filter((name) => fs.statSync(path.join(dataDir, name)).size <= LARGEST_FILE)
     : [];
   // A fresh Sink with nothing saved yet has nothing to keep (session-secret alone is made at every first start).
-  const worthKeeping = files.some((name) => name !== 'session-secret');
+  const worthKeeping = files.some((name) => !NOT_SAVED_BY_USER.has(name));
   let result: BackupResult = { kind: 'first-start' };
   if (worthKeeping) {
     const root = path.join(dataDir, BACKUPS_DIR);

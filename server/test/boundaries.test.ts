@@ -237,6 +237,8 @@ const CORE_OWN_FILES: Record<string, string> = {
   'server/src/two-boxes.ts':
     "the workspace token, in Sink's data folder and in the settings folder Core shares with the Workspace",
   'server/src/help-pages.ts': "Sink's own help pages, beside its code",
+  'server/src/whats-new.ts':
+    "Sink's own CHANGELOG.md, and which version's notes were shown, in Sink's data folder",
   'server/src/uploads.ts': 'uploads on their way, in the data folder',
   'server/src/limit-holds.ts': "the limits that hold chats back now, in Sink's data folder",
   'server/src/usage.ts': "the plan limits each harness last reported, in Sink's data folder",

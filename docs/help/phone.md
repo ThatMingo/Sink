@@ -18,4 +18,5 @@ Install harnesses and add providers on a computer first. While none can work, th
 - **How much of a plan is left?** In a chat, the three dots at the top → **Usage**.
 - **Are the model servers on?** Phone Settings → **Harnesses and models**, at the bottom.
 - **How the chat shows steps, thinking and code:** Phone Settings → **Chat**. It counts on the computer too.
+- **What changed in Sink?** Phone Settings → **General** → **What's new**.
 - **Light or dark, text size, Log out:** Phone Settings.

@@ -63,6 +63,7 @@ export const LEFT_OUT = {
  * for its own https server, which the fake Sink trusts. `alone`: it needs fixed ports, or all of the machine.
  */
 export const NEEDS = {
+  'whats-new': { sink: { SINK_FAKE_WHATS_NEW: 'on' } },
   'new-version': { sink: { SINK_FAKE_NEW_VERSION: '1.5.0' } },
   'background-stop': { sink: { SINK_FAKE_RESUME_MS: '6000' } },
   'chat-follow': { sink: { SINK_FAKE_WORD_MS: '150' } },
