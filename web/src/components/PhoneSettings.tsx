@@ -252,6 +252,11 @@ export function PhoneSettings({
               onClick={() => open({ kind: 'thinkingOpen' })}
             />
             <SwitchRow
+              label="Open failed steps"
+              checked={chat.failedStepsOpen}
+              onChange={(failedStepsOpen) => saveChat({ failedStepsOpen })}
+            />
+            <SwitchRow
               label="Wrap code"
               checked={chat.codeWrap}
               onChange={(codeWrap) => saveChat({ codeWrap })}

@@ -1,10 +1,13 @@
-import type { HarnessStatus, HelperMark, Session, Turn } from '@sink/shared';
+import type { HarnessStatus, HelperMark, Session, StepItem, Turn } from '@sink/shared';
 import { type ReactNode, useContext, useMemo, useRef } from 'react';
 import {
   askedBy,
   askerOf,
   type HelperLinks,
   HelperLinksContext,
+  helperOfStep,
+  helperWords,
+  HelperWordsContext,
   runningAsks,
 } from '../lib/helper-links';
 import { BackToChatHeader } from './BackToChatHeader';
@@ -52,7 +55,38 @@ export function HelperLinksProvider({
     // eslint-disable-next-line react-hooks/exhaustive-deps -- `same` stands for the helpers, see above
     [same],
   );
-  return <HelperLinksContext.Provider value={links}>{children}</HelperLinksContext.Provider>;
+  const newest = helperWords(helpers, turns);
+  const words = useRef(newest);
+  if (JSON.stringify(words.current) !== JSON.stringify(newest)) words.current = newest;
+  return (
+    <HelperLinksContext.Provider value={links}>
+      <HelperWordsContext.Provider value={words.current}>{children}</HelperWordsContext.Provider>
+    </HelperLinksContext.Provider>
+  );
+}
+
+/** Under a step that waits for a helper: the helper's latest words, on one line. */
+export function HelperWords({ step }: { step: StepItem }) {
+  const links = useContext(HelperLinksContext);
+  const words = useContext(HelperWordsContext);
+  const helper = links && helperOfStep(step, links.helpers, links.asks);
+  const latest = helper && words[helper.id];
+  if (!latest) return null;
+  return (
+    <div
+      data-helper-words
+      style={{
+        margin: '1px 0 4px 23px',
+        fontSize: 12,
+        color: 'var(--text-3)',
+        whiteSpace: 'nowrap',
+        overflow: 'hidden',
+        textOverflow: 'ellipsis',
+      }}
+    >
+      {latest}
+    </div>
+  );
 }
 
 /** The way back from a helper chat to the chat that asked (desktop); null for any other chat. */

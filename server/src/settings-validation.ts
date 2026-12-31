@@ -108,6 +108,7 @@ const FIELDS: Record<keyof UpdateSettingsRequest, Record<string, Check>> = {
     stepsAfterTurn: oneOf('folded', 'all'),
     // On and Off come from an older settings file (thinkingOpenOf).
     thinkingOpen: (v) => isBool(v) || isThinkingOpen(v),
+    failedStepsOpen: isBool,
     groupByHarness: isBool,
     codeWrap: isBool,
   },

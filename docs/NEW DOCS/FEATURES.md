@@ -252,7 +252,9 @@ Every feature of Sink, one feature per line. Each line starts with the feature's
 - [S1] One row per tool call.
 - [S1] Last 10 steps shown while working, earlier ones one click away.
 - [S1] Each row opens to the tool call's details, including file changes in color.
-- [S1] Failed tool calls open by themselves.
+- [S1] Failed tool calls open by themselves, showing the start of the error.
+- [S2] Open failed steps: a setting, On or Off (owner, 2026-12-31).
+- [S2] A step that waits for a helper says so, with the helper's latest words (owner, 2026-12-31).
 - [S2] Option-click opens or closes every row of the Work block.
 - [S2] Live progress on a running command: elapsed time and latest output line.
 - [S3] The number of steps in the Work block while the Steps Panel shows the steps.
@@ -698,7 +700,7 @@ Every feature of Sink, one feature per line. Each line starts with the feature's
 - [S5] Reading on the phone clears the new messages sign and **New messages** marker for those messages everywhere.
 - [S5] Phone Settings offers the default harness and model, notifications, Light or Dark appearance, text size and Log out.
 - [S5] Claude Code's model roles in Phone Settings, the same list as in Settings → Models.
-- [S5] Phone Settings → Chat: how steps and thinking show, and Wrap code.
+- [S5] Phone Settings → Chat: how steps, failed steps and thinking show, and Wrap code.
 - [S5] A harness's own sign-in in Phone Settings, the same as in Settings → Harnesses.
 - [S5] Model machines on the phone.
 - [S5] Stop all running work, Restart Workspace, the signed-in devices and the version on the phone.

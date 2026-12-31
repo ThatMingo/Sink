@@ -93,6 +93,8 @@ export interface SinkSettings {
     stepsAfterTurn: StepsAfterTurnSetting;
     /** Default: 'while_thinking'. */
     thinkingOpen: ThinkingOpenSetting;
+    /** A step that failed opens by itself and shows its error (CHAT.md). Default: true. */
+    failedStepsOpen: boolean;
     groupByHarness: boolean;
     /** Long lines in code blocks wrap instead of scrolling sideways (CHAT.md). Default: false. */
     codeWrap: boolean;
@@ -166,6 +168,7 @@ export const DEFAULT_SETTINGS: SinkSettings = {
     stepsWhileWorking: 'last_10',
     stepsAfterTurn: 'folded',
     thinkingOpen: 'while_thinking',
+    failedStepsOpen: true,
     groupByHarness: false,
     codeWrap: false,
   },

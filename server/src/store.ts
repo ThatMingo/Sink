@@ -405,6 +405,7 @@ function mergeSettingsWithDefaults(
           ? src.chat.stepsAfterTurn
           : defaults.chat.stepsAfterTurn,
       thinkingOpen: thinkingOpenOf(src.chat?.thinkingOpen, defaults.chat.thinkingOpen),
+      failedStepsOpen: boolOr(src.chat?.failedStepsOpen, defaults.chat.failedStepsOpen),
       groupByHarness: boolOr(src.chat?.groupByHarness, defaults.chat.groupByHarness),
       codeWrap: boolOr(src.chat?.codeWrap, defaults.chat.codeWrap),
     },

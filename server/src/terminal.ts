@@ -241,6 +241,12 @@ export async function queryChildCommands(
   return result;
 }
 
+/**
+ * Claude Code in a shell doesn't try to update itself: Settings → Harnesses updates it, and its own try fails there with
+ * a red line. `claude update` still works (https://code.claude.com/docs/en/setup#disable-auto-updates).
+ */
+const SHELL_ENV = { DISABLE_AUTOUPDATER: '1' };
+
 export class TerminalManager {
   private readonly shells = new Map<string, InternalShell>();
   private readonly clientShells = new Map<string, Set<string>>(); // clientId -> Set<shellId>
@@ -309,7 +315,7 @@ export class TerminalManager {
       ['-u', '-c', PTY_BRIDGE_SCRIPT, shellBin, String(cols), String(rows)],
       {
         cwd,
-        env: buildTerminalEnv(),
+        env: buildTerminalEnv(SHELL_ENV),
         stdio: ['pipe', 'pipe', 'pipe'],
       },
     );

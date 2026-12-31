@@ -2400,6 +2400,13 @@ The owner chose: a normal prompt stays text in the message box, and a sent paste
 - **The Add provider card opens as if the + was pressed,** not only while the list is empty: a provider that arrives from another window would otherwise take away what was typed.
 - **A model whose levels aren't known yet keeps the first step,** because that step says why and asks Claude Code for them.
 
+## Waiting and failed steps (2026-12-31)
+
+- **The helper's words come from its own chat, which the screen already gets live,** not through the asking step: the harness, and so the model, gets nothing it didn't get before.
+- **"Waiting for helper" goes by the tool's name alone.** A guess from what a call takes is good enough for **Open chat**, which also needs a helper chat that fits, but not for these words.
+- **Letters are cut too, not only lines.** A script in a step's input is one single line there, so the limit of 16 lines never caught it. That made the biggest jumps.
+- **`DISABLE_AUTOUPDATER`, not `DISABLE_UPDATES`,** and only for Terminal shells: it stops only the background try, and `claude update` still works. Checked on 2026-12-31 in [Claude Code's docs](https://code.claude.com/docs/en/setup#disable-auto-updates) and with Claude Code 2.1.358, whose `claude doctor` then says "disabled (set by env: DISABLE_AUTOUPDATER)". Someone who wants it on can set it in their own shell file.
+
 ## What an approval remembers (2026-12-27)
 
 - **One button per lifetime, not one for all suggestions.** Claude Code's suggestions can mix a rule saved in the project with "all file edits" for the session. One button couldn't say truly how long it counts, and would give more than the command needs.

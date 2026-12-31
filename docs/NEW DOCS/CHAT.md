@@ -80,15 +80,18 @@ How the Chat shows a session, how the composer talks to the agent, and how Sink 
 - With **Last 10**, a line above the last 10 steps gives the number of earlier steps and how many of them failed. One click on that line shows every item in place.
 - Each row opens to show the tool call's details: the input, what a read returned, a file change in color, or a command's output.
 - Rows are closed, except a failed tool call's row, which opens by itself and shows the error.
+- A row that opened by itself shows at most the first 5 lines (or 300 letters) of the error, of the input and of a file change, so the chat doesn't jump. One click shows all of each. When the failed step is a subagent, only its error shows and its work stays folded (owner, 2026-12-31).
+- **Open failed steps** is a setting, On by default. While it is Off, a failed row stays closed; it is red and says "failed" as before (owner, 2026-12-31).
 - Option-click on a row opens or closes every row of the Work block.
 - While a command runs, its row shows how long it has been running and the command's latest line of output.
-- Long tool output shows collapsed inside an open row. One click opens it in full.
+- Long tool output (over 16 lines, or 1,600 letters) shows collapsed inside an open row. One click opens it in full.
 - While the steps show in the Steps Panel, the Work block shows the number of steps in place of each run of steps that follow each other.
 - When thinking comes right before a run of steps, the number of steps sits at the end of that thinking's line. Otherwise the number of steps sits on its own line in the Work block.
 - While those steps are running, the number of steps says so.
 - Clicking the number of steps scrolls the Steps Panel to those steps.
 - A message with which Sink gives an agent its helper's answer (`HARNESSES.md`, "Agents asking agents") says **Answer from a helper** above it, or **Question from a helper**, so it never looks like the user's own words (owner, 2026-12-24).
 - A step that asked another agent (`HARNESSES.md`, "Agents asking agents") has **Open chat** beside it, while that agent works and after. It opens the helper chat. On top of a helper chat stands who asked ("Asked by …") and the way back: **Back to chat** on the desktop, the back arrow on the phone (owner, 2026-12-23). On the desktop both stand in one row with **Find** and the x of the Tile (owner, 2026-12-30).
+- While such a step waits for the helper, its row and the Work block's top line say **Waiting for helper** with the time, not the name of Sink's tool, and under the row stands the newest sentence the helper wrote, live (owner, 2026-12-31).
 - A message that an agent wrote, not the user, has **Task from an agent** over it, in the chat and in an export.
 - **Open** beside a subagent's step row shows the subagent's own page in the place of the chat: its task, then its work and messages like in any chat, live while it works. Its card in Agent Activity opens the same page. **Back to chat** leads back to the chat as it was. The page is read-only, and a subagent has no entry in the chat list (owner, 2026-12-23).
 - The model a subagent runs on shows while it works: on its page, on its card in Agent Activity, and in its step row where there is room (owner, 2026-12-23). It is what the harness reports; when the harness doesn't say it, or it isn't certain, Sink shows none. Today Claude Code reports it.
