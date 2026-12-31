@@ -1,0 +1,133 @@
+# Delegation: the ideas so far
+
+Status: **ideas only, written down on 2026-12-30.** This is no plan, and nothing is built. The owner is still collecting ideas from other apps. Planning starts only when they say so.
+
+On the "After public" list in [`SINK-STATUS.md`](../../SINK-STATUS.md) this is "Coordinator and worker sessions". The owner would like to start on it for 0.3.0.
+
+This page keeps three things apart: what the **owner said or agreed to**, what is **only proposed** (by Claude), and what is **open**. A proposal is not a decision.
+
+**The idea in one sentence:** one main chat in a project that you talk to; it hands work out to other chats, brings back the results and remembers what was decided.
+
+**Words used here:** the **Lead** is the main chat, a **Thread** is a chat that does one piece of work for it, **Delegation** is the feature. The owner finds Lead and Thread good. Delegation is the name for now (see "Open").
+
+## What the owner said or agreed to
+
+**How it is built up**
+
+- There must be a clear difference between normal chats and this.
+- One Lead for one project.
+- The Lead shows in the project list. Its Threads show somewhere else, so that 80 of them don't fill the list.
+- Threads that are done get closed for you.
+- The Lead has notes, so that it doesn't forget what the project is about: the main source of truth.
+- Delegation gets its own section in Settings, for defaults and options (the owner's idea).
+
+**The list of Threads** (proposed by Claude, "sound great", with the wish to look at the newest harnesses first)
+
+- A Panel of its own, **Threads**, with three groups: **Needs you**, **Working**, **Done**, each with a number. Done is folded.
+- One line for each Thread with its state, GitHub below it when there is a pull request, and a search.
+- A click opens the Thread in the same place, with a back arrow, so the Lead stays visible.
+- A merged pull request clears "merge this" by itself. The state must not be old text that somebody wrote.
+- A small button in the Lead's chat, such as "2 need you", opens the Panel. On the phone it opens the list as a full screen.
+- No group for idle chats, and no page for context: Sink has the Files Panel. Only the notes page gets its own button.
+
+**What the Lead may do alone**
+
+- Start Threads, answer their questions and put finished ones away.
+- What can't be undone, or changes the goal, goes to the person.
+- There is a limit on how many Threads work at once.
+
+**Messages between Lead and Threads**
+
+- No fixed number of messages, but a stop when they go back and forth for too long without the person. About 10 to start with, then Sink asks.
+- Threads send short results. Long reports go into a file.
+- The Lead can attach the person's exact words, so nothing gets lost in retelling.
+- **A message from an agent is never an approval.**
+
+**Usage**
+
+- Be careful here: nothing in Delegation may look like, or be, a way around a plan's limits.
+
+## Only proposed, not agreed
+
+- **One kind of project.** Any project can get a Lead, also later, and normal chats stay possible beside it. The owner's first idea was a small choice between two kinds in the "Projects +" row.
+- **The project's own files are the context.** No separate context files, because they would soon say something else.
+- **The shape of the notes:** one short page with a size limit (the goal, what was decided, what is open, what comes next), and a diary beside it for what happened. Notes that mix both grow until the rules can't be found. The person can read and change the page. When the Lead's chat is full, it starts fresh from the page. That matters most for local models with little context.
+- **Harnesses and models:** the Lead is a normal chat in a harness, with any model. Threads may use other harnesses and models. The person says which are allowed, and the Lead picks from those.
+- **Limits:** three Threads at once to start with; one at a time on an own server, unless the person raises it; a Thread never gets more permission than the Lead; near a plan's limit, the Lead asks before it starts more.
+- **At a plan's limit:** the work waits for the reset or for the person. Sink never goes to another account or plan by itself to get past a limit. Every Thread runs in the unchanged harness with the person's own login.
+- **The Settings section** holds the harnesses and models allowed, how many work at once, what the Lead may do without asking, and the Lead's job text (read, change, reset). A project can differ from it. Keep it short.
+- **Documentation and `AGENTS.md`:** a Thread writes them, not the Lead. The Lead stays free to talk, its memory stays clean, and there is one pull request to check. The price: the Lead must explain the work well, and a whole Thread is too much for one sentence.
+
+## Open
+
+- **The rule "never add system prompts"** ([`SINK-WEB.md`](../../SINK-WEB.md), section 3). Without a text about its job, a Lead would probably often do the work itself. The owner asks whether the rule should count only for normal chats. Claude proposes to keep it and add one exception: a Lead gets one job text that the person can read, change and reset; normal chats get nothing; a Thread gets only the task, which the person can read too. The spec also says "Sink never coordinates agents by itself" (`HARNESSES.md`, "Agents"); that may need clearer words, because here an agent coordinates, not Sink.
+- **The final names.** The owner asked for alternatives to Delegation and hasn't picked. Claude would keep it; the others named were Crew and Teams (easily mixed up with Claude Code's agent teams).
+- **The switch "Lead may change project files"** (the owner's idea: a Lead that can also do work, on demand or as a setting). Proposed: off at first, for each project, and used for small things only. To check for each harness: whether it can be switched without a restart, and how firmly it can be blocked, because an agent can also change files through its shell.
+- **Which harness makes a good Lead.** To test with the same small project and the same job text: Claude Code, Codex and Pi as it comes. The owner also thinks of a Pi tuned for this job. Claude advises against that one: Sink would have to look after a harness of its own, against the rule that harnesses stay as their makers ship them, and people should be able to pick their Lead.
+- **Changing the Lead's harness.** Not in the middle of a chat, because a chat belongs to its harness. Proposed: the Lead starts fresh from its notes, and then another harness can be picked. The Threads stay.
+
+## What Sink has already
+
+Looked at in the code and the docs on 2026-12-30. The base is "Agents asking agents" ([plan](ASK-ANY-AGENT-PLAN.md), `HARNESSES.md`):
+
+- Claude Code, Codex, Pi and added agents can ask each other, each with its own model. dsh can't yet.
+- A helper is a real chat that the person can open, answer and stop. The chat that asked is woken when its helper is done.
+- At first, 4 helpers may work at once for one chat and 8 in one project. A helper can't start helpers.
+
+**Missing:** the Lead itself with its job text; the list of Threads and putting them away; the notes and starting fresh from them; a name and a state line for each Thread; a folder of its own (worktree) for each Thread, because helpers share the project's folder today; and probably a waiting line at the limit.
+
+**Threads and Agent Activity stay two Panels.** Agent Activity shows what runs right now in every project, and a card goes when the work ends. Threads shows where one project's work stands, finished work too. Both should take the state from the same source.
+
+## What the harnesses offer
+
+Checked on 2026-12-30: Claude Code 2.1.358 with Agent SDK 0.3.358, Codex 0.180.0, Pi 1.12.0 with pi-subagents 0.27.0, dsh 0.4.0-rc.2, ACP SDK 2.16.1. Read in official docs or the published packages, unless it says "tried". Check again before planning.
+
+**None gives a Lead on one harness with Threads on others that the person can open and answer.**
+
+| Harness | One chat leading others |
+|---|---|
+| Claude Code | [Subagents](https://code.claude.com/docs/en/sub-agents); [agent teams](https://code.claude.com/docs/en/agent-teams), experimental and not through the Agent SDK, which Sink uses; [messages between sessions](https://code.claude.com/docs/en/cross-session-messaging); [Projects](https://code.claude.com/docs/en/claude-projects), in Claude's own apps. Only Claude Code sessions |
+| Codex | [Subagents](https://learn.chatgpt.com/docs/agent-configuration/subagents.md), on by default. They can't use another provider than the main chat |
+| Pi | None built in. The pi-subagents add-on, which Sink installs, has them, with any model set up in Pi |
+| dsh | Subagents and Agent Teams (off by default). It has packages that start Claude Code, Codex or an ACP agent, each for one run, with permissions fixed beforehand |
+| ACP | [Subagent sessions](https://agentclientprotocol.com/announcements/subagents-stabilized), stable since 2026-11-20. Which agents have them wasn't checked |
+
+**Their own memory** can't be the shared notes, because each is private to its harness. Claude Code's is [on by default](https://code.claude.com/docs/en/memory) and loads the first 200 lines or 25 KB of its index. Codex's is [off by default](https://learn.chatgpt.com/docs/customization/memories.md), and OpenAI says to keep required rules in `AGENTS.md` or repo docs. Pi has none for the main chat.
+
+**A job text for one chat, without changing a file,** is possible the official way. Tried with the real programs and a stand-in model:
+
+| Harness | Way | New chat | Chat reopened with a changed text |
+|---|---|---|---|
+| Claude Code | [`systemPrompt` with `append`](https://code.claude.com/docs/en/agent-sdk/modifying-system-prompts) | arrives | the old text stays until the chat is compacted |
+| Codex | `developerInstructions` | arrives | the old text stays, also after compacting (the changed text wasn't tried after compacting) |
+| Pi | `--append-system-prompt` | arrives | the new text arrives |
+| ACP | [`systemPrompt`](https://agentclientprotocol.com/rfds/client-system-prompt), stable since 2026-11-06, only when the agent offers it | not tried | not tried |
+
+So a changed job text reaches a Lead for sure only when it starts fresh from its notes.
+
+**Their limits** count only their own agents: Claude Code up to 64 subagents at once (32 on a computer with 4 GB of memory or less), pi-subagents 10 in the background; Codex has a setting, and its docs name no default. So only Sink can limit all Threads together. Claude's docs advise 3 to 5 teammates for most work.
+
+## What the plans' rules say
+
+Read on 2026-12-30, some pages as copies one to three days old. This is a reading, not legal advice. The older questions about Sink's **Log in** button and mixed models are in [`M6-PLAN.md`](M6-PLAN.md) and stay open.
+
+**Anthropic**
+
+- [Legal page](https://code.claude.com/docs/en/legal-and-compliance): "Advertised usage limits for Pro, Max, and Ultra plans assume ordinary, individual usage of Claude Code and the Agent SDK." Its rules don't "prevent an end user from signing in to the unmodified Claude Code binary with their own Claude subscription".
+- The same page: Anthropic doesn't permit other developers "to route requests through Free, Pro, Max, or Ultra plan credentials on behalf of their users".
+- [Help Center](https://support.claude.com/en/articles/15036540-use-the-claude-agent-sdk-with-your-claude-plan) (2026-10-30): the Agent SDK and third-party apps used with a plan's sign-in count against that plan's limits.
+- [Consumer Terms](https://www.anthropic.com/legal/consumer-terms) (effective 2025-10-08): no access through "automated or non-human means", except with an API key or "where we otherwise explicitly permit it".
+- [Usage Policy](https://www.anthropic.com/legal/aup) (effective 2026-12-08): no getting around a ban with another account, and no bypassing of restrictions built into its products.
+
+**OpenAI**
+
+- [Terms of Use](https://openai.com/policies/terms-of-use/) (effective 2026-01-01): not allowed is to "circumvent any rate limits or restrictions".
+- [Codex's app server](https://learn.chatgpt.com/docs/app-server), which Sink uses, is meant for building Codex into another product. For automated jobs, OpenAI [names API keys](https://learn.chatgpt.com/docs/non-interactive-mode) "the right default".
+- Its help page on Codex with a ChatGPT plan didn't open, so it wasn't checked.
+
+**What follows from it**
+
+- No sentence was found that forbids several chats at once, or an agent starting them, in the unchanged program with the person's own login. Both companies' programs start subagents themselves.
+- Over the line: going on with another account after a limit, or anything that hides or avoids a limit.
+- **Not clear:** where "ordinary, individual usage" ends, because no number is given, and whether Threads that an agent starts in another app count as "automated".
+- Stopping early near a limit is fine: it uses less.
