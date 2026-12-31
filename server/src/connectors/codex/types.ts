@@ -147,16 +147,14 @@ export const CODEX_CAPABILITIES: Record<HarnessCapabilityKey, CapabilityState> =
   deleteSession: 'available',
   subagents: 'available',
   subagentTextForwarding: 'available',
-  editMessage: 'unavailable',
-  retryTurn: 'unavailable',
+  editMessage: 'available',
+  retryTurn: 'available',
   planEvents: 'available',
   undoTurn: 'unavailable',
 };
 
 export const CODEX_CAPABILITY_NOTES: Partial<Record<HarnessCapabilityKey, string>> = {
   nativeQueue: 'Sink queues follow-up messages; Codex supports mid-turn steering via turn/steer.',
-  editMessage: 'Codex app-server does not expose in-place sent message editing.',
-  retryTurn: 'Codex app-server does not expose a native single-turn retry RPC.',
   undoTurn: 'Codex thread/rollback is reserved for a later step.',
 };
 

@@ -34,6 +34,20 @@ describe('helper chats in the session list', () => {
     assert.equal(helpers.size, 0);
   });
 
+  it('puts the older versions of an edited chat, and their helpers, under the newest one', () => {
+    const { chats, helpers } = splitHelpers([
+      chat('new'),
+      chat('old', undefined, { olderVersionOf: 'new' }),
+      chat('h1', 'old'),
+      chat('h2', 'new'),
+      chat('alone', undefined, { olderVersionOf: 'gone' }),
+    ]);
+    assert.deepEqual(ids(chats), ['new', 'alone']);
+    assert.deepEqual(ids(helpers.get('new')), ['old', 'h1', 'h2']);
+    assert.equal(helpersRowLabel(helpers.get('new')!), '2 helper chats · 1 earlier version');
+    assert.equal(helpersRowLabel([helpers.get('new')![0]!]), '1 earlier version');
+  });
+
   it('says how many there are and how many work', () => {
     const working = { signs: { working: true } } as Partial<Session>;
     assert.equal(helpersRowLabel([chat('h1', 'a')]), '1 helper chat');

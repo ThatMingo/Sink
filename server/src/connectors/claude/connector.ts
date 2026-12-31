@@ -279,8 +279,8 @@ export function createClaudeConnectorObject(claude: ClaudeRuntime): HarnessConne
         deleteSession: 'available',
         subagents: 'available',
         subagentTextForwarding: 'available',
-        editMessage: 'unavailable',
-        retryTurn: 'unavailable',
+        editMessage: 'available',
+        retryTurn: 'available',
         planEvents: 'available',
         undoTurn: 'unavailable',
       };

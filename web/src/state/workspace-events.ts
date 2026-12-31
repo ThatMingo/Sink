@@ -6,6 +6,7 @@
 // another Module to be On").
 
 import type {
+  Attachment,
   FileDiff,
   RunExecutionInfo,
   TerminalShellInfo,
@@ -92,6 +93,13 @@ export const revealFileTopic = new Topic<RevealFileRequest>();
 export const filesMovedTopic = new Topic<FilesMovedEvent>();
 export const composerInsertRefTopic = new Topic<{ relativePath: string }>();
 export const askAgentSnippetTopic = new Topic<AskAgentSnippetEvent>();
+/** **Edit** under a sent message: its words and files go into the message box of its chat. */
+export const editMessageTopic = new Topic<{
+  sessionId: string;
+  turnId: string;
+  text: string;
+  attachments: Attachment[];
+}>();
 export const openPreviewTopic = new Topic<PreviewTargetRequest>();
 export const gitChangedTopic = new Topic<{ projectId: string }>();
 export const terminalShellsTopic = new Topic<TerminalShellInfo[]>();

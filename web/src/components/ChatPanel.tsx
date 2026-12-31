@@ -54,6 +54,8 @@ import { Composer } from './Composer';
 import { DshPage } from './DshPage';
 import { FilesChanged, undoRefusal } from './FilesChanged';
 import { ChatDivider, ForkButton, ForkedFrom } from './ForkChat';
+import { EditButton, EditRefusedContext, OlderVersionLine, RetryButton } from './EditMessage';
+import { canEdit } from '../lib/can-edit';
 import { useNewestFirst } from '../lib/newest-first';
 import { useStableCallback } from '../lib/stable-callback';
 import { useBackToAsker } from './HelperLinks';
@@ -272,6 +274,8 @@ interface TurnViewProps {
   hideFilesChanged: boolean;
   /** Not the session itself: it holds the draft, so each letter typed would draw every turn again. */
   undoRefused?: string;
+  /** Whether the chat can go on from before this message (**Edit**, **Retry**). */
+  editable: boolean;
   onJumpToSteps: (turnId: string, stepId?: string) => void;
   onOpenFile?: (path: string, opts?: { line?: number; highlightDiff?: boolean }) => void;
   onOpenLocalHref?: (href: string) => void;
@@ -284,6 +288,7 @@ const TurnView = memo(function TurnView({
   turn,
   projectId,
   undoRefused,
+  editable,
   hideFilesChanged,
   harness,
   settings,
@@ -343,6 +348,7 @@ const TurnView = memo(function TurnView({
         text={typed}
         phone={phone}
         from={messageFrom(turn.userMessage) ?? undefined}
+        actions={editable ? <EditButton turn={turn} phone={phone} /> : null}
       >
         {typed && (
           <Markdown content={typed} phone={phone} userText onOpenLocalFile={onOpenLocalHref} />
@@ -486,6 +492,7 @@ const TurnView = memo(function TurnView({
             ) : null}
             <ReplyButton text={turn.answerText || buildCopyableReplyMarkdown(turn)} phone={phone} />
             <ForkButton turn={turn} phone={phone} />
+            {editable ? <RetryButton turn={turn} phone={phone} /> : null}
             <span
               style={{
                 marginLeft: buildCopyableReplyMarkdown(turn) ? 14 : 8,
@@ -1317,41 +1324,47 @@ export function ChatPanel({
               </div>
             )}
             <CanReplyContext.Provider value={Boolean(session) && !session?.readOnly}>
-              <MarkedReply boxRef={scrollRef} phone={phone} />
-              {turns.map((turn, idx) =>
-                idx < firstDrawn ? null : (
-                  <div
-                    key={turn.id}
-                    data-turn-box={turn.id}
-                    // The newest turn is always drawn: its height is the one that changes.
-                    data-newest={idx === turns.length - 1 ? '' : undefined}
-                    className="sink-turn-box"
-                  >
-                    <HoldPlaceContext.Provider value={holdPlace}>
-                      <WaitsForOwnerContext.Provider value={Boolean(session?.signs.approval)}>
-                        <TurnView
-                          phone={phone}
-                          turn={turn}
-                          projectId={project?.id}
-                          harness={harnessMap.get(turn.harnessId) ?? null}
-                          settings={settings}
-                          stepsPanelVisible={stepsPanelVisible}
-                          hideFilesChanged={hideFilesChanged}
-                          undoRefused={undoRefused}
-                          onJumpToSteps={turnActions.jumpToSteps!}
-                          onOpenFile={turnActions.openFile}
-                          onOpenLocalHref={turnActions.openLocalHref}
-                          localFileDisabledReason={localFileDisabledReason}
-                        />
-                      </WaitsForOwnerContext.Provider>
-                    </HoldPlaceContext.Provider>
+              <EditRefusedContext.Provider value={undoRefused}>
+                <MarkedReply boxRef={scrollRef} phone={phone} />
+                {turns.map((turn, idx) =>
+                  idx < firstDrawn ? null : (
+                    <div
+                      key={turn.id}
+                      data-turn-box={turn.id}
+                      // The newest turn is always drawn: its height is the one that changes.
+                      data-newest={idx === turns.length - 1 ? '' : undefined}
+                      className="sink-turn-box"
+                    >
+                      <HoldPlaceContext.Provider value={holdPlace}>
+                        <WaitsForOwnerContext.Provider value={Boolean(session?.signs.approval)}>
+                          <TurnView
+                            phone={phone}
+                            turn={turn}
+                            projectId={project?.id}
+                            harness={harnessMap.get(turn.harnessId) ?? null}
+                            settings={settings}
+                            stepsPanelVisible={stepsPanelVisible}
+                            hideFilesChanged={hideFilesChanged}
+                            undoRefused={undoRefused}
+                            editable={canEdit(session, turns, idx, phoneTranscript?.hasOlder)}
+                            onJumpToSteps={turnActions.jumpToSteps!}
+                            onOpenFile={turnActions.openFile}
+                            onOpenLocalHref={turnActions.openLocalHref}
+                            localFileDisabledReason={localFileDisabledReason}
+                          />
+                        </WaitsForOwnerContext.Provider>
+                      </HoldPlaceContext.Provider>
 
-                    <ForkedFrom session={session} turnId={turn.id} />
-                    {idx === newMessagesAfterIndex ? <ChatDivider>New messages</ChatDivider> : null}
-                  </div>
-                ),
-              )}
+                      <ForkedFrom session={session} turnId={turn.id} />
+                      {idx === newMessagesAfterIndex ? (
+                        <ChatDivider>New messages</ChatDivider>
+                      ) : null}
+                    </div>
+                  ),
+                )}
+              </EditRefusedContext.Provider>
             </CanReplyContext.Provider>
+            <OlderVersionLine session={session} />
           </div>
         </div>
       )}
