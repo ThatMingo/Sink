@@ -1,1 +1,0 @@
-- Fixed: the scroll bars in Settings are at the edge now, not beside the switches.
