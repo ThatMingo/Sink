@@ -466,6 +466,10 @@ export function createCodexConnectorObject(codex: CodexRuntime): HarnessConnecto
         'unknown',
       ];
 
+      // Without this Codex names only the chats on its own default provider, never one on a model from Settings →
+      // Providers (tried with 0.180.0).
+      const everyProvider: string[] = [];
+
       // 1. If a Codex app-server process is already running, query thread/list directly.
       const aliveClient = codex.findAnyAliveClient();
       if (aliveClient) {
@@ -474,6 +478,7 @@ export function createCodexConnectorObject(codex: CodexRuntime): HarnessConnecto
             'thread/list',
             {
               cwd: resolvedProject,
+              modelProviders: everyProvider,
               sourceKinds,
               limit: 100,
               sortKey: 'updated_at',
@@ -518,6 +523,7 @@ export function createCodexConnectorObject(codex: CodexRuntime): HarnessConnecto
             'thread/list',
             {
               cwd: resolvedProject,
+              modelProviders: everyProvider,
               sourceKinds,
               limit: 100,
               sortKey: 'updated_at',
