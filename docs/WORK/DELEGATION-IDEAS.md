@@ -2,7 +2,7 @@
 
 Status: **ideas only, written down on 2026-12-30.** This is no plan, and nothing is built. The owner is still collecting ideas from other apps. Planning starts only when they say so.
 
-On the "After public" list in [`SINK-STATUS.md`](../../SINK-STATUS.md) this is "Coordinator and worker sessions". The owner would like to start on it for 0.3.0.
+On the "After public" list in [`SINK-STATUS.md`](../../SINK-STATUS.md) this is "Coordinator and worker sessions". It is planned for 0.4.0, after fork, edit and retry (2026-12-31).
 
 This page keeps three things apart: what the **owner said or agreed to**, what is **only proposed** (by Claude), and what is **open**. A proposal is not a decision.
 
