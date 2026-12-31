@@ -166,7 +166,7 @@ describe("Mac test 2: Codex's own sign-in group comes from Codex's built-in list
       // In Sink's own folder for generated files, never in Codex's (GPT's fourth M3 re-check).
       assert.match(
         path.relative(getSinkGeneratedDir(ws.dataDir), catalogPath),
-        /^sink-[0-9a-f]{16}[/\\]model-catalog-[0-9a-f]{16}\.json$/,
+        /^sink-[0-9a-f]{16}[/\\]codex-models-[0-9a-f]{64}\.json$/,
       );
       assert.ok(!catalogPath.startsWith(home + path.sep));
       assert.ok(!fs.existsSync(path.join(home, 'config.toml')));

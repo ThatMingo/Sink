@@ -20,8 +20,10 @@ const CALL = /\bclient\s*\.\s*(write|delete|rename|copy)\s*\(/g;
 /** file → the changes it makes, in order, and why they are allowed. */
 const ALLOWED: Record<string, { calls: string[]; why: string }> = {
   'agents/sink-place.ts': {
-    calls: ['write', 'write'],
-    why: "Sink's note in a folder it just made, and addSinkFile: both create-only (exclusive)",
+    calls: ['write', 'write', 'delete'],
+    why:
+      "Sink's note in a folder it just made, and addSinkFile: both create-only (exclusive); and Sink's own old lists of " +
+      "Codex's models in that folder, never a harness's (owner, 2026-12-30), only with the content their name says",
   },
   'agents/config-files.ts': {
     calls: ['write'],
@@ -77,5 +79,9 @@ describe("Fence: Sink only adds files in a harness's folders", () => {
     const writes = [...text.matchAll(/client\.write\(([\s\S]*?)\);/g)].map((match) => match[1]!);
     assert.equal(writes.length, 2);
     for (const call of writes) assert.match(call, /exclusive: true/);
+    // Its one delete is made only on a file that still holds exactly what Sink put there.
+    const deletes = [...text.matchAll(/client\.delete\(([\s\S]*?)\);/g)].map((match) => match[1]!);
+    assert.equal(deletes.length, 1);
+    assert.match(deletes[0]!, /ifMatch: \{ sha256: /);
   });
 });

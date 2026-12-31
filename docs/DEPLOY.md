@@ -51,7 +51,7 @@ Wait for the green tick before you redeploy. If you redeploy too early, the two 
 
 ## Removing old copies of Codex's model list
 
-Sink 0.1.0 saved Codex's model list again with each message in a Codex chat; with hundreds of models each copy is about 12 MB. Newer versions save it once, but the old copies stay in `/data/harness-config/sink-generated` until you remove them. Paste this into Sink's Terminal:
+Sink 0.1.0 saved Codex's model list again with each message in a Codex chat; with hundreds of models each copy is about 12 MB. Newer versions save it once and delete old lists by themselves, but the copies from before that stay in `/data/harness-config/sink-generated` until you remove them. Paste this into Sink's Terminal:
 
 ```sh
 cd /data/harness-config/sink-generated && used=$(cat /proc/[0-9]*/cmdline 2>/dev/null | tr '\0' '\n' | grep -o 'model-catalog-[0-9a-f]*\.json' | sort -u) && find . -type f -path './sink-*/model-catalog-*.json' -mmin +60 | grep -vF "${used:-none}" | xargs -r rm -- ; du -sh .

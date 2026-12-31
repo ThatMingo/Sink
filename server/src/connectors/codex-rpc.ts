@@ -1,6 +1,6 @@
 import crypto from 'node:crypto';
 import path from 'node:path';
-import { addSinkFile } from '../agents/sink-place.js';
+import { addCodexModelList } from '../agents/sink-place.js';
 import { ensureHarnessSettingsFolder, settingsFolderOf } from '../agents/config-files.js';
 import { workspaceHost } from '../workspace/host.js';
 import { buildAllowlistedHarnessEnv } from '../agents/env.js';
@@ -777,17 +777,11 @@ export async function ensureCodexConfigToml(
   }
 
   // Added to Sink's own folder for generated files, next to Codex's and never inside it (GPT's fourth M3 re-check),
-  // named after its content, never changed or removed (sink-place.ts): Codex programs started with the same model list
+  // named after its content, never changed, and deleted only when old and unused (sink-place.ts): Codex programs started with the same model list
   // share it, and nobody's edit can be lost. With no model to give (a new Sink: no provider, not signed in yet) Codex
   // gets no list, since it doesn't start with an empty one, and without Codex nobody can log in to it either.
   const catalogPath = slugs.length
-    ? await addSinkFile(
-        options.dataDir,
-        getSinkGeneratedDir(options.dataDir),
-        'model-catalog',
-        '.json',
-        catalogJson,
-      )
+    ? await addCodexModelList(options.dataDir, getSinkGeneratedDir(options.dataDir), catalogJson)
     : '';
 
   const settings: Array<[string, string | boolean | number]> = [

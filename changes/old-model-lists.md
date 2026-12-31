@@ -1,0 +1,1 @@
+- Changed: Sink deletes its own old lists of Codex's models once they are a day old and no program uses them. Before, each change of your models left a file behind, up to 12 MB with hundreds of models.
