@@ -79,7 +79,7 @@ Looked at in the code and the docs on 2026-12-30. The base is "Agents asking age
 - A helper is a real chat that the person can open, answer and stop. The chat that asked is woken when its helper is done.
 - At first, 4 helpers may work at once for one chat and 8 in one project. A helper can't start helpers.
 
-**Missing:** the Lead itself with its job text; the list of Threads and putting them away; the notes and starting fresh from them; a name and a state line for each Thread; a folder of its own (worktree) for each Thread, because helpers share the project's folder today; and probably a waiting line at the limit.
+**Missing:** the Lead itself with its job text; the list of Threads and putting them away; the notes and starting fresh from them; a name and a state line for each Thread; a folder of its own (worktree) for each Thread, because helpers share the project's folder today; and probably a waiting line at the limit. The name may come earlier, for helper chats too ([`SINK-STATUS.md`](../../SINK-STATUS.md), "Helper chats with names").
 
 **Threads and Agent Activity stay two Panels.** Agent Activity shows what runs right now in every project, and a card goes when the work ends. Threads shows where one project's work stands, finished work too. Both should take the state from the same source.
 
