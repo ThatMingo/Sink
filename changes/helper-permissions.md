@@ -1,3 +1,0 @@
-- New: helper chats can have the same permissions as the main chat. Choose **Same as the main chat** in Settings → Harnesses, on each harness's card, under "Default permission mode when asked".
-- Fixed: Pi went on asking for permission in a reply after you chose **Allow everything**.
-- Fixed: with no harness installed, the message box no longer names a permission mode of Pi, and in Settings → Harnesses **Available to install** comes before the settings for helpers.

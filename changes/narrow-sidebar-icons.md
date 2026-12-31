@@ -1,2 +1,0 @@
-- Fixed: in a narrow Sidebar or Right Bar the icons, the Settings gear too, stand in the middle instead of off to the left.
-- Fixed: the Files Panel keeps the same distance from its edge as the other Panels.

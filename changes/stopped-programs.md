@@ -1,2 +1,0 @@
-- Fixed: a process you stopped in Running Processes could still hold its port for a moment, so starting it again failed. Sink now says it has stopped only once it has really ended.
-- Fixed: in rare cases a running program was missing in Running Processes.

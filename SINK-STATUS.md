@@ -145,7 +145,8 @@ New features or systems, not small behavior changes. Each needs its own plan and
 - **Agents calling each other**: for example Claude Code starting Codex as a helper through MCP, and the other way round. Also the fallback if one Claude Code session can't mix Claude and local models.
 - **Coordinator and worker sessions**: a local model (Qwen) as the coordinator, with workers on the PC and a shared memory file; see "Parked for later", "From the first plan of December" (frontier "boss" with local workers).
 - **Better walls for harness sign-ins**: every agent runs as the one `agent` user, so any agent can read every harness sign-in; the docs say so. Ideas: a separate user per harness, Sink handing a login token to the harness (such as Claude Code's setup-token), whatever each harness offers to protect its login.
-- **Four ideas from the ease-of-use report** (owner, 2026-12-29; listed only). Nice to have, no hurry. The owner's first pick, (3), file names as links, is built (2026-12-30). The numbers and the details are in [`EASE-OF-USE.md`](docs/WORK/EASE-OF-USE.md), "Ideas, not faults":
+- **Five ideas from the ease-of-use report** (owner, 2026-12-29; listed only). The owner's first pick is (3), the other four are nice to have; no hurry. The numbers and the details are in [`EASE-OF-USE.md`](docs/WORK/EASE-OF-USE.md), "Ideas, not faults":
+  - (3) A file name in code style in a reply becomes a link when that file exists in the project. Medium. **First pick.**
   - (4) With no provider yet, show the **Add provider** card right away. Small.
   - (7) **Compare capabilities** scrolls to what it opened. Small.
   - (9) The model button opens the list directly when the chosen model has no levels. Small.
