@@ -153,6 +153,7 @@ How the Chat shows a session, how the composer talks to the agent, and how Sink 
 - The approval mode picker, the context details, the model and effort picker, the `@` list and the command list open above the composer, one at a time. Opening one closes the others.
 - While the approval mode picker, the context details, the model and effort picker, the `@` list or the command list is open, a waiting approval and the queued messages are hidden. Both show again when all of them are closed.
 - While a session has both a waiting approval and queued messages, only the waiting approval shows above the composer. The queued messages show again when the waiting approval is answered, canceled or expires.
+- While the agent works, an approval mode that the harness takes only from the next turn shows a line in the composer, above the text like its other warnings: "Permission change not applied until next turn. Press Stop to end this one now." The line goes when the turn ends or the earlier mode is chosen again (owner, 2026-12-30).
 - The effort picker shows one step for each effort level that the harness offers for the chosen model.
 - While the chosen model has no effort levels, and nothing says why, the model button opens the model list directly (owner, 2026-12-30).
 - Opening the model list shows the models above the model and effort picker. The chosen model and the effort stay shown.

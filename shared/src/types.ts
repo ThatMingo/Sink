@@ -318,6 +318,8 @@ export interface HarnessPermissionModeOption {
    * `unavailable` with its reason holds for a model that says nothing.
    */
   dependsOnModel?: boolean;
+  /** Chosen while the agent works, it counts only from the next turn. Set where the harness can't switch at once. */
+  fromNextTurn?: boolean;
 }
 
 export interface HarnessPermissionModeGroup {
@@ -458,6 +460,11 @@ export interface HelperMark {
   owed?: boolean;
   /** How the task it asked last begins: the asking step finds its helper by it until the answer names the helper. */
   task?: string;
+  /**
+   * The permission modes it was given because helpers of its harness have those of the chat that asks (Settings →
+   * Harnesses). While the chat still has them, the next task brings the asking chat's modes of that moment.
+   */
+  likeMainChat?: Record<string, string>;
 }
 
 /** How much of a task a HelperMark keeps. */
@@ -776,6 +783,8 @@ export interface Turn {
   waitsForAgents?: boolean;
   modelUsed?: string | null;
   effortUsed?: string | null;
+  /** The chat's permission modes when the turn started; empty where the harness's defaults counted. */
+  permissionModesUsed?: Record<string, string>;
   canRetry?: boolean;
   canUndo?: boolean;
   undone?: boolean;

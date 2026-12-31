@@ -130,21 +130,40 @@ export function sectionMinimum(
     : Math.max(0, ...sizes);
 }
 
+/** What a Container's sections need with every Panel shown as an icon. */
+export function iconsMinimum(
+  container: LayoutContainerState,
+  axis: 'row' | 'column',
+  editing = false,
+): number {
+  return sectionMinimum(
+    getSectionTree(container),
+    new Map(container.sections.map((section) => [section.id, section])),
+    axis,
+    editing && container.direction === 'row',
+    editing ? EDIT_SPACER_MINIMUM : 0,
+  );
+}
+
+/**
+ * Whether a Sidebar or Right Bar of this inner width may be all icons because of its own width: not even one of its
+ * Panels fits across it. The room a Panel needs to open again counts too, so the icons stay put until it does.
+ */
+export function narrowForPanels(container: LayoutContainerState, width: number): boolean {
+  const widths = container.sections
+    .flatMap((section) => section.items)
+    .flatMap((id) => (isPanelId(id) && !hasOneSize(id) ? [PANEL_REGISTRY[id].minWidth] : []));
+  return widths.length > 0 && width < Math.min(...widths) + PANEL_COLLAPSE_HYSTERESIS_PX;
+}
+
 export function containerMinimum(
   container: LayoutContainerState,
   axis: 'row' | 'column',
   editing = false,
 ): number {
-  const sections = new Map(container.sections.map((section) => [section.id, section]));
   return Math.max(
     container.direction === axis ? 0 : CONTAINER_CONSTRAINTS[container.id].minSize,
-    sectionMinimum(
-      getSectionTree(container),
-      sections,
-      axis,
-      editing && container.direction === 'row',
-      editing ? EDIT_SPACER_MINIMUM : 0,
-    ),
+    iconsMinimum(container, axis, editing),
   );
 }
 

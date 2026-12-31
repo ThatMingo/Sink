@@ -3,6 +3,7 @@ import type { ApprovalMode, HarnessPermissionModeGroup } from '@sink/shared';
 import { buildAllowlistedHarnessEnv } from '../../agents/env.js';
 import type { AgentDoorPass } from '../../agent-door.js';
 import { ASK_CALL_LIMIT_MS, ASK_SERVER } from '../ask-others.js';
+import type { FreedomOfModes } from '../types.js';
 import { SINK_PI_DOOR_ENV } from '../pi-extensions/sink-agents.js';
 import { SINK_PI_PROVIDERS_ENV } from '../pi-extensions/sink-providers.js';
 
@@ -34,6 +35,8 @@ export function buildPiPermissionModeGroups(
             ? "Pi's rules file decides: Ask or Deny, and your own rules (Settings → Harnesses → Pi)"
             : PI_PERMISSIONS_UNAVAILABLE_REASON,
           icon: 'hand',
+          // Pi loads the add-on that asks only when it starts. Allow everything counts at once (approvals.ts).
+          fromNextTurn: true,
           ...(permissionsInstalled
             ? {}
             : { unavailable: true, unavailableReason: PI_PERMISSIONS_UNAVAILABLE_REASON }),
@@ -50,6 +53,12 @@ export function buildPiPermissionModeGroups(
     },
   ];
 }
+
+/** Pi's rules file decides what is asked; Pi has nothing between that and everything. */
+export const PI_FREEDOM: FreedomOfModes = {
+  of: (modes) => (modes.piPermissions === 'allow' ? 'all' : 'ask'),
+  modesFor: (freedom) => ({ piPermissions: freedom === 'all' ? 'allow' : 'rules' }),
+};
 
 /** The door as Pi's own MCP support takes a server: its tools shown to the model at once, not behind a search. */
 function piDoor(door: AgentDoorPass) {

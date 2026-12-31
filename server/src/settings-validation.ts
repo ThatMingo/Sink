@@ -51,6 +51,7 @@ const ASKING: Record<keyof AskingSettings, Check> = {
   mayNotBeAsked: isHarnessList,
   models: isHarnessModels,
   permissionModes: isHarnessModes,
+  likeMainChat: isHarnessList,
   perChat: isHelperCount,
   perProject: isHelperCount,
 };

@@ -4,9 +4,11 @@
 //   SINK_REAL_AGENT=codex SINK_REAL_HARNESSES=<folder the agent is installed in> node --import tsx \
 //     --import ./server/test/workspace-for-tests.ts --test server/real-agents/agents.test.ts
 import assert from 'node:assert/strict';
+import { execFile } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { after, before, describe, it } from 'node:test';
+import { promisify } from 'node:util';
 import { harnessTraits, type HarnessId } from '@sink/shared';
 import { AgentDoor } from '../src/agent-door.js';
 import { getCodexHomeDir } from '../src/agents/paths.js';
@@ -23,6 +25,7 @@ import {
   testProvider,
   type TestWorkspace,
 } from '../test/test-helpers.js';
+import { startStandInChatGpt } from './stand-in-chatgpt.js';
 import { ANSWER, askTool, startStandInModel, type StandInModel } from './stand-in-model.js';
 
 const agent = process.env.SINK_REAL_AGENT ?? '';
@@ -195,6 +198,32 @@ if (agent in CHAT_AGENTS) {
         );
         assert.deepEqual(yes.asked, ['Apply file changes'], `asked: ${JSON.stringify(yes)}`);
         assert.equal(fs.readFileSync(file('patch-yes.txt'), 'utf8'), 'patched\n');
+      });
+
+    // Until 2026-12-30 Sink's chats ran without them: the SDK leaves them out unless asked.
+    if (agent === 'claude')
+      it('gives the model Claude Code’s own standard instructions, in a new and in a reopened chat', async () => {
+        // The last block; the ones before it only say how the program was started.
+        const instructions = (from: number) => {
+          const body = model.asked.slice(from).findLast((b) => b.tools?.length);
+          return (body?.system as { text: string }[] | undefined)?.at(-1)?.text ?? '';
+        };
+        let from = model.asked.length;
+        const bin = path.join(harnessesDir, 'node_modules/.bin/claude');
+        await promisify(execFile)(bin, ['-p', 'hello', '--model', 'qwen'], {
+          cwd: project.path,
+          env: { ...process.env, ANTHROPIC_BASE_URL: model.address, ANTHROPIC_API_KEY: 'none' },
+          timeout: 60_000,
+        });
+        const own = instructions(from);
+        assert.ok(own.length > 1_000, `by hand: ${own}`);
+        const chat = { id: null as string | null };
+        for (const text of ['hello', 'and again']) {
+          from = model.asked.length;
+          const said = await open((c) => send(c, text, chat));
+          assert.deepEqual([said.status, said.errors], ['completed', []]);
+          assert.equal(instructions(from), own, 'the same as when run by hand');
+        }
       });
 
     if (agent === 'claude') {
@@ -546,6 +575,82 @@ esac
         assert.equal(opened.result!.modelProvider, 'openai');
         assert.equal(opened.result!.approvalsReviewer, 'user');
       });
+
+    // Signed in with ChatGPT, Codex gave a local model every tool of the owner's ChatGPT apps in full, 200,000 tokens
+    // before the first word (2026-12-30, openai/codex issue 56820). A stand-in for ChatGPT has one app here.
+    if (agent === 'codex')
+      it('keeps the ChatGPT apps from a provider’s model, in a new, a reopened and a moved chat', async () => {
+        const chatgpt = await startStandInChatGpt();
+        const own = createTestWorkspace();
+        const home = getCodexHomeDir(own.dataDir);
+        fs.mkdirSync(home, { recursive: true });
+        fs.writeFileSync(path.join(home, 'auth.json'), chatgpt.login);
+        fs.writeFileSync(
+          path.join(home, 'config.toml'),
+          `chatgpt_base_url = "${chatgpt.address}/backend-api/"\nopenai_base_url = "${model.address}/v1"\n[features]\nenable_request_compression = false\n`,
+        );
+        const providers = ['box-1', 'box-2'].map((id) =>
+          testProvider({ id, name: id, address: `${model.address}/v1` }),
+        );
+        const litellm = defaultLiteLLMRuntime({ providers, signIns: ['codex'] });
+        const openOwn = async (use: (c: HarnessConnector) => Promise<unknown>) => {
+          const c = create({ dataDir: own.dataDir, harnessesDir, litellm: () => litellm });
+          try {
+            await use(c);
+          } finally {
+            await c.closeAllProcesses();
+          }
+        };
+        /** Everything the model was sent for one message. */
+        const sentFor = async (c: HarnessConnector, chat: { id: string | null }, name: string) => {
+          const before = model.asked.length;
+          const turn = await send(c, 'hello', chat, 'deny', {
+            model: name,
+            litellm,
+            dataDir: own.dataDir,
+          });
+          assert.deepEqual([turn.status, turn.errors], ['completed', []], name);
+          return JSON.stringify(model.asked.slice(before));
+        };
+        try {
+          const chat = { id: null as string | null };
+          // One program for all of them, so that OpenAI's model shows that the apps are there to be had.
+          await openOwn(async (c) => {
+            await sentFor(c, { id: null }, OPENAI_MODEL);
+            assert.ok(chatgpt.listed() > 0, 'OpenAI’s model: Codex asks for the apps');
+            assert.ok(!(await sentFor(c, chat, 'sink-box-1/qwen')).includes(chatgpt.app), 'new');
+          });
+          await openOwn(async (c) => {
+            assert.ok(!(await sentFor(c, chat, 'sink-box-1/qwen')).includes(chatgpt.app), 'again');
+            assert.ok(!(await sentFor(c, chat, 'sink-box-2/qwen')).includes(chatgpt.app), 'moved');
+          });
+        } finally {
+          await chatgpt.close();
+          own.cleanup();
+        }
+      });
+
+    // A friend's Pi helper went on asking after they chose Allow everything in its chat (2026-12-30).
+    if (agent === 'pi')
+      it('stops asking when the user chooses Allow everything in the middle of a reply', () =>
+        open(async (c) => {
+          let chosen = false;
+          const got = await send(
+            c,
+            'please run: touch allowed.txt',
+            { id: null },
+            'deny',
+            { sessionId: 'switched', permissionModes: { piPermissions: 'rules' } },
+            () => {
+              if (chosen) return;
+              chosen = true;
+              void c.setPermissionModes!('switched', { piPermissions: 'allow' });
+            },
+          );
+          assert.deepEqual(got.asked, [], JSON.stringify(got));
+          assert.equal(fs.existsSync(path.join(project.path, 'allowed.txt')), true);
+          assert.equal(got.status, 'completed', got.errors.join('\n'));
+        }));
 
     // Pi once gave its messages about compacting another name, and Sink showed nothing any more (the big test, E3).
     if (agent === 'pi')

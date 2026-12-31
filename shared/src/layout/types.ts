@@ -179,10 +179,13 @@ export function createSpacerId(suffix?: string): SpacerId {
 // ----------------------------------------------------------------------------
 
 export type SectionAlignEdge = 'start' | 'center' | 'end';
-/** Horizontal (left, center, right) and vertical (top, middle, bottom) placement of a section's icons. */
+/**
+ * Horizontal (left, center, right) and vertical (top, middle, bottom) placement of a section's icons. A direction nobody
+ * chose is missing: the top, and the left, or the center in a Sidebar or Right Bar too narrow for its Panels.
+ */
 export interface SectionAlign {
-  x: SectionAlignEdge;
-  y: SectionAlignEdge;
+  x?: SectionAlignEdge;
+  y?: SectionAlignEdge;
 }
 export interface LayoutSection {
   id: string;
@@ -199,7 +202,7 @@ export interface LayoutSection {
   compactView?: boolean;
   /** Share of the room among sections side by side across a Sidebar or Right Bar (or stacked across a bar). Missing means an even share. */
   shareWeight?: number;
-  /** Where the section's icons sit, chosen with Align in the section's options. Missing means top-left. */
+  /** Where the section's icons sit, chosen with Align in the section's options. Missing means nobody chose. */
   align?: SectionAlign;
 }
 

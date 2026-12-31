@@ -11,5 +11,6 @@ The Projects Panel lists projects and the sessions (chats) in them.
 - **Order:** drag projects. Sessions are sorted by last use, pinned ones first.
 - **Group by harness:** Settings → **Chat**. A harness gets its row in a project with its first session there.
 - **Chats started outside Sink,** such as in the Terminal, show up too when the harness keeps them for that folder.
+- **Claude Code's memory:** it can keep notes about a project in its own folder, as in the Terminal. To turn that off, ask it to set `autoMemoryEnabled` to `false` in its own settings.
 
 Projects are folders under `/projects` on the server. Copying a big one there: with Git, by dropping the folder on File Explorer, or with rsync.

@@ -4,6 +4,17 @@ Per `SINK-WEB.md` §7, every gap or macOS-to-web adaptation not explicitly decid
 
 **Don't read it whole: search it for your topic.** A decision that is replaced moves to [`docs/history/REPLACED-DECISIONS.md`](docs/history/REPLACED-DECISIONS.md), with what replaced it. Some older sections still tell of a way that later sections changed: the newer date wins.
 
+## Which models can't chat: only what the server says (2026-12-30)
+
+Read on 2026-12-30 in the source of the newest versions: oMLX 0.8.9, llama-swap v287, llama.cpp, LiteLLM 1.117.0-rc.1, Ollama.
+
+- **oMLX's `model_type` is read like `mode` and `type`.** It is in oMLX's ordinary model list, and is read wherever it appears, so it is no code for one brand. LiteLLM names the kind in `mode` when it knows the model. Ollama's list says nothing, so its embedding models still show.
+- **What goes in and comes out counts** (`architecture`, the shape OpenRouter, llama-swap and llama.cpp share), but only a plain answer: no text comes out, or only sound goes in. "Only pictures go in" doesn't count, because in llama-swap people write that by hand and may mean "pictures too". The marks `embeddings` and `reranker` count only when the list doesn't say that text comes out. In doubt a model shows.
+- **DFlash drafts are left to oMLX's own switch, Hide Helper Models** (owner). oMLX lists them as `llm`. Its status page knows better, but reading it would be code for one brand, and a guess from the name could hide a chat model.
+- **Decision models and MarkItDown joined the spec's kinds:** no agent can work with them, and the servers name them.
+- **Key missing is a status of its own,** for own servers and cloud: "Key not valid" was wrong when none was typed. Only for a provider that refuses (401 or 403) while Sink has no key, so servers without a key work as before.
+- **The harnesses' list is made fresh from what the server gave** each time it is asked for, with the filter and the names as saved now, instead of kept from the last check.
+
 ## Short rules (2026-12-30)
 
 - **One short rules file and pages beside it,** because newer models work better with few rules and with details they open when they need them ([Anthropic, 2026-07-24](https://claude.com/blog/the-new-rules-of-context-engineering-for-claude-5-generation-models), read 2026-12-30). The test for each line: would something go wrong without it?
@@ -11,6 +22,12 @@ Per `SINK-WEB.md` §7, every gap or macOS-to-web adaptation not explicitly decid
 - **Old wording is kept in `docs/history/OLD-RULES.md`,** not only in Git, because its reasons are worth finding.
 - **Status is a page, not a diary.** Every change used to add a full report to `SINK-STATUS.md`, which grew to 120,000 words that every agent was told to read first. Now it holds the plan and the lists; finished work gets a few lines in `docs/history/`, and the report stays in the pull request.
 - **Only replaced decisions leave this file,** and only when it was clear that they are replaced. When in doubt a decision stayed here.
+
+## Icons stand in the middle of a narrow Sidebar (2026-12-30)
+
+- **The spec changed:** icons start at the top left, but in a Sidebar or Right Bar too narrow for its Panels they now stand in the middle across, the gear too. The owner reported them as off center; the coordinating agent chose this, and the owner sees it with the pull request. Align still wins, and only a direction someone chose is saved, so an untouched section follows the width.
+- **"Too narrow" is the bar's own width,** not that of a section in it: a wide bar split into small sections keeps its icons at the left, and Edit Layout mode moves none.
+- **Dockview's frame is never smaller than 100 by 100,** with no option for it (8.11.1, the newest, read in its code on 2026-12-30). In a narrower Sidebar everything was drawn wider than the Sidebar. `DockGrid.tsx` sets that minimum to 0 through a private field; `web/test/narrow-bar-icons-browser.mjs` fails if a new Dockview changes it.
 
 ## Two older choices of the owner, written down late (2026-12-30)
 
@@ -23,6 +40,12 @@ They stood only in private notes.
 
 - **When a save's answer and the live connection disagree, the live connection wins:** it keeps the order in which Sink saved. The answer is shown only when no change came in while the save was running, so a save also shows without a live connection.
 - **No number on every saved version of the settings:** it would change what is saved and exported, and the live connection's order is enough.
+
+## Claude Code gets its own standard instructions (owner, 2026-12-30)
+
+- **Sink asks the Agent SDK for Claude Code's own system prompt** (`systemPrompt`, preset `claude_code`), with nothing added. Left out, the SDK sends a minimal prompt without the safety rules, so Claude Code didn't run as its maker ships it ([Anthropic's page](https://code.claude.com/docs/en/agent-sdk/modifying-system-prompts), read 2026-12-30; Agent SDK and Claude Code 0.3.358 / 2.1.358). Nobody had chosen that.
+- **Claude Code's own memory comes with it** and stays on, as in the Terminal. It writes in its own folder in the agents' home; Claude Code's setting `autoMemoryEnabled` turns it off.
+- **Older chats keep the instructions they began with until they are compacted.** That is Claude Code's own way. Its `snapshot: false` would change them at once, but then every request builds the prompt anew, the saved prompt cache is lost, and Anthropic advises against it.
 
 ## Licenses (2026-12-29)
 
@@ -171,6 +194,12 @@ The tint is 16% harness color in the theme's Panel color (26% for the phone's sl
 - **The options button uses the same room (owner, 2026-12-28).** In Edit Layout mode it had an empty row above the title, so every Panel jumped down 44 px. It now sits where the x sits, in every place, and the room is still called `--sink-close-room`. What doesn't fit beside it is cut off, never under it.
 - **No x** on a Tile too small for its Panel (it shows icons), and on Settings and Edit Layout, which are only a button.
 
+## Save in Edit Layout always saves (2026-12-30)
+
+- **What went wrong:** with one window open, Save could say "The same part of the layout changed on another device", again on every press. Dragging a divider and showing or hiding apply at once, to the saved layout and to the draft, but not to the copy of where the edit started. After a Panel had moved next to it, the same drag gave other numbers in each, and Save took the window's own change for another device's.
+- **Now** `applyLiveChange` puts such a change into the start and the draft alike, so only another window's changes differ. All of them come through one door, `updateLayout`, also showing the Chat when a session opens.
+- **A real clash** (two windows moved the same thing) no longer refuses the Save: the last Save decides, as LAYOUT.md's "without asking anything" and Group 5 say. The refusal had no way out but Exit, which drops the edits. The cost: the other window's arrangement is replaced without a word.
+
 ## Panels that open without being placed first (2026-12-27)
 
 - **Why:** people added the Code Editor and Preview to their layout only so that opening a file wouldn't give a message. VS Code and JetBrains apps open them without being asked to place them first.
@@ -243,6 +272,15 @@ The tint is 16% harness color in the theme's Panel color (26% for the phone's sl
 
 - **A setting, not a word in the chat.** An agent that could name the mode could also free itself through a helper. Asking the owner each time would make it safe, but is more to build and more to answer.
 - **A chosen mode that can't be had stops the helper.** In a chat the owner sees that the mode changed; a helper starts unseen, and Codex's default without its sandbox is full access.
+
+## "Same as the main chat" for helpers (2026-12-30)
+
+- **A choice, not the new default.** As the default, an update would give the helpers of every chat in Bypass the same freedom without anybody choosing it.
+- **Four steps of freedom compare the harnesses** (`FREEDOMS` in `connectors/types.ts`: look, ask, edit, everything); each connector says which its modes are. A mode in between counts as the lower one, so Claude Code's Auto, whose check only Anthropic does, gives no other harness everything. An added (ACP) harness only names its modes, so Sink guesses nothing there.
+- **Codex gets Untrusted for every main chat that isn't free.** On request runs commands in its sandbox without asking, and without a sandbox (Docker) nearly everything. OpenAI's docs call Untrusted retired in its settings file; Codex 0.180.0 still takes it the way Sink gives it, and asks before commands and changes (tried 2026-12-30). When it goes, such a helper is refused, never started freer.
+- **A helper asked again follows anew,** or a main chat the owner made stricter would go on through a freer helper.
+- **Allow everything while Pi works: Sink answers the add-on's questions with Allow once.** Pi loads the add-on that asks only at its start, and starting it anew would cut off the reply. What Pi's rules deny stays denied until the next message.
+- **The message box says when a permission change waits for the next turn** (its first sentence in the words of the owner). Each harness marks the modes that wait (`fromNextTurn`); without a mark Sink says nothing, so it never claims a wait that isn't there. The turn keeps the modes it started with, so the line goes by itself when you change back or the turn ends. It stands above the text, where the box's other warnings are (owner, 2026-12-30), and inside the box because the box's bottom edge must not move.
 
 ## Claude Code is always started ready for Bypass Permissions (2026-12-27)
 
@@ -528,7 +566,7 @@ Tests: `shared/test/group5-layout.test.ts`, `server/test/group5-layout.test.ts`,
 - **A layout with missing parts** is refused (400) instead of being filled in, which emptied the window.
 - **Two devices:** every save has a revision. A device that is behind gets the newer layout, puts its own unsaved changes on it, and saves again. Before, the last device to save wiped out the other's changes.
 - **What is open belongs to the device:** choosing a session on one device no longer switches the other. The last choice is still what a new sign-in starts with.
-- **Save in Edit Layout mode** asks nothing (LAYOUT.md), so when two devices both edit the layout, the last Save decides the whole arrangement.
+- **Save in Edit Layout mode** asks nothing (LAYOUT.md), so when two devices both edit the same part of the layout, the last Save decides the whole arrangement. What another device changed elsewhere is kept (2026-12-30: "Save in Edit Layout always saves").
 - **A failed layout save** is said once, kept and tried again (before: silently dropped). Closing the page sends what is waiting. Changes made while Save runs are kept.
 - **Sink never places a Panel by itself:** an unplaced Panel goes back to its last place or stays out. A Container that is Off stays Off. Keyboard and menu actions say "Place the … Panel with Add Panel". (Changed 2026-12-27: see "Panels that open without being placed first".)
 - **Opening a session shows the Chat** (LAYOUT.md); it used to stay hidden.
@@ -706,7 +744,7 @@ dsh:
 - Each Panel uses compact working-size thresholds on both axes with a separate 24 CSS pixel reopening margin for the axis that caused collapse. The numerical thresholds are implementation choices because the design boards omit a complete minimum-size table. Space for an icon stays available. A browser page that is smaller than the layout's minimum gets a scrollable workspace and a Reset Layout notice.
 - Add Panel reads the draft. It highlights placed Panels and labels the unplaced group. Hidden Tiles and Containers retain their Panel placements. A Panel whose Module is Off is disabled with the reason. Server Stats remains unavailable pending its implementation round.
 - Edits that change placement stay in the draft until Save. Live resizing and visibility changes persist through Exit. Edit Layout overlays load on demand. A visible Git badge refreshes on project or repository changes, and its watch ends with the last visible consumer.
-- Per-user layout revisions and damaged-file recovery remain in use. Save combines unrelated changes from another device. If concurrent placements conflict, Save reports the conflict and keeps the draft open.
+- Per-user layout revisions and damaged-file recovery remain in use. Save combines unrelated changes from another device.
 
 ### Dropped for the web
 
@@ -1804,8 +1842,10 @@ The owner picked five of the gaps found by going through `FEATURES.md` line by l
 
 - **What guards it:** `server/test/harness-folders-untouched.test.ts` and `server/test/harness-folder-fence.test.ts`. Sink's own place is `server/src/agents/sink-place.ts` (`getSinkGeneratedDir`), next to the harnesses' folders; the harness is pointed at it by a flag, an add-on or an environment variable. New files go there with `addSinkFile`, which never writes over anything. No fingerprints, no name patterns.
 - **The rule:** in a harness's settings folder (Pi's, Codex's, dsh's) Sink only ever ADDS a file under a name that is free. It never writes over a file there and never deletes one. GPT reproduced both other ways losing the owner's text: Codex's model list was written over at a fixed name (also after Sink's folder was swapped for a link to a personal folder), and Pi's providers file was deleted after a "still unchanged" check that an editor's save can slip past. Any check followed by a change is two steps, and in a shared folder someone else's edit can land between them; creating under a free name is one step that fails safely. This replaces "removed only if unchanged" and "written only when it changed" from the second re-check.
+- **One addition, for importing chats** (owner, 2026-12-30; not built yet): when the user presses Import, Sink may add the chat as a new file in the harness's own folder, never over an existing one. Harnesses list only chats that lie there. Plan: `docs/WORK/MOVE-CHATS-PLAN.md`.
 - **Files are named after their content** (`providers-<16 hex>.json`, `model-catalog-<16 hex>.json`, `providers-overlay-<16 hex>.yaml`, the first 16 digits of a SHA-256 of the text) and made with a create that fails when the name is taken. Programs started with the same settings share one file (a file already at that name is used only when it is a plain file holding exactly that text); anything else there is left alone and the text goes to a fresh random name.
-- **Old files stay** (owner, 2026-12-20): a new file appears only when a model or provider list changes, a few KB each. A tidy-up the owner presses and confirms is parked; nothing is ever removed automatically.
+- **Old files stay** (owner, 2026-12-20): a new file appears only when a model or provider list changes. A tidy-up the owner presses and confirms is parked; nothing is ever removed automatically.
+- **A file already there is compared whole, whatever its size** (2026-12-30). Codex's model list is not "a few KB", as this page said: Codex 0.180.0 refuses an entry without Codex's own instructions (about 18 KB), so 600 models make 12 MB. Sink read only up to 4 MB to compare, took every bigger list for someone else's and added a new copy at each message (57 GB on the owner's server). Now the size is compared first, then every byte. When someone did change the file, the next name follows from the content too, so later starts find that copy again. When the Workspace doesn't answer, Sink stops with the error instead of adding a copy. Not done: leaving models out of the list to make it small, because Codex's agents can look up the models in it (`list_agent_models`).
 - **Sink checks that its folder is still its own before every add** (owner's requirement, 2026-12-20: "never knowingly write into someone else's folder, even when only adding files"). Sink's folder holds a note with a secret word (32 random hex digits) that is kept in Sink's own data folder with the folder's name. Before adding, Sink checks that the recorded name is still a real folder (not a link) whose note holds exactly that word. A link, another folder put at that name, a folder named like Sink's that a hand-edited record points at, or a record in the older form (no word) all mean "not Sink's": Sink leaves it alone and makes a fresh folder. Not checked: a swap in the instant between the check and the add (the file would be a new file in the swapped-in folder, never a change to anything there); a perfect copy of Sink's note made by someone who read Sink's data folder.
 - **A fence test** (`server/test/harness-folder-fence.test.ts`) lists every write, move, copy and delete in the harness and agents code with why it is allowed, and checks that Sink's adds are create-only. A new one fails until it is listed with its reason.
 
@@ -2138,6 +2178,12 @@ The rules for helpers and the reasons are in `docs/WORK/ASK-ANY-AGENT-PLAN.md` (
 - **Saved settings stay and are counted on the closed heading.** Nothing is cleaned up by itself; Reset removes them.
 - **All cloud providers in one Cloud row at the end** (same day, owner's OK): they are rarely opened. It counts saved settings too, so they can't be missed behind two closed rows.
 - **Closed again each time Settings opens:** the closed page is short enough to show everything else.
+
+## ChatGPT apps only for OpenAI's models in Codex (owner, 2026-12-30)
+
+- **Codex's own `features.apps` is off in each chat on a Settings → Providers model** (`codex/threads.ts`), given with the chat like Sink's other settings for it, so `config.toml` stays untouched and a chat on Codex's own sign-in in the same program keeps the apps. Codex 0.180.0 (the newest, 2026-12-30) loads the apps of the ChatGPT account for every model, and gives a model it doesn't know all their tools in full ([openai/codex issue 56820](https://github.com/openai/codex/issues/56820), open).
+- **What it costs:** a provider's model can't use the ChatGPT apps, also when the owner's `config.toml` turns them on. The owner chose this over leaving it.
+- **Not chosen for now:** `supports_search_tool` in the model list Sink gives Codex, which hides the tools behind OpenAI's `tool_search`. It needs a model server and a model that know that tool (`SINK-STATUS.md`, Parked).
 
 ## Who answers Codex's approvals (2026-12-23)
 

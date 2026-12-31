@@ -11,7 +11,10 @@ import {
 } from '@sink/shared';
 import type { AgentDoorPass } from '../src/agent-door.js';
 import { buildClaudeApprovalRequest } from '../src/connectors/claude/approvals.js';
+import { CLAUDE_FREEDOM, CLAUDE_PERMISSION_MODE_GROUPS } from '../src/connectors/claude/types.js';
+import { buildCodexPermissionModeGroups, CODEX_FREEDOM } from '../src/connectors/codex/types.js';
 import { buildUserInputApprovalRequest } from '../src/connectors/codex-mapper.js';
+import { buildPiPermissionModeGroups, PI_FREEDOM } from '../src/connectors/pi/permissions.js';
 import type { HarnessConnector, SendTurnContext } from '../src/connectors/types.js';
 import type { SessionManager } from '../src/session-manager.js';
 import { refreshLimitHolds } from '../src/sessions/limits.js';
@@ -318,7 +321,7 @@ describe('asking an agent', () => {
     assert.equal(ws.store.getSession(named.helper)!.model, `${pc}/qwen`);
     refused(
       await callTool(door, 'ask_agent', { agent: 'codex', task: 'x', model: 'qwen' }),
-      /Several models are called "qwen": qwen · Mac, qwen · PC\./,
+      /^No helper was started\. Several models are called "qwen"\. Call ask_agent again with .*: "qwen · Mac", "qwen · PC"\.$/,
     );
   });
 
@@ -1335,6 +1338,144 @@ describe('what the owner sets in Settings', () => {
     assert.equal(ws.store.listSessions(project.id).length, before);
     set({ permissionModes: {} });
     assert.equal((await start()).got!.policy, 'ask');
+  });
+
+  describe('with the permissions of the main chat', () => {
+    /** The harnesses with their real modes and what they allow. `sandbox`: whether Codex's own can start. */
+    const realModes = (sandbox = true) => {
+      const groups = {
+        claude: CLAUDE_PERMISSION_MODE_GROUPS,
+        codex: buildCodexPermissionModeGroups(sandbox),
+        pi: buildPiPermissionModeGroups(true),
+      };
+      const freedom = { claude: CLAUDE_FREEDOM, codex: CODEX_FREEDOM, pi: PI_FREEDOM };
+      for (const id of ['claude', 'codex', 'pi'] as const) {
+        ws.store.mergeCapabilities(id, {
+          ...ws.store.getCapabilities(id),
+          updatedAt: new Date().toISOString(),
+          permissionModeGroups: groups[id],
+        });
+        sm.connectors[id]!.freedom = freedom[id];
+      }
+    };
+    const claude = (permissionMode: string) => ({ permissionMode });
+    const pi = (piPermissions: string) => ({ piPermissions });
+    const codex = (codexAskPolicy: string, codexSandboxMode: string) => ({
+      codexAskPolicy,
+      codexSandboxMode,
+    });
+    const modesOf = (id: string) => ws.store.getSession(id)!.permissionModes;
+    /** What a new helper on `to` gets from a chat on `from` with these modes. */
+    const given = async (from: HarnessId, modes: Record<string, string>, to: HarnessId) => {
+      const boss = await startChat(from);
+      const door = await doorOf(boss);
+      // Chosen while it works: what counts is the mode at the moment it asks.
+      await sm.updateSession(boss.id, { permissionModes: modes });
+      const answer = await callTool(door, 'ask_agent', { agent: to, task: 'x' });
+      assert.equal(answer.isError, false, answer.text);
+      const got = modesOf(helperName(answer));
+      await sm.interruptSession(boss.id);
+      await idle(boss.id);
+      return got;
+    };
+
+    it('gives the same modes on the same harness, and never more freedom on another', async () => {
+      realModes();
+      set({ likeMainChat: ['claude', 'codex', 'pi'], permissionModes: { pi: pi('allow') } });
+      const cases: Array<[HarnessId, Record<string, string>, HarnessId, Record<string, string>]> = [
+        ['pi', pi('allow'), 'pi', pi('allow')],
+        ['pi', pi('rules'), 'pi', pi('rules')],
+        ['claude', claude('dontAsk'), 'claude', claude('dontAsk')],
+        ['codex', codex('never', 'read-only'), 'codex', codex('never', 'read-only')],
+        ['claude', claude('bypassPermissions'), 'pi', pi('allow')],
+        ['claude', claude('bypassPermissions'), 'codex', codex('never', 'danger-full-access')],
+        ['pi', pi('allow'), 'claude', claude('bypassPermissions')],
+        ['codex', codex('never', 'danger-full-access'), 'claude', claude('bypassPermissions')],
+        ['claude', claude('default'), 'codex', codex('untrusted', 'workspace-write')],
+        ['claude', claude('acceptEdits'), 'codex', codex('untrusted', 'workspace-write')],
+        ['claude', claude('acceptEdits'), 'pi', pi('rules')],
+        ['claude', claude('plan'), 'codex', codex('untrusted', 'read-only')],
+        ['claude', claude('plan'), 'pi', pi('rules')],
+        ['codex', codex('never', 'workspace-write'), 'pi', pi('rules')],
+        ['codex', codex('on-request', 'workspace-write'), 'claude', claude('acceptEdits')],
+        ['codex', codex('on-request', 'danger-full-access'), 'claude', claude('acceptEdits')],
+        ['codex', codex('untrusted', 'workspace-write'), 'claude', claude('default')],
+        ['codex', codex('never', 'read-only'), 'claude', claude('plan')],
+        ['pi', pi('rules'), 'claude', claude('default')],
+      ];
+      for (const [from, modes, to, wanted] of cases)
+        assert.deepEqual(
+          await given(from, modes, to),
+          wanted,
+          `${from} ${JSON.stringify(modes)} asks ${to}`,
+        );
+    });
+
+    it('asks first where Codex has no sandbox, and refuses rather than give more', async () => {
+      realModes(false);
+      set({ likeMainChat: ['codex'] });
+      for (const mode of ['plan', 'default', 'acceptEdits'])
+        assert.deepEqual(
+          await given('claude', claude(mode), 'codex'),
+          codex('untrusted', 'danger-full-access'),
+          mode,
+        );
+      // A Codex that no longer has the mode that asks: its default would be freer than the main chat.
+      const [policy, box] = buildCodexPermissionModeGroups(false);
+      ws.store.mergeCapabilities('codex', {
+        ...ws.store.getCapabilities('codex'),
+        updatedAt: new Date().toISOString(),
+        permissionModeGroups: [
+          { ...policy, options: policy.options.filter((o) => o.id !== 'untrusted') },
+          box,
+        ],
+      });
+      const door = await doorOf(await startChat());
+      const chats = ws.store.listSessions(project.id).length;
+      refused(
+        await callTool(door, 'ask_agent', { agent: 'codex', task: 'x' }),
+        /allows no more than yours\. Only the owner/,
+      );
+      assert.equal(ws.store.listSessions(project.id).length, chats);
+    });
+
+    it('an added harness, which does not say what its modes allow, starts as a new chat and counts as one that asks', async () => {
+      realModes();
+      set({ likeMainChat: ['claude', 'codex', 'pi'] });
+      sm.connectors.codex!.freedom = undefined;
+      const usual = codex('on-request', 'workspace-write');
+      assert.deepEqual(await given('claude', claude('bypassPermissions'), 'codex'), usual);
+      const all = codex('never', 'danger-full-access');
+      assert.deepEqual(await given('codex', all, 'claude'), claude('default'));
+      assert.deepEqual(await given('codex', all, 'codex'), all);
+    });
+
+    it('follows it again with the next task, unless the owner chose others in the helper chat', async () => {
+      realModes();
+      set({ likeMainChat: ['pi'] });
+      const boss = await startChat();
+      const door = await doorOf(boss);
+      const main = (mode: string) => sm.updateSession(boss.id, { permissionModes: claude(mode) });
+      await main('bypassPermissions');
+      const helper = helperName(await callTool(door, 'ask_agent', { agent: 'pi', task: 'x' }));
+      const next = async () => {
+        await waitFor(() => Boolean(runOf(helper)), 'the helper to run');
+        runOf(helper)!.answer('ok');
+        await idle(helper);
+        await callTool(door, 'check_helper', { helper });
+        assert.equal((await callTool(door, 'ask_agent', { helper, task: 'y' })).isError, false);
+        return modesOf(helper);
+      };
+      assert.deepEqual(modesOf(helper), pi('allow'));
+      await main('default');
+      assert.deepEqual(modesOf(helper), pi('allow'), 'not in the middle of its reply');
+      assert.deepEqual(await next(), pi('rules'));
+      await sm.updateSession(helper, { permissionModes: pi('allow') });
+      assert.deepEqual(await next(), pi('allow'), "the owner's own choice stays");
+      set({ likeMainChat: [] });
+      await main('bypassPermissions');
+      assert.deepEqual(await next(), pi('allow'));
+    });
   });
 
   it('counts helpers against the numbers set', async () => {

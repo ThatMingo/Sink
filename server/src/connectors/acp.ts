@@ -363,6 +363,7 @@ export function createAcpConnector(
             id: m.id as string,
             label: str(m.name) ?? (m.id as string),
             description: str(m.description),
+            fromNextTurn: true,
           })),
       });
     }
@@ -374,7 +375,12 @@ export function createAcpConnector(
         id: o.id,
         label: o === modeOption ? undefined : o.name,
         defaultValue: o.currentValue,
-        options: o.options.map((x) => ({ id: x.value, label: x.name, description: x.description })),
+        options: o.options.map((x) => ({
+          id: x.value,
+          label: x.name,
+          description: x.description,
+          fromNextTurn: true,
+        })),
       });
     }
     entry.turn.ctx.onEvent({

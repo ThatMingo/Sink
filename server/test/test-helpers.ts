@@ -2,7 +2,14 @@ import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import type { HarnessCapabilitiesCache, HarnessId, HarnessStatus, ServerEvent } from '@sink/shared';
+import type {
+  HarnessCapabilitiesCache,
+  HarnessId,
+  HarnessStatus,
+  ProviderFormat,
+  ProviderModel,
+  ServerEvent,
+} from '@sink/shared';
 import type { SinkConfig } from '../src/config.js';
 import type {
   HarnessConnector,
@@ -313,4 +320,13 @@ export function testProvider(overrides: Partial<HarnessProvider> = {}): HarnessP
  */
 export function useTestProviders(ws: TestWorkspace, providers = [testProvider()]): void {
   ws.litellm.useHarnessProviders(() => providers);
+}
+
+/** What a real check gives beside its models: each format's list as its server gave it. */
+export function byFormat(
+  models: readonly ProviderModel[],
+): Partial<Record<ProviderFormat, ProviderModel[]>> {
+  const lists: Partial<Record<ProviderFormat, ProviderModel[]>> = {};
+  for (const m of models) (lists[m.format] ??= []).push(m);
+  return lists;
 }

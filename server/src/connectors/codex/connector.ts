@@ -55,6 +55,7 @@ import {
   CODEX_CAPABILITY_NOTES,
   resolveAskApprovalPolicy,
   resolveCodexSandboxMode,
+  CODEX_FREEDOM,
 } from './types.js';
 import type { CodexRuntime } from './runtime.js';
 import { handOffAttachment } from '../../agents/handoff.js';
@@ -70,7 +71,7 @@ import {
 import { codexSandboxStarts, resetCodexSandboxCheck } from './sandbox.js';
 import { createCodexSignIn } from './sign-in.js';
 import { scanCodexSessionsOnDisk } from './session-files.js';
-import { closeThreadPasses, openCodexThread } from './threads.js';
+import { closeThreadPasses, CODEX_SIGN_IN_PROVIDER, openCodexThread } from './threads.js';
 import { isNoPlanError, readCodexRateLimits } from './rate-limits.js';
 
 /** How long the Usage Panel waits for Codex to say where its plan stands. */
@@ -702,12 +703,19 @@ export function createCodexConnectorObject(codex: CodexRuntime): HarnessConnecto
         if (threadId) {
           if (!entry.loadedThreads.has(threadId)) {
             // Reopened as it was saved: its answer says which provider it has.
-            const resumeRes = await openCodexThread(entry, ctx, log, 'thread/resume', {
-              threadId,
-              cwd: entry.projectPath,
-              ...approvals,
-              sandbox: sandboxMode,
-            });
+            const resumeRes = await openCodexThread(
+              entry,
+              ctx,
+              log,
+              'thread/resume',
+              {
+                threadId,
+                cwd: entry.projectPath,
+                ...approvals,
+                sandbox: sandboxMode,
+              },
+              route.provider,
+            );
             threadId = resumeRes.thread.id;
             entry.loadedThreads.add(threadId);
             entry.threadProviders.set(threadId, resumeRes.modelProvider ?? 'litellm');
@@ -718,14 +726,21 @@ export function createCodexConnectorObject(codex: CodexRuntime): HarnessConnecto
             });
           }
           if ((entry.threadProviders.get(threadId) ?? 'litellm') !== route.provider) {
-            const forkRes = await openCodexThread(entry, ctx, log, 'thread/fork', {
-              threadId,
-              cwd: entry.projectPath,
-              model: route.model,
-              modelProvider: route.provider,
-              ...approvals,
-              sandbox: sandboxMode,
-            });
+            const forkRes = await openCodexThread(
+              entry,
+              ctx,
+              log,
+              'thread/fork',
+              {
+                threadId,
+                cwd: entry.projectPath,
+                model: route.model,
+                modelProvider: route.provider,
+                ...approvals,
+                sandbox: sandboxMode,
+              },
+              route.provider,
+            );
             const oldThreadId = threadId;
             threadId = forkRes.thread.id;
             entry.loadedThreads.add(threadId);
@@ -748,13 +763,20 @@ export function createCodexConnectorObject(codex: CodexRuntime): HarnessConnecto
             );
           }
         } else {
-          const startRes = await openCodexThread(entry, ctx, log, 'thread/start', {
-            cwd: entry.projectPath,
-            model: route.model,
-            modelProvider: route.provider,
-            ...approvals,
-            sandbox: sandboxMode,
-          });
+          const startRes = await openCodexThread(
+            entry,
+            ctx,
+            log,
+            'thread/start',
+            {
+              cwd: entry.projectPath,
+              model: route.model,
+              modelProvider: route.provider,
+              ...approvals,
+              sandbox: sandboxMode,
+            },
+            route.provider,
+          );
           threadId = startRes.thread.id;
           entry.loadedThreads.add(threadId);
           entry.threadProviders.set(threadId, route.provider);
@@ -971,6 +993,8 @@ export function createCodexConnectorObject(codex: CodexRuntime): HarnessConnecto
       }
     },
 
+    freedom: CODEX_FREEDOM,
+
     async setPermissionModes(sessionId: string, modes: Record<string, string>): Promise<void> {
       const prev = sessionOverrides.get(sessionId) ?? {};
       const mergedModes = {
@@ -1134,7 +1158,7 @@ export function codexModelRoute(
       throw new Error(
         "Codex's own sign-in is off or signed out (Settings → Harnesses). Choose another model for this chat, or log in again.",
       );
-    return { provider: 'openai', model: own };
+    return { provider: CODEX_SIGN_IN_PROVIDER, model: own };
   }
   if (!model?.trim()) throw noModelChosen('Codex', 'openai', true, litellm.providers);
   const found = providerOfModel(litellm, 'openai', model);

@@ -76,7 +76,7 @@ rl.on('line', (line) => {
     out({ type: 'response', id: msg.id, command: msg.type, success: false, error: 'refused by the fake' });
   } else if (msg.type === 'get_state') ok({ sessionId: 'ext', sessionFile: '/tmp/ext.jsonl' });
   else if (msg.type === 'get_available_models') ok({ models: [] });
-  else if (msg.type === 'get_commands') ok({ commands: [] });
+  else if (msg.type === 'get_commands') ok({ commands: process.argv.some((a) => a.includes('permissions')) ? [{ name: 'permissions', source: 'extension' }] : [] });
   else if (msg.type === 'clear_queue') ok({ steering: opts.steering || [], followUp: [] });
   else if (msg.type === 'extension_ui_response') end();
   else if (msg.type === 'prompt') {
@@ -119,6 +119,17 @@ rl.on('line', (line) => {
   };
 }
 
+/** The add-on that asks, for Follow Pi's rules, as an empty file: the fake Pi asks its questions itself. */
+export function installFakePiAddOn(ws: TestWorkspace): void {
+  const addOn = path.join(ws.harnessesDir, 'node_modules', '@pi-kit', 'permissions');
+  fs.mkdirSync(path.join(addOn, 'extensions'), { recursive: true });
+  fs.writeFileSync(
+    path.join(addOn, 'package.json'),
+    JSON.stringify({ name: '@pi-kit/permissions', pi: { extensions: ['./extensions'] } }),
+  );
+  fs.writeFileSync(path.join(addOn, 'extensions', 'index.ts'), '');
+}
+
 export interface FakeClaudeState {
   sent: Array<{
     model?: string;
@@ -148,6 +159,8 @@ export interface FakeClaudeState {
   noAuto?: string[];
   /** `askWhenAutoModeCannotCheck` of the last start. */
   askedWhenUnchecked?: boolean;
+  /** Which instructions Sink asked for at the last start. */
+  systemPrompt?: unknown;
   /** Called inside `setModel`, before it answers: a test changes something while Sink waits for the switch. */
   whileSettingModel?: () => void | Promise<void>;
   /** Claude Code's `/usage` answer when Sink asks (unset: no plan, as with a key); `usageAsked` counts the asks. */
@@ -217,6 +230,7 @@ export function query({ prompt, options }) {
   state.envs.push({ ...options.env });
   state.mcpServers.push(options.mcpServers);
   state.askedWhenUnchecked = options.askWhenAutoModeCannotCheck;
+  state.systemPrompt = options.systemPrompt;
   state.modelEnvironments.push({
     opus: options.env.ANTHROPIC_DEFAULT_OPUS_MODEL,
     sonnet: options.env.ANTHROPIC_DEFAULT_SONNET_MODEL,

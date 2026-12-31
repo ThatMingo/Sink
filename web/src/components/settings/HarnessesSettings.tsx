@@ -215,6 +215,14 @@ export function HarnessesSettings({ s }: { s: SettingsModalState }) {
       setInstallingHarness(null);
     }
   };
+  const askingLimits = (
+    <AskingLimits
+      asking={settings.harnesses.asking}
+      highlightedId={highlightedId}
+      onChange={saveAsking}
+    />
+  );
+
   return (
     <>
       <SettingRow
@@ -326,11 +334,7 @@ export function HarnessesSettings({ s }: { s: SettingsModalState }) {
         }
       />
 
-      <AskingLimits
-        asking={settings.harnesses.asking}
-        highlightedId={highlightedId}
-        onChange={saveAsking}
-      />
+      {installedHarnessIds.length > 0 ? askingLimits : null}
 
       {/* Installed Harnesses */}
       {installedHarnessIds.length > 0 ? (
@@ -1104,6 +1108,9 @@ export function HarnessesSettings({ s }: { s: SettingsModalState }) {
           ) : null}
         </div>
       ) : null}
+
+      {/* With none installed, Available to install follows right under Harness idle time (DESIGN.md). */}
+      {installedHarnessIds.length > 0 ? null : askingLimits}
     </>
   );
 }

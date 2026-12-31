@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { afterEach, describe, it } from 'node:test';
 import {
+  ACTIVE_PANEL_IDS,
   createDefaultLayoutState,
   dropPanelOnContainer,
   dropPanelOnTile,
@@ -9,9 +10,15 @@ import {
   removePanelFromLayout,
   revealPanel,
   updateContainerConfig,
+  updateSplitWeightsByIds,
   type LayoutState,
 } from '@sink/shared';
-import { LayoutConflict, LayoutSync } from '../src/state/layout-sync';
+import {
+  LayoutConflict,
+  LayoutSync,
+  applyLiveChange,
+  type LayoutEdit,
+} from '../src/state/layout-sync';
 
 /** Works like the server: one revision at a time, and 409 for a device that is behind. */
 class FakeServer {
@@ -186,7 +193,12 @@ describe('Group 5: layout changes are not lost', () => {
     assert.equal(server.layout.containers.sidebar.visible, false);
   });
 
-  it('Save in Edit Layout reports colliding placements and leaves the other device’s saved layout in place', async () => {
+  const placesOf = (layout: LayoutState) =>
+    Object.fromEntries(
+      ACTIVE_PANEL_IDS.map((id) => [id, JSON.stringify(findPanelLocation(layout, id))]),
+    );
+
+  it('Save in Edit Layout wins when both devices placed the same Panel, and the other device follows', async () => {
     const server = new FakeServer();
     const a = device(server);
     const b = device(server);
@@ -199,10 +211,71 @@ describe('Group 5: layout changes are not lost', () => {
       }),
     );
     await b.sync.flush();
-    const otherSave = server.layout;
-    await assert.rejects(a.sync.replace(draft, base), /another device/);
-    assert.deepEqual(server.layout, otherSave);
-    assert.equal(findPanelLocation(draft, 'plan')?.host, 'tile');
+    await a.sync.replace(draft, base);
+    assert.deepEqual(placesOf(server.layout), placesOf(draft));
+    assert.deepEqual(a.sync.current, server.layout);
+    b.sync.remote(server.layout);
+    assert.deepEqual(placesOf(b.sync.current), placesOf(draft));
+    // Nothing is left that would clash again.
+    const again = dropPanelOnTile(a.sync.current, 'usage', 'tile-chat', 'left');
+    await a.sync.replace(again, a.sync.current);
+    assert.deepEqual(placesOf(server.layout), placesOf(again));
+  });
+
+  it('a divider dragged after a Tile was added is no clash with itself, and keeps what another device changed', async () => {
+    const server = new FakeServer();
+    const a = device(server);
+    const b = device(server);
+    const row = a.sync.current.mainTiles;
+    assert.ok(row?.kind === 'split');
+    const start = a.sync.current;
+    let edit: LayoutEdit = {
+      base: start,
+      draft: dropPanelOnTile(start, 'plan', 'tile-preview', 'right'),
+    };
+    const live = (updater: (layout: LayoutState) => LayoutState) => {
+      a.sync.update(updater);
+      edit = applyLiveChange(edit, updater);
+    };
+    const wide = Object.fromEntries(row.children.map((child, i) => [child.id, 100 * (i + 1)]));
+    live((layout) => updateSplitWeightsByIds(layout, row.id, wide));
+    // The saved layout and what the edit started from stay the same thing, so only the draft counts as edited.
+    assert.deepEqual(edit.base, a.sync.current);
+    b.sync.update(toggleSide);
+    await b.sync.flush();
+    await a.sync.replace(edit.draft, edit.base);
+    assert.deepEqual(server.layout.mainTiles, edit.draft.mainTiles);
+    assert.equal(findPanelLocation(server.layout, 'plan')?.host, 'tile');
+    assert.equal(server.layout.containers.sidebar.visible, false);
+  });
+
+  it('a Panel that goes back to its last place gets the same section in every copy of the layout', () => {
+    const layout: LayoutState = {
+      ...removePanelFromLayout(createDefaultLayoutState(), 'plan'),
+      lastPlace: { plan: { host: 'container', hostId: 'sidebar', sectionId: 'gone' } },
+    };
+    assert.deepEqual(revealPanel(layout, 'plan'), revealPanel(layout, 'plan'));
+    assert.equal(findPanelLocation(revealPanel(layout, 'plan'), 'plan')?.host, 'container');
+  });
+
+  it('a late answer to Reset does not bring back an older layout', async () => {
+    const server = new FakeServer();
+    const a = device(server);
+    let answer = () => {};
+    const waiting = new Promise<void>((resolve) => (answer = resolve));
+    const reset = server.reset.bind(server);
+    server.reset = async () => {
+      const layout = await reset();
+      await waiting;
+      return layout;
+    };
+    const done = a.sync.reset();
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    const newer = { ...size(300)(server.layout), revision: server.layout.revision! + 1 };
+    a.sync.remote(newer);
+    answer();
+    await done;
+    assert.deepEqual(a.sync.current, newer);
   });
 
   for (const where of ['here', 'on another device'] as const) {

@@ -40,11 +40,12 @@ Sink is universal: it speaks standard formats only, and has no code for one bran
 
 ## Status
 
-- An own server shows **Online**, **Offline**, **Not running** or **Key refused**:
+- An own server shows **Online**, **Offline**, **Not running**, **Key refused** or **Key missing**:
   - **Online:** the server answers.
   - **Offline:** nothing answers: the computer is off, or something on the way blocks it.
   - **Not running:** the computer answers, but refuses the server's port. When Sink runs in Docker and the address is `localhost`, the message says that this is Sink's own box, and names the address of the computer itself.
   - **Key refused:** the server refuses the key.
+- Both kinds of provider show **Key missing** when the provider asks for a key and none is saved.
 - A cloud provider shows **Connected**, **Key not valid**, **Out of credit**, **Rate limited** or **Can't reach**.
 - A model list that answers without a key too says nothing about the key: the provider stays connected, and the card says that the key is checked when a chat starts (owner, 2026-12-14). When the server refuses the key at both other addresses Sink asks with an empty question that runs no model, the key shows as refused (owner, 2026-12-27).
 - A provider on a private or home address needs no network setting: Sink asks it, for the agents too (`SETTINGS.md` "Network").
@@ -66,7 +67,7 @@ Sink is universal: it speaks standard formats only, and has no code for one bran
 - Each provider lists its own models, read from the provider. Sink reads the whole list, page by page where the provider splits it. Sink has no model names built in.
 - **Add model by name** adds a model the provider's list doesn't show, or a model of a provider that offers no list.
 - A model's format is the provider's format, after the format's **Only models starting with** filter. Sink never decides a model's format from the model's name.
-- A model that the provider reports as not a chat model, such as an embedding model, isn't offered for chat. The kinds that count are the 12 non-chat kinds: embedding, speech to text, text to speech, image making, reranking, reading text from images (OCR), moderation, vector stores, search, batch, files and video making, also in another server's words for the same kind (such as `text-to-image`). A model of any other kind, or one the provider says nothing about, is offered. Sink never guesses from a model's name.
+- A model that the provider reports as not a chat model, such as an embedding model, isn't offered for chat. The kinds that count are: embedding, speech to text, text to speech, image making, reranking, reading text from images (OCR), moderation, vector stores, search, batch, files, video making, decision models (they only pick one of the given answers) and MarkItDown (it only turns a file into text; both 2026-12-30), also in another server's words for the same kind (such as `text-to-image`). What a model takes in and gives out counts too, where the provider reports it: a model that gives no text, or that takes in only sound, isn't a chat model. A model of any other kind, or one the provider says nothing about, is offered. Sink never guesses from a model's name.
 - The model picker lists the models that the session's harness can use, grouped by provider. Each group's heading shows the provider's name and type. A harness's own sign-in shows as its own group (see `HARNESSES.md`).
 - From 12 models on, the model picker has a search field, on the phone too. It finds every typed word in a model's or its provider's name (owner, 2026-12-27).
 - The chosen model shows with its provider's name, already before the first message is sent ("nemotron · OpenRouter 2"; "own sign-in" for a harness's own sign-in), and so does the line under each finished reply. The same model name can come from two providers (owner, 2026-12-14).

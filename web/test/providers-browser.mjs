@@ -41,6 +41,8 @@ const fake = http.createServer((req, res) => {
       data: [
         { id: 'qwen', max_model_len: 32768 },
         { id: 'gemma', context_length: 8192 },
+        // Not a chat model, in oMLX's words: never counted and never shown.
+        { id: 'whisper-large-v3', model_type: 'audio_stt' },
       ],
     });
   if (url === '/v1/responses') return send(400, { error: 'missing input' });
@@ -275,6 +277,11 @@ try {
   check('Refresh checks again', (await statusOf('Box')) === 'online');
   await page.screenshot({ path: `${shots}/details.png` });
 
+  check(
+    'a model the server names as speech to text is not shown',
+    !(await card('Box').innerText()).includes('whisper'),
+  );
+
   // A server that refuses the key: its own words, as plain text, without the key.
   await addOwn({ name: 'Locked', address: `${modelBase}/locked`, key: 'wrong-key-123' });
   check('a refused key says Key refused', (await statusOf('Locked')) === 'key_refused');
@@ -451,6 +458,13 @@ try {
     .click();
   await page.waitForTimeout(500);
   check('Remove removes it', (await card('Moved').count()) === 0);
+
+  // A server that wants a key, and none was typed.
+  await addOwn({ name: 'Keyless', address: `${modelBase}/locked` });
+  check('a missing key says Key missing', (await statusOf('Keyless')) === 'key_missing');
+  check('in words', (await card('Keyless').innerText()).includes('Key missing'));
+  await page.screenshot({ path: `${shots}/key-missing.png` });
+
   await page.reload();
   await main.waitFor();
   const kept = (await (await page.request.get(base + '/api/providers')).json()).providers.map(
@@ -458,7 +472,7 @@ try {
   );
   check(
     'providers stay after a reload',
-    JSON.stringify(kept) === JSON.stringify(['LiteLLM', 'Box', 'Locked', 'Off']),
+    JSON.stringify(kept) === JSON.stringify(['LiteLLM', 'Box', 'Locked', 'Off', 'Keyless']),
     JSON.stringify(kept),
   );
   check('no page errors', errors.length === 0, errors.join(' | '));

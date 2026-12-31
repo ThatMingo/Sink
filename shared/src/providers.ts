@@ -509,6 +509,7 @@ export type ProviderStatus =
   | 'key_refused'
   | 'connected'
   | 'key_not_valid'
+  | 'key_missing'
   | 'out_of_credit'
   | 'rate_limited'
   | 'cant_reach';
@@ -533,6 +534,7 @@ export const PROVIDER_STATUS_LABELS: Record<ProviderStatus, string> = {
   key_refused: 'Key refused',
   connected: 'Connected',
   key_not_valid: 'Key not valid',
+  key_missing: 'Key missing',
   out_of_credit: 'Out of credit',
   rate_limited: 'Rate limited',
   cant_reach: "Can't reach",
