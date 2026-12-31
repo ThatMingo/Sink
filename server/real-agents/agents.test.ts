@@ -403,6 +403,8 @@ if (agent in CHAT_AGENTS) {
         fs.rmSync(mac, { recursive: true });
 
         await open(async (c) => {
+          // Another chat is open meanwhile: its running program is the one asked for the list then.
+          await send(c, 'hello', { id: null }, 'deny', { sessionId: 'open meanwhile' });
           const take = async () =>
             (
               await c.importChats!(project.path, [
