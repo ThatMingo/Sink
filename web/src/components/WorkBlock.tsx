@@ -27,9 +27,9 @@ import { HelperWords } from './HelperLinks';
 import { OPENED_ITSELF, StepOutputBox } from './StepOutputBox';
 import { WritingMark } from './WritingMark';
 import { compactionKind, type CompactionState } from '../lib/compaction';
-import { useOpenHelperOf, waitsForHelper } from '../lib/helper-links';
+import { useHelperWaitsForOwner, useOpenHelperOf, waitsForHelper } from '../lib/helper-links';
 import { WaitsForOwnerContext } from '../lib/session-works';
-import { rowOpen, stepFailed, stepWords } from '../lib/step-rows';
+import { HELPER_WAITS_FOR_YOU, rowOpen, stepFailed, stepWords } from '../lib/step-rows';
 import { showSubagent, subagentTask } from '../lib/subagent-page';
 
 /* ----------------------------------------------------------------------------
@@ -488,7 +488,8 @@ export function StepRow({
   const isOpen = opened && !(hasNested && openedItself);
   const isRunning = step.status === 'running';
   const waitsForOwner = useContext(WaitsForOwnerContext);
-  const spins = !waitsForOwner && isRunning;
+  const helperWaits = useHelperWaitsForOwner(step);
+  const spins = !waitsForOwner && !helperWaits && isRunning;
   const isFailed = stepFailed(step);
   const icon: SinkIconName = spins ? 'spin' : isFailed ? 'x' : stepKindIcon(step.kind);
   const iconColor = isFailed ? 'var(--failed)' : isRunning ? 'var(--text-1)' : 'var(--text-3)';
@@ -532,9 +533,11 @@ export function StepRow({
   const openHelper = useOpenHelperOf(step);
   // Not while the owner still has to allow the call: then no helper works yet.
   const waits = waitsForHelper(step) && !(waitsForOwner && !openHelper);
-  const { verb, target } = waits
-    ? stepWords(step, resolveStepVerb)
-    : { verb: resolveStepVerb(step), target: step.target };
+  const { verb, target } = helperWaits
+    ? { verb: HELPER_WAITS_FOR_YOU }
+    : waits
+      ? stepWords(step, resolveStepVerb)
+      : { verb: resolveStepVerb(step), target: step.target };
   const fileTarget =
     onPhoneFileHref &&
     (step.kind === 'write' || step.kind === 'edit' || (step.kind === 'read' && verb !== 'List'))
@@ -1195,7 +1198,10 @@ export function WorkBlock({
   const agentsWorking = replyIsWorking && !isWorking && (turn.agents?.length ?? 0) > 0;
   const showsNow = isWorking || agentsWorking;
   const waits = useContext(WaitsForOwnerContext);
-  const moves = showsNow && !waits;
+  // The step the top line names: the last one that runs.
+  const runs = turn.workItems.findLast((w) => w.type === 'step' && w.step.status === 'running');
+  const helperWaits = useHelperWaitsForOwner(runs?.type === 'step' ? runs.step : undefined);
+  const moves = showsNow && !waits && !helperWaits;
   const [nowMs, setNowMs] = useState(() => Date.now());
   const [userExpanded, setUserExpanded] = useState<boolean | null>(null);
   const [showEarlier, setShowEarlier] = useState(false);
@@ -1364,7 +1370,13 @@ export function WorkBlock({
             textOverflow: 'ellipsis',
           }}
         >
-          {!showsNow ? summary : moves ? liveAction : 'Waiting for your answer'}
+          {!showsNow
+            ? summary
+            : waits
+              ? 'Waiting for your answer'
+              : helperWaits
+                ? HELPER_WAITS_FOR_YOU
+                : liveAction}
         </span>
         {elapsedStr ? (
           <span style={{ color: 'var(--text-3)', whiteSpace: 'nowrap', flexShrink: 0 }}>

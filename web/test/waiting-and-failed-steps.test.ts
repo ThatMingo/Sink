@@ -110,6 +110,20 @@ describe('a step that waits for a helper', () => {
     assert.match(row(step(), { owner: true }), /Waiting for helper/);
   });
 
+  it('says when the helper waits for the owner, and then nothing turns', () => {
+    const asks = { ...helper, waitsForOwner: true };
+    const html = row(step(), { helpers: [asks] });
+    assert.match(html, /Helper waits for you/);
+    assert.doesNotMatch(html, /Waiting for helper/);
+    assert.match(row(step()), /sink-spin/);
+    assert.doesNotMatch(html, /sink-spin/);
+    assert.match(
+      row(step({ input: { helper: 'h-2' } }), { helpers: [asks] }),
+      /Waiting for helper/,
+    );
+    assert.doesNotMatch(row(step({ status: 'completed' }), { helpers: [asks] }), /Helper waits/);
+  });
+
   it('shows no words of another helper, nor of one that ended', () => {
     assert.doesNotMatch(row(step(), { words: { 'h-2': 'Other.' } }), /data-helper-words/);
     const turns = { 'h-1': [reply({ answerText: 'Done.' })] };

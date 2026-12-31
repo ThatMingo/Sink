@@ -13,6 +13,8 @@ type Helper = Pick<Session, 'id' | 'projectId' | 'harnessId'> & {
   helperOf: HelperMark;
   /** The agent as people call it ("Claude Code"): an asking agent may write either name. */
   harnessName?: string;
+  /** It asked the owner something, such as whether it may run a command, and waits for the answer. */
+  waitsForOwner?: boolean;
 };
 
 /** The chat whose agent opened this helper chat, or null when this is none or that chat is deleted. */
@@ -199,6 +201,13 @@ export function useOpenHelperOf(step: StepItem): (() => void) | null {
   const links = useContext(HelperLinksContext);
   const helper = links && helperOfStep(step, links.helpers, links.asks);
   return helper ? () => links.open(helper.projectId, helper.id) : null;
+}
+
+/** Whether this step waits for a helper that itself waits for the owner's answer. */
+export function useHelperWaitsForOwner(step: StepItem | undefined): boolean {
+  const links = useContext(HelperLinksContext);
+  if (!links || !step || !waitsForHelper(step)) return false;
+  return Boolean(helperOfStep(step, links.helpers, links.asks)?.waitsForOwner);
 }
 
 /** Who asked, on top of a helper chat. In quotation marks, because a chat is often named after its first message. */

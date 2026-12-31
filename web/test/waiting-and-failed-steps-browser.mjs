@@ -101,6 +101,29 @@ try {
   if (await small.getByRole('button', { name: 'Back', exact: true }).count())
     await small.getByRole('button', { name: 'Back', exact: true }).click();
 
+  // The helper waits for the owner: both lines say so, until the answer.
+  const needs = `ask codex: approve ${mark}`;
+  await ask(needs);
+  await Promise.all([open(page, needs), open(small, needs)]);
+  for (const [on, name] of [
+    [page, 'computer'],
+    [small, 'phone'],
+  ]) {
+    const says = on.getByText('Helper waits for you');
+    await says.nth(1).waitFor();
+    check(`${name}: the row and the line above say who is waited for`, (await says.count()) >= 2);
+    await on.screenshot({ path: `/tmp/waiting-owner-${name}.png` });
+  }
+  await page.getByRole('button', { name: 'Open chat' }).last().click();
+  await page
+    .getByRole('button', { name: /^Approve\b/ })
+    .first()
+    .click();
+  await small.getByText('Helper waits for you').first().waitFor({ state: 'detached' });
+  check('gone after the answer', true);
+  if (await small.getByRole('button', { name: 'Back', exact: true }).count())
+    await small.getByRole('button', { name: 'Back', exact: true }).click();
+
   // A long failure: how high its row gets.
   for (const failedStepsOpen of [true, false]) {
     await ctx.request.patch(base + '/api/settings', { data: { chat: { failedStepsOpen } } });

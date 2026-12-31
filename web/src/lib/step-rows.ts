@@ -19,6 +19,9 @@ export function rowOpen(
   return { isOpen: own ?? openedItself, openedItself };
 }
 
+/** Instead of "Waiting for helper", when that helper waits for the owner's answer. */
+export const HELPER_WAITS_FOR_YOU = 'Helper waits for you';
+
 /** What a step says it does, and to what. A call that waits for a helper says so, not the name of Sink's tool. */
 export function stepWords(
   step: StepItem,

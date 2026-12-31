@@ -32,14 +32,14 @@ export function HelperLinksProvider({
   const names = new Map(harnesses.map((h) => [h.id, h.displayName]));
   const helpers = sessions
     .filter((s): s is Helper => Boolean(s.helperOf))
-    .map((s) => ({ ...s, harnessName: names.get(s.harnessId) }));
-  // Chats change many times a second while agents work; the steps only need to know when a helper came, went or was
-  // asked again, and what the chat that asked is called.
+    .map((s) => ({ ...s, harnessName: names.get(s.harnessId), waitsForOwner: s.signs.approval }));
+  // Chats change many times a second while agents work; the steps only need to know when a helper came, went, was
+  // asked again or waits for the owner, and what the chat that asked is called.
   const asked = new Set(helpers.map((h) => h.helperOf.sessionId));
   const askers = sessions.filter((s) => asked.has(s.id));
   const asks = askers.flatMap((s) => runningAsks(turns[s.id] ?? []));
   const same = JSON.stringify([
-    helpers.map((h) => [h.id, h.helperOf, h.harnessName]),
+    helpers.map((h) => [h.id, h.helperOf, h.harnessName, h.waitsForOwner]),
     asks,
     askers.map((s) => [s.id, s.customLabel, s.title]),
   ]);
