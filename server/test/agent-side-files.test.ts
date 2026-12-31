@@ -81,6 +81,32 @@ describe("Files Sink adds for the harnesses (only ever added, in Sink's own chec
     assert.ok(fs.statSync(third).isDirectory());
   });
 
+  it('a model list far bigger than 4 MB is one file, however often Codex starts (the disk that filled up, 2026-12-30)', async () => {
+    fs.mkdirSync(harness('codex'));
+    // About what hundreds of models make, each with Codex's own instructions.
+    const big = (mark: string) => `${mark}${'é'.repeat(6 * 1024 * 1024)}\n`;
+    const first = await catalog(big('a'));
+    for (let start = 0; start < 5; start++) assert.equal(await catalog(big('a')), first);
+    assert.deepEqual(new Set(await Promise.all([1, 2, 3].map(() => catalog(big('a'))))).size, 1);
+    // The same size with other content is another file.
+    const other = await catalog(big('b'));
+    assert.notEqual(other, first);
+    assert.equal(fs.readFileSync(other, 'utf8'), big('b'));
+    assert.equal(fs.readdirSync(path.dirname(first)).length, 3, "two lists and Sink's note");
+  });
+
+  it('a changed file at the wanted name costs one more file, not one more at each start', async () => {
+    fs.mkdirSync(harness('codex'));
+    const first = await catalog('{"models":[]}\n');
+    // Same size, so only its content tells.
+    fs.writeFileSync(first, '{"MODELS":[]}\n');
+    const second = await catalog('{"models":[]}\n');
+    assert.notEqual(second, first);
+    for (let start = 0; start < 5; start++) assert.equal(await catalog('{"models":[]}\n'), second);
+    assert.equal(fs.readFileSync(first, 'utf8'), '{"MODELS":[]}\n', 'left alone');
+    assert.equal(fs.readdirSync(path.dirname(first)).length, 3);
+  });
+
   it("GPT's third re-check, critical 1: Sink's folder swapped for a link while Sink runs: a fresh place, the linked folder untouched", async () => {
     fs.mkdirSync(harness('codex'));
     const made = path.dirname(await catalog('{"v":1}\n'));

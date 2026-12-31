@@ -138,6 +138,10 @@ export async function startStandInModel(): Promise<StandInModel> {
       res.end();
     });
   });
+  // With OpenAI's models Codex tries a WebSocket first; told that there is none, it goes on without at once.
+  server.on('upgrade', (_req, socket) =>
+    socket.end('HTTP/1.1 426 Upgrade Required\r\nContent-Length: 0\r\n\r\n'),
+  );
   await new Promise<void>((r) => server.listen(0, '127.0.0.1', r));
   return Object.assign(model, {
     address: `http://127.0.0.1:${(server.address() as AddressInfo).port}`,

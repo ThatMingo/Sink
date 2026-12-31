@@ -679,7 +679,7 @@ export class HelperChats {
     if (named.length === 1) return named[0].id;
     throw refuse(
       named.length
-        ? `Several models are called "${wanted}": ${named.map((m) => this.modelName(agent.caps, m.id)).join(', ')}.`
+        ? `No helper was started. Several models are called "${wanted}". Call ask_agent again with one of these as model, exactly as written: ${named.map((m) => `"${this.modelName(agent.caps, m.id)}"`).join(', ')}.`
         : `${agent.name} has no model "${wanted}". See list_agents with agent "${agent.id}".`,
     );
   }
