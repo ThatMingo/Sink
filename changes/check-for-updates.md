@@ -1,1 +1,0 @@
-- Changed: the switch "Tell me about new versions" in Settings → General is now called "Check for updates". It does the same.

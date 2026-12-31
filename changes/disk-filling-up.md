@@ -1,2 +1,0 @@
-- Fixed: with many models, Sink saved Codex's model list again with each message, which could fill the disk with many gigabytes. Now it is saved once.
-- By hand, only if you want the space back: the old copies stay until you remove them. "Removing old copies of Codex's model list" in [DEPLOY.md](https://github.com/ThatMingo/Sink/blob/master/docs/DEPLOY.md) has the command to paste.

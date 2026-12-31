@@ -1,1 +1,0 @@
-- Changed: the row of view buttons at the top right is a little less tall and no longer touches the window's edge.
