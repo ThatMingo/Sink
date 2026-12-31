@@ -47,6 +47,11 @@ This page keeps three things apart: what the **owner said or agreed to**, what i
 
 - Be careful here: nothing in Delegation may look like, or be, a way around a plan's limits.
 
+**Two rules for the plan** (owner, 2026-12-31), so that Delegation also works when Sink one day runs without Docker ([`SINK-STATUS.md`](../../SINK-STATUS.md), "One Sink in three parts"):
+
+- **A Thread's own folder goes through the Workspace from the start,** as Sink's files do today. Core never touches it directly.
+- **Threads without the closed box need stricter default permissions,** because without Docker a Thread that may do everything reaches the whole computer. That is solved when Sink without Docker is built; Delegation only must not stand in its way.
+
 ## Only proposed, not agreed
 
 - **One kind of project.** Any project can get a Lead, also later, and normal chats stay possible beside it. The owner's first idea was a small choice between two kinds in the "Projects +" row.
