@@ -47,6 +47,12 @@ function askingWords(names: readonly string[]): string {
   return `Sink runs several coding agents for one owner${here}. With these tools you can hand a task to another agent and get its answer. When the owner wants another agent or its model to do something, use them, even if that agent's program is installed here: work you give it in a shell is out of the owner's sight, and they can't answer or stop it. Each helper costs the owner usage, so ask when it helps the task or the owner wants it.`;
 }
 
+/** For a chat that no other agent works for. */
+const IN_SINK = 'You run in Sink, an app for coding agents.';
+
+/** What a helper can't know from its task alone (owner, 2026-12-31). It stands first: Claude Code reads 2,048 characters. */
+const HELPER_WORDS = ` In this chat you are a helper: another agent gives you a task, and your final answer is all it gets of your work. So put everything it needs there, also limitations, what you didn't test and problems that stay open. An answer to a question of yours can take hours. If you can do the work well without it, go on, say what you assumed, and put the question at the end of your final answer. This is not about permissions: never work around one you don't have. The owner can write to you here too.`;
+
 /** Where agents have a box of their own (docs/WORK/M5-PLAN.md, part 3). */
 const INSTALLS =
   ' Need a Debian package that is missing here? Run "sink-install <package>" in your shell: the owner is asked, and what they allow stays installed. What "sudo apt install" installs is gone after the next update of Sink.';
@@ -212,10 +218,14 @@ export class HelperChats {
       instructions: (id) =>
         this.isAsker(id)
           ? `${askingWords(this.agents().map((a) => a.name))}${this.aboutSink()}`
-          : `You run in Sink, an app for coding agents.${this.aboutSink()}`,
+          : `${IN_SINK}${this.isHelper(id) ? HELPER_WORDS : ''}${this.aboutSink()}`,
       call: (call) => this.call(call),
       onError: (message) => sm.store.recordError('agent-door', sm.store.redact(message)),
     });
+  }
+
+  private isHelper(sessionId: string): boolean {
+    return Boolean(this.sm.store.getSession(sessionId)?.helperOf);
   }
 
   private isAsker(sessionId: string): boolean {

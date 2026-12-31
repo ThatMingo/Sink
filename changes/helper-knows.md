@@ -1,0 +1,1 @@
+- Changed: an agent that helps another one now knows that only its final answer is passed on. It is told to say there what it didn't test and what stays open, and not to wait for an answer it can do without.

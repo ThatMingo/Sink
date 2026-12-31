@@ -22,7 +22,7 @@ Read this file first. **The Sink docs (`docs/NEW DOCS/`) and the design are the 
 
 Sink shows what the harness does and adds nothing.
 
-- Never add system prompts, instructions, workflows or any other text to what a harness receives. The only text a harness gets is what the user types and attaches. One exception: agents that get Sink's own tools (asking other agents, `sink-install`) also get the few sentences that explain them (`HARNESSES.md`, "Agents asking agents").
+- Never add system prompts, instructions, workflows or any other text to what a harness receives. The only text a harness gets is what the user types and attaches. One exception: agents that get Sink's own tools (asking other agents, `sink-install`) also get the few sentences that explain them (`HARNESSES.md`, "Agents asking agents"), and a helper is told in the same place that it is one (owner, 2026-12-31).
 - Use only each harness maker's official interface (section 5). Never screen-scrape a TUI or use undocumented APIs.
 - If a harness can't do something through its official interface, the feature is missing for that harness, and the UI says so (SINK.md principle 8).
 
