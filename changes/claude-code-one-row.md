@@ -1,0 +1,1 @@
+- Fixed: in Running Processes each Claude Code chat stood twice, once without its memory. It is one row now, with what it started below it, and stopping one of those asks first while the chat works.

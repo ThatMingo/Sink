@@ -319,6 +319,10 @@ export function createClaudeProcesses(claude: ClaudeRuntime): ClaudeProcesses {
     const passes = [issued, door, git].filter((p) => p !== null);
     const revokePasses = () => passes.forEach((p) => p.revoke());
 
+    // The SDK starts Claude Code and doesn't tell which process it is; Sink's launcher does.
+    const launch = claudeCodeSpawner(onStderr, passes);
+    let program: ReturnType<typeof launch> | null = null;
+
     const sdkOptions: ClaudeSdkOptions = {
       cwd: ctx.projectPath,
       env,
@@ -335,7 +339,7 @@ export function createClaudeProcesses(claude: ClaudeRuntime): ClaudeProcesses {
       abortController,
       stderr: onStderr,
       // Through Sink's agent launcher, which ends the passes when Claude Code ends.
-      spawnClaudeCodeProcess: claudeCodeSpawner(onStderr, passes),
+      spawnClaudeCodeProcess: (options) => (program = launch(options)),
     };
 
     if (door) {
@@ -384,6 +388,7 @@ export function createClaudeProcesses(claude: ClaudeRuntime): ClaudeProcesses {
       signIn,
       limitRefusal: null,
       processId,
+      pid: () => program?.pid,
       sessionId: ctx.sessionId,
       projectId: ctx.projectId,
       projectPath: ctx.projectPath,

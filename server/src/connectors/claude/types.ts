@@ -380,6 +380,8 @@ export interface SessionProcess {
    */
   signIn: number;
   processId: string;
+  /** The Claude Code program's process number, once it runs: Running Processes finds its row's program by it. */
+  pid(): number | undefined;
   sessionId: string;
   projectId: string;
   projectPath: string;

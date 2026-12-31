@@ -1069,6 +1069,7 @@ export function createClaudeConnectorObject(claude: ClaudeRuntime): HarnessConne
           harnessId: 'claude',
           projectPath: p.projectPath,
           projectId: p.projectId,
+          pid: p.pid(),
           startedAt: p.startedAt,
           lastActivityAt: p.lastActivityAt,
           // Its subagents work on after the reply: not idle, so it isn't closed for an update or for waiting too long.
