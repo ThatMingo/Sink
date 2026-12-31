@@ -18,6 +18,7 @@ export * from './modules.js';
 export * from './types.js';
 export * from './settings.js';
 export * from './unified-diff.js';
+export * from './terminal.js';
 export * from './themes.js';
 export * from './shortcuts.js';
 export * from './inference.js';

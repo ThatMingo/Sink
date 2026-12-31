@@ -6,6 +6,7 @@ import type { GitWorktreeInfo } from './git-worktree-info.js';
 import type { SinkTheme } from './themes.js';
 import type { HarnessStatus, RunningHarnessProcess } from './harness-status.js';
 import type { StatsRow } from './inference.js';
+import type { TerminalReplayStep } from './terminal.js';
 import type { LimitScope, SessionLimitHold } from './queue-wait.js';
 import type { ApprovalFormAnswers, ApprovalFormField } from './approval-form.js';
 import type { ApprovalOption } from './approval-option.js';
@@ -1484,21 +1485,6 @@ export type ClientEvent =
 // ============================================================================
 
 export type TerminalShellState = 'running' | 'exited' | 'closed_idle';
-
-/** A part of a shell's output and the size it was drawn for. */
-export interface TerminalReplayStep {
-  cols: number;
-  rows: number;
-  data: string;
-}
-
-/** The size a shell gets: the page and the server must come to the same one. */
-export function terminalSize(cols: number, rows: number): { cols: number; rows: number } {
-  return {
-    cols: Math.max(20, Math.min(400, Math.floor(cols))),
-    rows: Math.max(1, Math.min(200, Math.floor(rows))),
-  };
-}
 
 export interface TerminalShellInfo {
   id: string;
