@@ -4,6 +4,13 @@ Per `SINK-WEB.md` §7, every gap or macOS-to-web adaptation not explicitly decid
 
 **Don't read it whole: search it for your topic.** A decision that is replaced moves to [`docs/history/REPLACED-DECISIONS.md`](docs/history/REPLACED-DECISIONS.md), with what replaced it. Some older sections still tell of a way that later sections changed: the newer date wins.
 
+## The times in the chat list (2026-12-31)
+
+- **A Claude Code chat's time is that of its newest message (`user` or `assistant`), not of its file.** Claude Code 2.1.358 also adds lines nobody wrote, such as `cost-state` when its program closes. Only a chat without a readable message falls back to the file's time.
+- **While Sink's own turn runs, a look at the files doesn't move the time,** so "Working for 5 minutes" counts from the start of the turn.
+- **Times that were already saved wrong stay until the chat's next message:** they are at most one idle time off, and correcting them would mean guessing.
+- **A chat made outside Sink says "Last activity", not "Finished":** Sink can't always tell whether it is still being worked on there.
+
 ## Export for another Sink (2026-12-30)
 
 - **The file is Sink's own simple form, not a ZIP:** a short note (harness, name, list of files with their sizes), then the files one after the other, unchanged (`shared/src/chat-package.ts`). Sink can't open a ZIP, and the library for it would be a new package. This way the browser also reads a big chat in parts.

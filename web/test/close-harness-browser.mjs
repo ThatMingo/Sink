@@ -72,6 +72,8 @@ const open = async () => {
 await open();
 for (const name of ['Alpha', 'Bravo', 'Charlie'])
   check(`${name}: on after its reply`, await sees(dot(name, 'on')));
+const time = (await row('Alpha').locator('[data-sink-chat-time]').getAttribute('title')) ?? '';
+check('the time says in words what it means', /^Finished .+\nCreated today at .+/.test(time), time);
 await page.waitForTimeout(3000);
 
 await menu('Charlie');

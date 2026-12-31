@@ -98,6 +98,27 @@ interface Kept {
   /** Bytes read so far (up to the last complete line). */
   read: number;
   summary: ClaudeSessionSummary;
+  /** When the newest message was written, in milliseconds; 0 when there is none. */
+  lastMessageAt: number;
+}
+
+/** Sink's store, which also knows when a listed session's newest message was written. */
+export interface WorkspaceSessionStore extends ClaudeSessionStore {
+  /** In milliseconds. Undefined for a session that wasn't listed yet, couldn't be read, or has no message. */
+  lastMessageAt(key: ClaudeSessionKey): number | undefined;
+}
+
+/**
+ * The newest message among these lines. The file's own time says something else: Claude Code also adds lines nobody
+ * wrote, such as what the chat cost (`cost-state`) when its program closes (seen with 2.1.358).
+ */
+function newestMessage(entries: Record<string, unknown>[], before: number): number {
+  let newest = before;
+  for (const { type, timestamp } of entries) {
+    if ((type !== 'user' && type !== 'assistant') || typeof timestamp !== 'string') continue;
+    newest = Math.max(newest, Date.parse(timestamp) || 0);
+  }
+  return newest;
 }
 
 /**
@@ -109,7 +130,7 @@ interface Kept {
 export function createWorkspaceSessionStore(
   sdk: () => Promise<ClaudeSdkModule>,
   opts: { onSkipped?: (message: string) => void; partBytes?: number } = {},
-): ClaudeSessionStore {
+): WorkspaceSessionStore {
   const partBytes = opts.partBytes ?? LIST_PART_BYTES;
   /** Files without a summary, with why, so each is said once. The SDK still lists them, without a name. */
   const skipped = new Map<string, string>();
@@ -155,6 +176,7 @@ export function createWorkspaceSessionStore(
     const key = { projectKey, sessionId };
     let read = before && size >= before.size ? before.read : 0;
     let summary = read > 0 ? before?.summary : undefined;
+    let lastMessageAt = (read > 0 && before?.lastMessageAt) || 0;
     const { client } = await workspaceHost();
     let length = partBytes;
     for (;;) {
@@ -172,11 +194,12 @@ export function createWorkspaceSessionStore(
         continue;
       }
       summary = foldSessionSummary(summary, key, entries, { mtime });
+      lastMessageAt = newestMessage(entries, lastMessageAt);
       read += used;
       if (bytes.length < length) break;
       length = partBytes;
     }
-    kept.set(file, { size, mtimeMs, read, summary });
+    kept.set(file, { size, mtimeMs, read, summary, lastMessageAt });
     return summary;
   }
 
@@ -251,6 +274,11 @@ export function createWorkspaceSessionStore(
         if (path.dirname(file) === dir && !seen.has(file)) kept.delete(file);
       }
       return out.filter((s): s is ClaudeSessionSummary => s !== null);
+    },
+
+    lastMessageAt({ projectKey, sessionId }: ClaudeSessionKey) {
+      const dir = folder(projectKey);
+      return (dir && kept.get(path.join(dir, `${sessionId}.jsonl`))?.lastMessageAt) || undefined;
     },
 
     async delete(key: ClaudeSessionKey) {

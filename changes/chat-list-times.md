@@ -1,0 +1,2 @@
+- Fixed: a Claude Code chat looked just used when its idle program closed. The time in the list now counts from the last message or finished reply.
+- New: point at the time of a chat in the list to see what it means, for example "Finished 25 minutes ago", and when the chat was created.

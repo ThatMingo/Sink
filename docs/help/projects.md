@@ -9,6 +9,7 @@ The Projects Panel lists projects and the sessions (chats) in them.
 - **A lock on a session** means that it can only be read. The Chat says why, for example that its harness isn't signed in.
 - **The dot at a harness icon** is green while that session's harness program runs.
 - **Order:** drag projects. Sessions are sorted by last use, pinned ones first.
+- **The time at a session** counts from its last message or finished reply. While the session works, it counts from the start of that work. On a computer, point at it to see it in words, for example "Finished 25 minutes ago", and when the session was created.
 - **Group by harness:** Settings → **Chat**. A harness gets its row in a project with its first session there.
 - **Chats started outside Sink,** such as in the Terminal, show up too when the harness keeps them for that folder.
 - **Claude Code's memory:** it can keep notes about a project in its own folder, as in the Terminal. To turn that off, ask it to set `autoMemoryEnabled` to `false` in its own settings.
