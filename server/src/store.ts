@@ -589,7 +589,7 @@ export class SinkStore {
       onDamaged,
     );
     // Left by a Sink from before 2026-12-24.
-    if (this.freeHelpers().length) this.persistSessions();
+    if (this.freeHelpers().length + this.freeOlderVersions()) this.persistSessions();
     this.kept = new KeptProjects(d, onDamaged);
     this.blankDrafts = readDrafts(this.blankDraftsFile, onDamaged);
     if (this.kept.settle(this.projects, this.sessions, this.blankDrafts)) this.saveMoveNowOrLater();
@@ -1515,6 +1515,7 @@ export class SinkStore {
     this.deleteSessionTurnsFile(sessionId);
     this.sessions.delete(sessionId);
     const freed = this.freeHelpers();
+    this.freeOlderVersions();
     this.persistSessions();
     this.cleanupUnreferencedAttachments(candidateAttachmentIds);
     return freed;
@@ -1530,6 +1531,18 @@ export class SinkStore {
       freed.push(this.getSession(session.id)!);
     }
     return freed;
+  }
+
+  /** The versions from before an edit, once the chat that went on is gone: chats like any other. */
+  private freeOlderVersions(): number {
+    const freed = [...this.sessions.values()].filter(
+      (s) => s.olderVersionOf && !this.sessions.has(s.olderVersionOf),
+    );
+    for (const session of freed) {
+      session.olderVersionOf = null;
+      session.rev = this.nextSessionRev(session.id);
+    }
+    return freed.length;
   }
 
   private readonly transcripts = new TranscriptFiles(this);

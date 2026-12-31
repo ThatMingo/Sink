@@ -23,6 +23,8 @@ import {
   type Session,
   type SessionTranscriptResponse,
   type Turn,
+  type EditMessageRequest,
+  type EditMessageResponse,
   type UndoPreview,
   type UpdateQueuedMessageRequest,
   type UpdateSessionRequest,
@@ -104,6 +106,7 @@ import {
   markProjectHarnessSessionsReadOnly,
   refreshProjectSessions,
 } from './sessions/transcripts.js';
+import { editMessage, previewEditMessage } from './sessions/edit-message.js';
 import { exportChat } from './sessions/export-chat.js';
 import { forkChat } from './sessions/fork-chat.js';
 import { importChats } from './sessions/import-chats.js';
@@ -398,6 +401,19 @@ export class SessionManager {
     files: ChatImportFile[],
   ): Promise<ImportedChat[]> {
     return importChats(this, projectId, harnessId, files);
+  }
+
+  previewEditMessage(sessionId: string, turnId: string): Promise<UndoPreview> {
+    return previewEditMessage(this, sessionId, turnId);
+  }
+
+  /** The chat goes on from before this message with another one; as it was, it stays as its older version. */
+  editMessage(
+    sessionId: string,
+    turnId: string,
+    req: EditMessageRequest,
+  ): Promise<EditMessageResponse> {
+    return editMessage(this, sessionId, turnId, req);
   }
 
   /** A new chat with everything up to the end of this turn. */
