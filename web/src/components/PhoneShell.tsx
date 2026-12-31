@@ -19,7 +19,7 @@ import {
 import { askerOf } from '../lib/helper-links';
 import { blankChatHarness, missingForChat } from '../lib/shown-harnesses';
 import { HelperLinksProvider } from './HelperLinks';
-import { parseLocalFileHref } from '../lib/code-editor-utils';
+import { linkedProjectFile } from '../lib/code-editor-utils';
 import { PhoneBackButton } from './PhoneBackButton';
 import { PhoneFilesOverlay, type PhoneFileScreen } from './PhoneFiles';
 import { PhoneReadOnlyView, PhoneViewsMenu, type PhoneView } from './PhoneReadOnlyViews';
@@ -492,22 +492,8 @@ export function PhoneShell() {
   const handleChatFile = useCallback(
     (href: string) => {
       if (!phoneProject) return;
-      const parsed = parseLocalFileHref(href, phoneProject.path);
-      let path = parsed?.path;
-      if (!href.startsWith('file://')) {
-        try {
-          if (path) path = decodeURIComponent(path);
-          else path = parseLocalFileHref(decodeURIComponent(href), phoneProject.path)?.path;
-        } catch {
-          // Keep a literal percent sign.
-        }
-      }
-      if (
-        !path ||
-        path.split(/[\\/]/).includes('..') ||
-        /^[\\/]/.test(path) ||
-        path.includes('\0')
-      ) {
+      const path = linkedProjectFile(href, phoneProject.path)?.path;
+      if (!path) {
         pushToast({
           tone: 'error',
           title: 'This file is outside the project or the link is invalid.',

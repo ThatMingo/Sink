@@ -2,6 +2,7 @@
 import { useMemo, type ReactNode } from 'react';
 import type { SinkSettings, Turn } from '@sink/shared';
 import { foldCompactionEvents, type FoldedNotice } from '../lib/compaction';
+import { useNamedFilesAfterReply } from '../lib/named-files';
 import { planChecklist } from '../lib/plan';
 import { partTurns, splitAtMessages, steersAfterMessage, workingSince } from '../lib/reply-parts';
 import { CompactionRow } from './CompactionRow';
@@ -23,6 +24,7 @@ export function renderNotice(notice: FoldedNotice) {
 
 interface ReplyRowsProps {
   turn: Turn;
+  projectId?: string;
   phone: boolean;
   settings: SinkSettings;
   stepsPanelVisible: boolean;
@@ -34,6 +36,7 @@ interface ReplyRowsProps {
 
 export function ReplyRows({
   turn,
+  projectId,
   phone,
   settings,
   stepsPanelVisible,
@@ -43,6 +46,7 @@ export function ReplyRows({
   localFileDisabledReason,
 }: ReplyRowsProps) {
   const isWorking = turn.status === 'starting' || turn.status === 'running';
+  useNamedFilesAfterReply(projectId, isWorking);
   const coldStartNotice = turn.coldStartNotice?.trim() || null;
   const hasActiveInnerWork = turn.workItems.some(
     (w) =>
@@ -61,6 +65,7 @@ export function ReplyRows({
         content={text}
         growing={streaming}
         phone={phone}
+        namesIn={projectId}
         onOpenLocalFile={onOpenLocalHref}
         localFileDisabledReason={localFileDisabledReason}
       />

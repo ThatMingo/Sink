@@ -11,7 +11,7 @@ import {
   type PanelId,
   type Session,
 } from '@sink/shared';
-import { parseLocalFileHref } from '../../lib/code-editor-utils';
+import { linkedProjectFile } from '../../lib/code-editor-utils';
 import { showsWorking } from '../../lib/session-works';
 import { api } from '../../state/api';
 import { useSink } from '../../state/store';
@@ -532,7 +532,7 @@ function PanelContentInner({ panelId, inContainer, inPopup = false }: PanelConte
   const handleOpenLocalHref = useCallback(
     (href: string) => {
       if (!sink.activeProject || !canOpenCodeEditor) return;
-      const parsed = parseLocalFileHref(href, sink.activeProject.path);
+      const parsed = linkedProjectFile(href, sink.activeProject.path);
       if (!parsed) return;
       edit.revealPanelById('code-editor');
       requestOpenFile({

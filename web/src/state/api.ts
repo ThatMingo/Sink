@@ -20,6 +20,7 @@ import type {
   DiscoveredCommand,
   FileFindResponse,
   FileMarksResponse,
+  NamedFilesResponse,
   FileReadResponse,
   FileTreeResponse,
   FileWriteRequest,
@@ -782,6 +783,13 @@ export const api = {
     if (showHidden !== undefined) qs.set('showHidden', showHidden ? '1' : '0');
     return requestJson<FileFindResponse>(
       `/api/projects/${encodeURIComponent(projectId)}/fs/find?${qs.toString()}`,
+    );
+  },
+
+  namedFiles(projectId: string, names: string[]): Promise<NamedFilesResponse> {
+    return requestJson<NamedFilesResponse>(
+      `/api/projects/${encodeURIComponent(projectId)}/fs/named`,
+      { method: 'POST', body: JSON.stringify({ names }) },
     );
   },
 

@@ -15,6 +15,15 @@ Read on 2026-12-30 in the source of the newest versions: oMLX 0.8.9, llama-swap 
 - **Key missing is a status of its own,** for own servers and cloud: "Key not valid" was wrong when none was typed. Only for a provider that refuses (401 or 403) while Sink has no key, so servers without a key work as before.
 - **The harnesses' list is made fresh from what the server gave** each time it is asked for, with the filter and the names as saved now, instead of kept from the last check.
 
+## File names in a reply are links (owner, 2026-12-30)
+
+- **The server says which names are files, the screen never guesses.** All names on screen are asked together, and again when a reply ends or Sink sees files change, because agents name files before they make them.
+- **A name without its folders counts only when one file fits,** because agents mostly write `player.gd` for `scripts/player.gd`. With several, a wrong file would be worse than no link. A file at the top of the project wins, since its name is its whole path.
+- **Not found by a short name:** files in `node_modules`, in folders Git ignores, and in projects of more than 20,000 files. Their whole path still works. Plain words without a dot (`main`) count only at the top (`Makefile`).
+- **Only in replies,** not in the user's own messages and not inside code blocks.
+- **While the Code Editor is Off the names are grayed out** like every other file link (`CHAT.md`, "Links").
+- **A `%20` in a file link is read as a space on the computer too,** as the phone already did.
+
 ## Short rules (2026-12-30)
 
 - **One short rules file and pages beside it,** because newer models work better with few rules and with details they open when they need them ([Anthropic, 2026-07-24](https://claude.com/blog/the-new-rules-of-context-engineering-for-claude-5-generation-models), read 2026-12-30). The test for each line: would something go wrong without it?

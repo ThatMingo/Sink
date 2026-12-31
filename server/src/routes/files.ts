@@ -7,6 +7,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import {
   type FileTreeEntry,
+  type NamedFilesResponse,
   WORKSPACE_ZIP_MAX_ITEMS,
   isTransferId,
   isZipSkipName,
@@ -26,6 +27,7 @@ import {
   renameProjectEntry,
   saveUploadedProjectFiles,
 } from '../file-explorer.js';
+import { findNamedFiles } from '../named-files.js';
 import { ProjectFiles, type InProject } from '../project-files.js';
 import { StoreError } from '../store.js';
 import { streamFile, streamZip, type ZipRoot } from '../transfers.js';
@@ -119,6 +121,21 @@ export function registerFileRoutes(router: Router, ctx: RouteContext): void {
         });
       }
       res.json({ path: listed.path, entries });
+    }),
+  );
+
+  // The Chat's file names in code style. Projects only: the Files Panel's places have files that must not be told of.
+  router.post(
+    '/projects/:id/fs/named',
+    asyncRoute(async (req, res) => {
+      const project = ctx.getProjectOrThrow(paramStr(req.params.id));
+      const names = (req.body as { names?: unknown } | undefined)?.names;
+      if (!Array.isArray(names) || names.some((name) => typeof name !== 'string'))
+        throw new StoreError('names must be a list of names', 400);
+      const answer: NamedFilesResponse = {
+        files: await findNamedFiles(project.path, names as string[]),
+      };
+      res.json(answer);
     }),
   );
 

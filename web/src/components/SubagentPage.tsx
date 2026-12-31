@@ -20,6 +20,7 @@ import { formatDurationMs, getTurnElapsedMs } from './WorkBlock';
 interface SubagentPageProps {
   session: Session | null;
   turns: Turn[];
+  projectId?: string;
   settings: SinkSettings;
   phone: boolean;
   onOpenLocalHref?: (href: string) => void;
@@ -43,6 +44,7 @@ export function SubagentPage({ session, turns, ...rest }: SubagentPageProps) {
 
 function Page({
   view,
+  projectId,
   settings,
   phone,
   onOpenLocalHref,
@@ -164,6 +166,7 @@ function Page({
           <div style={{ display: 'flex', flexDirection: 'column', gap: 10, minWidth: 0 }}>
             <ReplyRows
               turn={turn}
+              projectId={projectId}
               phone={phone}
               settings={settings}
               // The Steps Panel shows the main agent's reply, so nothing here is left to it.

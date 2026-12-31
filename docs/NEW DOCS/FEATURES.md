@@ -265,6 +265,7 @@ Every feature of Sink, one feature per line. Each line starts with the feature's
 - [S1] Copy a single code block.
 - [S5] Wrap long lines in code blocks, On or Off from any code block or Settings → Chat (owner, 2026-12-09).
 - [S3] File links open at the right line, using only Modules that are On.
+- [S3] File names in code style in a reply open as file links, when the file is in the project (owner, 2026-12-30).
 - [S1] Web links open in the default browser.
 - [S1] Links in the harness's color, with a file or web icon in front.
 - [S3] File paths in step rows open as file links.
