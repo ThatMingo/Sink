@@ -1,6 +1,6 @@
 # Sink: status and plan
 
-Where things stand, what comes next, and the lists for later. Last updated 2026-12-30.
+Where things stand, what comes next, and the lists for later. Last updated 2026-12-31.
 
 **Keep it short.** Change this page only when where we stand, what's next or a list changes. Finished work gets a few lines in this month's file in [`docs/history/`](docs/history/), and its full report stays in its pull request. Notes that name a section of this page which isn't here mean [`docs/history/2026-12.md`](docs/history/2026-12.md): everything finished in December moved there, word for word.
 
@@ -64,6 +64,7 @@ Each step starts only after the owner's yes.
   - One Panel in the Tile or Floating: one entry, "Remove Terminal" (the Panel's name).
   - Several: "Remove Terminal" and "Remove Tile with all 3 Panels" (or "Remove Floating with …").
   - It is `PanelOptionsMenu.tsx`. `LAYOUT.md` and `FEATURES.md` name the old entries and change with it, and so do two browser tests that press **Remove Floating** (`tile-close-browser.mjs`, `layout-browser.js`).
+- **Say that a chat waits for its helper** (owner, 2026-12-31; small, 1 pull request). While the main chat waits, its row says only "check_helper · 4m", which looks as if it hangs. Better: "Waiting for helper · 4m", with the helper's latest words while it runs; today they come only at the end. The same wait is in `ask_agent` and `answer_helper`; `check_helper` without a name only lists the helpers and doesn't wait. The 4 minutes stay: Claude Code gives up on a tool after 5, so Sink answers before that (`WAIT_MS` in `ask-others.ts`).
 - **Seen by the first stranger, not looked into** (2026-12-25): after a reload the time of Pi's first message changed from `5s` to `0.0s`; a line "Pi UI: setWidget · agents" stood under a chat; the browser's log showed `net::ERR_ABORTED` for a **Clone** that worked.
 - **Switch the permission mode in the middle of a reply, for Pi and added (ACP) agents** (2026-12-30): today a change waits for the next turn, and the message box says so. Added agents: probably small, because the protocol allows `session/set_mode` while the agent works; some may refuse. Pi: medium; its add-on that asks loads only at Pi's start, so Sink needs a small add-on of its own that can block a tool call. Codex 0.180.0 can't: `turn/settings/update` has no permission field. Found in docs and code, not tried.
 - **Codex's Untrusted** (2026-12-30): OpenAI's docs call it retired in Codex's settings file ([page](https://learn.chatgpt.com/docs/agent-approvals-security)). Codex 0.180.0 still takes it from Sink. When a newer one doesn't, Sink needs another way to have Codex ask before each command.
