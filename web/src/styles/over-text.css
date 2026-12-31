@@ -1,13 +1,10 @@
 /* A button that the Panel's text can pass behind (Find in the Chat, a Tile's x). In the Panel's own color, so it shows
- * only while something is behind it. */
+ * only while something is behind it. No blur (`backdrop-filter`) here: on a Mac with a fast screen it can make Chrome
+ * drop parts of the window for a frame while something scrolls (Chromium issue 524030512; DECISIONS.md). */
 .sink-icon-btn.sink-over-text {
   border-radius: 50%;
-  background: color-mix(in srgb, var(--surface-2) 82%, transparent);
-  -webkit-backdrop-filter: blur(8px);
-  backdrop-filter: blur(8px);
+  background: color-mix(in srgb, var(--surface-2) 92%, transparent);
 }
 [data-reduced-transparency='true'] .sink-icon-btn.sink-over-text {
   background: var(--surface-2);
-  -webkit-backdrop-filter: none;
-  backdrop-filter: none;
 }
