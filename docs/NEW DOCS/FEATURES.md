@@ -588,6 +588,7 @@ Every feature of Sink, one feature per line. Each line starts with the feature's
 ## Settings (see `SETTINGS.md`)
 - [S1] Settings in a separate window, with a list of sections.
 - [S2] Settings → General.
+- [S2] "What's new" opens once after an update, and from Settings → General (web only, see `SETTINGS.md`, "New versions").
 - [S4] Settings → Appearance.
 - [S2] Settings → Chat.
 - [S1] Settings → Notifications.

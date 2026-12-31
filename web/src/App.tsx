@@ -53,6 +53,7 @@ import {
   useTitleStrip,
 } from './lib/title-strip';
 import { useUpdateNotice } from './lib/update-notice';
+import { WhatsNewAfterUpdate } from './components/WhatsNewWindow';
 import { useUpdateStatus } from './state/updates';
 import { settingAskNotice } from './lib/setting-ask-notice';
 import { works } from './lib/session-works';
@@ -703,6 +704,7 @@ function WorkspaceShell({
           }
         />
         <ModuleFailureNotifier />
+        <WhatsNewAfterUpdate />
       </div>
     </div>
   );

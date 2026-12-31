@@ -1,5 +1,5 @@
 import { createSinkServer } from './app.js';
-import { backupBeforeNewBuild } from './backups.js';
+import { backupBeforeNewBuild, hasSavedFiles } from './backups.js';
 import { loadConfig, redactSecrets } from './config.js';
 import { createAcpConnector } from './connectors/acp.js';
 import { createConnectors, type ConnectorFactoryOptions } from './connectors/index.js';
@@ -9,6 +9,7 @@ import { InternetGateway, hostAddressesFromEnv } from './internet-gateway.js';
 import { SinkStore } from './store.js';
 import { AgentsBox } from './agents-box.js';
 import { UpdateCheck } from './update-check.js';
+import { WhatsNewNotes, readChangelog } from './whats-new.js';
 import { startInstallDoor } from './install-door.js';
 import { SystemPackages } from './system-packages.js';
 import {
@@ -36,6 +37,7 @@ async function main(): Promise<void> {
   const backup = backupBeforeNewBuild(config.dataDir, process.env.SINK_BUILD);
   if (backup.kind === 'backed-up')
     console.log(`[sink] New version: copied ${backup.files} files to ${backup.folder} first`);
+  const fresh = !hasSavedFiles(config.dataDir);
   const store = new SinkStore(config);
   const litellm = new LiteLLMManager(config, store);
 
@@ -142,6 +144,13 @@ async function main(): Promise<void> {
       version: config.sinkVersion,
       build: process.env.SINK_BUILD,
       allowed: () => store.getSettings().general.newVersions,
+    }),
+    whatsNew: new WhatsNewNotes({
+      dataDir: config.dataDir,
+      version: config.sinkVersion,
+      changelog: readChangelog(),
+      fresh,
+      allowed: () => store.getSettings().general.whatsNew,
     }),
     createAcpConnector: (harness) => createAcpConnector(harness, connectorOptions),
   });

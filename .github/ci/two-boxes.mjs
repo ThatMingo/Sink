@@ -1278,6 +1278,9 @@ async function main() {
   projectId = (await sink('POST', '/projects', { mode: 'new', name: 'ci-check' })).project.id;
 
   theBoxes(core, workspace);
+  const news = await sink('GET', '/whats-new');
+  check('“What’s new” has its notes', news.notes.length > 0);
+  check('a new Sink doesn’t open it by itself', news.unseen === 0, `${news.unseen} versions`);
   await theWall(core);
   await theInternet();
   await localModels();

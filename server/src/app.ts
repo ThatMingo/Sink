@@ -29,6 +29,7 @@ import { SessionManager, type BroadcastFn } from './session-manager.js';
 import { StoreError, type SinkStore } from './store.js';
 import type { AgentsBox } from './agents-box.js';
 import type { UpdateCheck } from './update-check.js';
+import type { WhatsNewNotes } from './whats-new.js';
 import { PackageRequests } from './package-requests.js';
 import { SettingRequests } from './setting-requests.js';
 import type { SystemPackages } from './system-packages.js';
@@ -63,6 +64,8 @@ export interface SinkServerOptions {
   agentsBox?: AgentsBox | null;
   /** Whether a newer Sink is released; tests leave it out, so they never ask GitHub. */
   updates?: UpdateCheck;
+  /** What changed in Sink; tests leave it out, so no window opens over them. */
+  whatsNew?: WhatsNewNotes;
   /** Replaces the fetch the plan-usage checks make (tests, so a test never reaches a real service). */
   planUsageFetch?: ProviderFetch;
   connectors: HarnessConnectors;
@@ -396,6 +399,7 @@ export function createSinkServer(options: SinkServerOptions): SinkServer {
       settingRequests,
       agentsBox: options.agentsBox,
       updates: options.updates,
+      whatsNew: options.whatsNew,
       broadcast,
       endLogins,
       phonePush,

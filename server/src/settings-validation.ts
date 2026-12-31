@@ -155,7 +155,7 @@ const FIELDS: Record<keyof UpdateSettingsRequest, Record<string, Check>> = {
       textSize: (v) => isNumber(v) && (v as number) >= 9 && (v as number) <= 32,
     }),
   },
-  general: { detailedLog: isBool, newVersions: isBool },
+  general: { detailedLog: isBool, newVersions: isBool, whatsNew: isBool },
   appearance: {
     theme: oneOf('system', 'dark', 'light'),
     lightTheme: (v) => typeof v === 'string' && v.trim().length > 0 && v.length <= 60,

@@ -95,6 +95,7 @@ describe('Whether a newer Sink is released', () => {
     assert.deepEqual(new SinkStore(config).getSettings().general, {
       detailedLog: false,
       newVersions: false,
+      whatsNew: true,
     });
   });
 

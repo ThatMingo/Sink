@@ -44,6 +44,8 @@ export interface SinkDialogProps {
   buttonMinSize?: 'B';
   danger?: boolean;
   title: string;
+  /** A small button at the right of the title. */
+  titleAction?: ReactNode;
   body?: ReactNode;
   rows?: SinkDialogFileRow[];
   changes?: SinkDialogChangeRow[];
@@ -76,6 +78,7 @@ export function SinkDialog({
   buttonMinSize,
   danger = false,
   title,
+  titleAction,
   body,
   rows,
   changes,
@@ -146,7 +149,12 @@ export function SinkDialog({
         ...style,
       }}
     >
-      <span style={{ fontSize: 16, fontWeight: 700, color: 'var(--text-1)' }}>{title}</span>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+        <span style={{ flex: 1, fontSize: 16, fontWeight: 700, color: 'var(--text-1)' }}>
+          {title}
+        </span>
+        {titleAction}
+      </div>
 
       {body ? <div style={{ color: 'var(--text-2)' }}>{body}</div> : null}
 

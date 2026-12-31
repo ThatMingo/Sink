@@ -3,7 +3,12 @@ import { modulesTurningOff } from '../../state/module-runtime';
 import { SinkButton, SinkToggle } from '../primitives';
 import { ExportImportSettings } from './ExportImportSettings';
 import { GITHUB_SEARCH_ITEM, GitHubSettings } from './GitHubSettings';
-import { NEW_VERSIONS_SEARCH_ITEM, NewVersionsSettings } from './NewVersionsSettings';
+import {
+  NEW_VERSIONS_SEARCH_ITEM,
+  NewVersionsSettings,
+  WHATS_NEW_SEARCH_ITEM,
+  WhatsNewSetting,
+} from './NewVersionsSettings';
 import { SettingGroupHeader, SettingRow } from './SettingParts';
 import {
   LOG_OUT_SEARCH_ITEM,
@@ -31,6 +36,7 @@ export function GeneralSettings({ s }: { s: SettingsModalState }) {
     diagnostics,
     diagnosticsLoading,
     setResetConfirmOpen,
+    setWhatsNewOpen,
     loadDiagnostics,
     runWithTurnOffCheck,
   } = s;
@@ -84,13 +90,25 @@ export function GeneralSettings({ s }: { s: SettingsModalState }) {
         highlighted={highlightedId === 'general-version'}
         label="Version"
         sub={diagnostics ? versionText(diagnostics) : 'Loading…'}
-        control={null}
+        control={
+          <SinkButton
+            kind="secondary"
+            size="S"
+            label="What’s new"
+            onClick={() => setWhatsNewOpen(true)}
+          />
+        }
       />
       <NewVersionsSettings
         allowed={settings.general.newVersions}
         highlighted={highlightedId === NEW_VERSIONS_SEARCH_ITEM.id}
         onUpdateSettings={onUpdateSettings}
         onCopyText={onCopyText}
+      />
+      <WhatsNewSetting
+        on={settings.general.whatsNew}
+        highlighted={highlightedId === WHATS_NEW_SEARCH_ITEM.id}
+        onUpdateSettings={onUpdateSettings}
       />
 
       <SettingGroupHeader title="Diagnostics" />

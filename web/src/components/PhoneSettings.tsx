@@ -36,6 +36,7 @@ interface PhoneSettingsProps {
   initialScreen: 'home' | 'appearance';
   back: () => void;
   onStopWork: (kind: StopWorkKind) => void;
+  onWhatsNew: () => void;
 }
 
 type Screen =
@@ -112,6 +113,7 @@ export function PhoneSettings({
   initialScreen,
   back,
   onStopWork,
+  onWhatsNew,
 }: PhoneSettingsProps) {
   const sink = useSink();
   const preferences = sink.phonePreferences;
@@ -315,7 +317,7 @@ export function PhoneSettings({
       break;
     case 'general':
       title = 'General';
-      content = <PhoneGeneral onStopWork={onStopWork} />;
+      content = <PhoneGeneral onStopWork={onStopWork} onWhatsNew={onWhatsNew} />;
       break;
     case 'projects':
       title = 'Projects';

@@ -1,0 +1,1 @@
+- New: after an update, a window shows once what changed. Settings → General → **What's new** opens it at any time, and a switch there stops it from opening by itself.

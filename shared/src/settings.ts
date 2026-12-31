@@ -110,6 +110,8 @@ export interface SinkSettings {
     detailedLog: boolean;
     /** Asks GitHub for Sink's newest release, and says when there is one. Default: true. */
     newVersions: boolean;
+    /** Opens "What's new" by itself, once after each update. Default: true. */
+    whatsNew: boolean;
   };
   appearance: {
     theme: ThemeSetting;
@@ -178,6 +180,7 @@ export const DEFAULT_SETTINGS: SinkSettings = {
   general: {
     detailedLog: false,
     newVersions: true,
+    whatsNew: true,
   },
   appearance: {
     theme: 'system',

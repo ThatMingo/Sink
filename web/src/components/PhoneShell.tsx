@@ -40,6 +40,7 @@ import {
   type PhoneDrafts,
 } from '../state/phone-drafts';
 import { usePhoneTranscript } from '../state/phone-transcript';
+import { WhatsNewAfterUpdate, WhatsNewWindow } from './WhatsNewWindow';
 import { usePhoneKeyboard } from '../lib/use-phone-keyboard';
 import { useSink, type SendMessagePayload } from '../state/store';
 import { resolveHarnessHex, SinkApprovalCard } from './ApprovalCard';
@@ -162,6 +163,9 @@ export function PhoneShell() {
   const blankModel = preferences.models[blankHarness] ?? undefined;
   const connected = sink.wsState === 'connected';
   const [stopWork, setStopWork] = useState<StopWorkKind | null>(null);
+  const [whatsNew, setWhatsNew] = useState(false);
+  const openWhatsNew = useCallback(() => setWhatsNew(true), []);
+  const closeWhatsNew = useCallback(() => setWhatsNew(false), []);
   const boxNotice = useAgentsBoxNotice(sink.agentsBox, () => setStopWork('restart'));
   const packageNotice = usePackageQuestionNotice(sink.packageQuestions, sink.answerPackageQuestion);
   const settingNotice = settingAskNotice(sink);
@@ -524,6 +528,7 @@ export function PhoneShell() {
           initialScreen={settingsScreen}
           back={() => setSettingsScreen(null)}
           onStopWork={setStopWork}
+          onWhatsNew={openWhatsNew}
         />
       ) : !selection || !phoneProject ? (
         <div className="sink-phone-home">
@@ -787,6 +792,9 @@ export function PhoneShell() {
         onCancel={() => setNewProject(null)}
         onConfirm={() => void handleCreateProject()}
       />
+
+      <WhatsNewAfterUpdate phone />
+      {whatsNew ? <WhatsNewWindow phone onClose={closeWhatsNew} /> : null}
 
       <StopWorkDialog
         open={stopWork}

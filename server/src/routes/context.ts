@@ -28,6 +28,7 @@ import type { SettingRequests } from '../setting-requests.js';
 import type { SystemPackages } from '../system-packages.js';
 import type { TerminalManager } from '../terminal.js';
 import type { UpdateCheck } from '../update-check.js';
+import type { WhatsNewNotes } from '../whats-new.js';
 import type { ProviderPlanUsage } from '../provider-plan-usage.js';
 import { TransferRegistry } from '../transfers.js';
 import { isMessageId } from '../phone-message-ids.js';
@@ -47,6 +48,7 @@ export interface RouteDependencies {
   settingRequests?: SettingRequests | null;
   agentsBox?: AgentsBox | null;
   updates?: UpdateCheck;
+  whatsNew?: WhatsNewNotes;
   broadcast: BroadcastFn;
   /** Ends sign-ins: their cookies, open connections and phone alerts. Returns how many were live. */
   endLogins: (ids: string[]) => number;

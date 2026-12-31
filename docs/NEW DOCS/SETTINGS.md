@@ -21,7 +21,7 @@ How the Settings window is laid out, how settings apply, and what Settings → S
 
 The sections, in this order:
 
-- **General:** **Open at login** and **Show menu bar icon** (see `LAYOUT.md`), **Keep Mac awake while agents work**, **Detailed log** (see `APP-BASICS.md`), **Log in to GitHub** (see `GIT.md`), **Signed-in devices** with **Sign out other devices** (web only), **Log out**, which ends the Sink login in this browser while agents keep working (web only; owner, 2026-12-26), **Version**: Sink's version number, and which build of Sink and of the Workspace runs (web only), **Check for updates** (web only, see "New versions"), **Reset all settings**, **Export settings** and **Import settings**.
+- **General:** **Open at login** and **Show menu bar icon** (see `LAYOUT.md`), **Keep Mac awake while agents work**, **Detailed log** (see `APP-BASICS.md`), **Log in to GitHub** (see `GIT.md`), **Signed-in devices** with **Sign out other devices** (web only), **Log out**, which ends the Sink login in this browser while agents keep working (web only; owner, 2026-12-26), **Version**: Sink's version number, and which build of Sink and of the Workspace runs (web only), **What’s new**, **Check for updates** and **Show what’s new after an update** (web only, see "New versions"), **Reset all settings**, **Export settings** and **Import settings**.
 - **Appearance:** **Appearance**, **Light theme**, **Dark theme**, **Load theme** and the loaded themes (see `APP-BASICS.md`).
 - **Chat:** the Chat text size, what Enter does, **Show context in composer**, **Steps shown while working**, **Steps shown after a turn** and **Thinking open**, **Wrap code** (see `CHAT.md`), and **Group by harness** (see `PROJECTS-SESSIONS.md`).
 - **Notifications:** agent finished, agent failed, agent needs approval, and **Also notify for the session in view** (see `CHAT.md`). **Notify when a Module fails** (see `MODULES.md`).
@@ -128,6 +128,10 @@ Web only (owner, 2026-12-24 and 2026-12-27).
 - Sink never updates itself: that would need control over Docker.
 - A copy of Sink that doesn't run in Docker doesn't ask, and has no such setting.
 - **Version** reads "0.1.0" in a release. Any other build has its number too, "0.1.0 (build b4bc3ae)", because `edge` keeps the number of the last release. When Sink's box and the agents' box run different builds, it always names both and says to update them (owner, 2026-12-29).
+- **What's new** (owner, 2026-12-29): a window with what changed. It opens by itself the first time Sink is opened after an update, on a computer or a phone, with the notes of every version since the last one whose notes were shown, newest first. Closed on one device, it doesn't come again on another. A newly installed Sink doesn't open it.
+- The window has the version in its title, a small button that opens the notes on GitHub, the notes to scroll, and **Done**, which is always visible.
+- Settings → General, **What's new** next to **Version** (on the phone: Phone Settings → **General**) opens it at any time, with every version's notes. The notes come with Sink, so this needs no internet.
+- **Show what's new after an update** is On by default. Off: the window never opens by itself, and what was missed meanwhile doesn't come later.
 
 ## Storage
 

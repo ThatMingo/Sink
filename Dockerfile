@@ -190,6 +190,8 @@ COPY --from=builder /app/shared/dist ./shared/dist
 COPY --from=builder /app/server/package.json ./server/package.json
 COPY --from=builder /app/server/dist ./server/dist
 COPY --from=builder /app/web/dist ./web/dist
+# What changed in each version, for "What's new" (server/src/whats-new.ts).
+COPY CHANGELOG.md ./
 
 # SINK_FILES_ROOT: the Files Panel's Storage is the Workspace's /data.
 ENV SINK_HOST=0.0.0.0 \
