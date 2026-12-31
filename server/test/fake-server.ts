@@ -9,7 +9,7 @@
  * and turn totals) and the tokens used (the sign-in's or the model's provider's), "compacting" compacts the context for 8 seconds (Claude Code's events; "compacting pi" / "compacting pi abort" Pi's),
  * "resumes" writes a reply while a background subagent works, ends, and starts again by itself 3 seconds later
  * (SINK_FAKE_RESUME_MS), "The menu covers the logo" is a real-looking turn that tells what it does between its steps
- * (fake-narrated-turn.ts; SINK_FAKE_NARRATE_MS is one beat), "ask codex: <task>" (or claude, pi) asks that agent through Sink's own tools, as a real
+ * (fake-narrated-turn.ts; SINK_FAKE_NARRATE_MS is one beat), "ask codex: <task>" (or claude, pi) asks that agent ("ask codex as Name: …" gives the helper a name) through Sink's own tools, as a real
  * harness does over MCP, and answers with what it said ("hand codex: <task>" doesn't wait for it), "sink-install <name>" or "sink-settings …" runs that command of the agents' box
  * (with SINK_FAKE_PACKAGES=on) and answers with what it printed, anything else streams a
  * short answer with one step. The fake LiteLLM is the LiteLLM provider in Settings → Providers (set by the server);
@@ -232,9 +232,9 @@ function fakeConnector(id: HarnessId): HarnessConnector {
         return liveLoad(ctx, Number(process.env.SINK_FAKE_LOAD));
       }
       ctx.onEvent({ type: 'external_session_id', externalSessionId: `fake-${ctx.sessionId}` });
-      const asked = /^(ask|hand) (\w+): (.*)$/s.exec(ctx.text);
+      const asked = /^(ask|hand) (\w+)(?: as ([^:\n]+))?: (.*)$/s.exec(ctx.text);
       if (asked) {
-        const answerText = await fakeAsk(ctx, asked[2], asked[3], asked[1] === 'ask');
+        const answerText = await fakeAsk(ctx, asked[2], asked[4], asked[1] === 'ask', asked[3]);
         ctx.onEvent({ type: 'completed', status: 'completed', answerText });
         return;
       }

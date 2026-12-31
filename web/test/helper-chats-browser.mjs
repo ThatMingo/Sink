@@ -105,6 +105,17 @@ try {
   );
   await page.screenshot({ path: '/tmp/helper-chats-answer.png' });
 
+  // The name its agent gave a helper stands in the list, not the first words of its task.
+  const naming = await ask(`ask codex as Level design: You are Worker 1 ${mark}`);
+  await until('the naming boss to end', async () => (await lastTurn(naming.id)).completedAt);
+  await fold(`ask codex as Level design: You are Worker 1 ${mark}`).click();
+  const namedRow = list.filter({ hasText: /^(?!.*ask codex).*Level design/ }).first();
+  await namedRow.waitFor();
+  const namedText = await namedRow.innerText();
+  check('named helper in the list', !namedText.includes('You are Worker'), namedText);
+  await page.screenshot({ path: '/tmp/helper-chats-named.png' });
+  await fold(`ask codex as Level design: You are Worker 1 ${mark}`).click();
+
   // Stop on the boss, pressed on screen, stops the helper.
   const second = await ask(`ask pi: long ${mark}`);
   await row(`ask pi: long ${mark}`).click();

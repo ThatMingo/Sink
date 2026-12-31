@@ -452,6 +452,8 @@ export interface HelperMark {
   askedInTurnId: string;
   /** The turn here that answers what it asked last. A turn the owner started here is not the boss's. */
   turnId: string;
+  /** What the boss calls it, one of a kind among its helpers. The chat's own name starts as this; the owner may change that one. */
+  name?: string;
   /**
    * The boss hasn't been given the answer yet. It gets it when it checks, and else Sink sends it once the boss stopped
    * working. It is owed again when the helper goes on by itself after that (`HelperChats.goesOn`). Missing on marks from

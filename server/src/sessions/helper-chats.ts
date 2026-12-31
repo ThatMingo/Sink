@@ -8,6 +8,7 @@ import {
   type HarnessCapabilitiesCache,
   type HarnessId,
   hasChatSessions,
+  helpersCalled,
   modelDisplayName,
   modelEffortLevels,
   modelProviderLabel,
@@ -37,6 +38,10 @@ import type { AskedBy } from './send.js';
 const MODELS_SHOWN = 25;
 /** How much of an unfinished reply a boss is shown: enough to see what the helper is at. */
 const LATEST_WORDS = 400;
+/** The longest name of a helper: it stands on one line of the chat list. */
+const NAME_CHARS = 60;
+/** The most earlier helpers named to a boss that starts a new one; check_helper names them all. */
+const EARLIER_SHOWN = 10;
 
 /**
  * What an agent reads first. It names the agents, or a model asked to "ask Claude Code" doesn't see that these tools do
@@ -84,13 +89,21 @@ const TOOLS: readonly AgentTool[] = [
   {
     name: 'ask_agent',
     title: 'Ask an agent',
-    description: `Gives a task to another coding agent (Claude Code, Codex, Pi or one the owner added) and waits for its answer. The helper works in the same project folder as you, in its own chat, which the owner can watch, answer and stop. It sees only the task you write, not your conversation, so put everything it needs in it. You both change the same files: don't work on the same ones at the same time. A long task answers "still working"; then call check_helper until it is done. If your reply ends before that, the answer comes to you as a message. To go on with a helper you asked before, give its helper name. The owner sets how many can work for you at once and, in Settings → Harnesses, what a new helper may do without asking: you can't choose that.`,
+    description: `Gives a task to another coding agent (Claude Code, Codex, Pi or one the owner added) and waits for its answer. The helper works in the same project folder as you, in its own chat, which the owner can watch, answer and stop. It sees only the task you write, not your conversation, so put everything it needs in it. You both change the same files: don't work on the same ones at the same time. A long task answers "still working"; then call check_helper until it is done. If your reply ends before that, the answer comes to you as a message. A new helper knows nothing of what other helpers did. To go on with one you asked before, which still knows its work, give its name as helper. The owner sets how many can work for you at once and, in Settings → Harnesses, what a new helper may do without asking: you can't choose that.`,
     inputSchema: {
       type: 'object',
       properties: {
         task: { type: 'string', description: 'What to do, with everything the helper needs.' },
         agent: { type: 'string', description: 'Which agent, from list_agents. For a new helper.' },
-        helper: { type: 'string', description: 'An earlier helper to go on with, instead.' },
+        name: {
+          type: 'string',
+          description:
+            'A short name for a new helper that says what it is for, such as "Level design". You go on with it by this name, and the owner sees it in the chat list.',
+        },
+        helper: {
+          type: 'string',
+          description: 'An earlier helper to go on with, instead: its name or its id.',
+        },
         model: { type: 'string', description: "One of its models. Leave out for the owner's." },
         effort: { type: 'string', description: "An effort level. Leave out for the owner's." },
       },
@@ -106,7 +119,9 @@ const TOOLS: readonly AgentTool[] = [
       'Waits for a helper that is still working and gives its answer. Without a name it lists the helpers you asked in this chat and how each is doing, without waiting.',
     inputSchema: {
       type: 'object',
-      properties: { helper: { type: 'string', description: 'The helper name ask_agent gave.' } },
+      properties: {
+        helper: { type: 'string', description: 'Its name, or the id ask_agent gave.' },
+      },
       additionalProperties: false,
     },
     annotations: { readOnlyHint: true, openWorldHint: false },
@@ -119,7 +134,7 @@ const TOOLS: readonly AgentTool[] = [
     inputSchema: {
       type: 'object',
       properties: {
-        helper: { type: 'string', description: 'The helper name ask_agent gave.' },
+        helper: { type: 'string', description: 'Its name, or the id ask_agent gave.' },
         answers: {
           type: 'array',
           items: { type: 'string' },
@@ -138,6 +153,8 @@ const TOOLS: readonly AgentTool[] = [
 interface Starting {
   bossId: string;
   projectId: string;
+  /** The name it gets: no second one may get it meanwhile. */
+  name?: string;
   /** The owner stopped or deleted the boss meanwhile. */
   cancelled?: boolean;
 }
@@ -452,12 +469,54 @@ export class HelperChats {
     return { sessionId: bossId, turnId: active.turnId };
   }
 
-  private ownHelper(boss: Session, id: string): Session {
-    const session = this.sm.store.getSession(id);
+  /** The helpers of this chat, the one that worked last first. */
+  private helperList(boss: Session): Session[] {
+    return this.sm.store
+      .listSessions(boss.projectId)
+      .filter((s) => s.helperOf?.sessionId === boss.id)
+      .sort((a, b) => Date.parse(b.lastActivityAt) - Date.parse(a.lastActivityAt));
+  }
+
+  private ownHelper(boss: Session, wanted: string): Session {
+    const mine = this.helperList(boss);
+    const found = helpersCalled(mine, wanted);
+    if (found.length === 1) return this.sm.store.getSession(found[0].id)!;
+    if (found.length)
+      throw refuse(
+        `Several of your helpers are called "${wanted}". Give the id of the one you mean:\n${this.lines(found)}`,
+      );
     // The same words for a chat of someone else: a boss sees nothing of other chats.
-    if (!session || session.helperOf?.sessionId !== boss.id)
-      throw refuse(`You have no helper "${id}". Call check_helper without a name to see yours.`);
-    return session;
+    throw refuse(`You have no helper "${wanted}". ${this.earlier(mine)}`);
+  }
+
+  /**
+   * The name the boss gives with this task. One that a helper of its has already is refused: a boss that wants to go on
+   * with "Worker 1" and leaves "helper" out would otherwise tell a new one of work it never did (owner, 2026-12-31).
+   */
+  private newName(
+    boss: Session,
+    helper: Session | null,
+    args: Record<string, unknown>,
+  ): string | undefined {
+    const name = textArg(args, 'name')?.replace(/\s+/g, ' ');
+    if (!name) return undefined;
+    const has = helper?.helperOf?.name;
+    if (has?.toLowerCase() === name.toLowerCase()) return undefined;
+    if (has)
+      throw refuse(
+        `That helper is called "${has}". To go on with it, leave "name" out. For a new helper, leave "helper" out.`,
+      );
+    if (name.length > NAME_CHARS)
+      throw refuse(`That name is too long. Give one of at most ${NAME_CHARS} characters.`);
+    const others = this.helperList(boss).filter((s) => s.id !== helper?.id);
+    const starting = [...this.starting].some(
+      (s) => s.bossId === boss.id && s.name?.toLowerCase() === name.toLowerCase(),
+    );
+    if (starting || helpersCalled(others, name).length)
+      throw refuse(
+        `Nothing was started: you already have a helper called "${name}". To go on with it, call ask_agent with helper "${name}" and without "name". For a new helper, which knows nothing yet, give another name.`,
+      );
+    return name;
   }
 
   // ---- list_agents ---------------------------------------------------------------------------------------------------
@@ -558,6 +617,7 @@ export class HelperChats {
     const wantedAgent = textArg(args, 'agent');
     const wantedHelper = textArg(args, 'helper');
     const helper = wantedHelper ? this.ownHelper(boss, wantedHelper) : null;
+    const name = this.newName(boss, helper, args);
     if (helper) this.mayGoOn(helper, reply.turnId);
     if (!helper && !wantedAgent) throw refuse('Say which agent (see list_agents).');
     const agent = this.agent(helper ? helper.harnessId : wantedAgent!);
@@ -582,6 +642,7 @@ export class HelperChats {
       );
 
     const slot = this.takeSlot(boss);
+    slot.name = name;
     // An answer it never read is not lost under the new task.
     const last = helper?.helperOf;
     const unread =
@@ -597,6 +658,7 @@ export class HelperChats {
       ...reply,
       order: ++this.order,
       likeMainChat,
+      name,
       mayStart,
       starts: () => {
         mayStart();
@@ -627,7 +689,8 @@ export class HelperChats {
     }
     const helperId = started.session.id;
     const turnId = started.turn!.id;
-    const answer = await this.report(helperId, turnId, wait);
+    const isNew = helper ? undefined : this.isNew(boss, helperId);
+    const answer = await this.report(helperId, turnId, wait, isNew);
     if (!unread) return answer;
     return {
       ...answer,
@@ -832,20 +895,44 @@ export class HelperChats {
   }
 
   private helpersOf(boss: Session): string {
-    const helpers = this.sm.store
-      .listSessions(boss.projectId)
-      .filter((s) => s.helperOf?.sessionId === boss.id);
-    if (!helpers.length) return 'You have asked no helper in this chat.';
+    const helpers = this.helperList(boss);
+    return helpers.length ? this.lines(helpers) : 'You have asked no helper in this chat.';
+  }
+
+  /** One line for each: its id, how it is, and what it is called. */
+  private lines(helpers: readonly Session[]): string {
     return helpers
-      .map(
-        (s) =>
-          `${s.id}: ${s.harnessId}, ${this.look(s.id, s.helperOf!.turnId).state}, "${s.title}"`,
-      )
+      .map((s) => {
+        const { name, turnId } = s.helperOf!;
+        const shown = s.customLabel || s.title;
+        const owners = name && shown !== name ? ` (the owner calls it "${shown}")` : '';
+        return `${s.id}: ${s.harnessId}, ${this.look(s.id, turnId).state}, "${name ?? shown}"${owners}`;
+      })
       .join('\n');
   }
 
+  private earlier(helpers: readonly Session[]): string {
+    if (!helpers.length) return 'You have asked no helper in this chat.';
+    const left = helpers.length - EARLIER_SHOWN;
+    const more = left > 0 ? `\nand ${left} more: call check_helper without a name.` : '';
+    return `Your earlier helpers:\n${this.lines(helpers.slice(0, EARLIER_SHOWN))}${more}`;
+  }
+
+  /** Said once, when a helper was started: a boss may think it goes on with an earlier one. */
+  private isNew(boss: Session, helperId: string): string {
+    const others = this.helperList(boss).filter((s) => s.id !== helperId);
+    const about = 'This helper is new: it knows only the task you wrote, nothing of earlier work.';
+    if (!others.length) return about;
+    return `${about} To go on with one that knows its work, give its name or id as helper. ${this.earlier(others)}`;
+  }
+
   /** Waits until the helper is done, or for as long as one call may, and says how it is. */
-  private async report(helperId: string, turnId: string, wait: Wait): Promise<AgentToolAnswer> {
+  private async report(
+    helperId: string,
+    turnId: string,
+    wait: Wait,
+    isNew?: string,
+  ): Promise<AgentToolAnswer> {
     const until = Date.now() + wait.ms;
     for (;;) {
       const left = until - Date.now();
@@ -854,7 +941,7 @@ export class HelperChats {
       if (!this.deleting.has(helperId) && !isWorking(this.look(helperId, turnId).state)) break;
       await this.nextChange(helperId, left, wait.signal);
     }
-    const answer = this.words(helperId, turnId);
+    const answer = this.words(helperId, turnId, isNew);
     // A call given up meanwhile brings its answer nowhere.
     if (wait.signal.aborted) return answer;
     const question = this.question(helperId, turnId);
@@ -881,14 +968,17 @@ export class HelperChats {
     });
   }
 
-  private words(helperId: string, turnId: string): AgentToolAnswer {
+  /** `isNew`: said before its reply, so nobody takes it for the helper's own words. */
+  private words(helperId: string, turnId: string, isNew?: string): AgentToolAnswer {
     const { state, turn } = this.look(helperId, turnId);
     const session = this.sm.store.getSession(helperId);
     if (!turn || !session) return { text: 'The owner deleted this helper chat.', isError: true };
     const caps = this.sm.store.getCapabilities(session.harnessId);
     // The one that gave this answer: the owner may have picked another for the chat since.
     const model = turn.modelUsed ? `, ${this.modelName(caps, turn.modelUsed)}` : '';
-    const head = `helper: ${helperId}\nagent: ${session.harnessId}${model}\n`;
+    // The screen finds the helper by the first two lines (web/src/lib/helper-links.ts).
+    const name = session.helperOf?.name ? `name: ${session.helperOf.name}\n` : '';
+    const head = `helper: ${helperId}\nagent: ${session.harnessId}${model}\n${name}${isNew ? `${isNew}\n` : ''}`;
     const reply = finalReply(turn).trim();
     const latest = reply ? `\n\nIts latest words:\n…${reply.slice(-LATEST_WORDS)}` : '';
     const soFar = reply ? `\n\nWhat it wrote before that:\n${reply}` : '';

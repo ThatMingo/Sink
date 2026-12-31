@@ -4,6 +4,15 @@ Per `SINK-WEB.md` §7, every gap or macOS-to-web adaptation not explicitly decid
 
 **Don't read it whole: search it for your topic.** A decision that is replaced moves to [`docs/history/REPLACED-DECISIONS.md`](docs/history/REPLACED-DECISIONS.md), with what replaced it. Some older sections still tell of a way that later sections changed: the newer date wins.
 
+## Helpers have names (owner, 2026-12-31)
+
+Seen with a local model: it wrote to a brand-new helper "your districts are integrated, excellent work". An earlier helper could be asked again only by its long id, its chats were all called "You are Worker…", and nothing said that a helper was new.
+
+- **A name that is taken starts nothing,** instead of quietly going on with the earlier helper: Sink can't know which of the two was meant, and the agent hears both ways at once, before anything is used up.
+- **The agent's name is kept apart from the chat's** (`HelperMark.name`, `customLabel`). When the owner renames the chat, the agent still finds it by the name it knows, and by the owner's.
+- **The name is not required.** An agent that leaves it out gets its helper as before; a further task can still name it.
+- **"This helper is new" stands before the helper's reply,** so nobody takes it for the helper's own words. The first two lines of the answer stay as they were, because the screen finds the helper by them.
+
 ## Export for another Sink (2026-12-30)
 
 - **The file is Sink's own simple form, not a ZIP:** a short note (harness, name, list of files with their sizes), then the files one after the other, unchanged (`shared/src/chat-package.ts`). Sink can't open a ZIP, and the library for it would be a new package. This way the browser also reads a big chat in parts.
