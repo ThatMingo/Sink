@@ -1,2 +1,0 @@
-- Fixed: Claude Code ran in Sink without its own standard instructions, such as asking before steps that are hard to undo and reporting failures honestly. New chats have them now; older chats get them after `/compact`. Each request gets about 2,000 tokens longer, which you may notice with a local model that has a small context.
-- Changed: Claude Code's own memory now works in Sink, as in the Terminal: it can keep notes about a project in its own folder.

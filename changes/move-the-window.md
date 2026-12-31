@@ -1,1 +1,0 @@
-- Fixed: in Sink installed as an app, every empty place in the top row moves the window, and a double-click there works as on other windows.
