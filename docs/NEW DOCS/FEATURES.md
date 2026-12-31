@@ -71,7 +71,7 @@ Every feature of Sink, one feature per line. Each line starts with the feature's
 - [S2] Popups can be resized and remember their size.
 - [S4] Floatings: movable places above the Tiles and Containers.
 - [S4] A Floating moves by its edge or by the empty top row of its sections.
-- [S4] Close (x) on every Tile and every Floating: it hides, and keeps the place and size. Remove Floating in Edit Layout.
+- [S4] Close (x) on every Tile and every Floating: it hides, and keeps the place and size. A whole Floating is removed in Edit Layout.
 - [S1] Spacers: empty space in Containers. In the Top Bar, space for moving the window.
 - [S3] Edit Layout mode, with Save and Exit.
 - [S3] Drop zones on Tiles: center for a tab, the four sides for a new Tile.
@@ -83,9 +83,9 @@ Every feature of Sink, one feature per line. Each line starts with the feature's
 - [S3] The Code Editor, Terminal and Preview redraw once when a resize ends.
 - [S3] Add Panel: places a Panel in the layout.
 - [S3] In Edit Layout mode, Panel options open from an options button or a right-click.
-- [S3] Remove from layout: a Panel option.
+- [S3] Remove a Panel from the layout: a Panel option with the Panel's name.
 - [S4] Show in Floating: a Panel option.
-- [S3] Remove Tile, in Edit Layout mode.
+- [S3] Remove a whole Tile with all its Panels, in Edit Layout mode.
 - [S3] A whole Tile is moved by dragging, in Edit Layout mode.
 - [S3] Tabs are reordered by dragging, in Edit Layout mode.
 - [S3] Dragging the border between Tiles resizes them, at any time.
@@ -528,6 +528,7 @@ Every feature of Sink, one feature per line. Each line starts with the feature's
 - [S4] Ask Agent on a failed test run.
 - [S4] Test text size: a Test Module option.
 - [S4] Running Processes: every process Sink started and can find, with its port and RAM use.
+- [S4] Running Processes: dragging a column's edge makes the column wider or narrower.
 - [S4] Stop a running process.
 - [S6] Never let agents reach this: adds a running process's port to the never-list.
 - [S4] Open in Preview, next to local addresses.

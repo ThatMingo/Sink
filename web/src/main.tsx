@@ -6,6 +6,7 @@ import './styles/global.css';
 import './styles/over-text.css';
 import './styles/title-strip.css';
 import './styles/soft-edges.css';
+import './styles/column-edge.css';
 import { App } from './App';
 import { AppErrorScreen } from './components/AppErrorScreen';
 import { followScrollbarWidth } from './lib/scrollbar-width';

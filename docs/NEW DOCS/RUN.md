@@ -48,6 +48,7 @@ How the Run, Test and Running Processes Modules run the project and show what's 
 - The Running Processes Panel lists every process Sink started that is still running: processes started by agents through their harness, by Terminal shells, by Run and by Test.
 - A process that broke away from its harness program shows in Running Processes only while Sink can find the process (see `HARNESSES.md`).
 - Each process shows its name, its project, its port and its RAM use.
+- The Port and RAM columns can be made wider or narrower by dragging the line before their names, and the process's name gets the rest. A double-click on the line brings back the width Sink chooses. The widths stay in this browser (owner, 2026-12-31).
 - The numbers update only while the Running Processes Panel is shown in full, at most once every 2 seconds.
 - **Stop** ends a process.
 - Next to each port, **Never let agents reach this** adds the port to the never-list (see `SANDBOX.md`).

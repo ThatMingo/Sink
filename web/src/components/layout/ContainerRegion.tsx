@@ -24,7 +24,7 @@ import {
   narrowForPanels,
 } from '../../lib/layout-sizing';
 import { useSink } from '../../state/store';
-import { SinkIconButton, SinkPill } from '../primitives';
+import { SinkIconButton, SinkPill, type SinkIconName } from '../primitives';
 import { useEditLayout } from './EditLayoutContext';
 import { SectionLayout } from './SectionLayout';
 import '../../styles/narrow-bar.css';
@@ -133,6 +133,14 @@ function SpacerSection({
 }
 
 /** The show/hide buttons, at one spot in the window's top-left corner (CONTAINER_CONTROLS). */
+/** Each button's drawing has its line on the side where the Container is. */
+const CONTAINER_ICONS: Record<ContainerId, SinkIconName> = {
+  sidebar: 'sidebar',
+  topBar: 'topbar',
+  rightBar: 'rightbar',
+  bottomBar: 'bottombar',
+};
+
 export function ContainerButtons({
   at = CONTAINER_CONTROLS,
   maxWidth,
@@ -151,11 +159,10 @@ export function ContainerButtons({
     <div data-container-buttons className="sink-container-buttons" style={{ ...at, maxWidth }}>
       {ids.map((id) => {
         const shown = edit.isContainerShown(id);
-        const horizontal = isHorizontalContainer(id);
         return (
           <SinkIconButton
             key={id}
-            icon={horizontal ? 'topbar' : 'sidebar'}
+            icon={CONTAINER_ICONS[id]}
             size="M"
             tone="quiet"
             label={`${shown ? 'Hide' : 'Show'} ${CONTAINER_LABELS[id].toLowerCase()}`}
