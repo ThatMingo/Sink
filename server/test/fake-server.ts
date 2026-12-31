@@ -19,6 +19,7 @@
  * SINK_FAKE_WHATS_NEW=on: this Sink was updated from 0.1.0 to 0.3.0, so "What's new" opens by itself.
  * SINK_FAKE_NOT_INSTALLED=pi,dsh starts without those harnesses (Install and Uninstall work on the fakes);
  * SINK_FAKE_NO_MODELS=pi,claude has them installed, but with no provider and no sign-in to get a model from.
+ * SINK_FAKE_FORKS=on: Codex and Pi know their messages again and can fork a chat ("cannot fork" as its first message: refused).
  * SINK_FAKE_PROVIDER_CHECK_MS sets how often Sink checks own servers again; SINK_FAKE_REFUSE_MODEL=<picker name> makes
  * Claude Code refuse to switch a chat to that model. Codex shows its real Approval policy and
  * Sandbox; SINK_FAKE_CODEX_SANDBOX=off makes Codex's own sandbox unable to start, as in Sink's container.
@@ -57,6 +58,7 @@ import { createMockConnector } from './test-helpers.js';
 import { FAKE_CLAUDE_OWN_MODELS, FAKE_CODEX_OWN_MODELS, fakeSignIn } from './fake-sign-in.js';
 import { narratedTurn } from './fake-narrated-turn.js';
 import { fakeChatImport } from './fake-chat-import.js';
+import { addFakeForks } from './fake-fork.js';
 import { fakeAsk } from './fake-agent-client.js';
 import { fakeCalls, fakeHarnessUsage } from './fake-usage.js';
 import { piRulesFile } from '../src/connectors/pi/install.js';
@@ -1002,6 +1004,7 @@ function fakeConnector(id: HarnessId): HarnessConnector {
       program.working = false;
     }
   };
+  if (process.env.SINK_FAKE_FORKS) addFakeForks(connector);
   return connector;
 }
 

@@ -4,6 +4,12 @@ Per `SINK-WEB.md` §7, every gap or macOS-to-web adaptation not explicitly decid
 
 **Don't read it whole: search it for your topic.** A decision that is replaced moves to [`docs/history/REPLACED-DECISIONS.md`](docs/history/REPLACED-DECISIONS.md), with what replaced it. Some older sections still tell of a way that later sections changed: the newer date wins.
 
+## Fork a chat: the button (2026-12-31)
+
+- **Only under the agent's reply,** not under your own messages: a fork takes whole replies along. Going on from your own message is **Edit**, the next step.
+- **Your message box text stays with the first chat.** The new chat starts with an empty one.
+- **No question before forking:** it changes nothing, and the new chat can be deleted.
+
 ## Fork a chat: the server's part (2026-12-31)
 
 Checked with Claude Code 2.1.358 (Agent SDK 0.3.358), Codex 0.180.0 and Pi 1.12.0, the newest on that day. Plan: `docs/WORK/MESSAGE-ACTIONS-PLAN.md`.

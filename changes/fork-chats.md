@@ -1,0 +1,1 @@
+- New: **Fork from here** under a reply opens a new chat with everything up to there, so you can try another way. The first chat stays as it is. Both chats work in the same files. For Claude Code, Codex and Pi, on the computer and the phone.

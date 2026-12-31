@@ -102,6 +102,11 @@ How the Chat shows a session, how the composer talks to the agent, and how Sink 
 - While a rate limit is reached, a new message can be queued. Sink sends the queued message when the limit resets. When the limit gives no reset time, Sink tries again by itself: after a minute, then after two, four and so on, at most an hour (owner, 2026-12-27). Where the harness retries by itself, Sink follows the harness.
 - **Copy** under a sent message copies its words exactly as they were sent, with its long pasted text, on the desktop and the phone. Pictures and files are left out (owner, 2026-12-26).
 - **Reply** under a message, the user's or the agent's, puts it into the composer as a Markdown quote, after what is typed there, with the cursor below it. A message longer than 6 lines or 400 characters is quoted by its start. **Reply** beside words marked in the transcript quotes exactly those words. A read-only session has no **Reply** (owner, 2026-12-26).
+- **Fork from here** under an agent's reply opens a new chat with everything up to and including that reply (owner, 2026-12-31). The first chat stays as it is, and no message is sent.
+- A forked chat has the first chat's name with "(fork)", its harness, model and permissions, and no **Undo turn** for the replies that came along.
+- Forking changes no files: both chats work in the project's folder. A line in the new chat, after the last reply that came along, says so and leads to the first chat.
+- Fork is offered where the harness can fork a chat (Claude Code, Codex and Pi today), on the computer and on the phone page. A reply the harness doesn't know any more has no **Fork from here**.
+- When a harness still needs the first chat for the fork (Codex today), deleting the first chat is refused with the reason.
 - Text the user marks and copies in the Chat reads as it shows: a link stays in its line, without its icon.
 - **Copy** on a reply copies the whole reply as Markdown. **Copy** on a code block copies only the code.
 

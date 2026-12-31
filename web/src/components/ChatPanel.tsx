@@ -53,6 +53,7 @@ import { useSettingsOptional } from '../state/settings-context';
 import { Composer } from './Composer';
 import { DshPage } from './DshPage';
 import { FilesChanged, undoRefusal } from './FilesChanged';
+import { ChatDivider, ForkButton, ForkedFrom } from './ForkChat';
 import { useNewestFirst } from '../lib/newest-first';
 import { useStableCallback } from '../lib/stable-callback';
 import { useBackToAsker } from './HelperLinks';
@@ -484,6 +485,7 @@ const TurnView = memo(function TurnView({
               />
             ) : null}
             <ReplyButton text={turn.answerText || buildCopyableReplyMarkdown(turn)} phone={phone} />
+            <ForkButton turn={turn} phone={phone} />
             <span
               style={{
                 marginLeft: buildCopyableReplyMarkdown(turn) ? 14 : 8,
@@ -1344,22 +1346,8 @@ export function ChatPanel({
                       </WaitsForOwnerContext.Provider>
                     </HoldPlaceContext.Provider>
 
-                    {idx === newMessagesAfterIndex ? (
-                      <div
-                        style={{
-                          display: 'flex',
-                          alignItems: 'center',
-                          gap: 10,
-                          margin: '4px 0',
-                        }}
-                      >
-                        <span style={{ flex: 1, height: 1, background: 'var(--line-marker)' }} />
-                        <span style={{ fontSize: 12, fontWeight: 600, color: 'var(--text-1)' }}>
-                          New messages
-                        </span>
-                        <span style={{ flex: 1, height: 1, background: 'var(--line-marker)' }} />
-                      </div>
-                    ) : null}
+                    <ForkedFrom session={session} turnId={turn.id} />
+                    {idx === newMessagesAfterIndex ? <ChatDivider>New messages</ChatDivider> : null}
                   </div>
                 ),
               )}

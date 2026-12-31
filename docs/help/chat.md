@@ -5,6 +5,7 @@
 - **Paste a long text:** above 25 lines or 2,000 characters it becomes a card in the message box. The agent gets all of it. Once sent, a very long one shows its start and **Show more**.
 - **Copy your own message:** the button under it copies exactly what you sent; under a reply, the reply.
 - **Reply to a message:** the arrow under it quotes it in the message box, a long one by its start. For only a part, mark the words and press **Reply**.
+- **Fork a chat:** the button with the branch under a reply opens a new chat with everything up to there, so you can try another way. The first chat stays as it is. Both chats work in the same files. For Claude Code, Codex and Pi. A Codex chat with a fork can be deleted only after the fork.
 - **See an attached picture large:** click it, sent or not. Esc, the **x** or a click beside it closes it.
 - **Open a file the agent names:** click its name in the reply. (Not when several files share it.)
 - **Stop:** the button in the message box while the agent works and the box is empty.
