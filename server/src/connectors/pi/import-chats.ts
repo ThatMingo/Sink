@@ -18,10 +18,12 @@ import {
 } from './session-files.js';
 
 /** Only copying: nothing of the project or its add-ons is loaded, and nothing is fetched. */
-const COPY_ONLY = [
+export const COPY_ONLY = [
   ...['--mode', 'rpc', '--offline', '--no-extensions', '--no-mcp', '--no-skills'],
   ...['--no-prompt-templates', '--no-context-files', '--no-themes', '--no-approve'],
 ];
+
+const IMPORT_FOLDER = 'import-';
 
 async function checkChat(file: ChatImportFile): Promise<{ id: string; lastUsedAt: number }> {
   const id = PI_CHAT_FILE.exec(file.relativePath)?.[1];
@@ -75,14 +77,17 @@ export async function importPiChats(opts: {
       const header = await parseSessionHeader(file);
       const id = deriveSessionIdFromFile(file, header);
       found.set(id, id);
-      const from = PI_CHAT_FILE.exec(path.basename(header?.parentSession ?? ''))?.[1];
-      if (from) found.set(from, id);
+      // Only what an import copied: a chat forked in Sink names its own first chat there, and is another chat.
+      const parent = header?.parentSession ?? '';
+      const from = PI_CHAT_FILE.exec(path.basename(parent))?.[1];
+      if (from && path.basename(path.dirname(parent)).startsWith(IMPORT_FOLDER))
+        found.set(from, id);
     }
     return found;
   };
 
   const within = getHarnessHomeRoot(dataDir);
-  const folder = path.join(getHandOffDir(dataDir), `import-${crypto.randomUUID()}`);
+  const folder = path.join(getHandOffDir(dataDir), `${IMPORT_FOLDER}${crypto.randomUUID()}`);
   await ensureHarnessSettingsFolder({ within });
   const { client } = await workspaceHost();
   // Pi orders chats by when they changed: the one used last goes in last.

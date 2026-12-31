@@ -225,6 +225,17 @@ export interface ClaudeSdkModule {
     sessionId: string,
     options?: { dir?: string; sessionStore?: ClaudeSessionStore },
   ) => Promise<void>;
+  forkSession?: (
+    sessionId: string,
+    options: {
+      dir?: string;
+      upToMessageId?: string;
+      title?: string;
+      sessionStore?: Pick<ClaudeSessionStore, 'load'> & {
+        append(key: ClaudeSessionKey, entries: Record<string, unknown>[]): Promise<void>;
+      };
+    },
+  ) => Promise<{ sessionId: string }>;
   foldSessionSummary?: (
     prev: ClaudeSessionSummary | undefined,
     key: ClaudeSessionKey,

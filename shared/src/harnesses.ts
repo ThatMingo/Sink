@@ -57,6 +57,8 @@ export interface HarnessTraits {
   testedVersion: string | null;
   /** Its chats can be brought in from someone's own computer (Import chats): how they lie there. Null: it has no way. */
   chatFiles: ChatFiles | null;
+  /** Can make a new chat of another one, up to any of its replies (Fork). */
+  forksChats: boolean;
 }
 
 const DEFAULTS: HarnessTraits = {
@@ -76,6 +78,7 @@ const DEFAULTS: HarnessTraits = {
   providersPerSession: 'one',
   testedVersion: null,
   chatFiles: null,
+  forksChats: false,
 };
 
 const BUILT_IN: Record<'claude' | 'codex' | 'pi' | 'dsh', HarnessTraits> = {
@@ -91,6 +94,7 @@ const BUILT_IN: Record<'claude' | 'codex' | 'pi' | 'dsh', HarnessTraits> = {
     files: 'pdf-and-text',
     testedVersion: '2.1.357',
     chatFiles: CLAUDE_CHAT_FILES,
+    forksChats: true,
   },
   codex: {
     ...DEFAULTS,
@@ -100,6 +104,7 @@ const BUILT_IN: Record<'claude' | 'codex' | 'pi' | 'dsh', HarnessTraits> = {
     platformPackagePrefix: '@openai/codex-',
     testedVersion: '0.180.0',
     chatFiles: CODEX_CHAT_FILES,
+    forksChats: true,
   },
   pi: {
     ...DEFAULTS,
@@ -111,6 +116,7 @@ const BUILT_IN: Record<'claude' | 'codex' | 'pi' | 'dsh', HarnessTraits> = {
     transcriptMerge: 'restore-from-copy',
     testedVersion: '1.11.0',
     chatFiles: PI_CHAT_FILES,
+    forksChats: true,
   },
   dsh: {
     ...DEFAULTS,

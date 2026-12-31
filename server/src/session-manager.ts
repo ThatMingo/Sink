@@ -105,6 +105,7 @@ import {
   refreshProjectSessions,
 } from './sessions/transcripts.js';
 import { exportChat } from './sessions/export-chat.js';
+import { forkChat } from './sessions/fork-chat.js';
 import { importChats } from './sessions/import-chats.js';
 import { backgroundDone, BackgroundWork } from './sessions/background.js';
 import type { AgentGit } from './agent-git.js';
@@ -397,6 +398,11 @@ export class SessionManager {
     files: ChatImportFile[],
   ): Promise<ImportedChat[]> {
     return importChats(this, projectId, harnessId, files);
+  }
+
+  /** A new chat with everything up to the end of this turn. */
+  forkChat(sessionId: string, turnId: string): Promise<Session> {
+    return forkChat(this, sessionId, turnId);
   }
 
   getSessionTranscript(sessionId: string): Promise<SessionTranscriptResponse> {

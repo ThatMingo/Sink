@@ -55,6 +55,7 @@ import type { ClaudeRuntime } from './runtime.js';
 import { readClaudePlanUsage } from './rate-limits.js';
 import { createClaudeSignIn } from './sign-in.js';
 import { exportClaudeChat } from './export-chat.js';
+import { forkClaudeChat } from './fork-chat.js';
 import { importClaudeChats } from './import-chats.js';
 import { ClaudeSdkMissingError } from './sdk-download.js';
 import {
@@ -670,6 +671,11 @@ export function createClaudeConnectorObject(claude: ClaudeRuntime): HarnessConne
       });
     },
 
+    async forkChat(projectPath, sessionId, point, { title }) {
+      const { mod } = await claude.loadClaudeSdk();
+      return forkClaudeChat({ mod, sessionStore, projectPath, sessionId, point, title });
+    },
+
     async sendTurn(ctx: SendTurnContext): Promise<void> {
       const explicitModel =
         (ctx.model && ctx.model.trim()) || sessionModelOverrides.get(ctx.sessionId) || null;
@@ -837,8 +843,12 @@ export function createClaudeConnectorObject(claude: ClaudeRuntime): HarnessConne
       proc.lastActivityAt = new Date().toISOString();
 
       try {
+        // Claude Code keeps the message under this id: Fork finds it by that.
+        const uuid = crypto.randomUUID();
+        ctx.onEvent({ type: 'external_turn_id', externalTurnId: uuid });
         proc.inputChannel.push({
           type: 'user',
+          uuid,
           message: {
             role: 'user',
             content: userContent,

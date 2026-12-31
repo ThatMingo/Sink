@@ -301,10 +301,8 @@ export async function getSessionTranscript(
             harnessId: session!.harnessId,
           }));
           const internalTurnIds = new Set(loaded.internalTurnIds ?? []);
-          const visibleTurns = freshTurns.filter(
-            (turn) =>
-              !internalTurnIds.has(turn.id) && !internalTurnIds.has(turn.externalTurnId ?? ''),
-          );
+          // By the turn's own id: one that ran in Sink has another, and stays (a command such as /compact).
+          const visibleTurns = freshTurns.filter((turn) => !internalTurnIds.has(turn.id));
           turns = mergeImportedTurns(visibleTurns, normalizedTurns);
           sm.store.saveSessionTurns(session.id, turns);
         }

@@ -163,6 +163,22 @@ export interface ChatImportResult {
   message?: string;
 }
 
+/** Where a chat is forked, in the harness's own ids of its turns: the last one that comes along, and the one after it. */
+export interface ChatForkPoint {
+  last: string;
+  /** Null: the whole chat comes along. */
+  next: string | null;
+}
+
+export interface ForkedChat {
+  externalSessionId: string;
+  externalSessionPath?: string | null;
+  /** The new ids of the turns that came along, by their old ones, where the harness gives new ones. */
+  turnIds?: Map<string, string>;
+  /** Where the running totals of `tokens_used` stand that the new chat goes on from; none: it counts from zero. */
+  runningTotals?: Record<string, TokenCounts>;
+}
+
 export interface LoadedSessionTranscript {
   turns: Turn[];
   internalTurnIds?: string[];
@@ -558,6 +574,17 @@ export interface HarnessConnector {
     externalSessionId: string,
     options?: { externalSessionPath?: string | null },
   ): Promise<ChatExportFile[]>;
+
+  /**
+   * Makes a new chat of this one with everything up to a turn, in the harness's own way. The chat itself stays as it
+   * is, and no message is sent. Absent: the harness offers no way.
+   */
+  forkChat?(
+    projectPath: string,
+    externalSessionId: string,
+    point: ChatForkPoint,
+    options: { externalSessionPath?: string | null; model?: string | null; title: string },
+  ): Promise<ForkedChat>;
 
   /**
    * Lazily starts a harness process if needed, sends the pure pass-through turn,

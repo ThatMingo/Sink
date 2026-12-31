@@ -124,6 +124,24 @@ describe('Counting tokens', () => {
     }
   });
 
+  it('a forked chat never counts again what the first chat used', () => {
+    const ws = createTestWorkspace();
+    try {
+      const usage = new TokenUsage(ws.dataDir);
+      const key = providerTokensKey('box-1');
+      // Codex goes on from the first chat's total.
+      usage.forked('goes-on', { m: t(1000, 0, 0, 100) });
+      usage.record({ key, sessionId: 'goes-on', runningTotal: 'm', tokens: t(1050, 0, 0, 110) });
+      assert.equal(sumOf(usage.recent(key)), 60);
+      // Claude Code starts the fork's total at zero: its first one is all new.
+      usage.forked('from-zero');
+      usage.record({ key, sessionId: 'from-zero', runningTotal: 'm', tokens: t(30, 0, 0, 5) });
+      assert.equal(sumOf(usage.recent(key)), 95);
+    } finally {
+      ws.cleanup();
+    }
+  });
+
   it('tokens of no one shown still move the running total, so they never count later', () => {
     const ws = createTestWorkspace();
     try {

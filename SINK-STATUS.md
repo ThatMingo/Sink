@@ -17,7 +17,7 @@ Each step starts only after the owner's yes.
 
 1. **The next release.** Its notes wait in [`changes/`](changes/README.md); when and how: [`docs/RELEASES.md`](docs/RELEASES.md).
 2. **The walk through Sink with the owner,** to cut clicks: the owner uses Sink and reports what is odd or slow. It has no fixed end. How it goes: [`M6-PLAN.md`](docs/WORK/M6-PLAN.md), "After M6, before public".
-3. **Fork a chat, edit a sent message, retry a turn,** chosen for right after going public: [`MESSAGE-ACTIONS-PLAN.md`](docs/WORK/MESSAGE-ACTIONS-PLAN.md).
+3. **Fork a chat, edit a sent message, retry a turn,** being built for 0.3.0 (the owner said yes on 2026-12-31; 4 pull requests): [`MESSAGE-ACTIONS-PLAN.md`](docs/WORK/MESSAGE-ACTIONS-PLAN.md).
 4. Then from the two lists below, as the owner picks.
 
 ## Parked for later (agreed 2026-12-04)

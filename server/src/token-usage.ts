@@ -144,6 +144,20 @@ export class TokenUsage {
     this.scheduleSave();
   }
 
+  /**
+   * A chat forked from another one: `carried` is where the harness's running totals stand that it goes on from, which
+   * the first chat used. A total that isn't in there starts at zero.
+   */
+  forked(sessionId: string, carried: Record<string, TokenCounts> = {}): void {
+    const at = this.now();
+    // Never reported by a harness: it only says that this chat is known, so its first total isn't taken for its past.
+    const none = { input: 0, cacheRead: 0, cacheWrite: 0, output: 0 };
+    this.totals[sessionId] = { forked: { tokens: none, at } };
+    for (const [name, tokens] of Object.entries(carried))
+      this.totals[sessionId][name] = { tokens: cleaned(tokens), at };
+    this.scheduleSave();
+  }
+
   /** The hours of the last eight days in which `key` used tokens, oldest first; undefined when none. */
   recent(key: string): TokenHour[] | undefined {
     const hours = this.hours[key];

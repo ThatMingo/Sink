@@ -71,6 +71,7 @@ import {
 import { codexSandboxStarts, resetCodexSandboxCheck } from './sandbox.js';
 import { createCodexSignIn } from './sign-in.js';
 import { exportCodexChat } from './export-chat.js';
+import { forkCodexChat } from './fork-chat.js';
 import { importCodexChats } from './import-chats.js';
 import { scanCodexSessionsOnDisk } from './session-files.js';
 import { closeThreadPasses, CODEX_SIGN_IN_PROVIDER, openCodexThread } from './threads.js';
@@ -591,7 +592,15 @@ export function createCodexConnectorObject(codex: CodexRuntime): HarnessConnecto
 
       const deleteViaClient = async (client: CodexRpcClient): Promise<void> => {
         // SINK-20: Delete never quietly becomes archive. A failure is shown to the user.
-        await client.request('thread/delete', { threadId: externalSessionId }, 15_000);
+        await client
+          .request('thread/delete', { threadId: externalSessionId }, 15_000)
+          .catch((err: Error) => {
+            // Codex 0.180.0's words: a forked chat reads its first part from the chat it was forked from.
+            if (!/forked history still references it/i.test(err.message)) throw err;
+            throw new Error(
+              'a chat that was forked from it still needs it. Delete that chat first.',
+            );
+          });
       };
 
       const aliveClient = codex.findAnyAliveClient();
@@ -628,6 +637,19 @@ export function createCodexConnectorObject(codex: CodexRuntime): HarnessConnecto
           : { provider: CODEX_SIGN_IN_PROVIDER, model: null },
         // A Codex of its own: a running one would hold on to the new chats.
         withCodex: (use) => codex.withOneShotClient(cwd, dataDir, use),
+      });
+    },
+
+    forkChat(projectPath, threadId, { last }, { model }) {
+      const cwd = path.resolve(projectPath);
+      return forkCodexChat({
+        cwd,
+        threadId,
+        lastTurnId: last,
+        route: model ? codexModelRoute(opts.litellm(), model) : null,
+        // A Codex of its own: a running one would hold on to the new chat, without the chat's own tools.
+        withCodex: (use, onNotification) =>
+          codex.withOneShotClient(cwd, opts.dataDir, use, onNotification),
       });
     },
 
