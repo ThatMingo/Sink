@@ -1,0 +1,1 @@
+- Fixed: resizing the Terminal could wipe its output and leave old prompts behind, and after a reload all of it could be gone. A shell that was already open while Sink updates is fixed fully only once you open a new one.

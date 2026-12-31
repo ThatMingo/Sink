@@ -5,6 +5,7 @@ import type { SearchAddon } from '@xterm/addon-search';
 import type { Terminal as XTerm } from '@xterm/xterm';
 import {
   canRevealPanel,
+  terminalSize,
   type Project,
   type SinkSettings,
   type TerminalShellInfo,
@@ -18,6 +19,8 @@ import {
   requestOpenFile,
   terminalExitedTopic,
   terminalOutputTopic,
+  terminalReplayTopic,
+  terminalResizedTopic,
   terminalShellsTopic,
 } from '../state/workspace-events';
 import { useEditLayout } from './layout/EditLayoutContext';
@@ -52,6 +55,9 @@ registerModuleHooks('terminal', {
     cachedShells = [];
   },
 });
+
+/** A resize counts as ended when nothing changed for this long (FEATURES.md: the Terminal redraws once then). */
+const RESIZE_ENDED_MS = 150;
 
 export interface TerminalPanelProps {
   project: Project | null;
@@ -126,7 +132,8 @@ export function TerminalPanel({ project, settings }: TerminalPanelProps) {
 
   const termContainerRef = useRef<HTMLDivElement | null>(null);
   const xtermRef = useRef<XTerm | null>(null);
-  const fitAddonRef = useRef<FitAddon | null>(null);
+  /** Asks for the size that fits the Panel; `again` also when it was the last one asked for. */
+  const askSizeRef = useRef<((again?: boolean) => void) | null>(null);
   const searchAddonRef = useRef<SearchAddon | null>(null);
   const attachedShellIdRef = useRef<string | null>(null);
 
@@ -194,18 +201,15 @@ export function TerminalPanel({ project, settings }: TerminalPanelProps) {
   }, [sink.connectedAgain]);
 
   // The server knows a new connection as somebody new: the shell on the screen is asked for again. It sends all it kept
-  // of the shell's output, so the screen starts empty.
+  // of the shell's output, and the screen starts over with it.
   const connectedBefore = useRef(sink.connectedAgain);
   useEffect(() => {
     if (connectedBefore.current === sink.connectedAgain) return;
     connectedBefore.current = sink.connectedAgain;
-    const term = xtermRef.current;
     const shellId = attachedShellIdRef.current;
-    if (!term || !shellId) return;
-    term.reset();
-    const { sendTerminalEvent } = liveRef.current.sink;
-    sendTerminalEvent({ type: 'terminal_attach', shellId });
-    sendTerminalEvent({ type: 'terminal_resize', shellId, cols: term.cols, rows: term.rows });
+    if (!shellId) return;
+    liveRef.current.sink.sendTerminalEvent({ type: 'terminal_attach', shellId });
+    askSizeRef.current?.(true);
   }, [sink.connectedAgain]);
 
   const handleNewShell = useCallback(async () => {
@@ -406,7 +410,6 @@ export function TerminalPanel({ project, settings }: TerminalPanelProps) {
       });
 
       xtermRef.current = term;
-      fitAddonRef.current = fitAddon;
       searchAddonRef.current = searchAddon;
       attachedShellIdRef.current = activeShellId;
 
@@ -426,47 +429,71 @@ export function TerminalPanel({ project, settings }: TerminalPanelProps) {
         }
       });
 
-      // Attach to server (replays kept buffer) and send current dimensions
-      liveRef.current.sink.sendTerminalEvent({ type: 'terminal_attach', shellId: activeShellId });
-      liveRef.current.sink.sendTerminalEvent({
-        type: 'terminal_resize',
-        shellId: activeShellId,
-        cols: term.cols,
-        rows: term.rows,
+      // The shell redraws its prompt by moving up the lines it took at the old size, and wipes them. So the screen may
+      // only change size where the shell does: between the same two pieces of output. Changing it ahead of the shell
+      // left old prompts behind and wiped lines of output. Callbacks of `write` run in between.
+      const asked: string[] = [];
+      let lastAsked = '';
+      const askSize = (again = false) => {
+        // Not on the screen (its Tile is folded or hidden): no size to go by.
+        if (!container.clientWidth || !container.clientHeight) return;
+        const fits = fitAddon.proposeDimensions();
+        if (!fits || !Number.isFinite(fits.cols) || !Number.isFinite(fits.rows)) return;
+        const size = terminalSize(fits.cols, fits.rows);
+        const name = `${size.cols}x${size.rows}`;
+        if (name === lastAsked && !again) return;
+        lastAsked = name;
+        asked.push(name);
+        liveRef.current.sink.sendTerminalEvent({
+          type: 'terminal_resize',
+          shellId: activeShellId,
+          ...size,
+        });
+      };
+      askSizeRef.current = askSize;
+      const unsubResized = terminalResizedTopic.subscribe((ev) => {
+        if (ev.shellId !== activeShellId) return;
+        // Another window may show the same shell in its own size.
+        const at = asked.indexOf(`${ev.cols}x${ev.rows}`);
+        if (at === -1) return;
+        asked.splice(0, at + 1);
+        term.write('', () => term.resize(ev.cols, ev.rows));
+      });
+      // What was kept is drawn the way it came: each part in the size the shell had then.
+      const unsubReplay = terminalReplayTopic.subscribe((ev) => {
+        if (ev.shellId !== activeShellId) return;
+        term.write('', () => term.reset());
+        for (const step of ev.steps) {
+          term.write('', () => term.resize(step.cols, step.rows));
+          term.write(step.data);
+        }
       });
 
+      // Attach to server (replays what was kept) and ask for the size that fits here
+      liveRef.current.sink.sendTerminalEvent({ type: 'terminal_attach', shellId: activeShellId });
+      askSize(true);
+
       // Fit on container resize
-      let resizeRaf: number | null = null;
+      let resizeTimer: number | undefined;
       const ro = new ResizeObserver(() => {
-        if (resizeRaf !== null) cancelAnimationFrame(resizeRaf);
-        resizeRaf = requestAnimationFrame(() => {
-          resizeRaf = null;
-          try {
-            fitAddon.fit();
-            liveRef.current.sink.sendTerminalEvent({
-              type: 'terminal_resize',
-              shellId: activeShellId,
-              cols: term.cols,
-              rows: term.rows,
-            });
-          } catch {
-            // ignore
-          }
-        });
+        window.clearTimeout(resizeTimer);
+        resizeTimer = window.setTimeout(() => askSize(), RESIZE_ENDED_MS);
       });
       ro.observe(container);
 
       term.focus();
 
       cleanupInner = () => {
-        if (resizeRaf !== null) cancelAnimationFrame(resizeRaf);
+        window.clearTimeout(resizeTimer);
         ro.disconnect();
         unsubOut();
+        unsubResized();
+        unsubReplay();
         dataDisp.dispose();
         liveRef.current.sink.sendTerminalEvent({ type: 'terminal_detach', shellId: activeShellId });
         attachedShellIdRef.current = null;
         xtermRef.current = null;
-        fitAddonRef.current = null;
+        askSizeRef.current = null;
         searchAddonRef.current = null;
         term.dispose();
       };
@@ -491,19 +518,7 @@ export function TerminalPanel({ project, settings }: TerminalPanelProps) {
     requestAnimationFrame(() => {
       if (xtermRef.current) xtermRef.current.options.theme = getXtermTheme(getCurrentTheme());
     });
-    try {
-      fitAddonRef.current?.fit();
-      if (attachedShellIdRef.current) {
-        liveRef.current.sink.sendTerminalEvent({
-          type: 'terminal_resize',
-          shellId: attachedShellIdRef.current,
-          cols: term.cols,
-          rows: term.rows,
-        });
-      }
-    } catch {
-      // ignore
-    }
+    askSizeRef.current?.();
   }, [
     settings.modules.terminal.textSize,
     settings.modules.terminal.outputLimitLines,

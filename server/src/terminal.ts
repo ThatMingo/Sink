@@ -5,10 +5,11 @@ import { workspaceProcesses } from './workspace/system.js';
 import crypto from 'node:crypto';
 import os from 'node:os';
 import path from 'node:path';
-import type { TerminalShellInfo } from '@sink/shared';
+import { terminalSize, type TerminalReplayStep, type TerminalShellInfo } from '@sink/shared';
 import { firstRunnable, lookAt } from './workspace/look.js';
 import { StoreError } from './store.js';
 import { buildTerminalEnv } from './agents/env.js';
+import { SizeMarkReader, TerminalHistory } from './terminal-history.js';
 
 const PTY_BRIDGE_SCRIPT = `
 import base64, errno, fcntl, json, os, pty, select, signal, struct, sys, termios
@@ -46,9 +47,26 @@ sys.stderr.flush()
 stdin_fd = sys.stdin.fileno()
 stdout_fd = sys.stdout.fileno()
 in_buf = b""
+tail = b""
+wanted = None
+
+def mark(c, r):
+    # Tells Sink where in the output the new size starts (terminal-history.ts, SIZE_MARK).
+    os.write(stdout_fd, b"\\x1b]7764;sink-size;%d;%d\\x07" % (c, r))
+
+def mid_char(end):
+    # The output so far stops inside a UTF-8 character: a mark here would break it.
+    for n in range(1, min(3, len(end)) + 1):
+        b = end[-n]
+        if b >= 0xC0:
+            return n < (2 if b < 0xE0 else 3 if b < 0xF0 else 4)
+        if b < 0x80:
+            return False
+    return False
 
 def resize(c, r):
     try:
+        mark(c, r)
         fcntl.ioctl(master_fd, termios.TIOCSWINSZ, struct.pack('HHHH', r, c, 0, 0))
         os.killpg(pid, signal.SIGWINCH)
     except Exception:
@@ -69,6 +87,7 @@ def forward_sig(signum, _frame):
 signal.signal(signal.SIGTERM, forward_sig)
 signal.signal(signal.SIGHUP, forward_sig)
 
+mark(cols, rows)
 stdin_open = True
 while True:
     rlist = [master_fd]
@@ -94,6 +113,11 @@ while True:
             os.write(stdout_fd, data)
         except OSError:
             break
+        tail = data[-3:]
+
+    if wanted and (master_fd not in readable or not mid_char(tail)):
+        resize(*wanted)
+        wanted = None
 
     if stdin_open and stdin_fd in readable:
         try:
@@ -116,7 +140,10 @@ while True:
                         if raw:
                             os.write(master_fd, raw)
                     elif t == "r":
-                        resize(int(msg.get("c", 80)), int(msg.get("r", 24)))
+                        wanted = (int(msg.get("c", 80)), int(msg.get("r", 24)))
+                        if not mid_char(tail):
+                            resize(*wanted)
+                            wanted = None
                 except Exception:
                     pass
 
@@ -163,7 +190,9 @@ interface InternalShell {
   info: TerminalShellInfo;
   proc: AgentProcess | null;
   shellPid: number | null;
-  buffer: string;
+  history: TerminalHistory;
+  /** Its helper marks each new size in the output. One started by a Sink before 0.3.0 doesn't. */
+  marksSize: boolean;
   lastActivityMs: number;
   closingForIdle: boolean;
   closingByUser: boolean;
@@ -174,6 +203,13 @@ export interface TerminalManagerOptions {
   getOutputLimitLines: () => number;
   onShellsUpdated: (shells: TerminalShellInfo[]) => void;
   onOutput: (shellId: string, data: string, subscribedClients: ReadonlySet<string>) => void;
+  /** The shell has a new size from this place in its output on. */
+  onResized?: (
+    shellId: string,
+    cols: number,
+    rows: number,
+    subscribedClients: ReadonlySet<string>,
+  ) => void;
   onExited: (
     shellId: string,
     state: 'exited' | 'closed_idle',
@@ -278,7 +314,7 @@ export class TerminalManager {
   getShellBuffer(shellId: string): string {
     const sh = this.shells.get(shellId);
     if (!sh) throw new StoreError('Shell not found', 404);
-    return sh.buffer;
+    return sh.history.text();
   }
 
   async createShell(params: {
@@ -299,8 +335,7 @@ export class TerminalManager {
     }
 
     const shellName = path.basename(shellBin) || 'sh';
-    const cols = Math.max(20, Math.min(400, Math.floor(params.cols ?? 80)));
-    const rows = Math.max(5, Math.min(200, Math.floor(params.rows ?? 24)));
+    const { cols, rows } = terminalSize(params.cols ?? 80, params.rows ?? 24);
     const id = `sh-${crypto.randomBytes(6).toString('hex')}`;
     const now = new Date().toISOString();
 
@@ -330,7 +365,8 @@ export class TerminalManager {
       },
       proc,
       shellPid: null,
-      buffer: '',
+      history: new TerminalHistory(cols, rows),
+      marksSize: true,
       lastActivityMs: Date.now(),
       closingForIdle: false,
       closingByUser: false,
@@ -352,6 +388,7 @@ export class TerminalManager {
       pid: proc.pid ?? 0,
       info: { ...entry.info, runningCommand: null },
       shellPid: entry.shellPid,
+      marksSize: entry.marksSize,
     });
   }
 
@@ -364,7 +401,8 @@ export class TerminalManager {
         info: { ...kept.info },
         proc,
         shellPid: kept.shellPid,
-        buffer: '',
+        history: new TerminalHistory(kept.info.cols, kept.info.rows),
+        marksSize: kept.marksSize === true,
         lastActivityMs: Date.now(),
         closingForIdle: false,
         closingByUser: false,
@@ -401,8 +439,7 @@ export class TerminalManager {
     const onOutput = (text: string) => {
       entry.lastActivityMs = Date.now();
       entry.info.lastActivityAt = new Date(entry.lastActivityMs).toISOString();
-      const maxLines = this.opts.getOutputLimitLines();
-      entry.buffer = trimBufferToLines(entry.buffer + text, maxLines);
+      entry.history.append(text, this.opts.getOutputLimitLines());
 
       const subs = this.shellClients.get(id);
       if (subs && subs.size > 0) {
@@ -410,7 +447,13 @@ export class TerminalManager {
       }
     };
     // The stream turns bytes into text: a character cut in two by the way the output arrives comes out whole.
-    proc.stdout.setEncoding('utf8').on('data', onOutput);
+    const marks = new SizeMarkReader();
+    proc.stdout.setEncoding('utf8').on('data', (chunk: string) => {
+      for (const part of marks.read(chunk)) {
+        if (typeof part === 'string') onOutput(part);
+        else this.hasSize(entry, part.cols, part.rows);
+      }
+    });
     proc.on('lost', (from: number, to: number) => onOutput(lostOutputNote(from, to)));
 
     const handleFinish = (exitCode: number | null) => {
@@ -444,7 +487,7 @@ export class TerminalManager {
     proc.on('error', () => handleFinish(1));
   }
 
-  attachClient(clientId: string, shellId: string): string | null {
+  attachClient(clientId: string, shellId: string): TerminalReplayStep[] | null {
     const sh = this.shells.get(shellId);
     if (!sh) return null;
 
@@ -462,7 +505,7 @@ export class TerminalManager {
     }
     sSet.add(clientId);
 
-    return sh.buffer;
+    return sh.history.replay();
   }
 
   detachClient(clientId: string, shellId: string): void {
@@ -495,9 +538,13 @@ export class TerminalManager {
 
   resize(shellId: string, cols: number, rows: number): void {
     const sh = this.shells.get(shellId);
-    if (!sh || !sh.proc || sh.info.state !== 'running') return;
-    const c = Math.max(20, Math.min(400, Math.floor(cols)));
-    const r = Math.max(5, Math.min(200, Math.floor(rows)));
+    if (!sh) return;
+    const { cols: c, rows: r } = terminalSize(cols, rows);
+    if (!sh.proc || sh.info.state !== 'running') {
+      // Nothing draws any more: only the page takes the new size.
+      this.opts.onResized?.(shellId, c, r, this.shellClients.get(shellId) ?? new Set());
+      return;
+    }
     sh.info.cols = c;
     sh.info.rows = r;
     const frame = JSON.stringify({ t: 'r', c, r }) + '\n';
@@ -506,6 +553,13 @@ export class TerminalManager {
     } catch {
       // ignore
     }
+    if (!sh.marksSize) this.hasSize(sh, c, r);
+  }
+
+  private hasSize(sh: InternalShell, cols: number, rows: number): void {
+    sh.history.resize(cols, rows);
+    const subs = this.shellClients.get(sh.info.id);
+    if (subs && subs.size > 0) this.opts.onResized?.(sh.info.id, cols, rows, subs);
   }
 
   closeShell(shellId: string): boolean {

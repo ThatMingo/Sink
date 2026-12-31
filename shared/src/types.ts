@@ -1428,6 +1428,10 @@ export type ServerEvent =
       shellId: string;
       data: string;
     }
+  /** The answer to `terminal_attach`: all that was kept, each part with the size the shell had then. */
+  | { type: 'terminal_replay'; shellId: string; steps: TerminalReplayStep[] }
+  /** The shell has this size from here on: the output after it is drawn for it. */
+  | { type: 'terminal_resized'; shellId: string; cols: number; rows: number }
   | {
       type: 'terminal_exited';
       shellId: string;
@@ -1480,6 +1484,21 @@ export type ClientEvent =
 // ============================================================================
 
 export type TerminalShellState = 'running' | 'exited' | 'closed_idle';
+
+/** A part of a shell's output and the size it was drawn for. */
+export interface TerminalReplayStep {
+  cols: number;
+  rows: number;
+  data: string;
+}
+
+/** The size a shell gets: the page and the server must come to the same one. */
+export function terminalSize(cols: number, rows: number): { cols: number; rows: number } {
+  return {
+    cols: Math.max(20, Math.min(400, Math.floor(cols))),
+    rows: Math.max(1, Math.min(200, Math.floor(rows))),
+  };
+}
 
 export interface TerminalShellInfo {
   id: string;

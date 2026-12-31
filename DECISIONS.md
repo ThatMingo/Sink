@@ -4,6 +4,16 @@ Per `SINK-WEB.md` §7, every gap or macOS-to-web adaptation not explicitly decid
 
 **Don't read it whole: search it for your topic.** A decision that is replaced moves to [`docs/history/REPLACED-DECISIONS.md`](docs/history/REPLACED-DECISIONS.md), with what replaced it. Some older sections still tell of a way that later sections changed: the newer date wins.
 
+## The Terminal's size is a place in its output (2026-12-31)
+
+After a resize bash moves up the lines its prompt took at the old width and wipes them. That is right only on a screen that changes size at the same moment. Sink's page changed first and the shell a moment later, many times in one drag, so lines of output were wiped; and the kept output, made at many widths, was shown again at one width, which wiped nearly all of it.
+
+- **The shell's helper marks each new size in the output,** the server takes the mark out, and the page changes size there. A mark and not a message beside the output: it stays in place on a slow connection and when a new Sink picks the shell up again.
+- **Kept output is kept with its sizes** and drawn again step by step. VS Code's terminal does the same (`terminalRecorder.ts`, looked up 2026-12-31). xterm.js 6.0.0 is still the newest release, and has nothing for it.
+- **One resize when dragging ends** (0.15 seconds without a change), as the spec says.
+- **A shell from before the update** has no marks: the server notes the size when it asks for it, which is nearly the right place. Its output from before the update has no sizes.
+- **At least 1 line, not 5:** the shell thought it had 5 lines when fewer were on the screen.
+
 ## Export for another Sink (2026-12-30)
 
 - **The file is Sink's own simple form, not a ZIP:** a short note (harness, name, list of files with their sizes), then the files one after the other, unchanged (`shared/src/chat-package.ts`). Sink can't open a ZIP, and the library for it would be a new package. This way the browser also reads a big chat in parts.
