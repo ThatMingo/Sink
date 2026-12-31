@@ -48,7 +48,7 @@ How the Git Module shows the working folder's repository and acts on it, and how
 - In **Switch branch**, a branch that a worktree has checked out is grayed out and names the worktree.
 - Switching branches in a folder where an agent is working asks first. The dialog says that the switch changes the files the agent is working on.
 - **Discard changes** on a file throws away the file's changes since the last commit. It asks first and says that it can't be undone.
-- **Discard changes** on a new file moves the file to the Trash.
+- **Discard changes** on a new file deletes the file for good. It asks first here too.
 - **Fetch** checks every remote for new commits and changes no files.
 - **Pull** brings the new commits of the current branch's remote branch into the current branch.
 - **Push** sends the current branch's new commits to the current branch's remote branch.

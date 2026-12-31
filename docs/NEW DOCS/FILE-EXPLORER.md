@@ -38,7 +38,7 @@ How the File Explorer Module shows the working folder's files and folders and ac
 - Dragging files and folders inside the tree moves them.
 - Several items can be selected and acted on at once. A click on the empty part of the tree clears the selection.
 - Pasting, duplicating or dropping an item where its name already exists never overwrites. The new item's name gets "copy" added.
-- **Delete** asks first, then moves the items to the Trash. The Delete dialog warns when an item has unsaved changes.
+- **Delete** asks first, then deletes the items for good. Sink has no Trash. The Delete dialog warns when an item has unsaved changes.
 - A file open in the Code Editor stays open when it's renamed or moved in File Explorer.
 - **Reveal in Finder** shows the item in Finder.
 - **Copy Path** copies the item's full path. **Copy Relative Path** copies the item's path inside the working folder.
