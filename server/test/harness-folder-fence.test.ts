@@ -45,6 +45,14 @@ const ALLOWED: Record<string, { calls: string[]; why: string }> = {
     calls: ['delete'],
     why: "the owner's Delete of a Pi chat: its own session file",
   },
+  'connectors/import-files.ts': {
+    calls: ['write'],
+    why: "a chat the user imports, as a new file (exclusive) among the harness's chats (owner, 2026-12-30)",
+  },
+  'connectors/pi/import-chats.ts': {
+    calls: ['delete'],
+    why: "Sink's own upload in its hand-off folder, after Pi made its copy of the chat",
+  },
   'connectors/claude/session-store.ts': {
     calls: ['delete'],
     why: "the owner's Delete of a Claude Code chat: its own session file",
@@ -72,6 +80,13 @@ describe("Fence: Sink only adds files in a harness's folders", () => {
       'A new write, move, copy or delete in harness or agent code: a harness folder only ever gets new files ' +
         "of Sink's own (sink-place.ts addSinkFile). If this one is somewhere else, list it here with its reason.",
     );
+  });
+
+  it('an imported chat never goes over a file that is there', () => {
+    const text = fs.readFileSync(path.join(SRC, 'connectors/import-files.ts'), 'utf8');
+    const writes = [...text.matchAll(/client\.write\(([\s\S]*?)\);/g)].map((match) => match[1]!);
+    assert.equal(writes.length, 1);
+    assert.match(writes[0]!, /exclusive: true/);
   });
 
   it('sink-place.ts only creates (never writes over): each of its writes is exclusive', () => {

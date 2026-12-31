@@ -1,0 +1,1 @@
+- New: bring Claude Code, Codex and Pi chats from your own computer into Sink and go on with them. Right-click a project, **Import chats…**, choose the harness and the folder, tick the chats you want. Only those are sent.

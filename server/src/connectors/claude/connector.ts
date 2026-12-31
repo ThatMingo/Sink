@@ -54,6 +54,8 @@ import {
 import type { ClaudeRuntime } from './runtime.js';
 import { readClaudePlanUsage } from './rate-limits.js';
 import { createClaudeSignIn } from './sign-in.js';
+import { exportClaudeChat } from './export-chat.js';
+import { importClaudeChats } from './import-chats.js';
 import { ClaudeSdkMissingError } from './sdk-download.js';
 import {
   claudeProjectsDir,
@@ -646,6 +648,26 @@ export function createClaudeConnectorObject(claude: ClaudeRuntime): HarnessConne
       for (const dir of await claudeSessionFolders(projectPath)) {
         await mod.deleteSession(externalSessionId, { dir, sessionStore });
       }
+    },
+
+    async exportChat(projectPath, sessionId) {
+      const { mod } = await claude.loadClaudeSdk();
+      return exportClaudeChat({ mod, sessionStore, projectPath, sessionId });
+    },
+
+    async importChats(projectPath, files) {
+      const { mod } = await claude.loadClaudeSdk();
+      const cli = await claude.probeClaudeCli(
+        opts.dataDir ?? undefined,
+        opts.harnessesDir ?? undefined,
+      );
+      return importClaudeChats({
+        mod,
+        sessionStore,
+        installedVersion: cli.version,
+        projectPath,
+        files,
+      });
     },
 
     async sendTurn(ctx: SendTurnContext): Promise<void> {

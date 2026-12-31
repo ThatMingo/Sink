@@ -1,5 +1,6 @@
 // Codex's own session files ("rollouts") in the Workspace, scanned without starting Codex.
 import path from 'node:path';
+import { type CodexChatMeta, readCodexChatMeta } from '@sink/shared';
 import { workspaceHost } from '../../workspace/host.js';
 import { codexTitleFromUserText, isCodexSubagent } from '../codex-mapper.js';
 import type { DiscoveredExternalSession } from '../types.js';
@@ -132,4 +133,37 @@ export async function scanCodexSessionsOnDisk(
 
   discovered.sort((a, b) => Date.parse(b.lastActivityAt) - Date.parse(a.lastActivityAt));
   return discovered;
+}
+
+export interface CodexChatOnDisk {
+  meta: CodexChatMeta;
+  archived: boolean;
+  path: string;
+}
+
+/** What the first line of every chat file of Codex says, also of the archived ones. Unreadable files are left out. */
+export async function readCodexSessionMetas(codexHome: string): Promise<CodexChatOnDisk[]> {
+  const { client } = await workspaceHost();
+  const found: CodexChatOnDisk[] = [];
+  for (const [folder, archived] of [
+    ['sessions', false],
+    ['archived_sessions', true],
+  ] as const) {
+    const files: CodexSessionFile[] = [];
+    await collectJsonlFiles(path.join(codexHome, folder), files);
+    for (const file of files) {
+      try {
+        // The line holds Codex's own instructions too.
+        const head = await client.read(file.path, { range: { start: 0, end: 256 * 1024 - 1 } });
+        const chunks: Buffer[] = [];
+        for await (const chunk of head.body) chunks.push(chunk as Buffer);
+        const line = Buffer.concat(chunks).toString('utf8').split('\n', 1)[0]!;
+        const meta = readCodexChatMeta(JSON.parse(line));
+        if (meta) found.push({ meta, archived, path: file.path });
+      } catch {
+        // Unreadable, or not a chat.
+      }
+    }
+  }
+  return found;
 }

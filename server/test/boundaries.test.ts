@@ -240,6 +240,7 @@ const CORE_OWN_FILES: Record<string, string> = {
   'server/src/whats-new.ts':
     "Sink's own CHANGELOG.md, and which version's notes were shown, in Sink's data folder",
   'server/src/uploads.ts': 'uploads on their way, in the data folder',
+  'server/src/chat-imports.ts': 'chats on their way in, in the data folder',
   'server/src/limit-holds.ts': "the limits that hold chats back now, in Sink's data folder",
   'server/src/usage.ts': "the plan limits each harness last reported, in Sink's data folder",
 };

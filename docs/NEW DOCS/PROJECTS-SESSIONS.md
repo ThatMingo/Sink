@@ -40,10 +40,18 @@ How projects and sessions work, and how the Project–Sessions Panel shows them.
 - While no project is active, the New Session command is grayed out in the menu and says why.
 - A session's name comes from the harness when the harness gives one. Otherwise it's the start of the session's first message.
 - Several sessions can run at the same time, in the same project or in different projects.
-- Session actions: **Rename** and **Pin**, which change only the session label, **Export as Markdown**, plus every session action the harness offers.
+- Session actions: **Rename** and **Pin**, which change only the session label, **Export as Markdown**, **Export for another Sink**, plus every session action the harness offers.
 - **Export as Markdown** saves the session's conversation from its session copy as a Markdown file, in a place the user chooses.
-- Apart from **Rename**, **Pin**, **Export as Markdown**, **Close harness**, **Add folder**, **Added folders** (see `HARNESSES.md`), **Undo turn** and **Hand off** (see `CHAT.md`), Sink offers no session action the harness doesn't have.
+- **Export for another Sink** (owner, 2026-12-30) saves a chat as one file, in a place the user chooses: the harness's own files of the chat, unchanged, with the chat's name and its harness. **Import chats** in another Sink takes this file and goes on with the chat there, with the same harness. The chat here stays as it is.
+- Before it saves, Sink says that the file holds the whole chat, which can include passwords. While the agent works in the chat, it can't be exported.
+- A harness that offers no way to take in a chat has no **Export for another Sink**.
+- Apart from **Rename**, **Pin**, **Export as Markdown**, **Export for another Sink**, **Close harness**, **Add folder**, **Added folders** (see `HARNESSES.md`), **Undo turn** and **Hand off** (see `CHAT.md`), Sink offers no session action the harness doesn't have.
 - Sessions started outside Sink, for example in a terminal, show in the tree when the harness keeps them for that project's folder or for one of the project's worktrees. They can be opened and continued in Sink.
+- **Import chats** (owner, 2026-12-30) brings chosen chats of a harness from the user's own computer into a project, where they are continued like any other session. Only the chats the user ticks are sent to Sink.
+- An imported chat is added to the harness's own chats as new files, unchanged. A chat that the project already has is never written over; the user is told that it is there.
+- Sink makes the session copy of an imported chat at once. The chats keep their order: the one used last stands first.
+- A file that isn't a whole chat of that harness is refused, with the reason. The other chosen chats are still imported.
+- Harnesses that offer no way to take in a chat have no **Import chats** (dsh and added harnesses today).
 - A session with a turn in progress outside Sink opens read-only until that turn ends.
 - Sink keeps a session copy of every session.
 - A session whose harness is no longer installed stays in the tree as a read-only session. The Chat shows its session copy and says that the harness isn't installed.
@@ -67,7 +75,7 @@ How projects and sessions work, and how the Project–Sessions Panel shows them.
 - Clicking a session opens it.
 - Clicking a project's name opens its most recent session. A project with no sessions shows a Blank Chat.
 - Right-click on a project: **Reveal in Finder**, **Copy Path**, **Change Icon**, **Remove from Sink**.
-- Right-click on a session: **Rename**, **Pin**, **Export as Markdown**, **Hand off**, **Close harness** while the session's harness program runs, **Add folder**, **Added folders**, and the harness's session actions.
+- Right-click on a session: **Rename**, **Pin**, **Export as Markdown**, **Export for another Sink**, **Hand off**, **Close harness** while the session's harness program runs, **Add folder**, **Added folders**, and the harness's session actions.
 - Projects are in the user's own order, set by dragging. A new project goes to the top.
 - Sessions are ordered pinned first, then by latest activity.
 - **Helper chats** (chats an agent opened to ask another agent) stand under the session whose agent asked, behind one row that is closed at first (owner, 2026-12-23). The row says how many there are and how many are working, and closed it shows their session signs. With Group by harness On they stand there too, whatever harness they are of. The same on the phone. Without the session that asked, a helper chat stands in the list like any other.

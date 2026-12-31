@@ -1,12 +1,13 @@
 // Projects: list, add, change, remove, search.
 // Every address here is behind the sign-in check: routes.ts puts auth.requireApiAuth in front of all of them
 // (only sign-in status, sign-in and sign-out are open: PUBLIC_API_PATHS in auth.ts).
+import type { ImportChatsRequest, ImportChatsResponse } from '@sink/shared';
 import type { Router } from 'express';
 import { StoreError } from '../store.js';
 import { asyncRoute, paramStr, parseBoolParam, type RouteContext } from './context.js';
 
 export function registerProjectRoutes(router: Router, ctx: RouteContext): void {
-  const { store, sessionManager, broadcast } = ctx;
+  const { store, sessionManager, broadcast, chatImports } = ctx;
 
   // ==========================================================================
   // Projects (Note: /browse and /reorder MUST come before /:id)
@@ -89,6 +90,22 @@ export function registerProjectRoutes(router: Router, ctx: RouteContext): void {
       }
 
       throw new StoreError('Invalid project creation request (expected mode "new" or "open")', 400);
+    }),
+  );
+
+  // The files came up before, through the uploads (their `importId`).
+  router.post(
+    '/projects/:id/import-chats',
+    asyncRoute(async (req, res) => {
+      const { harnessId, importId } = (req.body ?? {}) as Partial<ImportChatsRequest>;
+      if (typeof harnessId !== 'string' || !sessionManager.hasHarness(harnessId))
+        throw new StoreError('Choose a harness', 400);
+      if (typeof importId !== 'string') throw new StoreError('Invalid import', 400);
+      const chats = await chatImports.use(importId, (files) =>
+        sessionManager.importChats(paramStr(req.params.id), harnessId, files),
+      );
+      const answer: ImportChatsResponse = { chats };
+      res.json(answer);
     }),
   );
 

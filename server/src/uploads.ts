@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import { FileStore } from '@tus/file-store';
-import { Server as TusServer, type Upload } from '@tus/server';
+import { EVENTS, Server as TusServer, type Upload } from '@tus/server';
 import { isTransferId } from '@sink/shared';
 import {
   newUploadBatchState,
@@ -10,6 +10,7 @@ import {
   validateSingleName,
   type UploadBatchState,
 } from './file-explorer.js';
+import type { ChatImports } from './chat-imports.js';
 import { ProjectFiles } from './project-files.js';
 import { StoreError } from './store.js';
 
@@ -93,6 +94,8 @@ export function createUploadManager(opts: {
   /** Files Panel roots: a target that is one of Sink's private files is refused. */
   isPrivate?: (projectId: string, relPath: string) => Promise<boolean>;
   onPlaced: (projectId: string, paths: string[]) => void;
+  /** Uploads that name an `importId` are chats to import: they wait there instead of going into a project. */
+  chatImports: ChatImports;
 }): UploadManager {
   fs.mkdirSync(opts.directory, { recursive: true });
   const batches = new Map<string, Batch>();
@@ -147,6 +150,34 @@ export function createUploadManager(opts: {
     return { ...meta, project };
   };
 
+  const chatImport = (upload: Upload) => {
+    const importId = upload.metadata?.importId;
+    if (!importId) return null;
+    const relativePath = upload.metadata?.relativePath ?? '';
+    try {
+      opts.chatImports.check(importId, relativePath, upload.size ?? 0);
+    } catch (err) {
+      reject(
+        err instanceof StoreError ? err.statusCode : 400,
+        err instanceof Error ? err.message : 'Invalid path',
+      );
+    }
+    return { importId, relativePath };
+  };
+
+  // An empty file is whole as soon as it's announced, and tus looks at it once more before it answers. So what is moved
+  // away is another empty file, and tus's own goes after the answer (POST_FINISH, below).
+  const finishedFile = async (upload: Upload): Promise<string> => {
+    const file = path.join(opts.directory, upload.id);
+    if (upload.size !== 0) return file;
+    await fs.promises.writeFile(`${file}.empty`, '');
+    return `${file}.empty`;
+  };
+  const forgetNote = (upload: Upload) => {
+    if (upload.size !== 0)
+      fs.rm(path.join(opts.directory, `${upload.id}.json`), { force: true }, () => {});
+  };
+
   const server = new TusServer({
     path: UPLOADS_PATH,
     relativeLocation: true,
@@ -157,13 +188,19 @@ export function createUploadManager(opts: {
     // Sink owns the finished file: it's moved into the project, so tus must not delete it later.
     disableTerminationForFinishedUploads: true,
     async onUploadCreate(_req, upload) {
-      await checkMeta(upload);
+      if (!chatImport(upload)) await checkMeta(upload);
       return {};
     },
     async onUploadFinish(_req, upload) {
+      const chat = chatImport(upload);
+      if (chat) {
+        await opts.chatImports.take(chat.importId, chat.relativePath, await finishedFile(upload));
+        forgetNote(upload);
+        return {};
+      }
       const meta = await checkMeta(upload);
       const batch = batchFor(meta.batchId, meta.projectId, meta.targetDir);
-      const tempPath = path.join(opts.directory, upload.id);
+      const tempPath = await finishedFile(upload);
       let saved: Array<{ name: string; path: string }>;
       try {
         saved = await saveUploadedProjectFiles(
@@ -182,7 +219,7 @@ export function createUploadManager(opts: {
       } catch (err) {
         reject(409, err instanceof Error ? err.message : 'Could not save the file');
       }
-      fs.rm(`${tempPath}.json`, { force: true }, () => {});
+      forgetNote(upload);
       opts.onPlaced(
         meta.projectId,
         saved.map((s) => s.path),
@@ -193,6 +230,11 @@ export function createUploadManager(opts: {
       if (err instanceof TusRejection) return { status_code: err.status_code, body: err.body };
       return undefined;
     },
+  });
+
+  server.on(EVENTS.POST_FINISH, (_req, _res, upload) => {
+    const file = path.join(opts.directory, upload.id);
+    for (const left of [file, `${file}.json`]) fs.rm(left, { force: true }, () => {});
   });
 
   const timer = setInterval(() => void manager.cleanUp(), 60 * 60 * 1000);
@@ -267,6 +309,7 @@ export function createUploadManager(opts: {
       } catch {
         // Nothing expired, or the folder is busy: try again next hour.
       }
+      await opts.chatImports.cleanUp();
       const now = Date.now();
       for (const [id, b] of batches) if (now - b.touchedAt > UPLOAD_KEEP_MS) batches.delete(id);
     },

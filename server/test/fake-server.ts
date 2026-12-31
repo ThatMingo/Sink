@@ -56,6 +56,7 @@ import { FakePackagesBox } from './fake-packages-box.js';
 import { createMockConnector } from './test-helpers.js';
 import { FAKE_CLAUDE_OWN_MODELS, FAKE_CODEX_OWN_MODELS, fakeSignIn } from './fake-sign-in.js';
 import { narratedTurn } from './fake-narrated-turn.js';
+import { fakeChatImport } from './fake-chat-import.js';
 import { fakeAsk } from './fake-agent-client.js';
 import { fakeCalls, fakeHarnessUsage } from './fake-usage.js';
 import { piRulesFile } from '../src/connectors/pi/install.js';
@@ -1143,6 +1144,7 @@ const sink = createSinkServer({
     dsh: createDshConnector({ ...harnessOptions, port: port + 3 }),
     claude: {
       ...fakeClaude,
+      ...fakeChatImport(),
       freedom: CLAUDE_FREEDOM,
       signIn: fakeSignIn('claude', 'paste-code'),
       // Like real Claude Code inside a provider's chat: it reports its own effort levels for that provider's model with

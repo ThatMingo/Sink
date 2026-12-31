@@ -245,6 +245,18 @@ export function registerSessionRoutes(router: Router, ctx: RouteContext): void {
     }),
   );
 
+  // The browser gives the file its name, as with the Markdown.
+  router.get(
+    '/sessions/:id/export-chat',
+    asyncRoute(async (req, res) => {
+      const { size, body } = await sessionManager.exportChat(paramStr(req.params.id));
+      res.setHeader('Content-Type', 'application/octet-stream');
+      res.setHeader('Content-Length', size);
+      // Breaks the connection off when a file can't be read to its end, so the browser keeps no half chat.
+      await pipeline(body, res).catch(() => undefined);
+    }),
+  );
+
   router.put(
     '/sessions/:id/draft',
     asyncRoute((req, res) => {

@@ -1,0 +1,1 @@
+- New: take a chat to another Sink. Right-click it, **Export for another Sink…**; in the other Sink, **Import chats…**, **Choose exported file…**. Works for Claude Code, Codex and Pi. The file holds the whole chat, so passwords in it go along.

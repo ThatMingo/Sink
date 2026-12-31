@@ -154,20 +154,22 @@ export async function requestJson<T>(
   return data as T;
 }
 
-async function requestText(path: string, init: RequestInit = {}): Promise<string> {
-  const res = await fetch(path, {
-    credentials: 'same-origin',
-    ...init,
-  });
-  if (res.status === 401) {
-    unauthorizedHandler?.();
+/** For an answer that isn't JSON. What went wrong still comes as `{ error }`, or as text. */
+async function requestRaw(path: string, init: RequestInit = {}): Promise<Response> {
+  const res = await fetch(path, { credentials: 'same-origin', ...init });
+  if (res.status === 401) unauthorizedHandler?.();
+  if (res.ok) return res;
+  let said = await res.text();
+  try {
+    said = (JSON.parse(said) as { error?: string }).error ?? said;
+  } catch {
+    // Plain text.
   }
-  const text = await res.text();
-  if (!res.ok) {
-    throw new ApiError(res.status, text || `Request failed (${res.status})`);
-  }
-  return text;
+  throw new ApiError(res.status, said || `Request failed (${res.status})`);
 }
+
+const requestText = async (path: string, init?: RequestInit): Promise<string> =>
+  (await requestRaw(path, init)).text();
 
 /** A change to one model's own settings in Settings → Models: a field set to null goes back to unset. */
 export type ModelSettingsPatch = { [K in keyof ModelLimits]?: ModelLimits[K] | null };
@@ -472,6 +474,11 @@ export const api = {
 
   exportSessionMarkdown(sessionId: string): Promise<string> {
     return requestText(`/api/sessions/${encodeURIComponent(sessionId)}/export`);
+  },
+
+  async exportChat(sessionId: string, signal: AbortSignal): Promise<Blob> {
+    const path = `/api/sessions/${encodeURIComponent(sessionId)}/export-chat`;
+    return (await requestRaw(path, { signal })).blob();
   },
 
   // ---- Drafts ----

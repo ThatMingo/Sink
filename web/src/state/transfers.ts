@@ -174,7 +174,7 @@ export function refreshTransfers(): void {
   void refresh();
 }
 
-function newTransferId(): string {
+export function newTransferId(): string {
   // crypto.randomUUID needs a secure page (https); Sink is often opened over plain http.
   const bytes = new Uint8Array(12);
   crypto.getRandomValues(bytes);

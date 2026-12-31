@@ -4,6 +4,45 @@ Per `SINK-WEB.md` §7, every gap or macOS-to-web adaptation not explicitly decid
 
 **Don't read it whole: search it for your topic.** A decision that is replaced moves to [`docs/history/REPLACED-DECISIONS.md`](docs/history/REPLACED-DECISIONS.md), with what replaced it. Some older sections still tell of a way that later sections changed: the newer date wins.
 
+## Export for another Sink (2026-12-30)
+
+- **The file is Sink's own simple form, not a ZIP:** a short note (harness, name, list of files with their sizes), then the files one after the other, unchanged (`shared/src/chat-package.ts`). Sink can't open a ZIP, and the library for it would be a new package. This way the browser also reads a big chat in parts.
+- **The files have the names Import chats uploads them by,** so an exported chat takes the same way in as one from a computer, with the same checks.
+- **A Codex chat carries every chat it goes on from,** since Codex can't open it without them.
+- **The harness's version isn't in the note:** the chat files say it themselves, and Import already compares it.
+- **No row in Transfers:** its window shows that it is being made, as with Import.
+
+## Importing chats: Codex and Pi (2026-12-30)
+
+Checked with Codex 0.180.0 and Pi 1.12.0, the newest on that day.
+
+- **The harness makes the project's copy, not Sink.** An uploaded chat names the folder it was made in. Codex copies it with `thread/fork` and the file's path (marked unstable by Codex), Pi with `--fork <file>`. Sink never rewrites a chat.
+- **Codex's uploaded file stays among its chats,** under the day in its name: Codex's copy holds only what comes after it and points to the file. It names a folder that isn't here, so it shows in no project. Pi copies everything, so its upload is deleted right after, in Sink's own hand-off folder.
+- **A Codex chat that was itself split off from another one takes that one along,** back to the first; without them Codex can't open it. Codex shows their messages only once it has opened them, so Sink has it make a copy of each that isn't kept (`ephemeral`). Older Codex versions copied everything, and those chats come alone.
+- **"Already here" is read from what the harness writes down:** which chat or file a copy came from. For Codex Sink follows that back over archived chats too, because moving a chat to another provider makes one more copy.
+- **Codex's copy starts on Sink's default model's provider,** since the old one may not exist here. A Codex of its own does the copying, so that no running one holds on to the new chat.
+- **The list leaves out subagents' chats and chats without a message.** Compressed Codex chats (`.jsonl.zst`) aren't read: Codex 0.180.0 has that switched off, as "under development".
+
+## Importing chats: the window (2026-12-30)
+
+- **It asks for `~/.claude/projects`, not `.claude`.** That folder holds only chats, so the browser never gets hold of sign-ins and settings. Someone who picks `.claude`, or one project's folder, still gets the right list.
+- **The browser reads only the start and the end of each chat** for the list: chats can be over 100 MB, and the newest title stands at the end.
+- **How a harness keeps its chats is one entry in the harness table** (`chatFiles` in `shared/src/harnesses.ts`), used by the browser for the list. A harness without it has no Import chats.
+- **A chat goes up after the files beside it,** so an upload that breaks off leaves no half chat. The import has no row in Transfers: its window shows the progress.
+- **A chat found in two folders is listed once,** its newest copy.
+
+## Importing chats: the server's part, Claude Code first (2026-12-30)
+
+Plan: [`MOVE-CHATS-PLAN.md`](docs/WORK/MOVE-CHATS-PLAN.md). Checked with Claude Code 2.1.358 and the Agent SDK 0.3.358, the newest on that day.
+
+- **The folder's name comes from the SDK,** which Sink asks to list the project's chats. How Claude Code makes that name from the path is its own business and may change.
+- **The files beside a chat go in first, the chat itself last,** so Claude Code never lists one that is only half there. After an import that broke off, equal files are accepted; different ones are left alone and that chat is refused.
+- **An imported file carries the time of the import, not its old one.** Claude Code deletes chats whose file is older than 30 days, so with the old time a chat could be gone at the next start. Sink adds the oldest chat first, so their order stays right.
+- **A file that ends in the middle of a line is refused,** because Claude Code would write its next message onto the cut line. Sink doesn't repair it: it never rewrites a chat.
+- **A chat made with a newer Claude Code than Sink has is still taken in,** with a hint to update. Whether an older one can go on with it isn't known, so Sink doesn't forbid it.
+- **Chats over 128 MB are refused:** Sink can't show them.
+- **The files come up through the normal uploads** and wait in Sink's data folder until all are there, at most a day.
+
 ## Which models can't chat: only what the server says (2026-12-30)
 
 Read on 2026-12-30 in the source of the newest versions: oMLX 0.8.9, llama-swap v287, llama.cpp, LiteLLM 1.117.0-rc.1, Ollama.
@@ -1866,7 +1905,7 @@ The owner picked five of the gaps found by going through `FEATURES.md` line by l
 
 - **What guards it:** `server/test/harness-folders-untouched.test.ts` and `server/test/harness-folder-fence.test.ts`. Sink's own place is `server/src/agents/sink-place.ts` (`getSinkGeneratedDir`), next to the harnesses' folders; the harness is pointed at it by a flag, an add-on or an environment variable. New files go there with `addSinkFile`, which never writes over anything. No fingerprints, no name patterns.
 - **The rule:** in a harness's settings folder (Pi's, Codex's, dsh's) Sink only ever ADDS a file under a name that is free. It never writes over a file there and never deletes one. GPT reproduced both other ways losing the owner's text: Codex's model list was written over at a fixed name (also after Sink's folder was swapped for a link to a personal folder), and Pi's providers file was deleted after a "still unchanged" check that an editor's save can slip past. Any check followed by a change is two steps, and in a shared folder someone else's edit can land between them; creating under a free name is one step that fails safely. This replaces "removed only if unchanged" and "written only when it changed" from the second re-check.
-- **One addition, for importing chats** (owner, 2026-12-30; not built yet): when the user presses Import, Sink may add the chat as a new file in the harness's own folder, never over an existing one. Harnesses list only chats that lie there. Plan: `docs/WORK/MOVE-CHATS-PLAN.md`.
+- **One addition, for importing chats** (owner, 2026-12-30): when the user presses Import, Sink may add the chat as a new file in the harness's own folder, never over an existing one. Harnesses list only chats that lie there. Plan: `docs/WORK/MOVE-CHATS-PLAN.md`.
 - **Files are named after their content** (`providers-<16 hex>.json`, `model-catalog-<16 hex>.json`, `providers-overlay-<16 hex>.yaml`, the first 16 digits of a SHA-256 of the text) and made with a create that fails when the name is taken. Programs started with the same settings share one file (a file already at that name is used only when it is a plain file holding exactly that text); anything else there is left alone and the text goes to a fresh random name.
 - **Old files stay** (owner, 2026-12-20): a new file appears only when a model or provider list changes. A tidy-up the owner presses and confirms is parked; nothing else is removed automatically than what the next point says.
 - **One exception: Sink deletes its own old lists of Codex's models** (owner, 2026-12-30: "Yes, delete old lists by itself"). Each real change of the list makes a new file; the owner's changed about 121 times in under two weeks, at 12 MB each. When a new list is made, older ones go if all of this is true: it lies in Sink's own checked place, its whole content still has the SHA-256 in its name (`codex-models-<64 hex>.json`), it is older than a day, no running program names it, and no Codex was given it in the last day. Not a check followed by a delete: the Workspace moves the file away in one step, checks what it really took, and puts anything else back. If Sink can't ask which programs run, everything stays. Lists of older Sinks (`model-catalog-…`) can't be proved this way (many have a random name), so they stay for the command in `docs/DEPLOY.md`. Files for Pi, dsh and Git are small and still never deleted.

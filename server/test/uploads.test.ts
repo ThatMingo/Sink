@@ -5,6 +5,7 @@ import path from 'node:path';
 import type { AddressInfo } from 'node:net';
 import { describe, it } from 'node:test';
 import { createSinkServer } from '../src/app.js';
+import { ChatImports } from '../src/chat-imports.js';
 import { createUploadManager } from '../src/uploads.js';
 import { createMockConnector, createTestWorkspace } from './test-helpers.js';
 
@@ -120,6 +121,18 @@ describe('Transfers: resumable uploads (tus)', () => {
       const placed = fs.readFileSync(path.join(project.path, 'big.bin'));
       assert.equal(placed.length, data.length);
       assert.ok(placed.equals(data));
+    }));
+
+  it('takes an empty file, which is whole at once', () =>
+    withSink(async ({ base, headers, project }) => {
+      const res = await createUpload(base, headers, 0, {
+        projectId: project.id,
+        targetDir: '',
+        relativePath: 'empty.txt',
+        batchId: 'batch-eeeeeeee',
+      });
+      assert.equal(res.status, 201, await res.clone().text());
+      assert.equal(fs.readFileSync(path.join(project.path, 'empty.txt'), 'utf8'), '');
     }));
 
   it('keeps a dropped folder together and never overwrites: the folder gets "copy"', () =>
@@ -305,7 +318,12 @@ describe('Transfers: resumable uploads (tus)', () => {
       return (mkdir as (...args: unknown[]) => void)(target, ...rest);
     }) as typeof fs.mkdir;
     try {
-      createUploadManager({ directory: folder, getProject: () => null, onPlaced: () => {} });
+      createUploadManager({
+        directory: folder,
+        getProject: () => null,
+        onPlaced: () => {},
+        chatImports: new ChatImports(path.join(folder, 'chats')),
+      });
     } finally {
       fs.mkdir = mkdir;
     }
