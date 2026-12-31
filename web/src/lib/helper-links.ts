@@ -8,12 +8,14 @@ import {
 } from '@sink/shared';
 import { createContext, useContext } from 'react';
 
-type Helper = Pick<Session, 'id' | 'projectId' | 'harnessId'> &
-  Partial<Pick<Session, 'customLabel' | 'title'>> & {
-    helperOf: HelperMark;
-    /** The agent as people call it ("Claude Code"): an asking agent may write either name. */
-    harnessName?: string;
-  };
+type Helper = Pick<Session, 'id' | 'projectId' | 'harnessId'> & {
+  /** What the chat list calls it. */
+  customLabel?: string | null;
+  title?: string;
+  helperOf: HelperMark;
+  /** The agent as people call it ("Claude Code"): an asking agent may write either name. */
+  harnessName?: string;
+};
 
 /** The chat whose agent opened this helper chat, or null when this is none or that chat is deleted. */
 export function askerOf(

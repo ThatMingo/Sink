@@ -36,8 +36,9 @@ export function HelperLinksProvider({
   const askers = sessions.filter((s) => asked.has(s.id));
   const asks = askers.flatMap((s) => runningAsks(turns[s.id] ?? []));
   const same = JSON.stringify([
-    helpers.map((h) => [h.id, h.helperOf, h.harnessName, h.customLabel, h.title]),
+    helpers.map((h) => [h.id, h.helperOf, h.harnessName]),
     asks,
+    helpers.map((h) => [h.customLabel, h.title]),
     askers.map((s) => [s.id, s.customLabel, s.title]),
   ]);
   const latest = useRef({ helpers, askers, asks, open });
