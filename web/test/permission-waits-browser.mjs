@@ -82,6 +82,8 @@ try {
     await page.keyboard.press('Escape');
     const box = await line.boundingBox();
     const width = page.viewportSize().width;
+    const input = await page.locator('[data-sink-composer-input]').boundingBox();
+    check(`${name}: the line stands above the text`, box.y + box.height <= input.y);
     check(`${name}: the line fits`, box.x >= 0 && box.x + box.width <= width, JSON.stringify(box));
     await page.screenshot({ path: `/tmp/permission-waits-${name}.png` });
     await choose('On request');

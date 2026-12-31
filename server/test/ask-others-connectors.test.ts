@@ -325,10 +325,30 @@ describe('Codex gets the tools to ask other agents', () => {
       );
     }));
 
+  // Codex gave a local model every tool of the owner's ChatGPT apps in full: 200,000 tokens before the first word.
+  it("a provider's model goes without the ChatGPT apps, new, reopened or moved; OpenAI's own keeps them", async () => {
+    const appsIn = (params: Record<string, unknown>) =>
+      (params.config as Record<string, unknown> | undefined)?.['features.apps'];
+    const signedIn = defaultLiteLLMRuntime({ providers: [testProvider()], signIns: ['codex'] });
+    const own = { model: 'sink-signin/gpt-5.4', litellm: signedIn };
+    await withCodex({ resumeProvider: 'another' }, async ({ send, sent }) => {
+      await send({});
+      await send({ sessionId: 'moved', externalSessionId: 'old' });
+      for (const method of ['thread/start', 'thread/resume', 'thread/fork'])
+        assert.deepEqual(sent(method).map(appsIn), [false], method);
+    });
+    await withCodex({ resumeProvider: 'another' }, async ({ send, sent }) => {
+      await send(own);
+      await send({ ...own, sessionId: 'moved', externalSessionId: 'old' });
+      for (const method of ['thread/start', 'thread/resume', 'thread/fork'])
+        assert.deepEqual(sent(method).map(appsIn), [undefined], method);
+    });
+  });
+
   it('no tools in a helper chat, and no pass is left when a chat could not start', async () => {
     await withCodex({}, async ({ send, sent }) => {
       await send({});
-      assert.equal('config' in sent('thread/start')[0], false);
+      assert.deepEqual(sent('thread/start')[0].config, { 'features.apps': false });
     });
     await withCodex({ fail: ['thread/start'] }, async ({ send }) => {
       const door = fakeDoor();

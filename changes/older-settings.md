@@ -1,2 +1,0 @@
-- Fixed: when two settings were changed in the same moment, for example on the computer and on the phone, the screen could show the older one until a reload.
-- Fixed: in Settings → Server Stats, editing rows quickly could bring back older rows.
