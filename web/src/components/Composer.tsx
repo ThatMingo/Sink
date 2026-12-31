@@ -1052,6 +1052,9 @@ export function Composer({
       : currentEffortLabel.slice(0, 5)
     : currentEffortLabel;
   const modelPickerDisabled = modelOptions.length === 0 && effortLevels.length === 0;
+  // Without levels, and nothing to say about them, the first step would hold only the model's name: skip it.
+  const modelStepIsEmpty =
+    modelOptions.length > 0 && effortLevels.length === 0 && !currentModelObj?.effortPendingReason;
 
   const permissionToolbarIcon: SinkIconName = primaryPermissionOption
     ? resolvePermissionIcon(primaryPermissionOption.icon, primaryPermissionOption.isAutoLike)
@@ -1400,7 +1403,9 @@ export function Composer({
                 : `${modelPillLabel}${effortLevels.length > 0 ? ` · ${currentEffortLabel}` : ''}`
             }
             onClick={() =>
-              setOpenPopup((cur) => (cur === 'model' || cur === 'models' ? null : 'model'))
+              setOpenPopup((cur) =>
+                cur === 'model' || cur === 'models' ? null : modelStepIsEmpty ? 'models' : 'model',
+              )
             }
           />
         </span>
@@ -1585,7 +1590,10 @@ export function Composer({
     dockedContent = (
       <div style={{ display: 'flex', flexDirection: 'column', gap: 16, padding: '8px 8px 0' }}>
         {phone && activeDock === 'models' && (
-          <PhoneModelListHeader onBack={() => setOpenPopup('model')} />
+          <PhoneModelListHeader
+            backTo={modelStepIsEmpty ? 'message box' : 'model and effort'}
+            onBack={() => setOpenPopup(modelStepIsEmpty ? null : 'model')}
+          />
         )}
         {/* Upward-opening Model List */}
         {activeDock === 'models' ? (

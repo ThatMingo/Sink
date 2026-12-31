@@ -59,7 +59,8 @@ How the user keeps up with agents from a phone. Terms are defined in `TERMS.md`.
 - On the phone page, opening the model list shows only the model list, with a back arrow.
 - Lists on the phone page never scroll sideways: long names and descriptions go on the next line (owner, 2026-12-26).
 - On the phone page, choosing a model closes the model list and shows the model and effort picker again.
-- On the phone page, the back arrow closes the model list without changing the model.
+- On the phone page, the back arrow closes the model list without changing the model. While the chosen model has no effort levels, it goes straight back to the message box (owner, 2026-12-30).
+- On the phone page, projects and the harness rows under them show an arrow that says whether they are folded, as on the desktop (owner, 2026-12-30).
 - The phone page's message box shows how full the session's context window is, with the same rules as the composer (see `CHAT.md`).
 - The phone page offers no session actions, such as **Rename**, **Pin**, **Export as Markdown**, **Undo turn**, **Hand off** or deleting a session.
 

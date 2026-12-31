@@ -45,8 +45,8 @@ const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
 const errors = [];
 page.on('pageerror', (e) => errors.push(e.message));
 const options = async () => {
+  // This model has no levels, so the button opens the list itself.
   await page.locator('button.sink-pill[data-kind="picker"]').last().click();
-  await page.locator('button.sink-pill[data-kind="dropdown"]').first().click();
   await page.getByRole('option').first().waitFor({ timeout: 5000 });
   return page.getByRole('option').allInnerTexts();
 };

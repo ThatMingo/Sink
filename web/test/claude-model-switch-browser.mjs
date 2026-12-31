@@ -102,7 +102,7 @@ try {
     .click();
   await page.waitForTimeout(1500);
   await page.locator('button.sink-pill[data-kind="picker"]').last().click();
-  await page.locator('button.sink-pill[data-kind="dropdown"]').first().click();
+  // Sonnet has no levels here, so the button opens the list itself.
   await page.getByRole('option').first().waitFor({ timeout: 5000 });
   const list = await page.getByRole('option').allInnerTexts();
   check(

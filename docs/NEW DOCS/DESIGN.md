@@ -642,7 +642,7 @@ Boards: `Components-Assembled-Dark` (Composer), `Popups-Dark`, `PhonePage-Dark`.
 - The model-and-effort popup is one row split 40:60. The model dropdown fills the 40. The effort word (effort style, harness color, centered, 58 wide) and the slider S fill the 60.
 - The effort slider keeps its width when the model changes.
 - On the Mac, the model list opens upward above the model-and-effort row. The row stays in view: the model dropdown open (chevron up), the effort word and the slider.
-- On the phone, the model list fills the docked part on its own: a title row (icon button M with chevL, "Back to model and effort"; "Model" in label style, `text-3`), 8 above the list card.
+- On the phone, the model list fills the docked part on its own: a title row (icon button M with chevL, "Back to model and effort", or "Back to message box" for a model without effort levels; "Model" in label style, `text-3`), 8 above the list card.
 - The model list grows upward up to a cap, then scrolls.
 - The context popup shows "62% used" in button style on the left and "124k of 200k tokens" in row style, `text-3`, on the right, then SinkProgress M full width on `on-tint-fill`. Padding 8 8 0, inner padding 0 8, items 8 apart.
 - The context ring shows `surface-5` behind it while its popup is open. Hovering the context ring shows only its tooltip.
@@ -707,7 +707,7 @@ Board: `Settings-Dark`. Behavior: `SETTINGS.md`.
 - A grayed button in Settings, such as Update on a harness card, says why the same way as other grayed controls, never on hover.
 - An open harness card's running harness programs sit under "Running", one 28 tall row each: the project · worktree, the grayed reason in `warning` where there is one, and Close harness on the right, a SinkIconButton S with the x icon in tone danger.
 - The group "Available to install" holds one card per harness that Sink can install: the badge, the name and Install, with no chevron and no swatch.
-- "Compare capabilities ›" sits under the harness groups, after "Available to install", as a quiet line of text with its chevron right after it, and opens the capability table and its legend inline.
+- "Compare capabilities ›" sits under the harness groups, after "Available to install", as a quiet line of text with its chevron right after it, and opens the capability table and its legend inline. The window scrolls to what it opened (owner, 2026-12-30).
 - With no harness installed, Default harness shows the picker "None", grayed out, with "No harness installed" in `warning` after its name. Harness idle time is grayed out with no reason of its own. "Available to install" and "Compare capabilities ›" follow right under them.
 - A Module's options are 38 tall rows, indented 20.
 - A Module's row has one chevron, left of its switch, which opens and closes its options. A closed row shows only its name and description (owner, 28 December 2026).

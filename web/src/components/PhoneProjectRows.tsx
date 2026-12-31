@@ -21,6 +21,11 @@ function SessionSigns({ sessions }: { sessions: Session[] }) {
   return phoneSessionSigns(sessions).map((kind) => kind && <SinkSign key={kind} kind={kind} />);
 }
 
+/** Says that a row folds, and which way it is now. */
+function FoldArrow({ open }: { open: boolean }) {
+  return <SinkIcon icon={open ? 'chevD' : 'chevR'} size={12} color="var(--text-3)" />;
+}
+
 /** The harness's icon, and whether it is on for one of these chats. */
 function HarnessBadge({
   id,
@@ -143,7 +148,7 @@ export function PhoneProjectRows({
               aria-expanded={isOpen}
               onClick={() => onToggle(key, isOpen)}
             >
-              <SinkIcon icon={isOpen ? 'chevD' : 'chevR'} size={12} color="var(--text-3)" />
+              <FoldArrow open={isOpen} />
               <span className="sink-phone-tree-name">{helpersRowLabel(own)}</span>
               {!isOpen && <SessionSigns sessions={own} />}
             </button>
@@ -172,6 +177,7 @@ export function PhoneProjectRows({
           aria-expanded={open}
           onClick={() => onToggle(project.id, open)}
         >
+          <FoldArrow open={open} />
           <SinkSign kind="letter" text={(project.name.trim()[0] || 'P').toUpperCase()} />
           <span className="sink-phone-tree-name" data-dim={project.missing || undefined}>
             {project.name}
@@ -218,6 +224,7 @@ export function PhoneProjectRows({
                     aria-expanded={isOpen}
                     onClick={() => onToggle(key, isOpen)}
                   >
+                    <FoldArrow open={isOpen} />
                     <HarnessBadge id={id} chats={members} />
                     <span className="sink-phone-tree-name">{name}</span>
                     {!isOpen && (

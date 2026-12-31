@@ -1,0 +1,4 @@
+- Changed: while you have no provider yet, Settings → Providers shows the card to add one right away.
+- Changed: **Compare capabilities** in Settings → Harnesses scrolls to the table it opens.
+- Changed: the model button opens the list of models directly when the chosen model has no thinking levels.
+- Changed: on the phone, projects show an arrow, so you see which ones are folded.

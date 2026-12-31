@@ -39,7 +39,10 @@ let current = page;
 const pickModel = async (p, model) => {
   await p.keyboard.press('Escape');
   await p.locator('button.sink-pill[data-kind="picker"]').last().click();
-  await p.locator('button.sink-pill[data-kind="dropdown"]').first().click();
+  // A model without levels opens the list itself.
+  await p.locator('button.sink-pill[data-kind="dropdown"], [role="option"]').first().waitFor();
+  if (!(await p.getByRole('option').count()))
+    await p.locator('button.sink-pill[data-kind="dropdown"]').first().click();
   await p.getByRole('option').filter({ hasText: model }).first().click();
   await p.waitForTimeout(500);
 };
