@@ -22,8 +22,8 @@ Each point was compared with `docs/NEW DOCS/`, `DECISIONS.md` and the lists in `
 | --- | --- | --- | --- |
 | 5 | **Nothing installed yet:** the two helper settings stand between Harness idle time and the **Install** buttons | `DESIGN.md`: **Available to install** follows right under Harness idle time then. The helper settings came later | Small. **Fixed 2026-12-30** |
 | 6 | **Add provider works with an empty key,** then says "Key not valid" and "x-api-key header is required" | `PROVIDERS.md` names the status, but nothing covers a key that was never typed. The words are wrong then | Small |
-| 8 | **A model server that is off:** the last message is plain, but Pi's four "Retrying" lines above it show program text | Plain words were made for the last message only | Small |
-| 11 | **New project** and **Clone repository** say "your Sink projects directory" | The docs call it "the projects folder" | Tiny |
+| 8 | **A model server that is off:** the last message is plain, but Pi's four "Retrying" lines above it show program text | Plain words were made for the last message only | Small. **Fixed 2026-12-31** |
+| 11 | **New project** and **Clone repository** say "your Sink projects directory" | The docs call it "the projects folder" | Tiny. **Fixed 2026-12-31** |
 
 One small pull request could hold all four.
 

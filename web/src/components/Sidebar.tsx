@@ -33,7 +33,6 @@ import {
   SinkPanelHeader,
   SinkPopup,
   SinkSign,
-  SinkToggle,
   type SinkPopupEntry,
   SoftBox,
 } from './primitives';
@@ -48,6 +47,7 @@ import { CloneRepositoryDialog } from './CloneRepositoryDialog';
 import { ExportChatDialog } from './ExportChatDialog';
 import { ImportChatsDialog } from './ImportChatsDialog';
 import { DeleteSessionDialog } from './DeleteSessionDialog';
+import { RemoveProjectDialog } from './RemoveProjectDialog';
 import { collectProjectSigns, HarnessDot, HelpersRow, SessionRow } from './SessionRows';
 
 export interface ProjectsSessionsPanelProps {
@@ -181,8 +181,6 @@ export function ProjectsSessionsPanel({
   const [dshMenu, setDshMenu] = useState<{ projectId: string; x: number; y: number } | null>(null);
 
   const [removeTarget, setRemoveTarget] = useState<Project | null>(null);
-  const [removeDeleteData, setRemoveDeleteData] = useState(false);
-  const [removeBusy, setRemoveBusy] = useState(false);
 
   const [renameTarget, setRenameTarget] = useState<Session | null>(null);
   const [renameValue, setRenameValue] = useState('');
@@ -988,7 +986,6 @@ export function ProjectsSessionsPanel({
                 onClick: () => {
                   const p = projectMenu.project;
                   setProjectMenu(null);
-                  setRemoveDeleteData(false);
                   setRemoveTarget(p);
                 },
               },
@@ -1126,7 +1123,7 @@ export function ProjectsSessionsPanel({
         open={newProjectOpen}
         kind="field"
         title="New project"
-        body="Creates a new folder inside your Sink projects directory and opens it."
+        body="Creates a new folder in the projects folder and opens it."
         field={{
           value: newProjectName,
           onChange: (v) => {
@@ -1292,54 +1289,13 @@ export function ProjectsSessionsPanel({
         </SoftBox>
       </SinkDialog>
 
-      {/* Remove Project Dialog */}
-      <SinkDialog
-        open={Boolean(removeTarget)}
-        kind="confirm"
-        danger
-        title={`Remove "${removeTarget?.name ?? ''}" from Sink?`}
-        body="Your files on disk will not be deleted. You can re-add this folder anytime."
-        okLabel={removeBusy ? 'Removing…' : 'Remove'}
-        okDisabled={removeBusy}
-        onCancel={() => setRemoveTarget(null)}
-        onConfirm={() => {
-          if (!removeTarget) return;
-          setRemoveBusy(true);
-          // A failure is said in a message (onRemoveProject); the dialog stays open.
-          onRemoveProject(removeTarget.id, removeDeleteData)
-            .then(
-              () => setRemoveTarget(null),
-              () => {},
-            )
-            .finally(() => setRemoveBusy(false));
-        }}
-      >
-        <div
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            gap: 12,
-            padding: '10px 12px',
-            background: 'var(--surface-4)',
-            borderRadius: 'var(--radius-12)',
-          }}
-        >
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-            <span style={{ fontSize: 13, fontWeight: 600, color: 'var(--text-1)' }}>
-              Also delete Sink session copies & drafts
-            </span>
-            <span style={{ fontSize: 12, color: 'var(--text-3)' }}>
-              Keep off to preserve Sink metadata if you re-open this folder later.
-            </span>
-          </div>
-          <SinkToggle
-            checked={removeDeleteData}
-            onChange={setRemoveDeleteData}
-            label="Delete Sink session copies and drafts"
-          />
-        </div>
-      </SinkDialog>
+      {removeTarget ? (
+        <RemoveProjectDialog
+          project={removeTarget}
+          onRemove={onRemoveProject}
+          onClose={() => setRemoveTarget(null)}
+        />
+      ) : null}
 
       {/* Rename Session Dialog */}
       <SinkDialog

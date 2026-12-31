@@ -4,6 +4,12 @@ Per `SINK-WEB.md` §7, every gap or macOS-to-web adaptation not explicitly decid
 
 **Don't read it whole: search it for your topic.** A decision that is replaced moves to [`docs/history/REPLACED-DECISIONS.md`](docs/history/REPLACED-DECISIONS.md), with what replaced it. Some older sections still tell of a way that later sections changed: the newer date wins.
 
+## Files and small faults (2026-12-31)
+
+- **An SVG is drawn from its text in the browser, not sent as a picture by the server.** The server keeps refusing that, because an SVG opened as a page could run scripts (SINK-46); inside an `<img>` none run.
+- **Removing a project stops its programs only after it is off the list,** so a refused removal stops nothing. If Sink can't say what still runs, the question says that, and removing stays possible.
+- **"Could not reach" from the model gateway uses the plain words of the provider check;** the log keeps the program's own words. Checked with Pi 1.12.0, the newest on that day: its retry news doesn't name the provider, so Sink remembers it from the error before.
+
 ## Export for another Sink (2026-12-30)
 
 - **The file is Sink's own simple form, not a ZIP:** a short note (harness, name, list of files with their sizes), then the files one after the other, unchanged (`shared/src/chat-package.ts`). Sink can't open a ZIP, and the library for it would be a new package. This way the browser also reads a big chat in parts.

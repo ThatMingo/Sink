@@ -1,4 +1,5 @@
 import type { FileTreeEntry } from '@sink/shared';
+import type { SinkIconName } from '../components/primitives';
 
 /** What a file is, and its size and date in words: for the Files Panel. */
 export const IMAGE_EXT = new Set([
@@ -90,4 +91,11 @@ export function formatDate(ms: number | undefined): string {
   y.setDate(now.getDate() - 1);
   if (d.toDateString() === y.toDateString()) return `Yesterday at ${time}`;
   return `${d.toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' })} at ${time}`;
+}
+
+export function entryIcon(e: FileTreeEntry): SinkIconName {
+  if (e.link === 'outside') return 'outside';
+  if (e.isDirectory) return 'folder';
+  if (IMAGE_EXT.has(extOf(e.name))) return 'image';
+  return 'file';
 }

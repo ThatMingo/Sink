@@ -330,7 +330,7 @@ export function UsageCard({
 
 export function UsagePanel({ settings }: UsagePanelProps) {
   const usage = useUsage();
-  const { data, loading, asking, ask } = usage;
+  const { data, loading, failed, asking, ask } = usage;
   const containerRef = useRef<HTMLDivElement | null>(null);
   const [isWide, setIsWide] = useState(false);
 
@@ -376,6 +376,12 @@ export function UsagePanel({ settings }: UsagePanelProps) {
         ]}
       />
 
+      {failed && data ? (
+        <span role="status" style={{ padding: '0 8px', fontSize: SMALL, color: 'var(--text-3)' }}>
+          Could not refresh Usage.{hasAnyUsage ? ' These are the last numbers.' : ''}
+        </span>
+      ) : null}
+
       {loading && !data ? (
         <div
           style={{
@@ -388,6 +394,15 @@ export function UsagePanel({ settings }: UsagePanelProps) {
           }}
         >
           Loading usage…
+        </div>
+      ) : !data ? (
+        <div style={{ flex: 1, display: 'flex', minHeight: 0 }}>
+          <SinkEmptyState
+            title="Could not load Usage"
+            line="Sink did not answer."
+            action="Retry"
+            onAction={() => void ask()}
+          />
         </div>
       ) : !hasAnyUsage ? (
         <div style={{ flex: 1, display: 'flex', minHeight: 0 }}>

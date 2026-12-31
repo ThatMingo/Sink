@@ -16,6 +16,7 @@ import {
   transferPct,
   useTransfers,
 } from '../state/transfers';
+import { useSvgPicture } from '../lib/svg-picture';
 import { PhoneBackButton } from './PhoneBackButton';
 import { PhonePdf } from './PhonePdf';
 import { DownloadZipDialog } from './DownloadZipDialog';
@@ -274,6 +275,8 @@ function PhoneFilePreview({
   const [previewFailed, setPreviewFailed] = useState(false);
   const image = IMAGE_FILE.test(path);
   const pdf = /\.pdf$/i.test(path);
+  const svg = /\.svg$/i.test(path);
+  const [showCode, setShowCode] = useState(false);
   const rawUrl = api.getFsRawUrl(project.id, path);
 
   useEffect(() => {
@@ -292,6 +295,8 @@ function PhoneFilePreview({
     };
   }, [image, pdf, project.id, path]);
 
+  const text = result && 'data' in result ? result.data.content : undefined;
+  const picture = useSvgPicture(svg ? text : undefined);
   const missing = (result && 'error' in result) || previewFailed;
   let content: ReactNode;
   if (missing) content = <p role="alert">Couldn’t preview this file.</p>;
@@ -306,8 +311,17 @@ function PhoneFilePreview({
     );
   else if (pdf) content = <PhonePdf url={rawUrl} onFail={() => setPreviewFailed(true)} />;
   else if (!result) content = <p role="status">Loading preview…</p>;
-  else if ('data' in result && result.data.content !== undefined)
-    content = <pre className="sink-phone-file-text">{result.data.content}</pre>;
+  else if (svg && text !== undefined && !showCode)
+    content = picture && (
+      <img
+        className="sink-phone-file-image"
+        src={picture}
+        alt={fileName(path)}
+        // Not a drawing the browser can show: its code still says something.
+        onError={() => setShowCode(true)}
+      />
+    );
+  else if (text !== undefined) content = <pre className="sink-phone-file-text">{text}</pre>;
   else content = <p>Download this file to view it.</p>;
 
   return (
@@ -319,6 +333,15 @@ function PhoneFilePreview({
             <SinkIcon icon="download" />
             Download
           </button>
+          {svg && text !== undefined && (
+            <button
+              type="button"
+              className="sink-phone-file-action"
+              onClick={() => setShowCode((on) => !on)}
+            >
+              {showCode ? 'Show picture' : 'Show code'}
+            </button>
+          )}
           {pdf && (
             <a
               className="sink-phone-file-action"

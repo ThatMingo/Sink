@@ -6,6 +6,7 @@ Install harnesses and add providers on a computer first. While none can work, th
 
 - **On the Home Screen:** in Safari, **Share** → **Add to Home Screen**. Sink then opens like an app.
 - **What you can do:** read and write in sessions, start sessions and projects, answer approvals, stop, queue and steer messages, pick the model, attach photos and files, look at files, Git status, Server Stats, Usage and the plan, and upload and download files.
+- **An SVG** opens as its picture. **Show code** switches to its text and back.
 - **Download on an iPhone, from the Home Screen:** the share sheet opens; pick **Save to Files** or **Save Image**. After a longer download, tap **Save** in **Transfers**. If Sink is at an `http://` address, or the file is over 200 MB, tap **Open file** in **Transfers**: iOS shows the file on a page of its own. Swipe from the left edge to come back. If that does not work, close Sink and open it again.
 - **PDFs** open inside Sink. **Full screen** shows the PDF on a page of its own, where you can zoom; swipe from the left edge to come back.
 - **Sink takes long to open:** after 10 seconds it says so and shows **Try again**.

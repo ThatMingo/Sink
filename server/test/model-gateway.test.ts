@@ -411,7 +411,9 @@ describe('model gateway', () => {
         body: JSON.stringify({ model: 'qwen' }),
       });
       assert.equal(r.status, 502);
-      assert.match(await r.text(), /Sink could not reach Down/);
+      const said = await r.text();
+      assert.match(said, /Sink could not reach Down: The computer refused the connection/);
+      assert.doesNotMatch(said, /ECONNREFUSED/);
     } finally {
       revoke();
       providers.pop();
