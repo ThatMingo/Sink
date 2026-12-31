@@ -1,7 +1,11 @@
 import type { ReactNode } from 'react';
+import { CLOSE_ROOM } from './panelPadding';
 import { SinkButton } from './primitives';
 
-/** The desktop header of a page or chat that belongs to another chat, with the way back to it. */
+/**
+ * The desktop header of a page or chat that belongs to another chat, with the way back to it. It is the Chat's top row:
+ * Find and the Tile's x stand at its right end, in line with it.
+ */
 export function BackToChatHeader({
   title,
   onBack,
@@ -19,8 +23,10 @@ export function BackToChatHeader({
         alignItems: 'center',
         gap: 10,
         flexShrink: 0,
-        // The room on the right is the Chat's search button's.
-        padding: '10px 48px 10px 16px',
+        // As high as Find and the x, which lie 10 from the top; the room on the right is theirs.
+        minHeight: 50,
+        boxSizing: 'border-box',
+        padding: `10px calc(48px + ${CLOSE_ROOM}) 10px 16px`,
       }}
     >
       <SinkButton kind="secondary" size="S" icon="chevL" label="Back to chat" onClick={onBack} />

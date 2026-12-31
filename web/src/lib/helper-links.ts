@@ -152,3 +152,7 @@ export function useOpenHelperOf(step: StepItem): (() => void) | null {
   const helper = links && helperOfStep(step, links.helpers, links.asks);
   return helper ? () => links.open(helper.projectId, helper.id) : null;
 }
+
+/** Who asked, on top of a helper chat. In quotation marks, because a chat is often named after its first message. */
+export const askedBy = (asker: Pick<Session, 'customLabel' | 'title'>): string =>
+  `Asked by “${asker.customLabel || asker.title}”`;

@@ -1,6 +1,12 @@
 import type { HarnessStatus, HelperMark, Session, Turn } from '@sink/shared';
 import { type ReactNode, useContext, useMemo, useRef } from 'react';
-import { askerOf, type HelperLinks, HelperLinksContext, runningAsks } from '../lib/helper-links';
+import {
+  askedBy,
+  askerOf,
+  type HelperLinks,
+  HelperLinksContext,
+  runningAsks,
+} from '../lib/helper-links';
 import { BackToChatHeader } from './BackToChatHeader';
 
 type Helper = Session & { helperOf: HelperMark };
@@ -55,9 +61,6 @@ export function useBackToAsker(session: Session | null): ReactNode {
   const asker = links && askerOf(session, links.askers);
   if (!asker) return null;
   return (
-    <BackToChatHeader
-      title={`Asked by ${asker.customLabel || asker.title}`}
-      onBack={() => links.open(asker.projectId, asker.id)}
-    />
+    <BackToChatHeader title={askedBy(asker)} onBack={() => links.open(asker.projectId, asker.id)} />
   );
 }

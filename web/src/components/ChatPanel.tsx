@@ -985,7 +985,7 @@ export function ChatPanel({
       requestAnimationFrame(() => findInputRef.current?.focus());
     }
   };
-  // A subagent's way back to its Chat has a row of its own at the top, so the text starts below that.
+  // A helper chat's way back stands at the top, in line with Find and the x, so the text starts below that.
   const textToTop = !phone && Boolean(project) && hasTranscript && !showsDsh && !backToAsker;
   const showFindButton = !findOpen && turns.length > 0 && !session?.readOnly;
 
@@ -1009,9 +1009,11 @@ export function ChatPanel({
         borderRadius: phone ? 0 : 'var(--radius-20)',
         overflow: 'hidden',
         boxSizing: 'border-box',
+        // Nothing in the Chat, a subagent's page included, covers the Tile's x or the options button in its corner.
+        isolation: phone ? undefined : 'isolate',
         // The Chat has no top row of its own. Its text goes up to the top edge, behind Find and the Tile's x; anything
-        // else at the top starts below them.
-        paddingTop: textToTop ? undefined : CLOSE_ROOM,
+        // else at the top starts below them, except the way back from a helper chat, which stands beside them.
+        paddingTop: textToTop || backToAsker ? undefined : CLOSE_ROOM,
       }}
     >
       {phone ? (
@@ -1027,11 +1029,7 @@ export function ChatPanel({
         <div
           style={{
             position: 'absolute',
-            top: phone
-              ? 'calc(var(--phone-title-offset) + 4px)'
-              : backToAsker
-                ? `calc(58px + ${CLOSE_ROOM})`
-                : 10,
+            top: phone ? 'calc(var(--phone-title-offset) + 4px)' : backToAsker ? 58 : 10,
             left: 10,
             right: `calc(10px + ${CLOSE_ROOM})`,
             zIndex: 6,
