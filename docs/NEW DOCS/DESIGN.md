@@ -619,7 +619,7 @@ Boards: `Chat-Dark`, `ChatSteps-Dark`, `ChatStates-Dark`. Behavior: `CHAT.md`.
 - A folded subagent's step row shows the number of its steps and how long it worked ("Subagent Read two UI files · general-purpose · 3 steps · 2m"). While it works, a line under the row says what it does, with the shimmer.
 - A handed-off session starts with "Handed off from" in row style, `text-3`, then the original session as a link in that session's harness color with the chat icon.
 - The original session ends with "Handed off to" in row style, `text-3`, then the new session as a link in that session's harness color with the chat icon.
-- A sent message has quiet Reply and Copy buttons (M) under its bubble, at the right end, always in view, like those under a reply.
+- A sent message has quiet Reply and Copy buttons (M) under its bubble, at the right end, always in view, like those under a reply. They stand 6 under the bubble, also under a steered message (owner, 2026-12-31).
 - **Reply** for marked words is a secondary button with the reply icon, 8 above the words on the desktop. On the phone it is 44 tall at the right edge of the transcript, 12 above the message box, or 8 under the title bar when the words are low on the screen: iOS draws its own menu beside the words, over the page.
 - A code block's header shows the language in mono, `text-3`, then the Wrap button and Copy code, both quiet icon buttons. The Wrap button shows chosen while **Wrap code** is On.
 - A Mermaid block is `surface-1`, radius-12, with a 40 tall header: "mermaid" in mono, `text-3`; a segmented Diagram / Code choice; and Copy code.

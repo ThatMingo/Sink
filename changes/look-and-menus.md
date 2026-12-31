@@ -2,3 +2,4 @@
 - Changed: Agent Activity shows how many agents work beside its title, without an extra line.
 - Changed: a Panel's options in Edit Layout say what they remove, such as "Remove Terminal" or "Remove Tile with all 3 Panels".
 - New: drag the columns in Running Processes to make them wider or narrower. In a narrow Panel the process's name now has more room.
+- Fixed: the Reply and Copy buttons stood too close under a message sent while the agent was working.
