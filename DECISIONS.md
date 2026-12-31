@@ -4,15 +4,6 @@ Per `SINK-WEB.md` §7, every gap or macOS-to-web adaptation not explicitly decid
 
 **Don't read it whole: search it for your topic.** A decision that is replaced moves to [`docs/history/REPLACED-DECISIONS.md`](docs/history/REPLACED-DECISIONS.md), with what replaced it. Some older sections still tell of a way that later sections changed: the newer date wins.
 
-## Where Sink goes (owner, 2026-12-31)
-
-The direction only; how each part is built is open. The ideas and the order: `SINK-STATUS.md`, "What's next" and "One Sink in three parts".
-
-- **One Sink, never several versions.** Core, the Workspace and the page are its parts, and the person chooses where the Workspace runs: in Docker (recommended) or directly on the computer. Several versions would mean fixing every fault several times.
-- **Someone with one computer never sees anything about several.**
-- **Delegation comes before Sink without Docker.** It lives in Core and the other changes the Workspace, so neither waits for the other. Where they meet, `DELEGATION-IDEAS.md` has two rules.
-- **Several users in one Sink: not now, but don't wall it off.** No new thing should make it needlessly hard later, and nothing extra is built for it.
-
 ## Export for another Sink (2026-12-30)
 
 - **The file is Sink's own simple form, not a ZIP:** a short note (harness, name, list of files with their sizes), then the files one after the other, unchanged (`shared/src/chat-package.ts`). Sink can't open a ZIP, and the library for it would be a new package. This way the browser also reads a big chat in parts.
@@ -71,6 +62,15 @@ Read on 2026-12-30 in the source of the newest versions: oMLX 0.8.9, llama-swap 
 - **Only in replies,** not in the user's own messages and not inside code blocks.
 - **While the Code Editor is Off the names are grayed out** like every other file link (`CHAT.md`, "Links").
 - **A `%20` in a file link is read as a space on the computer too,** as the phone already did.
+
+## Where Sink goes (owner, 2026-12-31)
+
+The direction only; how each part is built is open. The ideas and the order: `SINK-STATUS.md`, "What's next" and "One Sink in three parts".
+
+- **One Sink, never several versions.** Core, the Workspace and the page are its parts, and the person chooses where the Workspace runs: in Docker (recommended) or directly on the computer. Several versions would mean fixing every fault several times.
+- **Someone with one computer never sees anything about several.**
+- **Delegation comes before Sink without Docker.** It lives in Core and the other changes the Workspace, so neither waits for the other. Where they meet, `DELEGATION-IDEAS.md` has two rules.
+- **Several users in one Sink: not now, but don't wall it off.** No new thing should make it needlessly hard later, and nothing extra is built for it.
 
 ## Short rules (2026-12-30)
 
