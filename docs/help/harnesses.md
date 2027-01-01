@@ -18,8 +18,8 @@ An agent can give a task to another one, for example "ask Codex to check this". 
 
 - Claude Code, Codex, Pi and added agents can ask and be asked. dsh can't yet.
 - An agent can name its helpers and ask the same one again by name. The chat list shows it. If you rename the chat, both names work.
-- Each card has two switches: whether the harness can ask others, and whether others can ask it.
-- Under them stands how the harness starts as a new helper.
+- Each card has two switches: whether the harness can ask others, and can be asked.
+- Under them: how the harness starts as a new helper.
   - **Default model when asked:** used when you name no model. Or name another in the chat: "use Haiku in Claude Code, medium".
   - **Default permission mode when asked:** what the helper may do without asking you. Codex also has **Default sandbox when asked**. Only you can change these: here, or in the helper's own chat.
   - **Same as the main chat** gives a helper what the chat that asks may do then, never more, also on another harness. An added agent follows only its own kind. If Pi's rules file allows everything, stricter chats get no Pi helper.
