@@ -2,6 +2,7 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } fr
 import type { HarnessStatus, Session, SinkSettings, Turn } from '@sink/shared';
 import { SinkButton, SinkEmptyState, SinkPanelHeader } from './primitives';
 import { groupSubagentChildren, StepRow, SubagentProseRow } from './WorkBlock';
+import { rowOpen } from '../lib/step-rows';
 import { useFollowEnd } from '../lib/chat-follow';
 import { PANEL_PAD } from './panelPadding';
 
@@ -115,34 +116,14 @@ export function StepsPanel({ session, turns, settings, jumpTarget }: StepsPanelP
   }, [follow, session?.id]);
 
   const handleToggleStep = useCallback(
-    (stepId: string, altKey: boolean) => {
-      if (altKey) {
-        setOpenStepIds((prev) => {
-          const cur = prev[stepId] ?? false;
-          const target = !cur;
-          const next: Record<string, boolean> = {};
-          for (const id of allStepIds) next[id] = target;
-          return next;
-        });
-        return;
-      }
-      setOpenStepIds((prev) => {
-        let isFailed = false;
-        for (const t of turns) {
-          const found = t.workItems.find((w) => w.type === 'step' && w.step.id === stepId);
-          if (found?.type === 'step') {
-            isFailed =
-              found.step.status === 'failed' ||
-              found.step.status === 'denied' ||
-              found.step.status === 'cancelled';
-            break;
-          }
-        }
-        const cur = prev[stepId] ?? isFailed;
-        return { ...prev, [stepId]: !cur };
-      });
+    (stepId: string, altKey: boolean, isOpen: boolean) => {
+      const ids = altKey ? allStepIds : [stepId];
+      setOpenStepIds((prev) => ({
+        ...prev,
+        ...Object.fromEntries(ids.map((id) => [id, !isOpen])),
+      }));
     },
-    [allStepIds, turns],
+    [allStepIds],
   );
 
   const sessionContext = session ? session.customLabel || session.title : undefined;
@@ -209,11 +190,6 @@ export function StepsPanel({ session, turns, settings, jumpTarget }: StepsPanelP
                     return <SubagentProseRow key={item.id} item={item} />;
                   }
                   const step = item.step;
-                  const isFailed =
-                    step.status === 'failed' ||
-                    step.status === 'denied' ||
-                    step.status === 'cancelled';
-                  const isOpen = openStepIds[step.id] ?? isFailed;
                   const nested =
                     (step.toolCallId ? nestedByParentId.get(step.toolCallId) : undefined) ??
                     nestedByParentId.get(step.id);
@@ -222,13 +198,14 @@ export function StepsPanel({ session, turns, settings, jumpTarget }: StepsPanelP
                     <StepRow
                       key={step.id}
                       step={step}
-                      isOpen={isOpen}
+                      {...rowOpen(step, openStepIds, settings.chat.failedStepsOpen)}
                       onToggle={handleToggleStep}
                       nowMs={nowMs}
                       highlighted={highlightedStepId === step.id}
                       nested={nested}
                       openMap={openStepIds}
                       thinkingOpen={settings.chat.thinkingOpen}
+                      failedStepsOpen={settings.chat.failedStepsOpen}
                     />
                   );
                 })}

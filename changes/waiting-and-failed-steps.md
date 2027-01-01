@@ -1,0 +1,4 @@
+- New: while an agent waits for a helper, its step says "Waiting for helper" and shows what the helper wrote last. When the helper needs your answer, the step says that.
+- New: Settings → Chat → **Open failed steps** decides whether a step that failed opens by itself.
+- Changed: a failed step that opens by itself shows only the start of a long error, so the chat no longer jumps.
+- Fixed: Claude Code in Sink's Terminal no longer shows a red "Auto-update failed". You update it in Settings → Harnesses. A Terminal that was already open keeps the old way until you open a new one.

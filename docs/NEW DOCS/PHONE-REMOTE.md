@@ -69,7 +69,7 @@ How the user keeps up with agents from a phone. Terms are defined in `TERMS.md`.
 - Phone Settings offers the default harness and model for new sessions started on the phone, notifications, Light or Dark appearance, text size and **Log out**.
 - Phone Settings lists only installed harnesses (owner, 2026-12-27, see `HARNESSES.md`). With none installed, it says so.
 - Phone Settings also has Claude Code's model roles, under Harnesses and models → Claude Code. They are the same one list as in Settings → Models: a change on the phone applies to every session, on the desktop too (see `PROVIDERS.md`) (owner, 2026-12-25).
-- Phone Settings → Chat has **Steps while working**, **Steps after turn**, **Thinking open** and **Wrap code** (see `CHAT.md`). They are the same settings as on the desktop (owner, 2026-12-25).
+- Phone Settings → Chat has **Steps while working**, **Steps after turn**, **Thinking open**, **Open failed steps** and **Wrap code** (see `CHAT.md`). They are the same settings as on the desktop (owner, 2026-12-25).
 - Harnesses and models shows **Model machines** while an own server exists (see `PROVIDERS.md`).
 - Phone Settings → Harnesses and models → a harness with its own sign-in has the same **Sign-in** as Settings → Harnesses (see `HARNESSES.md`, "Harness sign-in"). The list says **Not signed in** when a harness should use its own sign-in but has none (owner, 2026-12-25).
 - Phone Settings → General has **Stop all running work** and, where agents have a box of their own, **Restart Workspace**, each with the desktop's question first; the signed-in devices with **Sign out other devices**; and the version.

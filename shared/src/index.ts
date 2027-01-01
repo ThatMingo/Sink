@@ -30,6 +30,7 @@ export * from './known-servers.js';
 export * from './settings-file.js';
 export * from './transfers.js';
 export * from './files.js';
+export * from './final-reply.js';
 export * from './workspace-protocol.js';
 export * from './turn-changes.js';
 export * from './queue-wait.js';

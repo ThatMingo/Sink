@@ -224,6 +224,22 @@ export function ChatSettings({ s }: { s: SettingsModalState }) {
       />
 
       <SettingRow
+        id="chat-failed-open"
+        highlighted={highlightedId === 'chat-failed-open'}
+        label="Open failed steps"
+        sub="A step that fails opens by itself and shows the start of its error"
+        control={
+          <SinkToggle
+            checked={settings.chat.failedStepsOpen}
+            onChange={(checked) =>
+              saveSetting(onUpdateSettings, { chat: { failedStepsOpen: checked } })
+            }
+            label="Open failed steps"
+          />
+        }
+      />
+
+      <SettingRow
         id="chat-group-harness"
         highlighted={highlightedId === 'chat-group-harness'}
         label="Group by harness"

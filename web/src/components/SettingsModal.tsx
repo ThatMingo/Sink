@@ -231,6 +231,12 @@ const SEARCH_INDEX: readonly SearchableSetting[] = [
     keywords: 'keep reasoning fold closed never always while',
   },
   {
+    id: 'chat-failed-open',
+    section: 'chat',
+    label: 'Open failed steps',
+    keywords: 'error red tool call command jump unfold',
+  },
+  {
     id: 'chat-group-harness',
     section: 'chat',
     label: 'Group sessions by harness',

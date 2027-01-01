@@ -18,6 +18,7 @@ import {
   SIGN_IN_PROVIDER,
   type Turn,
   type TurnUserMessage,
+  finalReply,
 } from '@sink/shared';
 import {
   AgentDoor,
@@ -183,13 +184,6 @@ function textArg(args: Record<string, unknown>, name: string): string | undefine
   if (value === undefined || value === null) return undefined;
   if (typeof value !== 'string') throw refuse(`"${name}" must be text.`);
   return value.trim() || undefined;
-}
-
-/** The reply a finished turn ended with (one that went on after a background agent keeps its earlier ones). */
-function finalReply(turn: Turn): string {
-  if (turn.answerText.trim()) return turn.answerText;
-  const earlier = turn.workItems.findLast((w) => w.type === 'prose' && w.text.trim() !== '');
-  return earlier?.type === 'prose' ? earlier.text : turn.preWorkText;
 }
 
 export class HelperChats {
