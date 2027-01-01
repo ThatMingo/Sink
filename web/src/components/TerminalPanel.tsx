@@ -451,11 +451,19 @@ export function TerminalPanel({ project, settings }: TerminalPanelProps) {
         });
       };
       askSizeRef.current = askSize;
+      // Whoever goes on here gets the size that fits here again.
+      const takeSizeBack = () => {
+        const fits = fitAddon.proposeDimensions();
+        if (!fits || !Number.isFinite(fits.cols) || !Number.isFinite(fits.rows)) return;
+        const size = terminalSize(fits.cols, fits.rows);
+        if (size.cols !== term.cols || size.rows !== term.rows) askSize(true);
+      };
+      const typingIn = term.textarea;
+      typingIn?.addEventListener('focus', takeSizeBack);
       const unsubResized = terminalResizedTopic.subscribe((ev) => {
         if (ev.shellId !== activeShellId) return;
-        // Another window may show the same shell in its own size.
+        // Also a size another window asked for: the shell draws for that one now, and it would be garbled at any other.
         const at = asked.indexOf(`${ev.cols}x${ev.rows}`);
-        if (at === -1) return;
         asked.splice(0, at + 1);
         term.write('', () => term.resize(ev.cols, ev.rows));
       });
@@ -486,6 +494,7 @@ export function TerminalPanel({ project, settings }: TerminalPanelProps) {
       cleanupInner = () => {
         window.clearTimeout(resizeTimer);
         ro.disconnect();
+        typingIn?.removeEventListener('focus', takeSizeBack);
         unsubOut();
         unsubResized();
         unsubReplay();

@@ -75,6 +75,13 @@ try {
     '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 20"><rect width="40" height="20" rx="4" fill="teal"/></svg>',
   );
   fs.writeFileSync(path.join(project.path, 'broken.svg'), '<svg');
+  fs.writeFileSync(
+    path.join(project.path, 'dot.png'),
+    Buffer.from(
+      'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==',
+      'base64',
+    ),
+  );
   await page.evaluate((where) => {
     localStorage.setItem('sink-files-loc', JSON.stringify({ root: 'projects', path: where }));
     localStorage.setItem(
@@ -95,6 +102,24 @@ try {
   await large.waitFor();
   check('Quick Look draws it too', await loaded(large));
   await shot('svg-quick-look');
+  const origin = await large.evaluate((img) => new URL(img.src).origin);
+  check('opened in its own tab it is no page of Sink’s', origin === 'null', origin);
+  await page.keyboard.press('Escape');
+
+  // Columns keeps its preview open: each file shows its own picture.
+  await page.locator('[data-sink-files-panel] [aria-label="Columns"]').click();
+  const preview = page
+    .locator('[data-sink-files-panel] img[src*="svg"], [data-sink-files-panel] img[src*="dot.png"]')
+    .last();
+  await item('logo.svg').click();
+  await preview.and(page.locator('[src^="data:image/svg"]')).waitFor();
+  await item('dot.png').click();
+  await page.locator('[data-sink-files-panel] img[src*="dot.png"]').waitFor();
+  await page.waitForTimeout(200);
+  check(
+    'Columns: a PNG after an SVG shows itself',
+    (await page.locator('[data-sink-files-panel] img[src^="data:image/svg"]').count()) === 0,
+  );
 
   // ---- Usage, when Sink doesn't answer ----
   await page.route('**/api/usage**', (route) => route.abort());

@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { svgPicture } from '../lib/svg-picture';
 import DOMPurify from 'dompurify';
 import {
   canRevealPanel,
@@ -122,7 +123,7 @@ export function PreviewPanel({ project, settings, onUpdateSettings }: PreviewPan
   const [docError, setDocError] = useState<string | null>(null);
   const [textContent, setTextContent] = useState<string>('');
   const [docxHtml, setDocxHtml] = useState<string>('');
-  const [svgBlobUrl, setSvgBlobUrl] = useState<string | null>(null);
+  const [svgUrl, setSvgUrl] = useState<string | null>(null);
 
   // CSV virtualization state (`PREVIEW.md` line 12)
   const [csvScrollTop, setCsvScrollTop] = useState(0);
@@ -276,12 +277,7 @@ export function PreviewPanel({ project, settings, onUpdateSettings }: PreviewPan
           if (target.path.toLowerCase().endsWith('.svg')) {
             const file = await api.readFsFile(target.projectId, target.path);
             if (cancelled) return;
-            const blob = new Blob([file.content ?? ''], { type: 'image/svg+xml' });
-            const url = URL.createObjectURL(blob);
-            setSvgBlobUrl((prev) => {
-              if (prev) URL.revokeObjectURL(prev);
-              return url;
-            });
+            setSvgUrl(svgPicture(file.content ?? ''));
           }
           setDocLoading(false);
           return;
@@ -313,13 +309,6 @@ export function PreviewPanel({ project, settings, onUpdateSettings }: PreviewPan
       cancelled = true;
     };
   }, [target, reloadNonce]);
-
-  // Revoke SVG blob URL on unmount
-  useEffect(() => {
-    return () => {
-      if (svgBlobUrl) URL.revokeObjectURL(svgBlobUrl);
-    };
-  }, [svgBlobUrl]);
 
   const { watchProjectFiles, watchProjectFs } = sink;
 
@@ -685,7 +674,7 @@ export function PreviewPanel({ project, settings, onUpdateSettings }: PreviewPan
 
     if (target.docKind === 'image') {
       const imgUrl = target.path.toLowerCase().endsWith('.svg')
-        ? (svgBlobUrl ?? '')
+        ? (svgUrl ?? '')
         : `${api.getFsRawUrl(target.projectId, target.path)}&v=${reloadNonce}`;
       return (
         <div

@@ -106,6 +106,27 @@ try {
     'and it still takes typing',
     (await page.locator('.xterm-rows').innerText()).includes('still-42'),
   );
+
+  // A narrower window shows the same shell: this one draws at that size too, until someone goes on here.
+  await type('clear');
+  const other = await browser.newPage({
+    viewport: { width: 840, height: HEIGHT },
+    storageState: await page.context().storageState(),
+  });
+  await other.goto(base);
+  await other.locator('.xterm-screen').first().waitFor();
+  await page.waitForTimeout(1500);
+  const shared = await look();
+  check('two windows: the shell’s size in both', shared.cols < wide.cols, JSON.stringify(shared));
+  await page
+    .locator('#root, body')
+    .first()
+    .evaluate(() => document.activeElement?.blur());
+  await page.locator('.xterm-screen').first().click();
+  await page.waitForTimeout(1000);
+  const taken = await look();
+  check('… and typing here brings its own back', taken.cols === wide.cols, JSON.stringify(taken));
+  check('… with one prompt', taken.prompts === 1, JSON.stringify(taken));
 } finally {
   await browser.close();
 }
