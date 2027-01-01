@@ -47,6 +47,7 @@ Every feature of Sink, one feature per line. Each line starts with the feature's
 - [S1] The Project–Sessions tree updates by itself when sessions change outside Sink.
 - [S1] A green or hollow harness dot shows whether a session's harness is on.
 - [S2] Pinned sessions show a pin.
+- [S2] Forked sessions show a branch.
 - [S1] Read-only sessions show dimmed, with a lock.
 - [S2] A project whose folder is missing shows dimmed, with a warning sign.
 
