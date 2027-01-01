@@ -80,7 +80,7 @@ How projects and sessions work, and how the Project–Sessions Panel shows them.
 - Projects are in the user's own order, set by dragging. A new project goes to the top.
 - Sessions are ordered pinned first, then by latest activity.
 - **Helper chats** (chats an agent opened to ask another agent) stand under the session whose agent asked, behind one row that is closed at first (owner, 2026-12-23). The row says how many there are and how many are working, and closed it shows their session signs. With Group by harness On they stand there too, whatever harness they are of. The same on the phone. Without the session that asked, a helper chat stands in the list like any other.
-- **Earlier versions** of a chat, from before an edit or a retry, stand behind the same row as its helper chats, closed at first. The row says how many there are.
+- **Earlier versions** of a chat, from before an edit or a retry, don't stand in the list. The arrows under the edited message lead to them. Their helper chats stand behind the chat's own row.
 - Each project row shows the project's icon and name.
 - Each session row shows the session's name and the time since its last activity: the last message or finished reply, or the start of the turn while it works. Closing its harness program is no activity. Pointing at the time says in words what it means, and when the session was created (owner, 2026-12-31). With Group by harness Off, it also shows its harness's icon.
 - Each harness icon has a harness dot next to it (owner, 2026-12-24). It is green while the session's harness program runs, and hollow while it doesn't. A harness that isn't connected has a dimmed icon, and hovering over the dot says why.

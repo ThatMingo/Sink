@@ -54,7 +54,8 @@ import { Composer } from './Composer';
 import { DshPage } from './DshPage';
 import { FilesChanged, undoRefusal } from './FilesChanged';
 import { ChatDivider, ForkButton, ForkedFrom, ForkStartsHere, useForkedTurns } from './ForkChat';
-import { EditButton, EditRefusedContext, OlderVersionLine, RetryButton } from './EditMessage';
+import { EditRefusedContext, RetryButton, useMessageActions } from './EditMessage';
+import { VersionsProvider } from './MessageVersions';
 import { canEdit } from '../lib/can-edit';
 import { useNewestFirst } from '../lib/newest-first';
 import { useStableCallback } from '../lib/stable-callback';
@@ -351,7 +352,7 @@ const TurnView = memo(function TurnView({
         text={typed}
         phone={phone}
         from={messageFrom(turn.userMessage) ?? undefined}
-        actions={editable ? <EditButton turn={turn} phone={phone} /> : null}
+        actions={useMessageActions(turn, phone, editable)}
       >
         {typed && (
           <Markdown content={typed} phone={phone} userText onOpenLocalFile={onOpenLocalHref} />
@@ -735,7 +736,7 @@ export function ChatPanel({
       // transcript (older ones came in above) moves the view, and only by as much as it moved.
       const at = placeIn(transcript, row);
       const moved = at - anchor.at;
-      if (Math.abs(moved) < 1) return;
+      if (!(Math.abs(moved) >= 1)) return;
       el.scrollTop += moved;
       phonePositions.set(session.id, { top: el.scrollTop, anchor: { ...anchor, at } });
     } else if (saved) {
@@ -1327,53 +1328,59 @@ export function ChatPanel({
                 </button>
               </div>
             )}
-            <CanReplyContext.Provider value={Boolean(session) && !session?.readOnly}>
-              <EditRefusedContext.Provider value={undoRefused}>
-                <MarkedReply boxRef={scrollRef} phone={phone} />
-                {turns.map((turn, idx) =>
-                  idx < firstDrawn ? null : (
-                    <div
-                      key={turn.id}
-                      data-turn-box={turn.id}
-                      // The newest turn is always drawn: its height is the one that changes.
-                      data-newest={idx === turns.length - 1 ? '' : undefined}
-                      className="sink-turn-box"
-                    >
-                      <HoldPlaceContext.Provider value={holdPlace}>
-                        <WaitsForOwnerContext.Provider value={Boolean(session?.signs.approval)}>
-                          <TurnView
-                            phone={phone}
-                            turn={turn}
-                            projectId={project?.id}
-                            harness={harnessMap.get(turn.harnessId) ?? null}
-                            settings={settings}
-                            stepsPanelVisible={stepsPanelVisible}
-                            hideFilesChanged={hideFilesChanged}
-                            undoRefused={undoRefused}
-                            editable={
-                              turns === allTurns &&
-                              canEdit(session, turns, idx, phoneTranscript?.hasOlder)
-                            }
-                            retryable={idx === turns.length - 1}
-                            onJumpToSteps={turnActions.jumpToSteps!}
-                            onOpenFile={turnActions.openFile}
-                            onOpenLocalHref={turnActions.openLocalHref}
-                            localFileDisabledReason={localFileDisabledReason}
-                          />
-                        </WaitsForOwnerContext.Provider>
-                      </HoldPlaceContext.Provider>
+            <VersionsProvider
+              session={session}
+              turns={turns}
+              boxRef={scrollRef}
+              places={phonePositions ?? scrollMemoryRef.current}
+            >
+              <CanReplyContext.Provider value={Boolean(session) && !session?.readOnly}>
+                <EditRefusedContext.Provider value={undoRefused}>
+                  <MarkedReply boxRef={scrollRef} phone={phone} />
+                  {turns.map((turn, idx) =>
+                    idx < firstDrawn ? null : (
+                      <div
+                        key={turn.id}
+                        data-turn-box={turn.id}
+                        // The newest turn is always drawn: its height is the one that changes.
+                        data-newest={idx === turns.length - 1 ? '' : undefined}
+                        className="sink-turn-box"
+                      >
+                        <HoldPlaceContext.Provider value={holdPlace}>
+                          <WaitsForOwnerContext.Provider value={Boolean(session?.signs.approval)}>
+                            <TurnView
+                              phone={phone}
+                              turn={turn}
+                              projectId={project?.id}
+                              harness={harnessMap.get(turn.harnessId) ?? null}
+                              settings={settings}
+                              stepsPanelVisible={stepsPanelVisible}
+                              hideFilesChanged={hideFilesChanged}
+                              undoRefused={undoRefused}
+                              editable={
+                                turns === allTurns &&
+                                canEdit(session, turns, idx, phoneTranscript?.hasOlder)
+                              }
+                              retryable={idx === turns.length - 1}
+                              onJumpToSteps={turnActions.jumpToSteps!}
+                              onOpenFile={turnActions.openFile}
+                              onOpenLocalHref={turnActions.openLocalHref}
+                              localFileDisabledReason={localFileDisabledReason}
+                            />
+                          </WaitsForOwnerContext.Provider>
+                        </HoldPlaceContext.Provider>
 
-                      <ForkedFrom session={session} turnId={turn.id} />
-                      {idx === newMessagesAfterIndex ? (
-                        <ChatDivider>New messages</ChatDivider>
-                      ) : null}
-                    </div>
-                  ),
-                )}
-              </EditRefusedContext.Provider>
-            </CanReplyContext.Provider>
+                        <ForkedFrom session={session} turnId={turn.id} />
+                        {idx === newMessagesAfterIndex ? (
+                          <ChatDivider>New messages</ChatDivider>
+                        ) : null}
+                      </div>
+                    ),
+                  )}
+                </EditRefusedContext.Provider>
+              </CanReplyContext.Provider>
+            </VersionsProvider>
             <ForkStartsHere session={session} />
-            <OlderVersionLine session={session} />
           </div>
         </div>
       )}

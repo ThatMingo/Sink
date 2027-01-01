@@ -11,6 +11,8 @@ Per `SINK-WEB.md` §7, every gap or macOS-to-web adaptation not explicitly decid
 - **Deleting a chat deletes all its versions** (owner), the newest first, because Codex's newer chats need the older ones. If one can't be deleted now, what is left stays one chat in the list.
 - **A Codex chat that a fork still needs** is deleted from Sink at once and noted in `chats-to-delete.json`: it doesn't come back into the list, and each later deletion tries it again. Refusing, as before, left the user stuck with it.
 - **Commands are told, not asked about:** Sink doesn't know which files a command changed, or whether it changed any. A question at each edit would be about nothing most of the time, so it is a short message after sending.
+- **Versions are arrows under the message, not rows in the list** (owner). Underneath, each version stays a chat of its own at the harness: Claude Code, Codex and Pi each keep branches differently, and a copy works the same with all three. The server says which message has which versions (`server/src/sessions/versions.ts`).
+- **Looking at a version changes nothing; sending in it goes on there.** It then takes the place, the pin and the name in the list. Not while another version works: two agents would change the same files without anyone seeing the second.
 
 ## Edit a sent message, Retry a turn: the buttons (2026-12-31)
 
@@ -18,12 +20,11 @@ Per `SINK-WEB.md` §7, every gap or macOS-to-web adaptation not explicitly decid
 - **Which message is being edited is kept in the browser,** like the draft: after a reload or a closed app the old words must not go out as a new message.
 - **Sink asks about files only when it can take something back,** and the switch is off: a question without a choice only costs a click. Keeping is the safe answer.
 - **Retry stands under the reply, Edit under the message,** since that is what each one is about. Since 2027-01-01 only under the last reply.
-- **Earlier versions share the row of the helper chats:** one row under a chat, not two.
 - The harness's capabilities "Edit sent message" and "Retry turn" now say **available** for Claude Code, Codex and Pi, because Sink does both by forking.
 
 ## Edit a sent message, Retry a turn: the server's part (2026-12-31)
 
-- **The new chat takes over the name, the pin, the queue and the place; the old one is marked as its older version** (`olderVersionOf`) and stays whole, with its harness chat. So a message that can't be sent changes nothing: the new chat goes again. All older versions stand under the newest one.
+- **The new chat takes over the name, the pin, the queue and the place; the old one is marked as its older version** (`olderVersionOf`) and stays whole, with its harness chat. So a message that can't be sent changes nothing: the new chat goes again. All older versions belong to the one in the list.
 - **The first message begins a new chat at the harness,** since there is nothing before it to fork.
 - **Retry is an edit with the same words:** one way for both.
 - **Files are taken back by Undo turn,** from the newest turn to the edited one, before the message goes, with its rules: what the user changed since stays, and the answer names it.

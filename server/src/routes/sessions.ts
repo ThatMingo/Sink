@@ -158,6 +158,13 @@ export function registerSessionRoutes(router: Router, ctx: RouteContext): void {
   );
 
   router.get(
+    '/sessions/:id/versions',
+    asyncRoute(async (req, res) => {
+      res.json({ messages: sessionManager.messageVersions(paramStr(req.params.id)) });
+    }),
+  );
+
+  router.get(
     '/sessions/:id/turns/:turnId/edit',
     asyncRoute(async (req, res) => {
       res.json(

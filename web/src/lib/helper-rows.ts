@@ -12,7 +12,8 @@ export interface SessionsWithHelpers {
 
 /**
  * A helper chat whose asking chat isn't in the list (deleted, for example) stands in the list like any chat. The older
- * versions of an edited chat stand with its helpers, and so do the helpers of an older version.
+ * versions of an edited chat don't stand there at all (the arrows under the message lead to them), and their helpers
+ * stand under the version that does.
  */
 export function splitHelpers(sessions: readonly Session[]): SessionsWithHelpers {
   const ids = new Set(sessions.map((s) => s.id));
@@ -25,8 +26,9 @@ export function splitHelpers(sessions: readonly Session[]): SessionsWithHelpers 
   const chats: Session[] = [];
   const helpers = new Map<string, Session[]>();
   for (const session of sessions) {
+    if (newest.has(session.id)) continue;
     const asker = session.helperOf?.sessionId;
-    const boss = newest.get(session.id) ?? (asker && (newest.get(asker) ?? asker));
+    const boss = asker && (newest.get(asker) ?? asker);
     if (!boss || !bosses.has(boss)) {
       chats.push(session);
       continue;
@@ -38,6 +40,10 @@ export function splitHelpers(sessions: readonly Session[]): SessionsWithHelpers 
   return { chats, helpers };
 }
 
+/** The chat in the list that stands for this one: itself, or the newest version of it. */
+export const chatInList = (sessions: readonly Session[], id: string | null): string | null =>
+  sessions.find((s) => s.id === id)?.olderVersionOf ?? id;
+
 /** Under which name a tree remembers that the helpers of this chat are shown. */
 export const helpersRowKey = (bossId: string): string => `helpers:${bossId}`;
 
@@ -48,14 +54,7 @@ export function helperCount(helpers: readonly Session[]): string {
 /** What the row over the helpers says: how many there are, and how many of them work now. */
 export function helpersRowLabel(helpers: readonly Session[]): string {
   const working = helpers.filter((s) => works(s)).length;
-  const older = helpers.filter((s) => s.olderVersionOf).length;
-  return [
-    helpers.length > older && helperCount(helpers.filter((s) => !s.olderVersionOf)),
-    older && (older === 1 ? '1 earlier version' : `${older} earlier versions`),
-    working && `${working} working`,
-  ]
-    .filter(Boolean)
-    .join(' · ');
+  return working ? `${helperCount(helpers)} · ${working} working` : helperCount(helpers);
 }
 
 /** The chat in the list that this one belongs to: itself, or its newest version. */

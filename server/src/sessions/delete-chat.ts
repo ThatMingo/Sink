@@ -4,12 +4,7 @@ import type { AlsoDelete, Session } from '@sink/shared';
 import type { SessionManager } from '../session-manager.js';
 import { StoreError } from '../store.js';
 import { deleteSession } from './session-ops.js';
-
-/** All versions of this chat, the one in the list first. */
-export function versionsOf(sm: SessionManager, session: Session): Session[] {
-  const newest = (session.olderVersionOf && sm.store.getSession(session.olderVersionOf)) || session;
-  return [newest, ...sm.store.listSessions().filter((s) => s.olderVersionOf === newest.id)];
-}
+import { versionsOf } from './versions.js';
 
 /**
  * When one can't be deleted now, what is left stays one chat in the list, and the user sees why and can try again. A
