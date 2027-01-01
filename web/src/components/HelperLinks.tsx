@@ -41,6 +41,7 @@ export function HelperLinksProvider({
   const same = JSON.stringify([
     helpers.map((h) => [h.id, h.helperOf, h.harnessName, h.waitsForOwner]),
     asks,
+    helpers.map((h) => [h.customLabel, h.title]),
     askers.map((s) => [s.id, s.customLabel, s.title]),
   ]);
   const latest = useRef({ helpers, askers, asks, open });

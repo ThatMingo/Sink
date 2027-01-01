@@ -83,6 +83,7 @@ How projects and sessions work, and how the Project–Sessions Panel shows them.
 - Each session row shows the session's name and the time since its last activity. With Group by harness Off, it also shows its harness's icon.
 - Each harness icon has a harness dot next to it (owner, 2026-12-24). It is green while the session's harness program runs, and hollow while it doesn't. A harness that isn't connected has a dimmed icon, and hovering over the dot says why.
 - With Group by harness On, each session row has its own harness dot, and the harness row's dot is green while one of its sessions' harness programs runs.
+- A helper chat has the name the asking agent gave it, otherwise a title like any chat; the user can rename it (owner, 2026-12-31).
 - A pinned session's row shows a pin.
 - A read-only session's row shows the session's name dimmed, with a lock.
 - The row of a project whose folder is missing shows the project's name dimmed, with a warning sign.

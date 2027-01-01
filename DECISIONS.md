@@ -346,6 +346,15 @@ The tint is 16% harness color in the theme's Panel color (26% for the phone's sl
 - **Settings → General has Log out,** beside the signed-in devices. This replaces the earlier decision that only the phone has one: strangers may sign in on a computer that isn't theirs, and a sign-in lasts a year. It asks nothing first, as on the phone: a mistake costs one sign-in.
 - **Uninstall on the card of a harness Sink installed, Delete on an added one.** The spec says Uninstall. An added agent is only a name and a command in Sink, so nothing is uninstalled.
 
+## Helpers have names (owner, 2026-12-31)
+
+Seen with a local model: it wrote to a brand-new helper "your districts are integrated, excellent work". An earlier helper could be asked again only by its long id, its chats were all called "You are Worker…", and nothing said that a helper was new.
+
+- **A name that is taken starts nothing,** instead of quietly going on with the earlier helper: Sink can't know which of the two was meant, and the agent hears both ways at once, before anything is used up.
+- **The agent's name is kept apart from the chat's** (`HelperMark.name`, `customLabel`). When the owner renames the chat, the agent still finds it by the name it knows, and by the owner's.
+- **The name is not required.** An agent that leaves it out gets its helper as before; a further task can still name it.
+- **"This helper is new" stands before the helper's reply,** so nobody takes it for the helper's own words. The first two lines of the answer stay as they were, because the screen finds the helper by them.
+
 ## A helper's permission mode is the owner's setting, not the asking agent's (owner, 2026-12-27)
 
 - **A setting, not a word in the chat.** An agent that could name the mode could also free itself through a helper. Asking the owner each time would make it safe, but is more to build and more to answer.

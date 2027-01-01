@@ -2,6 +2,7 @@ import {
   finalReply,
   type HelperMark,
   HELPER_TASK_CHARS,
+  helpersCalled,
   type Session,
   type StepItem,
   type Turn,
@@ -10,6 +11,9 @@ import { createContext, useContext } from 'react';
 import { works } from './session-works';
 
 type Helper = Pick<Session, 'id' | 'projectId' | 'harnessId'> & {
+  /** What the chat list calls it. */
+  customLabel?: string | null;
+  title?: string;
   helperOf: HelperMark;
   /** The agent as people call it ("Claude Code"): an asking agent may write either name. */
   harnessName?: string;
@@ -36,7 +40,7 @@ export interface AskStep {
   running: boolean;
   agent?: string;
   task?: string;
-  /** The helper it names itself, or its answer does. */
+  /** The helper it names itself (by id or by name), or its answer does (by id). */
   helper?: string;
 }
 
@@ -59,7 +63,14 @@ const ASK_IN_TITLE =
 /** A title that is a tool's name after all: one word, put together as people don't write. */
 const LOOKS_LIKE_A_NAME = /^\S*[_./:]\S*$/;
 /** What Sink's tools take. */
-const ASK_INPUT: ReadonlySet<string> = new Set(['task', 'agent', 'helper', 'model', 'effort']);
+const ASK_INPUT: ReadonlySet<string> = new Set([
+  'task',
+  'agent',
+  'name',
+  'helper',
+  'model',
+  'effort',
+]);
 
 /**
  * A harness that says which tool it called is taken at its word: it is one of Sink's, or it isn't. An added agent only
@@ -110,10 +121,14 @@ export function helperOfStep<T extends Helper>(
   const ask = askStep(step);
   if (!ask) return null;
   const mine = helpers.filter((h) => h.helperOf.sessionId === step.sessionId);
-  if (ask.helper) return mine.find((h) => h.id === ask.helper) ?? null;
+  const named = (wanted: string) => {
+    const called = helpersCalled(mine, wanted);
+    return called.length === 1 ? called[0] : null;
+  };
+  if (ask.helper) return named(ask.helper);
   if (!ask.running) return null;
   const siblings = others.filter((o) => o.turnId === ask.turnId && o.id !== ask.id);
-  const taken = new Set(siblings.map((o) => o.helper));
+  const taken = new Set(siblings.map((o) => o.helper && named(o.helper)?.id));
   const fits = (agent: string | undefined, h: T) =>
     !agent || agent === h.harnessId.toLowerCase() || agent === h.harnessName?.toLowerCase();
   const asked = mine.filter(

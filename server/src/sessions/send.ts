@@ -159,6 +159,8 @@ export interface AskedBy {
   order: number;
   /** The permission modes it gets from the chat that asks (`HelperMark.likeMainChat`). */
   likeMainChat?: Record<string, string>;
+  /** What the boss calls it from now on (`HelperMark.name`); without it a name it has stays. */
+  name?: string;
   /** Throws when the ask may not start any more: starting waits for the Workspace, and much can change meanwhile. */
   mayStart(): void;
   /** The same, right before the reply is saved and counts itself. */
@@ -537,11 +539,14 @@ export async function sendTurn(
     // sending it never touches what the user is typing meanwhile.
     session.queuedMessages = session.queuedMessages.filter((q) => q.id !== origin.queueItemId);
   } else if (origin.askedBy) {
-    // What the owner is typing in the helper chat stays.
+    // What the owner is typing in the helper chat stays, and so does the name they gave it.
+    const name = origin.askedBy.name ?? session.helperOf?.name;
+    if (origin.askedBy.name) session.customLabel ||= origin.askedBy.name;
     session.helperOf = {
       sessionId: origin.askedBy.sessionId,
       askedInTurnId: origin.askedBy.turnId,
       turnId,
+      ...(name ? { name } : {}),
       owed: true,
       task: turn.userMessage.text.trim().slice(0, HELPER_TASK_CHARS),
       ...(origin.askedBy.likeMainChat ? { likeMainChat: origin.askedBy.likeMainChat } : {}),

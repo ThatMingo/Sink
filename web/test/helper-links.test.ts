@@ -53,6 +53,16 @@ describe('the helper chat a step asked', () => {
       'h-3',
     );
     assert.equal(find({ status: 'running', turnId: 'old', input: { task: 'count' } }), undefined);
+    const world = { ...helper('h-4'), customLabel: 'Skate parks' };
+    const named = { ...world, helperOf: { ...world.helperOf, name: 'World' } };
+    for (const name of ['World', 'world', 'Skate parks'])
+      assert.equal(find({ status: 'running', input: { helper: name } }, [named]), 'h-4', name);
+    assert.equal(
+      find({ status: 'running', input: { helper: 'World' } }, [
+        { ...named, helperOf: { ...named.helperOf, sessionId: 'else' } },
+      ]),
+      undefined,
+    );
     const twins = [helper('h-1'), helper('h-2')];
     assert.equal(find({ status: 'running', input: { task: 'count' } }, twins), undefined);
   });

@@ -56,6 +56,7 @@ export async function fakeAsk(
   agent: string,
   task: string,
   waits = true,
+  name?: string,
 ): Promise<string> {
   if (!ctx.openAgentDoor) return 'I have no tools to ask another agent.';
   const door = await ctx.openAgentDoor(1_000);
@@ -89,7 +90,7 @@ export async function fakeAsk(
     return answer;
   };
   try {
-    let answer = await call('ask_agent', { agent, task });
+    let answer = await call('ask_agent', { agent, task, name });
     if (!waits) return 'I will go on when the helper is done.';
     for (;;) {
       const helper = helperName(answer);
