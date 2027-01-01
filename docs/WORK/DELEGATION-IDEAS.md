@@ -2,7 +2,7 @@
 
 Status: **ideas only, written down on 2026-12-30.** This is no plan, and nothing is built. The owner is still collecting ideas from other apps. Planning starts only when they say so.
 
-On the "After public" list in [`SINK-STATUS.md`](../../SINK-STATUS.md) this is "Coordinator and worker sessions". The owner would like to start on it for 0.3.0.
+On the "After public" list in [`SINK-STATUS.md`](../../SINK-STATUS.md) this is "Coordinator and worker sessions". It is planned for 0.4.0, after fork, edit and retry (2026-12-31).
 
 This page keeps three things apart: what the **owner said or agreed to**, what is **only proposed** (by Claude), and what is **open**. A proposal is not a decision.
 
@@ -47,6 +47,11 @@ This page keeps three things apart: what the **owner said or agreed to**, what i
 
 - Be careful here: nothing in Delegation may look like, or be, a way around a plan's limits.
 
+**Two rules for the plan** (owner, 2026-12-31), so that Delegation also works when Sink one day runs without Docker ([`SINK-STATUS.md`](../../SINK-STATUS.md), "One Sink in three parts"):
+
+- **A Thread's own folder goes through the Workspace from the start,** as Sink's files do today. Core never touches it directly.
+- **Threads without the closed box need stricter default permissions,** because without Docker a Thread that may do everything reaches the whole computer. That is solved when Sink without Docker is built; Delegation only must not stand in its way.
+
 ## Only proposed, not agreed
 
 - **One kind of project.** Any project can get a Lead, also later, and normal chats stay possible beside it. The owner's first idea was a small choice between two kinds in the "Projects +" row.
@@ -75,6 +80,8 @@ Looked at in the code and the docs on 2026-12-30. The base is "Agents asking age
 - At first, 4 helpers may work at once for one chat and 8 in one project. A helper can't start helpers.
 
 **Missing:** the Lead itself with its job text; the list of Threads and putting them away; the notes and starting fresh from them; a name and a state line for each Thread; a folder of its own (worktree) for each Thread, because helpers share the project's folder today; and probably a waiting line at the limit.
+
+**Why each Thread needs its own folder, seen for real (2026-12-31):** a helper reported that the main chat had put the helper's unfinished files into its own commit, because both worked in the same folder.
 
 **Threads and Agent Activity stay two Panels.** Agent Activity shows what runs right now in every project, and a card goes when the work ends. Threads shows where one project's work stands, finished work too. Both should take the state from the same source.
 
