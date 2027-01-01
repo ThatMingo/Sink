@@ -25,6 +25,7 @@ import {
   type WorkspaceDiskSpace,
   type WorkspaceFamilies,
   type WorkspaceHello,
+  type WorkspacePictures,
   type WorkspaceList,
   type WorkspaceMkdirRequest,
   type WorkspacePackages,
@@ -61,6 +62,7 @@ import {
   asPorts,
   asProcesses,
   asProgram,
+  asPictures,
   asRealPaths,
   asRunnable,
   asPrograms,
@@ -325,7 +327,12 @@ export class WorkspaceClient {
   async read(
     path: string,
     opts: CallOptions &
-      Within & { range?: { start: number; end?: number }; maxBytes?: number } = {},
+      Within & {
+        range?: { start: number; end?: number };
+        maxBytes?: number;
+        /** A picture, which may lie anywhere in the box; anything else is `not_found`. */
+        picture?: boolean;
+      } = {},
   ): Promise<WorkspaceReadResult> {
     const { range } = opts;
     if (
@@ -341,11 +348,15 @@ export class WorkspaceClient {
     const free = opts.maxBytes === undefined ? () => undefined : await this.memoryRead();
     let sent: Awaited<ReturnType<WorkspaceClient['streamed']>>;
     try {
-      sent = await this.streamed('GET', `/v1/fs/read?${query({ path, ...within(opts) })}`, {
-        ...opts,
-        okStatuses: [416],
-        ...(range ? { headers: { range: `bytes=${range.start}-${range.end ?? ''}` } } : {}),
-      });
+      sent = await this.streamed(
+        'GET',
+        `/v1/fs/${opts.picture ? 'picture' : 'read'}?${query({ path, ...within(opts) })}`,
+        {
+          ...opts,
+          okStatuses: [416],
+          ...(range ? { headers: { range: `bytes=${range.start}-${range.end ?? ''}` } } : {}),
+        },
+      );
     } catch (err) {
       free();
       throw err;
@@ -502,6 +513,15 @@ export class WorkspaceClient {
       );
     }
     return out;
+  }
+
+  /** The size and time of each picture, in the same order; null for what is no picture. Any full path may be asked. */
+  async pictures(paths: string[], opts?: CallOptions): Promise<WorkspacePictures['pictures']> {
+    if (paths.length === 0) return [];
+    return this.json('POST', '/v1/fs/pictures', (value) => asPictures(value, paths.length), {
+      ...opts,
+      json: { paths },
+    });
   }
 
   /** Whether the Workspace's user can run each file (links followed), in the same order. Any path may be asked. */

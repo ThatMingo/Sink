@@ -4,6 +4,14 @@ Per `SINK-WEB.md` §7, every gap or macOS-to-web adaptation not explicitly decid
 
 **Don't read it whole: search it for your topic.** A decision that is replaced moves to [`docs/history/REPLACED-DECISIONS.md`](docs/history/REPLACED-DECISIONS.md), with what replaced it. Some older sections still tell of a way that later sections changed: the newer date wins.
 
+## Pictures an agent made show under its reply (2027-01-01)
+
+- **Found once, when the turn ends,** and kept in the turn as a path and a time. So opening a chat asks for nothing, and the room for a picture is there before it loads. Turns from before have none.
+- **Made means: named in the reply, a step or a changed file, and written during the turn.** That works for every harness and every way to make a picture, also a command. One that was only looked at doesn't count, unless the reply shows it (`![…](…)`).
+- **No copies** (owner: most screenshots aren't worth storing). When the file is changed or deleted, also when `/tmp` was emptied, a line under the reply says so. A later picture under the same name never shows under an older reply.
+- **Outside the project only pictures, and only these:** the browser asks by number in the turn's list, never by path. The workspace service has one call for a file outside its folders, and it gives out only what is a picture by its content (an SVG by its name and its start). `fs/raw` and everything else stay inside the project.
+- **Four show at first,** the ones the reply names before the newest others, and at most 24 are kept: a test run can leave dozens.
+
 ## Pictures an agent looked at show in their step (2027-01-01)
 
 Checked with Codex 0.180.0 (run with a stand-in model: what it keeps of a viewed picture and of an MCP tool's), Claude Agent SDK 0.3.358 and Pi 1.12.0, the newest on that day.

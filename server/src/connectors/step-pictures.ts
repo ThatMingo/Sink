@@ -3,27 +3,11 @@
 import path from 'node:path';
 import readline from 'node:readline';
 import { buffer } from 'node:stream/consumers';
+import { PICTURE_MAX_BYTES, pictureType } from '@sink/shared';
 import { workspaceHost } from '../workspace/host.js';
 import type { ChatExportFile, StepPicture } from './types.js';
 
 type Json = Record<string, unknown>;
-
-/** Bigger than any picture a harness hands to a model. */
-const PICTURE_MAX_BYTES = 30 * 1024 * 1024;
-
-/**
- * What the bytes really are, never what a file says they are: Sink shows them on its own page. Null for anything that
- * isn't a picture a browser only draws (an SVG can hold scripts).
- */
-export function pictureType(data: Buffer): string | null {
-  const text = (from: number, to: number) => data.toString('latin1', from, to);
-  if (text(0, 8) === '\x89PNG\r\n\x1a\n') return 'image/png';
-  if (text(0, 3) === '\xff\xd8\xff') return 'image/jpeg';
-  if (/^GIF8[79]a$/.test(text(0, 6))) return 'image/gif';
-  if (text(0, 4) === 'RIFF' && text(8, 12) === 'WEBP') return 'image/webp';
-  if (/^ftypavi[fs]$/.test(text(4, 12))) return 'image/avif';
-  return null;
-}
 
 /** The base64 text of a picture block: Claude's shape (`source`), MCP's and Pi's (`data`), Codex's (`image_url`). */
 function base64Of(block: Json): string | null {
@@ -79,6 +63,6 @@ function asPicture(data: Buffer): StepPicture {
 export async function pictureFile(file: string): Promise<StepPicture[]> {
   if (!path.isAbsolute(file)) return [];
   const { client } = await workspaceHost();
-  const { body } = await client.read(file, { timeoutMs: 60_000, maxBytes: PICTURE_MAX_BYTES });
+  const { body } = await client.read(file, { picture: true, maxBytes: PICTURE_MAX_BYTES });
   return [asPicture(await buffer(body))];
 }

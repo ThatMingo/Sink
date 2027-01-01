@@ -225,6 +225,7 @@ Every feature of Sink, one feature per line. Each line starts with the feature's
 - [S1] Markdown formatting in messages.
 - [S1] Syntax colors in code blocks.
 - [S2] Images in messages, shown inline.
+- [S2] Pictures an agent made, as small previews under its reply.
 - [S2] Find in the current conversation (⌘F).
 - [S1] Auto-scroll that follows new output only at the bottom.
 - [S1] Jump to latest.

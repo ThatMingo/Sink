@@ -112,6 +112,12 @@ How the Chat shows a session, how the composer talks to the agent, and how Sink 
 - Text the user marks and copies in the Chat reads as it shows: a link stays in its line, without its icon.
 - **Copy** on a reply copies the whole reply as Markdown. **Copy** on a code block copies only the code.
 
+## Pictures from agents
+
+- A picture the agent made, such as a screenshot or an SVG, shows as a small preview under its reply. A click opens it large, as with an attached image (owner, 2027-01-01).
+- This also goes for pictures outside the project, such as screenshots in `/tmp`. Sink keeps no copy: when the file was changed or deleted since, the reply says so.
+- A picture the agent only looked at shows when its step is opened (owner, 2027-01-01).
+
 ## Links
 
 - Links in the Chat show in the harness's color, with an icon in front: a file icon for file links, a web icon for web links.

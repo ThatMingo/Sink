@@ -1,7 +1,8 @@
-// The fake message "look at the picture": an agent that reads a picture, for web/test/agent-pictures-browser.mjs. What
+// The fake message "look at the picture": an agent that reads a picture and makes some, for web/test/agent-pictures-browser.mjs. What
 // the real ones keep of it: server/test/step-pictures.test.ts.
 import crypto from 'node:crypto';
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import zlib from 'node:zlib';
 import { embeddedFileNote } from '../src/embedded-files.js';
@@ -49,6 +50,18 @@ export function fakePng(width = 480, height = 300): Buffer {
 export async function pictureTurn(ctx: SendTurnContext): Promise<void> {
   const file = path.join(ctx.projectPath, 'title-screen.png');
   fs.writeFileSync(file, fakePng());
+  // Older than the turn: only looked at.
+  fs.utimesSync(file, 1, 1);
+  // As most of them: outside the project.
+  const outside = path.join(os.tmpdir(), `sink-fake-${ctx.sessionId}`);
+  fs.mkdirSync(outside, { recursive: true });
+  const shot = path.join(outside, 'night.png');
+  fs.writeFileSync(shot, fakePng(300, 400));
+  fs.writeFileSync(path.join(outside, 'gone.png'), fakePng(30, 40));
+  fs.writeFileSync(
+    path.join(ctx.projectPath, 'logo.svg'),
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 100"><script>document.title="ran"</script><rect width="200" height="100" rx="20" fill="#2f6f5e"/><circle cx="100" cy="50" r="30" fill="#ffe9a8"/></svg>',
+  );
   const id = crypto.randomUUID();
   const at = new Date().toISOString();
   ctx.onEvent({ type: 'external_session_id', externalSessionId: `fake-${ctx.sessionId}` });
@@ -73,7 +86,11 @@ export async function pictureTurn(ctx: SendTurnContext): Promise<void> {
     // The second one is in no file of the chat, as when the harness has thrown the chat away.
     patch: { status: 'completed', completedAt: at, output: `The title screen\n${note}\n${note}` },
   } as never);
-  ctx.onEvent({ type: 'completed', status: 'completed', answerText: 'The sun is there.' });
+  ctx.onEvent({
+    type: 'completed',
+    status: 'completed',
+    answerText: `The sun is there. I drew \`logo.svg\` and took [a shot](${shot}), and \`${outside}/gone.png\`.`,
+  });
 }
 
 export const fakeStepPictures: HarnessConnector['stepPictures'] = (_project, _chat, step) =>

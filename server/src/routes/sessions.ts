@@ -3,7 +3,7 @@
 // (only sign-in status, sign-in and sign-out are open: PUBLIC_API_PATHS in auth.ts).
 import { attachmentProblem } from '../attachment-use.js';
 import { takenBefore } from '../sessions/send.js';
-import type { Router } from 'express';
+import type { Response, Router } from 'express';
 import fs from 'node:fs';
 import { pipeline } from 'node:stream/promises';
 import type {
@@ -443,21 +443,34 @@ export function registerSessionRoutes(router: Router, ctx: RouteContext): void {
     }),
   );
 
+  /** A picture of an agent's. An SVG goes out as a plain file: the browser draws it from its text (SINK-46). */
+  const sendPicture = (res: Response, picture: { mimeType: string | null; data: Buffer }) => {
+    const headers = buildAttachmentResponseHeaders('picture', picture.mimeType ?? undefined);
+    res.setHeader('Content-Type', headers.contentType);
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    res.setHeader('Content-Security-Policy', headers.contentSecurityPolicy);
+    res.setHeader('Content-Disposition', headers.contentDisposition);
+    res.setHeader('Cache-Control', 'private, max-age=86400');
+    res.end(picture.data);
+  };
+
   router.get(
     '/sessions/:id/steps/:stepId/pictures/:index',
     asyncRoute(async (req, res) => {
-      const { mimeType, data } = await sessionManager.getStepPicture(
-        paramStr(req.params.id),
-        paramStr(req.params.stepId),
-        Number(paramStr(req.params.index)),
+      const [id, stepId, index] = [req.params.id, req.params.stepId, req.params.index].map(
+        paramStr,
       );
-      const headers = buildAttachmentResponseHeaders('picture', mimeType);
-      res.setHeader('Content-Type', headers.contentType);
-      res.setHeader('X-Content-Type-Options', 'nosniff');
-      res.setHeader('Content-Security-Policy', headers.contentSecurityPolicy);
-      res.setHeader('Content-Disposition', headers.contentDisposition);
-      res.setHeader('Cache-Control', 'private, max-age=86400');
-      res.end(data);
+      sendPicture(res, await sessionManager.getStepPicture(id, stepId, Number(index)));
+    }),
+  );
+
+  router.get(
+    '/sessions/:id/turns/:turnId/pictures/:index',
+    asyncRoute(async (req, res) => {
+      const [id, turnId, index] = [req.params.id, req.params.turnId, req.params.index].map(
+        paramStr,
+      );
+      sendPicture(res, await sessionManager.getTurnPicture(id, turnId, Number(index)));
     }),
   );
 

@@ -1,1 +1,2 @@
-- New: when an agent looks at a picture or takes a screenshot, open that step to see it. A click makes it large.
+- New: pictures an agent makes show under its reply, also screenshots in `/tmp`. A click makes them large.
+- New: when an agent looks at a picture or takes a screenshot, open that step to see it.

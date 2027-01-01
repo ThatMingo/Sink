@@ -582,6 +582,10 @@ export function mapCodexItemToStep(
         verb: 'Generated image',
         status: 'completed',
         startedAt: startedAtIso,
+        // Codex saves the picture in its own folder and says where, once it is done.
+        ...(typeof item.savedPath === 'string'
+          ? { input: { path: item.savedPath }, output: viewedPictureNote(item.savedPath) }
+          : {}),
       };
     }
 
@@ -605,6 +609,7 @@ export function mapCodexItemCompletionPatch(
   return {
     verb: mapped.verb,
     target: mapped.target,
+    ...(item.type === 'imageGeneration' ? { input: mapped.input } : {}),
     note: mapped.note,
     status: mapped.status === 'running' ? 'completed' : mapped.status,
     completedAt: completedAtIso,

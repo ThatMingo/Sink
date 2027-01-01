@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { dimsWindow } from '../lib/loaded-theme';
 import { createPortal } from 'react-dom';
+import { FilePicture } from './FilePicture';
 import { SinkIconButton } from './primitives';
 
 /**
@@ -96,12 +97,15 @@ export function ImagePreview({
           />
         </div>
         {image.url && !failed ? (
-          <img
+          <FilePicture
             src={image.url}
+            fileName={image.name}
             alt={image.name}
             onError={() => setFailed(true)}
             style={{
               minHeight: 0,
+              // An SVG often has no size of its own.
+              width: /\.svg$/i.test(image.name) ? '70vmin' : undefined,
               maxWidth: '100%',
               maxHeight: '78vh',
               borderRadius: 'var(--radius-12)',
