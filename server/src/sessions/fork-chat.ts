@@ -93,6 +93,8 @@ export async function forkAfter(
   { session, project, connector }: ForkableChat,
   turn: Turn,
   title: string,
+  /** The one the new chat goes on with. The first chat's may belong to a login or a provider that is gone. */
+  model = session.model,
 ): Promise<ForkedChat> {
   const failed = (err: unknown): never => {
     if (err instanceof StoreError) throw err;
@@ -100,13 +102,20 @@ export async function forkAfter(
     throw new StoreError(`${connector.displayName} could not fork this chat: ${why}`, 502);
   };
   const externalSessionPath = session.externalSessionPath;
+  const ask = async <T>(question: () => Promise<T>): Promise<T> => {
+    try {
+      return await question();
+    } catch (err) {
+      return failed(err);
+    }
+  };
   const native = session.externalSessionId
-    ? await connector
-        .loadSessionTranscript(project.path, session.externalSessionId, {
+    ? await ask(() =>
+        connector.loadSessionTranscript(project.path, session.externalSessionId!, {
           dataDir: sm.config.dataDir,
           externalSessionPath,
-        })
-        .catch(failed)
+        }),
+      )
     : null;
   const point = native && forkPoint(turn, native.turns);
   if (!point)
@@ -114,11 +123,13 @@ export async function forkAfter(
       `The chat can't be forked here: ${connector.displayName} doesn't have this message in its own copy of the chat.`,
       409,
     );
-  const forked = await connector.forkChat!(project.path, session.externalSessionId!, point, {
-    externalSessionPath,
-    model: session.model,
-    title,
-  }).catch(failed);
+  const forked = await ask(() =>
+    connector.forkChat!(project.path, session.externalSessionId!, point, {
+      externalSessionPath,
+      model,
+      title,
+    }),
+  );
   if (!sm.store.getProject(project.id)) throw new StoreError('Project not found', 404);
   return forked;
 }
@@ -189,6 +200,7 @@ export async function forkChat(
   sm: SessionManager,
   sessionId: string,
   turnId: string,
+  model?: string | null,
 ): Promise<Session> {
   const chat = await forkableChat(sm, sessionId);
   const { session, project, turns } = chat;
@@ -206,7 +218,7 @@ export async function forkChat(
     );
 
   const name = forkName(session, sm.store.listSessions(project.id));
-  const forked = await forkAfter(sm, chat, turn, name);
+  const forked = await forkAfter(sm, chat, turn, name, model);
   const { saved, found, turnIds } = saveForkedChat(sm, chat, forked, turns.slice(0, at + 1), {
     keepsUndo: false,
     customLabel: name,

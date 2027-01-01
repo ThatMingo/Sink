@@ -52,6 +52,7 @@ import { labelWithShortcut } from '../lib/shortcut-labels';
 import { useSettingsOptional } from '../state/settings-context';
 import { Composer } from './Composer';
 import { DshPage } from './DshPage';
+import { useSink } from '../state/store';
 import { FilesChanged, undoRefusal } from './FilesChanged';
 import { ChatDivider, ForkButton, ForkedFrom, ForkStartsHere, useForkedTurns } from './ForkChat';
 import { EditRefusedContext, RetryButton, useMessageActions } from './EditMessage';
@@ -563,7 +564,7 @@ export function ChatPanel({
   const phone = phoneHeader != null;
   const turns = useForkedTurns(session?.id, allTurns);
   // The phone's own header has it.
-  const undoRefused = undoRefusal(session);
+  const undoRefused = undoRefusal(session, useSink().sessions);
   const askerHeader = useBackToAsker(session);
   const backToAsker = phone ? null : askerHeader;
   const reduceTransparency = useMediaQuery(REDUCED_TRANSPARENCY_QUERY);

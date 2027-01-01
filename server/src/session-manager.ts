@@ -93,6 +93,7 @@ import {
   type SendOrigin,
   syncLegacyApprovalModeFromPermissionModes,
   validateRequestedPermissionModes,
+  sendTurn,
 } from './sessions/send.js';
 import {
   exportSessionMarkdown,
@@ -111,7 +112,7 @@ import {
 import { ChatsToDelete } from './sessions/chats-to-delete.js';
 import { deleteChat } from './sessions/delete-chat.js';
 import { editMessage, previewEditMessage } from './sessions/edit-message.js';
-import { messageVersions, sendInVersion } from './sessions/versions.js';
+import { messageVersions } from './sessions/versions.js';
 import { exportChat } from './sessions/export-chat.js';
 import { forkAndSend } from './sessions/fork-and-send.js';
 import { forkChat } from './sessions/fork-chat.js';
@@ -182,8 +183,8 @@ export class SessionManager {
   /** Chats whose next queued message is on its way (sending it takes a moment): it is never sent twice. */
   readonly drainingQueues = new Set<string>();
 
-  /** Sessions whose turn is being undone right now; nothing is sent to them meanwhile. */
-  readonly undoing = new Set<string>();
+  /** Chats in which a turn is being undone or a message edited right now (`holdChat`); nothing is sent to them meanwhile. */
+  readonly heldChats = new Map<string, 'undo' | 'edit'>();
   /** Sink is ending: what it stops now is cut off by that, not stopped by the owner. */
   closing = false;
   readonly changes: ChangeTracker;
@@ -487,7 +488,7 @@ export class SessionManager {
     queued?: QueuedMessage;
     steered?: boolean;
   }> {
-    return sendInVersion(this, sessionId, req, origin);
+    return sendTurn(this, sessionId, req, origin);
   }
 
   scheduleTurnPersist(state: ActiveTurnState, immediate = false): void {

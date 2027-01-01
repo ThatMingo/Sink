@@ -188,6 +188,14 @@ try {
   check('list: one row', (await rows.count()) === 1, await rows.count());
   check('list: no word of versions', (await page.getByText('earlier version').count()) === 0);
 
+  await page.getByLabel('Breadcrumb').locator('button[aria-haspopup="menu"]').last().click();
+  const offered = page
+    .getByRole('menu', { name: 'Switch session' })
+    .getByText('First idea', { exact: true });
+  await offered.first().waitFor();
+  check('Top Bar: one entry', (await offered.count()) === 1, await offered.count());
+  await page.keyboard.press('Escape');
+
   // Deleting the chat: every version goes, and its fork only when asked.
   const mine = (await chats()).find((s) => !s.olderVersionOf);
   const [reply] = await settled(mine.id, 4);
@@ -234,6 +242,29 @@ try {
   await waits.first().waitFor();
   check('working: Edit is off', await waits.first().isDisabled());
   await call(`/sessions/${busy}/interrupt`, {}).catch(() => {});
+
+  // One version works: in the other one no turn can be undone, and nothing sent.
+  const two = await newChat('codex', 'First idea', 'files');
+  const [, changed] = await settled(two, 2);
+  const at = `/sessions/${two}/turns/${changed.id}`;
+  const { session: newer } = await call(`${at}/edit`, { text: 'long', files: 'keep' });
+  await show(page, two);
+  const undo = page.getByRole('button', { name: 'Undo turn' });
+  await undo.waitFor();
+  check('another version works: no Undo turn', await undo.isDisabled());
+  const refused = (data, url) =>
+    call(url, data).then(
+      () => false,
+      (e) => /another version/.test(e),
+    );
+  check('… on the server too', await refused({}, `${at}/undo`));
+  check('… and no queue', await refused({ text: 'x' }, `/sessions/${two}/queue`));
+  await call(`/sessions/${newer.id}/interrupt`, {}).catch(() => {});
+  await page.waitForFunction(
+    () =>
+      ![...document.querySelectorAll('button')].find((b) => b.textContent === 'Undo turn')
+        ?.disabled,
+  );
 
   const phone = await browser.newContext({
     ...devices['iPhone 15'],

@@ -57,6 +57,7 @@ import { useUpdateNotice } from './lib/update-notice';
 import { WhatsNewAfterUpdate } from './components/WhatsNewWindow';
 import { useUpdateStatus } from './state/updates';
 import { settingAskNotice } from './lib/setting-ask-notice';
+import { chatInList, withoutOlderVersions } from './lib/helper-rows';
 import { works } from './lib/session-works';
 import { isMacLike, showShortcut } from './lib/shortcut-labels';
 import { quickOpenTopic } from './state/workspace-events';
@@ -241,7 +242,7 @@ function WorkspaceShell({
     const sortedProjects = [...sink.projects].sort((a, b) => a.order - b.order);
     const list: Array<{ projectId: string; sessionId: string }> = [];
     for (const p of sortedProjects) {
-      const pSessions = sink.sessions
+      const pSessions = withoutOlderVersions(sink.sessions)
         .filter((s) => s.projectId === p.id)
         .sort((a, b) => {
           if (a.pinned !== b.pinned) return a.pinned ? -1 : 1;
@@ -423,7 +424,9 @@ function WorkspaceShell({
         if (orderedSessions.length === 0) return;
         e.preventDefault();
         const idx = sink.activeSession
-          ? orderedSessions.findIndex((s) => s.sessionId === sink.activeSession!.id)
+          ? orderedSessions.findIndex(
+              (s) => s.sessionId === chatInList(sink.sessions, sink.activeSession!.id),
+            )
           : -1;
         const delta = is('next-session') ? 1 : -1;
         const nextIdx =

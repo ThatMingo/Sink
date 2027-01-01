@@ -647,7 +647,8 @@ export function createCodexConnectorObject(codex: CodexRuntime): HarnessConnecto
       });
     },
 
-    forkChat(projectPath, threadId, { last }, { model }) {
+    // async: a model whose login or provider is gone is a refusal like any other, not a throw in the face of the caller.
+    async forkChat(projectPath, threadId, { last }, { model }) {
       const cwd = path.resolve(projectPath);
       return forkCodexChat({
         cwd,

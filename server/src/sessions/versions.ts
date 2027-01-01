@@ -1,9 +1,9 @@
 // The versions of a chat (CHAT.md, "Edit message"): each edit or retry goes on in a chat of its own. One of them stands
 // in the list, the others are its older versions. The screen leafs through them under the edited message.
-import type { MessageVersions, SendMessageRequest, Session, Turn } from '@sink/shared';
+// For the user they are one chat, working in one folder: what one of them may do depends on all of them.
+import type { MessageVersions, Session, Turn } from '@sink/shared';
 import type { SessionManager } from '../session-manager.js';
 import { StoreError } from '../store.js';
-import { type SendOrigin, sendTurn } from './send.js';
 
 /** All versions of this chat, the one in the list first. */
 export function versionsOf(sm: SessionManager, session: Session): Session[] {
@@ -11,68 +11,92 @@ export function versionsOf(sm: SessionManager, session: Session): Session[] {
   return [inList, ...sm.store.listSessions().filter((s) => s.olderVersionOf === inList.id)];
 }
 
-/** Also while only its background agents or helper chats work: they still change files, and the agent goes on after them. */
+/** Also while only its background agents work: they still change files, and the harness goes on after them. */
+const busy = (sm: SessionManager, id: string): boolean =>
+  sm.activeTurns.has(id) || sm.background.of(id).length > 0;
+
+/** Also while only its helper chats work: the agent goes on after them. */
 export function works(sm: SessionManager, chats: Session[]): boolean {
-  const busy = (id: string) => sm.activeTurns.has(id) || sm.background.of(id).length > 0;
   const ids = new Set(chats.map((s) => s.id));
   return (
-    chats.some((s) => busy(s.id)) ||
+    chats.some((s) => busy(sm, s.id)) ||
     sm.store
       .listSessions()
-      .some((s) => s.helperOf && ids.has(s.helperOf.sessionId) && (busy(s.id) || s.helperOf.owed))
+      .some(
+        (s) => s.helperOf && ids.has(s.helperOf.sessionId) && (busy(sm, s.id) || s.helperOf.owed),
+      )
   );
 }
 
-/** This version stands in the list from now on, with the name, the pin and the queue of the one before. */
-export function putInList(sm: SessionManager, sessionId: string): void {
-  const versions = versionsOf(sm, sm.store.getSession(sessionId)!);
+/** Which version works now: this one, another one, or none. */
+export function whichWorks(sm: SessionManager, session: Session): 'this' | 'another' | null {
+  if (busy(sm, session.id)) return 'this';
+  return versionsOf(sm, session).some((s) => busy(sm, s.id)) ? 'another' : null;
+}
+
+/** Whether another version keeps this one from starting: two agents would change the same files, one of them unseen. */
+export function othersWork(sm: SessionManager, session: Session): boolean {
+  const others = versionsOf(sm, session).filter((s) => s.id !== session.id);
+  // The user writes in an older version: the one in the list may also wait for its helpers.
+  return session.olderVersionOf ? works(sm, others) : others.some((s) => busy(sm, s.id));
+}
+
+export function assertOthersRest(sm: SessionManager, session: Session): void {
+  if (othersWork(sm, session))
+    throw new StoreError(
+      'The agent still works in another version of this chat. Send your message once it is done.',
+      409,
+    );
+}
+
+/**
+ * Holds the chat while its files or its versions are changed: no message starts in any version until the returned
+ * function is called. Then what waited in the queue goes on, in the version that stands in the list by then.
+ */
+export function holdChat(sm: SessionManager, session: Session, why: 'undo' | 'edit'): () => void {
+  const ids = versionsOf(sm, session).map((s) => s.id);
+  for (const id of ids) sm.heldChats.set(id, why);
+  return () => {
+    for (const id of ids) sm.heldChats.delete(id);
+    const now = sm.store.getSession(session.id);
+    if (now) sm.armQueueWait(versionsOf(sm, now)[0]!.id);
+  };
+}
+
+/**
+ * This version stands in the list from now on, with the name, the pin and the queue of the one before. `versions`: the
+ * chat's versions so far, for one that is new among them.
+ */
+export function putInList(
+  sm: SessionManager,
+  sessionId: string,
+  versions = versionsOf(sm, sm.store.getSession(sessionId)!),
+): void {
   const before = versions[0]!;
   if (before.id === sessionId) return;
-  for (const s of versions) {
-    const own: Partial<Session> =
-      s.id === sessionId
-        ? {
-            olderVersionOf: null,
-            pinned: before.pinned,
-            customLabel: before.customLabel || s.customLabel,
-            queuedMessages: [
-              ...s.queuedMessages,
-              ...before.queuedMessages.map((q) => ({ ...q, sessionId })),
-            ],
-          }
-        : asOlderVersion(s, sessionId);
-    sm.broadcast({ type: 'session_updated', session: sm.store.upsertSession({ ...s, ...own }) });
-  }
+  const save = (s: Session) =>
+    sm.broadcast({ type: 'session_updated', session: sm.store.upsertSession(s) });
+  const next = sm.store.getSession(sessionId)!;
+  save({
+    ...next,
+    ...(next.olderVersionOf ? { olderVersionOf: null } : {}),
+    pinned: before.pinned,
+    customLabel: before.customLabel || next.customLabel,
+    queuedMessages: [
+      ...next.queuedMessages,
+      ...before.queuedMessages.map((q) => ({ ...q, sessionId })),
+    ],
+  });
+  for (const s of versions) if (s.id !== sessionId) save({ ...s, ...asOlderVersion(s, sessionId) });
 }
 
 /** Nobody sees its row any more, so it has nothing to say there. */
-export const asOlderVersion = (s: Session, inListId: string): Partial<Session> => ({
+const asOlderVersion = (s: Session, inListId: string): Partial<Session> => ({
   olderVersionOf: inListId,
   pinned: false,
   queuedMessages: [],
   signs: { ...s.signs, newMessages: false, failed: false },
 });
-
-/** The user writes in an older version: the chat goes on there. */
-export async function sendInVersion(
-  sm: SessionManager,
-  sessionId: string,
-  req: SendMessageRequest,
-  origin: SendOrigin,
-): ReturnType<typeof sendTurn> {
-  const session = sm.store.getSession(sessionId);
-  if (!session?.olderVersionOf || origin.automatic || origin.helperNews)
-    return sendTurn(sm, sessionId, req, origin);
-  const others = versionsOf(sm, session).filter((s) => s.id !== sessionId);
-  if (works(sm, others))
-    throw new StoreError(
-      'The agent still works in another version of this chat. Send your message once it is done.',
-      409,
-    );
-  const result = await sendTurn(sm, sessionId, req, origin);
-  putInList(sm, sessionId);
-  return { ...result, session: sm.store.getSession(sessionId)! };
-}
 
 /** The copies of a turn keep its start; the harness's id says it too where Sink's own record was made anew. */
 const sameTurn = (a: Turn, b: Turn): boolean =>

@@ -3,12 +3,14 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import type { Session } from '@sink/shared';
 import {
+  anotherVersionWorks,
   chatInList,
   deletableHelpers,
   forkedFromWords,
   forksOf,
   helpersRowLabel,
   splitHelpers,
+  withoutOlderVersions,
 } from '../src/lib/helper-rows.ts';
 
 const chat = (id: string, boss?: string, more: Partial<Session> = {}): Session =>
@@ -56,6 +58,19 @@ describe('helper chats in the session list', () => {
     assert.deepEqual(ids(deletableHelpers(list, 'new')), ['h1']);
     assert.deepEqual(forksOf(list, 'new'), ['f1', 'f2']);
     assert.deepEqual(forksOf(list, 'other'), []);
+  });
+
+  it('older versions stand in no list, and one that works counts for all', () => {
+    const list = [
+      chat('new', undefined, { signs: { working: true } as Session['signs'] }),
+      chat('old', undefined, { olderVersionOf: 'new' }),
+      chat('alone', undefined, { olderVersionOf: 'gone' }),
+    ];
+    assert.deepEqual(ids(withoutOlderVersions(list)), ['new', 'alone']);
+    assert.deepEqual(
+      list.map((s) => anotherVersionWorks(list, s)),
+      [false, true, false],
+    );
   });
 
   it('leaves out the older versions of an edited chat; their helpers stand under the one in the list', () => {

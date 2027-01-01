@@ -4,6 +4,17 @@ Per `SINK-WEB.md` §7, every gap or macOS-to-web adaptation not explicitly decid
 
 **Don't read it whole: search it for your topic.** A decision that is replaced moves to [`docs/history/REPLACED-DECISIONS.md`](docs/history/REPLACED-DECISIONS.md), with what replaced it. Some older sections still tell of a way that later sections changed: the newer date wins.
 
+## A chat and its versions are one chat for every lock (2027-01-01)
+
+From Gemini's review of everything since 0.1.0. Most of its findings about Edit had one cause: each version is a chat of its own, and Sink looked only at the one that was asked for.
+
+- **Only one version works at a time, and Undo turn or an edit holds all of them** (`server/src/sessions/versions.ts`: `othersWork`, `holdChat`). It is asked right where a turn starts (`sendTurn`), after the last wait, so two messages sent at the same moment can't both start. Queued messages and helpers' news go the same way.
+- **The queue moves to the new version only after the edited message is on its way.** Before, it was copied first, so a waiting message could go out in the middle of an edit, twice, or before the edited one.
+- **An edit asks everything that could refuse the message before it forks or takes files back** (`assertSendable`, the same checks as `sendTurn`). Files taken back can't be put there again.
+- **Taking back several turns is worked out as it will happen:** each turn is checked against what the undo of the later ones leaves (`previewUndo` with `left`). So the question says what becomes of a file in the end, and when an earlier change to it stays.
+- **A fork uses the model of the new message,** not the first chat's: that one may belong to a login that is off, and a local model must work without it.
+- **A message with only a picture or a PDF is a message** when Sink reads Claude Code's file. It was skipped, so a fork cut in the wrong place.
+
 ## Fork, Edit and Retry after the owner's test (2027-01-01)
 
 - **Retry only under the last reply** (owner): on the first one it took the whole chat away at one press. For an older message there is Edit, which shows what it does.
