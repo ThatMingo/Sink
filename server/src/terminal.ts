@@ -113,9 +113,11 @@ while True:
             os.write(stdout_fd, data)
         except OSError:
             break
-        tail = data[-3:]
+        # With what came before: a character can arrive in single bytes.
+        tail = (tail + data)[-3:]
 
-    if wanted and (master_fd not in readable or not mid_char(tail)):
+    # Inside a character only when nothing at all came for a while: another resize is no sign that the rest won't come.
+    if wanted and (not readable or not mid_char(tail)):
         resize(*wanted)
         wanted = None
 

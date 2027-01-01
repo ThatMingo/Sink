@@ -22,6 +22,17 @@ Checked with Codex 0.180.0 (run with a stand-in model: what it keeps of a viewed
 - **The server looks at the bytes** and sends only PNG, JPEG, GIF, WebP and AVIF. An SVG could run scripts as a page of Sink's.
 - **Not for added (ACP) agents:** Sink has no file of their chats to read.
 
+## A chat and its versions are one chat for every lock (2027-01-01)
+
+From Gemini's review of everything since 0.1.0. Most of its findings about Edit had one cause: each version is a chat of its own, and Sink looked only at the one that was asked for.
+
+- **Only one version works at a time, and Undo turn or an edit holds all of them** (`server/src/sessions/versions.ts`: `othersWork`, `holdChat`). It is asked right where a turn starts (`sendTurn`), after the last wait, so two messages sent at the same moment can't both start. Queued messages and helpers' news go the same way.
+- **The queue moves to the new version only after the edited message is on its way.** Before, it was copied first, so a waiting message could go out in the middle of an edit, twice, or before the edited one.
+- **An edit asks everything that could refuse the message before it forks or takes files back** (`assertSendable`, the same checks as `sendTurn`). Files taken back can't be put there again.
+- **Taking back several turns is worked out as it will happen:** each turn is checked against what the undo of the later ones leaves (`previewUndo` with `left`). So the question says what becomes of a file in the end, and when an earlier change to it stays.
+- **A fork uses the model of the new message,** not the first chat's: that one may belong to a login that is off, and a local model must work without it.
+- **A message with only a picture or a PDF is a message** when Sink reads Claude Code's file. It was skipped, so a fork cut in the wrong place.
+
 ## Fork, Edit and Retry after the owner's test (2027-01-01)
 
 - **Retry only under the last reply** (owner): on the first one it took the whole chat away at one press. For an older message there is Edit, which shows what it does.
@@ -75,12 +86,17 @@ Checked with Claude Code 2.1.358 (Agent SDK 0.3.358), Codex 0.180.0 and Pi 1.12.
 - **A Codex chat carries every chat it goes on from,** since Codex can't open it without them.
 - **The harness's version isn't in the note:** the chat files say it themselves, and Import already compares it.
 - **No row in Transfers:** its window shows that it is being made, as with Import.
+- **A link in place of a chat's file is refused, not followed** (2027-01-01), and each harness's export reads only in its folder of chats, for Claude Code only in this project's. A whole file or none: when one gets shorter meanwhile, the download breaks off, because the note in front already says how long each file is.
 
 ## Files and small faults (2026-12-31)
 
-- **An SVG is drawn from its text in the browser, not sent as a picture by the server.** The server keeps refusing that, because an SVG opened as a page could run scripts (SINK-46); inside an `<img>` none run.
+- **An SVG is drawn from its text in the browser, not sent as a picture by the server.** The server keeps refusing that, because an SVG opened as a page could run scripts (SINK-46); inside an `<img>` none run. Since 2027-01-01 the picture's address is the text itself (`data:`), everywhere, not a `blob:` address: a `blob:` one belongs to Sink's own origin, so a picture opened in a tab of its own would have been a page of Sink's. Not cleaned of scripts instead: a cleaner changes drawings and can miss something, and an address without an origin reaches nothing whatever the file holds (`web/src/lib/svg-picture.ts`).
 - **Removing a project stops its programs only after it is off the list,** so a refused removal stops nothing. If Sink can't say what still runs, the question says that, and removing stays possible.
 - **"Could not reach" from the model gateway uses the plain words of the provider check;** the log keeps the program's own words. Checked with Pi 1.12.0, the newest on that day: its retry news doesn't name the provider, so Sink remembers it from the error before.
+
+## Importing chats: messages bigger than the part read (2027-01-01)
+
+The browser reads only the start and the end of a big chat. When these hold no whole message, it reads on, four times as much each time: for what the file is, to its end if need be; for its name only up to 8 MB, because a folder can hold hundreds of big chats.
 
 ## Importing chats: Codex and Pi (2026-12-30)
 
@@ -116,6 +132,8 @@ After a resize bash moves up the lines its prompt took at the old width and wipe
 - **Kept output is kept with its sizes** and drawn again step by step. VS Code's terminal does the same (`terminalRecorder.ts`, looked up 2026-12-31). xterm.js 6.0.0 is still the newest release, and has nothing for it.
 - **One resize when dragging ends** (0.15 seconds without a change), as the spec says.
 - **A shell from before the update** has no marks: the server notes the size when it asks for it, which is nearly the right place. Its output from before the update has no sizes.
+- **Any program can print such a mark** (2027-01-01). It gets no secret for that: a program may ask for another size anyway, as in every terminal. So the mark is only kept harmless: no size the Terminal can't have, and at most 200 sizes in the kept output.
+- **Two windows with the same shell** (2027-01-01): both follow the shell's one size, and the one that is clicked into takes its own back. tmux does the same by default (`window-size latest`). Before, a window kept its size while the shell drew for the other.
 - **At least 1 line, not 5:** the shell thought it had 5 lines when fewer were on the screen.
 
 ## Importing chats: the server's part, Claude Code first (2026-12-30)
@@ -453,6 +471,8 @@ Seen with a local model: it wrote to a brand-new helper "your districts are inte
 - **A choice, not the new default.** As the default, an update would give the helpers of every chat in Bypass the same freedom without anybody choosing it.
 - **Four steps of freedom compare the harnesses** (`FREEDOMS` in `connectors/types.ts`: look, ask, edit, everything); each connector says which its modes are. A mode in between counts as the lower one, so Claude Code's Auto, whose check only Anthropic does, gives no other harness everything. An added (ACP) harness only names its modes, so Sink guesses nothing there.
 - **Codex gets Untrusted for every main chat that isn't free.** On request runs commands in its sandbox without asking, and without a sandbox (Docker) nearly everything. OpenAI's docs call Untrusted retired in its settings file; Codex 0.180.0 still takes it the way Sink gives it, and asks before commands and changes (tried 2026-12-30). When it goes, such a helper is refused, never started freer.
+- **What the running reply may do counts** (2027-01-01), not a freer mode that waits for the next one, as in Codex. A stricter one counts at once: whoever picks it wants less now.
+- **Pi's rules file counts too** (2027-01-01): when its `defaultMode` is `allow` or missing, Pi asks for nothing it has no rule for, so a chat that has to ask gets no Pi helper, and the agent is told why. Sink doesn't change the file and has no stricter mode to give. For a Pi chat that asks for a helper the file makes nothing freer, because its single rules can still forbid things that another harness wouldn't know of. Rules for single tools aren't compared, as with Claude Code's own allow rules.
 - **A helper asked again follows anew,** or a main chat the owner made stricter would go on through a freer helper.
 - **Allow everything while Pi works: Sink answers the add-on's questions with Allow once.** Pi loads the add-on that asks only at its start, and starting it anew would cut off the reply. What Pi's rules deny stays denied until the next message.
 - **The message box says when a permission change waits for the next turn** (its first sentence in the words of the owner). Each harness marks the modes that wait (`fromNextTurn`); without a mark Sink says nothing, so it never claims a wait that isn't there. The turn keeps the modes it started with, so the line goes by itself when you change back or the turn ends. It stands above the text, where the box's other warnings are (owner, 2026-12-30), and inside the box because the box's bottom edge must not move.

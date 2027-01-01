@@ -34,7 +34,7 @@ function find(paths: readonly string[]): FoundChat[] {
   });
 }
 
-function describe(head: string, tail: string): ChatFacts | null {
+function describe(head: string, tail: string): ChatFacts | null | 'more' {
   let first: PiLine | null = null;
   let name: string | null = null;
   let prompt: string | null = null;
@@ -52,6 +52,7 @@ function describe(head: string, tail: string): ChatFacts | null {
     const at = typeof line?.timestamp === 'string' ? Date.parse(line.timestamp) : NaN;
     if (at) lastUsedAt = Math.max(lastUsedAt ?? 0, at);
   }
+  if (!first && tail) return 'more';
   if (!first || (!prompt && !tail)) return null;
   // A subagent's chat, as the subagents add-on names it.
   if (first.parentSession && /#[a-f0-9]{8}$/i.test(name ?? '')) return null;

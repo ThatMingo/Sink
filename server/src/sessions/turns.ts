@@ -12,6 +12,7 @@ import { dropQueuedAlreadySent } from './queue.js';
 import { placeMessage } from './send.js';
 import { type ActiveTurnState, markTurnEnded } from './helpers.js';
 import { currentListsRun } from './harnesses.js';
+import { holdChat, whichWorks } from './versions.js';
 import { backgroundDone, closeWhenFree, endStoppedWork, stopBackground } from './background.js';
 
 export function undoableTurn(
@@ -23,9 +24,22 @@ export function undoableTurn(
   const turn = sm.store.getSessionTurns(sessionId).find((t) => t.id === turnId);
   if (!session || !turn) throw new StoreError('Turn not found', 404);
   if (session.readOnly) throw new StoreError(session.readOnlyReason || 'Session is read-only', 409);
-  // Also while only its background agents work: they still change files, and the harness goes on after them.
-  if (sm.activeTurns.has(sessionId) || sm.background.of(sessionId).length > 0)
-    throw new StoreError('The session is working', 409);
+  const working = whichWorks(sm, session);
+  if (working)
+    throw new StoreError(
+      working === 'this'
+        ? 'The session is working'
+        : 'The agent still works in another version of this chat. Undo the turn once it is done.',
+      409,
+    );
+  const held = sm.heldChats.get(sessionId);
+  if (held)
+    throw new StoreError(
+      held === 'undo'
+        ? 'Undo turn is already running'
+        : 'A message of this chat is being edited. Undo the turn once it is done.',
+      409,
+    );
   if (turn.undone) throw new StoreError('The turn is already undone', 409);
   return { session, turn };
 }
@@ -36,39 +50,48 @@ export async function undoTurn(
   turnId: string,
 ): Promise<{ turn: Turn; undone: UndoPreview }> {
   const { session, turn } = sm.undoableTurn(sessionId, turnId);
-  if (sm.undoing.has(sessionId)) throw new StoreError('Undo turn is already running', 409);
-  sm.undoing.add(sessionId);
+  const letGo = holdChat(sm, session, 'undo');
   try {
-    const project = sm.store.getProject(session.projectId);
-    const connector = sm.connectors[session.harnessId];
-    if (connector?.undoTurn && project) {
-      await connector.undoTurn({
-        sessionId,
-        externalSessionId: session.externalSessionId,
-        externalTurnId: turn.externalTurnId ?? null,
-        projectPath: project.path,
-        dataDir: sm.config.dataDir,
-      });
-    }
-    const undone = await sm.changes.undo(sessionId, turnId);
-    if (!undone) throw new StoreError('Sink has no record of what this turn changed', 404);
-    const turns = sm.store.getSessionTurns(sessionId);
-    const saved = turns.find((t) => t.id === turnId)!;
-    saved.undone = true;
-    saved.canUndo = false;
-    saved.undoSkipped = [...undone.skippedFiles, ...undone.skippedBranches];
-    const reversed = new Set(undone.files.map((f) => f.name));
-    saved.filesChanged = saved.filesChanged?.map((f) =>
-      reversed.has(f.path) ? { ...f, undone: true } : f,
-    );
-    sm.store.saveSessionTurns(sessionId, turns);
-    sm.broadcast({ type: 'turn_updated', sessionId, turn: saved });
-    return { turn: saved, undone };
+    const done = await undoHeldTurn(sm, session, turn);
+    if (!done) throw new StoreError('Sink has no record of what this turn changed', 404);
+    return done;
   } finally {
-    sm.undoing.delete(sessionId);
-    // What waited for the undo goes on.
-    armQueueWait(sm, sessionId);
+    letGo();
   }
+}
+
+/** The undo itself, in a chat that is held (`holdChat`). Null without a record of what the turn changed. */
+export async function undoHeldTurn(
+  sm: SessionManager,
+  session: Session,
+  { id: turnId, externalTurnId }: Turn,
+): Promise<{ turn: Turn; undone: UndoPreview } | null> {
+  const sessionId = session.id;
+  const project = sm.store.getProject(session.projectId);
+  const connector = sm.connectors[session.harnessId];
+  if (connector?.undoTurn && project) {
+    await connector.undoTurn({
+      sessionId,
+      externalSessionId: session.externalSessionId,
+      externalTurnId: externalTurnId ?? null,
+      projectPath: project.path,
+      dataDir: sm.config.dataDir,
+    });
+  }
+  const undone = await sm.changes.undo(sessionId, turnId);
+  if (!undone) return null;
+  const turns = sm.store.getSessionTurns(sessionId);
+  const saved = turns.find((t) => t.id === turnId)!;
+  saved.undone = true;
+  saved.canUndo = false;
+  saved.undoSkipped = [...undone.skippedFiles, ...undone.skippedBranches];
+  const reversed = new Set(undone.files.map((f) => f.name));
+  saved.filesChanged = saved.filesChanged?.map((f) =>
+    reversed.has(f.path) ? { ...f, undone: true } : f,
+  );
+  sm.store.saveSessionTurns(sessionId, turns);
+  sm.broadcast({ type: 'turn_updated', sessionId, turn: saved });
+  return { turn: saved, undone };
 }
 
 export async function executeTurn(
@@ -477,7 +500,7 @@ export function armQueueWait(sm: SessionManager, sessionId: string): void {
   // The answer as of now (a time may have passed since it was last worked out).
   const session = updateLimitHold(sm, sessionId);
   if (!session || session.readOnly) return;
-  if (sm.activeTurns.has(sessionId) || sm.undoing.has(sessionId)) return;
+  if (sm.activeTurns.has(sessionId) || sm.heldChats.has(sessionId)) return;
   if (!session.queuedMessages.length && !sm.helperChats.hasNews(session)) return;
   const hold = session.limitHold;
   if (!hold) {

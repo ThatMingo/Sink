@@ -44,6 +44,16 @@ export function splitHelpers(sessions: readonly Session[]): SessionsWithHelpers 
 export const chatInList = (sessions: readonly Session[], id: string | null): string | null =>
   sessions.find((s) => s.id === id)?.olderVersionOf ?? id;
 
+/** The chats without the older versions of edited ones, which stand in no list: the arrows under the message lead there. */
+export function withoutOlderVersions(sessions: readonly Session[]): Session[] {
+  const ids = new Set(sessions.map((s) => s.id));
+  return sessions.filter((s) => !s.olderVersionOf || !ids.has(s.olderVersionOf));
+}
+
+/** Whether another version of this chat works: it changes the same files (the server's rule: `whichWorks`). */
+export const anotherVersionWorks = (sessions: readonly Session[], chat: Session): boolean =>
+  sessions.some((s) => s.id !== chat.id && inList(s) === inList(chat) && works(s));
+
 /** Under which name a tree remembers that the helpers of this chat are shown. */
 export const helpersRowKey = (bossId: string): string => `helpers:${bossId}`;
 

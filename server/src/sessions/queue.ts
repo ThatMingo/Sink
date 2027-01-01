@@ -4,6 +4,7 @@ import type { Attachment, QueuedMessage, Session, UpdateQueuedMessageRequest } f
 import type { SessionManager } from '../session-manager.js';
 import { isPhoneMessageId } from '../phone-message-ids.js';
 import { StoreError } from '../store.js';
+import { assertOthersRest, putInList } from './versions.js';
 import { stopAllBackground, stopLeftovers, stopWhileSaving } from './background.js';
 import { type ActiveTurnState, emptyDraft, QueueItemNotTaken } from './helpers.js';
 
@@ -206,12 +207,19 @@ export async function addQueuedMessage(
   attachments: Attachment[] = [],
   phoneMessageId?: string,
 ): Promise<{ item: QueuedMessage; session: Session }> {
-  const session = sm.store.getSession(sessionId);
+  let session = sm.store.getSession(sessionId);
   if (!session) {
     throw new StoreError('Session not found', 404);
   }
+  assertOthersRest(sm, session);
   const hydrated = sm.hydrateAttachments(attachments);
   sm.assertAttachmentsAccepted(session.harnessId, hydrated, session.model);
+  // Written in an older version: the chat goes on there, with what waited in the queue.
+  const wasOlder = Boolean(session.olderVersionOf);
+  if (wasOlder) {
+    putInList(sm, sessionId);
+    session = sm.store.getSession(sessionId)!;
+  }
   const now = new Date().toISOString();
   const item: QueuedMessage = {
     id: crypto.randomUUID(),
@@ -232,7 +240,7 @@ export async function addQueuedMessage(
 
   // The turn the user queued behind may have ended while the request was on its way. While a limit holds the chat
   // back (its own word, the one the Composer showed "Queue" for), the queue waits for the reset; else it goes on.
-  if (queueWasEmpty && !sm.activeTurns.has(sessionId)) sm.armQueueWait(sessionId);
+  if ((queueWasEmpty || wasOlder) && !sm.activeTurns.has(sessionId)) sm.armQueueWait(sessionId);
   return { item, session: sm.store.getSession(sessionId) ?? updated };
 }
 
