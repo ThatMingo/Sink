@@ -94,10 +94,14 @@ export const revealFileTopic = new Topic<RevealFileRequest>();
 export const filesMovedTopic = new Topic<FilesMovedEvent>();
 export const composerInsertRefTopic = new Topic<{ relativePath: string }>();
 export const askAgentSnippetTopic = new Topic<AskAgentSnippetEvent>();
-/** **Edit** under a sent message: its words and files go into the message box of its chat. */
+/**
+ * **Edit** under a sent message: its words and files go into the message box of its chat. **Fork from here** under a
+ * reply: an empty box for the first message of the new chat.
+ */
 export const editMessageTopic = new Topic<{
   sessionId: string;
   turnId: string;
+  fork?: boolean;
   text: string;
   attachments: Attachment[];
 }>();

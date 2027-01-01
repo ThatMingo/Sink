@@ -8,6 +8,9 @@ import {
   type Attachment,
   type CreateSessionRequest,
   type DiagnosticsReport,
+  type EditPreview,
+  type ForkMessageRequest,
+  type ForkMessageResponse,
   type HarnessId,
   type ImportedChat,
   harnessInfo,
@@ -108,6 +111,7 @@ import {
 } from './sessions/transcripts.js';
 import { editMessage, previewEditMessage } from './sessions/edit-message.js';
 import { exportChat } from './sessions/export-chat.js';
+import { forkAndSend } from './sessions/fork-and-send.js';
 import { forkChat } from './sessions/fork-chat.js';
 import { importChats } from './sessions/import-chats.js';
 import { backgroundDone, BackgroundWork } from './sessions/background.js';
@@ -403,7 +407,7 @@ export class SessionManager {
     return importChats(this, projectId, harnessId, files);
   }
 
-  previewEditMessage(sessionId: string, turnId: string): Promise<UndoPreview> {
+  previewEditMessage(sessionId: string, turnId: string): Promise<EditPreview> {
     return previewEditMessage(this, sessionId, turnId);
   }
 
@@ -419,6 +423,14 @@ export class SessionManager {
   /** A new chat with everything up to the end of this turn. */
   forkChat(sessionId: string, turnId: string): Promise<Session> {
     return forkChat(this, sessionId, turnId);
+  }
+
+  forkAndSend(
+    sessionId: string,
+    turnId: string,
+    message: ForkMessageRequest,
+  ): Promise<ForkMessageResponse> {
+    return forkAndSend(this, sessionId, turnId, message);
   }
 
   getSessionTranscript(sessionId: string): Promise<SessionTranscriptResponse> {

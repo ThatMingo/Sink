@@ -7,6 +7,7 @@ Per `SINK-WEB.md` §7, every gap or macOS-to-web adaptation not explicitly decid
 ## Fork, Edit and Retry after the owner's test (2027-01-01)
 
 - **Retry only under the last reply** (owner): on the first one it took the whole chat away at one press. For an older message there is Edit, which shows what it does.
+- **A fork is made with its first message** (owner), by one request: the harness's fork, then the message. If it can't be sent, the new chat is deleted again. Until then only the browser knows of it, in the same place as an edit (`web/src/state/editing.ts`), with the model chosen for it.
 - **Commands are told, not asked about:** Sink doesn't know which files a command changed, or whether it changed any. A question at each edit would be about nothing most of the time, so it is a short message after sending.
 
 ## Edit a sent message, Retry a turn: the buttons (2026-12-31)
@@ -32,7 +33,7 @@ Per `SINK-WEB.md` §7, every gap or macOS-to-web adaptation not explicitly decid
 
 - **Only under the agent's reply,** not under your own messages: a fork takes whole replies along. Going on from your own message is **Edit**, the next step.
 - **Your message box text stays with the first chat.** The new chat starts with an empty one.
-- **No question before forking:** it changes nothing, and the new chat can be deleted.
+- **No question before forking:** it changes nothing. Since 2027-01-01 the new chat is made only with its first message.
 
 ## Fork a chat: the server's part (2026-12-31)
 

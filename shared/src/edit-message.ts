@@ -19,3 +19,11 @@ export interface EditMessageResponse {
   /** With `undo`: what could not be taken back, with the reason. */
   skipped: { name: string; reason: string }[];
 }
+
+/** The first message of a fork: the new chat is made with it. */
+export type ForkMessageRequest = Omit<SendMessageRequest, 'mode'>;
+
+export interface ForkMessageResponse {
+  session: Session;
+  turn?: Turn;
+}
