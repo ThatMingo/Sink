@@ -83,8 +83,10 @@ export async function refreshProjectSessions(
               existing.title = ext.title;
               dirty = true;
             }
+            // While Sink's own turn runs, the time is when that turn began (send.ts, turns.ts).
             if (
               ext.lastActivityAt &&
+              !sm.activeTurns.has(existing.id) &&
               Date.parse(ext.lastActivityAt) > Date.parse(existing.lastActivityAt)
             ) {
               existing.lastActivityAt = ext.lastActivityAt;

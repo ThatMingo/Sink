@@ -1,23 +1,9 @@
 import { useState } from 'react';
 import type { Session } from '@sink/shared';
+import { chatAge, chatTimeWords } from '../lib/chat-time';
 import { helpersRowLabel } from '../lib/helper-rows';
 import { showsWorking } from '../lib/session-works';
 import { SinkIcon, SinkPill, SinkSign, type SinkSignKind } from './primitives';
-
-function formatRelativeTime(iso: string): string {
-  const ts = Date.parse(iso);
-  if (Number.isNaN(ts)) return '';
-  const diffSec = Math.max(0, Math.floor((Date.now() - ts) / 1000));
-  if (diffSec < 45) return 'now';
-  const min = Math.floor(diffSec / 60);
-  if (min < 60) return `${min}m`;
-  const hr = Math.floor(min / 60);
-  if (hr < 24) return `${hr}h`;
-  const days = Math.floor(hr / 24);
-  if (days < 30) return `${days}d`;
-  const months = Math.floor(days / 30);
-  return `${months}mo`;
-}
 
 function collectSessionSigns(session: Session): SinkSignKind[] {
   const result: SinkSignKind[] = [];
@@ -159,6 +145,8 @@ export function SessionRow({
       ) : null}
 
       <span
+        data-sink-chat-time=""
+        title={chatTimeWords(session)}
         style={{
           fontSize: 11,
           fontWeight: 400,
@@ -166,7 +154,7 @@ export function SessionRow({
           flexShrink: 0,
         }}
       >
-        {formatRelativeTime(session.lastActivityAt)}
+        {chatAge(session.lastActivityAt)}
       </span>
 
       {signs.map((sg, idx) => (

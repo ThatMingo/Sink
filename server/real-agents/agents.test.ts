@@ -196,6 +196,19 @@ if (agent in CHAT_AGENTS) {
     });
 
     // Until 2026-12-27 nothing noticed when Sink told Claude Code nothing on Stop.
+    // Until 2026-12-31 closing Claude Code's idle program made the chat look just used.
+    it('closing its program does not count as activity in the chat', () =>
+      open(async (connector) => {
+        const chat = { id: null as string | null };
+        await send(connector, 'hello', chat);
+        const answered = Date.now();
+        await new Promise((r) => setTimeout(r, 2_000));
+        await connector.closeAllProcesses();
+        const listed = await connector.listSessions(project.path, { dataDir: ws.dataDir });
+        const at = listed.find((s) => s.externalSessionId === chat.id)?.lastActivityAt;
+        assert.ok(at && Date.parse(at) <= answered + 500, `answered ${answered}, listed ${at}`);
+      }));
+
     it('stops in the middle of a command when the user presses Stop, and the chat goes on after that', () =>
       open(async (connector) => {
         const file = (name: string) => path.join(project.path, name);

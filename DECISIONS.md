@@ -29,6 +29,13 @@ Checked with Codex 0.180.0 and Pi 1.12.0, the newest on that day.
 - **Codex's copy starts on Sink's default model's provider,** since the old one may not exist here. A Codex of its own does the copying, so that no running one holds on to the new chat.
 - **The list leaves out subagents' chats and chats without a message.** Compressed Codex chats (`.jsonl.zst`) aren't read: Codex 0.180.0 has that switched off, as "under development".
 
+## The times in the chat list (2026-12-31)
+
+- **A Claude Code chat's time is that of its newest message (`user` or `assistant`), not of its file.** Claude Code 2.1.358 also adds lines nobody wrote, such as `cost-state` when its program closes. Only a chat without a readable message falls back to the file's time.
+- **While Sink's own turn runs, a look at the files doesn't move the time,** so "Working for 5 minutes" counts from the start of the turn.
+- **Times that were already saved wrong stay until the chat's next message:** they are at most one idle time off, and correcting them would mean guessing.
+- **A chat made outside Sink says "Last activity", not "Finished":** Sink can't always tell whether it is still being worked on there.
+
 ## Importing chats: the window (2026-12-30)
 
 - **It asks for `~/.claude/projects`, not `.claude`.** That folder holds only chats, so the browser never gets hold of sign-ins and settings. Someone who picks `.claude`, or one project's folder, still gets the right list.
