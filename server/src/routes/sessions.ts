@@ -444,6 +444,24 @@ export function registerSessionRoutes(router: Router, ctx: RouteContext): void {
   );
 
   router.get(
+    '/sessions/:id/steps/:stepId/pictures/:index',
+    asyncRoute(async (req, res) => {
+      const { mimeType, data } = await sessionManager.getStepPicture(
+        paramStr(req.params.id),
+        paramStr(req.params.stepId),
+        Number(paramStr(req.params.index)),
+      );
+      const headers = buildAttachmentResponseHeaders('picture', mimeType);
+      res.setHeader('Content-Type', headers.contentType);
+      res.setHeader('X-Content-Type-Options', 'nosniff');
+      res.setHeader('Content-Security-Policy', headers.contentSecurityPolicy);
+      res.setHeader('Content-Disposition', headers.contentDisposition);
+      res.setHeader('Cache-Control', 'private, max-age=86400');
+      res.end(data);
+    }),
+  );
+
+  router.get(
     '/attachments/:id',
     asyncRoute(async (req, res) => {
       const found = store.getAttachment(paramStr(req.params.id));

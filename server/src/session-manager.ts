@@ -108,6 +108,7 @@ import {
   markProjectHarnessSessionsReadOnly,
   refreshProjectSessions,
 } from './sessions/transcripts.js';
+import { getStepPicture } from './sessions/step-pictures.js';
 import { ChatsToDelete } from './sessions/chats-to-delete.js';
 import { deleteChat } from './sessions/delete-chat.js';
 import { editMessage, previewEditMessage } from './sessions/edit-message.js';
@@ -439,6 +440,10 @@ export class SessionManager {
     message: ForkMessageRequest,
   ): Promise<ForkMessageResponse> {
     return forkAndSend(this, sessionId, turnId, message);
+  }
+
+  getStepPicture(sessionId: string, stepId: string, index: number) {
+    return getStepPicture(this, sessionId, stepId, index);
   }
 
   getSessionTranscript(sessionId: string): Promise<SessionTranscriptResponse> {

@@ -56,6 +56,7 @@ import { startInstallDoor } from '../src/install-door.js';
 import { FakePackagesBox } from './fake-packages-box.js';
 import { createMockConnector } from './test-helpers.js';
 import { FAKE_CLAUDE_OWN_MODELS, FAKE_CODEX_OWN_MODELS, fakeSignIn } from './fake-sign-in.js';
+import { fakeStepPictures, pictureTurn } from './fake-picture-turn.js';
 import { narratedTurn } from './fake-narrated-turn.js';
 import { fakeChatImport } from './fake-chat-import.js';
 import { addFakeForks } from './fake-fork.js';
@@ -256,6 +257,10 @@ function fakeConnector(id: HarnessId): HarnessConnector {
           })),
         },
       } as never);
+      if (text.includes('look at the picture')) {
+        await pictureTurn(ctx);
+        return;
+      }
       if (text.toLowerCase().includes('the menu covers the logo')) {
         await narratedTurn(ctx);
         return;
@@ -1033,6 +1038,7 @@ function fakeConnector(id: HarnessId): HarnessConnector {
       program.working = false;
     }
   };
+  connector.stepPictures = fakeStepPictures;
   if (process.env.SINK_FAKE_FORKS) addFakeForks(connector);
   return connector;
 }

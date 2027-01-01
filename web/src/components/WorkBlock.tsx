@@ -24,6 +24,7 @@ import { DiffView, Markdown } from './Markdown';
 import { HarnessNotice } from './HarnessNotice';
 import { CompactionRow } from './CompactionRow';
 import { HelperWords } from './HelperLinks';
+import { StepOutput } from './StepOutput';
 import { OPENED_ITSELF, StepOutputBox } from './StepOutputBox';
 import { WritingMark } from './WritingMark';
 import { compactionKind, type CompactionState } from '../lib/compaction';
@@ -738,16 +739,7 @@ export function StepRow({
 
           {inputStr ? <StepOutputBox text={inputStr} label="Input" short={openedItself} /> : null}
 
-          {outputText && !isFailed ? (
-            <StepOutputBox
-              text={outputText}
-              label={
-                step.exitCode !== null && step.exitCode !== undefined
-                  ? `Output (exit ${step.exitCode})`
-                  : undefined
-              }
-            />
-          ) : null}
+          {outputText && !isFailed ? <StepOutput step={step} text={outputText} /> : null}
 
           {!step.error && diffs.length === 0 && !inputStr && !outputText ? (
             <div

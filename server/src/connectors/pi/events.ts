@@ -1,4 +1,5 @@
 // Turning Pi's tools and messages into Sink's steps, text and prompts.
+import { embeddedFileOf } from '../../embedded-files.js';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import {
@@ -147,12 +148,26 @@ export function extractTextFromPiContent(content: unknown): string {
   return parts.join('\n');
 }
 
+/** The text a tool gave back; a picture in it is named, as with the other harnesses. */
+export function piToolAnswerText(content: unknown): string {
+  if (!Array.isArray(content)) return extractTextFromPiContent(content);
+  return content
+    .flatMap((block: unknown) => {
+      const file =
+        block && typeof block === 'object'
+          ? embeddedFileOf(block as Record<string, unknown>)
+          : null;
+      return file ?? (extractTextFromPiContent([block]) || []);
+    })
+    .join('\n');
+}
+
 export function extractToolResultText(result: unknown): string {
   if (typeof result === 'string') return result;
   if (!result || typeof result !== 'object') return '';
   const rec = result as Record<string, unknown>;
   if (Array.isArray(rec.content)) {
-    return extractTextFromPiContent(rec.content);
+    return piToolAnswerText(rec.content);
   }
   if (typeof rec.content === 'string') {
     return rec.content;

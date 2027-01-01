@@ -1,14 +1,19 @@
 import { useEffect, useRef, useState } from 'react';
 import { dimsWindow } from '../lib/loaded-theme';
 import { createPortal } from 'react-dom';
-import type { Attachment } from '@sink/shared';
 import { SinkIconButton } from './primitives';
 
 /**
- * An attached picture, large, over the whole page: opened from the composer and from a sent message. It is drawn outside
+ * A picture of a chat, large, over the whole page: one attached, sent, or from an agent. It is drawn outside
  * the Panel that opens it, because a Panel's own box would cut it off or put it under the sidebar.
  */
-export function ImagePreview({ image, onClose }: { image: Attachment; onClose: () => void }) {
+export function ImagePreview({
+  image,
+  onClose,
+}: {
+  image: { name: string; url?: string };
+  onClose: () => void;
+}) {
   const [failed, setFailed] = useState(false);
   // Read while drawing: once on the page, the Close button has the focus.
   const [opener] = useState(() => document.activeElement);

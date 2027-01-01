@@ -455,6 +455,9 @@ export interface FreedomOfModes {
   modesFor(freedom: Freedom): Record<string, string>;
 }
 
+/** A picture from a step's answer; null for one that can't be shown. */
+export type StepPicture = { mimeType: string; data: Buffer } | null;
+
 export interface HarnessConnector {
   readonly id: HarnessId;
   readonly displayName: string;
@@ -549,6 +552,17 @@ export interface HarnessConnector {
     externalSessionId: string,
     options?: { dataDir?: string; externalSessionPath?: string | null },
   ): Promise<LoadedSessionTranscript>;
+
+  /**
+   * The pictures that came with a step's answer, in order, from the harness's own file of the chat. Absent: the harness
+   * keeps none that Sink can read.
+   */
+  stepPictures?(
+    projectPath: string,
+    externalSessionId: string,
+    step: StepItem,
+    options?: { externalSessionPath?: string | null },
+  ): Promise<StepPicture[]>;
 
   /**
    * Deletes a session from the harness's native store where supported.
