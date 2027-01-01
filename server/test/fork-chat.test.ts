@@ -85,7 +85,7 @@ describe('Forking a chat', () => {
     const step = { type: 'step', id: 's', step: { id: 's', sessionId: 'first', turnId: 'turn-1' } };
     const turns = [
       turn(1, { workItems: [step as unknown as WorkBlockItem], canUndo: true, canRetry: true }),
-      turn(2),
+      turn(2, { pictures: [{ path: '/tmp/shot.png', mtimeMs: 5 }] }),
       turn(3),
     ];
     chat({ pinned: true });
@@ -111,6 +111,7 @@ describe('Forking a chat', () => {
       ],
     );
     assert.ok(!copies.some((t) => turns.some((old) => old.id === t.id)));
+    assert.deepEqual(copies[1]!.pictures, turns[1]!.pictures, 'the pictures come along');
     const copied = copies[0]!.workItems[0]!;
     assert.ok(copied.type === 'step');
     assert.deepEqual([copied.step.sessionId, copied.step.turnId], [fork.id, copies[0]!.id]);

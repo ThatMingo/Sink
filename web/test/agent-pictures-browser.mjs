@@ -102,6 +102,10 @@ try {
     const logo = page.getByRole('dialog', { name: 'logo.svg' }).getByRole('img');
     await logo.waitFor();
     check(`${where}: an SVG opens large`, (await logo.boundingBox()).width > 250);
+    check(
+      `${where}: the SVG's address is not Sink's own`,
+      (await logo.getAttribute('src')).startsWith('data:'),
+    );
     check(`${where}: no script of an SVG runs`, (await page.title()) !== 'ran');
     await press(page.getByRole('button', { name: 'Close preview' }));
     // The work folds when the turn is done.
