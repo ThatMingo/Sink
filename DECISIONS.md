@@ -12,6 +12,12 @@ Per `SINK-WEB.md` §7, every gap or macOS-to-web adaptation not explicitly decid
 - **The harness's version isn't in the note:** the chat files say it themselves, and Import already compares it.
 - **No row in Transfers:** its window shows that it is being made, as with Import.
 
+## Files and small faults (2026-12-31)
+
+- **An SVG is drawn from its text in the browser, not sent as a picture by the server.** The server keeps refusing that, because an SVG opened as a page could run scripts (SINK-46); inside an `<img>` none run.
+- **Removing a project stops its programs only after it is off the list,** so a refused removal stops nothing. If Sink can't say what still runs, the question says that, and removing stays possible.
+- **"Could not reach" from the model gateway uses the plain words of the provider check;** the log keeps the program's own words. Checked with Pi 1.12.0, the newest on that day: its retry news doesn't name the provider, so Sink remembers it from the error before.
+
 ## Importing chats: Codex and Pi (2026-12-30)
 
 Checked with Codex 0.180.0 and Pi 1.12.0, the newest on that day.

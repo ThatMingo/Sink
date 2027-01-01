@@ -649,6 +649,13 @@ export class ProcessRunnerManager {
     return count;
   }
 
+  /** The project was removed from Sink: its commands and its test run end with it, and nothing of them stays listed. */
+  removeProject(projectId: string): void {
+    for (const run of this.listRuns(projectId)) this.dismissRun(run.id);
+    this.stopTest(projectId);
+    this.testsByProject.delete(projectId);
+  }
+
   // ---- Running Processes Aggregation (`RUN.md` lines 46–56) ----
 
   async listRunningProcesses(deps: {

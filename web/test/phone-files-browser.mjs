@@ -90,6 +90,31 @@ try {
   await button(screen, 'Back').click();
   await button(screen, 'Back').click();
 
+  // An SVG opens as its picture; the button switches to its code and back (owner, 2026-12-09).
+  const drawing =
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 20"><path d="M0 0h40v20z"/></svg>';
+  await writeFile(path.join(folder, 'Logo.svg'), drawing);
+  await writeFile(path.join(folder, 'Broken.svg'), '<svg');
+  await button(screen, 'Back').click();
+  await button(screen, 'Builds').click();
+  await screen.getByRole('button', { name: /^Logo\.svg/ }).click();
+  await screen.getByRole('img', { name: 'Logo.svg' }).waitFor();
+  await page.waitForFunction(
+    () => document.querySelector('.sink-phone-file-image')?.naturalWidth > 0,
+  );
+  assert.ok((await screen.getByRole('img', { name: 'Logo.svg' }).boundingBox()).width > 100);
+  await page.screenshot({ path: path.join(screenshots, 'svg-picture.png') });
+  await button(screen, 'Show code').click();
+  await screen.getByText(drawing).waitFor();
+  assert.equal(await screen.getByRole('img', { name: 'Logo.svg' }).count(), 0);
+  await page.screenshot({ path: path.join(screenshots, 'svg-code.png') });
+  await button(screen, 'Show picture').click();
+  await screen.getByRole('img', { name: 'Logo.svg' }).waitFor();
+  await button(screen, 'Back').click();
+  await screen.getByRole('button', { name: /^Broken\.svg/ }).click();
+  await screen.getByText('<svg', { exact: true }).waitFor();
+  await button(screen, 'Back').click();
+
   await button(screen, 'Download as zip').click();
   const zip = page.getByRole('dialog', { name: 'Download “Builds” as zip' });
   assert.equal(await zip.getByRole('checkbox').count(), 11);

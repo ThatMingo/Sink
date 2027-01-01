@@ -21,7 +21,7 @@ import crypto from 'node:crypto';
 import http from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { type HarnessFormat, withoutV1 } from '@sink/shared';
-import { googleBase, openAIBase } from './provider-checks.js';
+import { connectionWords, googleBase, openAIBase } from './provider-checks.js';
 import { patientFetch } from './patient-fetch.js';
 import { hidePasses, keyMayGoTo, keyScrubber, removeKey } from './provider-keys.js';
 import { SignOfLife } from './sign-of-life.js';
@@ -908,14 +908,22 @@ export class ModelGateway {
         const cause =
           err instanceof Error ? (err.cause as NodeJS.ErrnoException | undefined) : null;
         const why = err instanceof Error ? cause?.message || err.message : '';
-        const offline = NO_CONNECTION.has(cause?.code ?? '') ? a.whenOffline?.() : null;
+        const code = cause?.code ?? '';
+        const noConnection = NO_CONNECTION.has(code);
+        const offline = noConnection ? a.whenOffline?.() : null;
         if (offline) {
           this.opts.log?.('warn', hideIn(`${a.grant.label}: ${a.who} is offline: ${why}`, a.key));
           throw offline;
         }
+        this.opts.log?.(
+          'warn',
+          hideIn(`${a.grant.label}: could not reach ${a.who}: ${why}`, a.key),
+        );
+        // The chat shows this, so no program text where plain words say the same (the log above keeps the rest).
+        const said = noConnection ? (connectionWords(code) ?? 'No answer.') : why;
         throw new GatewayError(
           502,
-          hideIn(`Sink could not reach ${a.who}: ${why}`, a.key),
+          hideIn(`Sink could not reach ${a.who}: ${said}`, a.key),
           'api_error',
         );
       }

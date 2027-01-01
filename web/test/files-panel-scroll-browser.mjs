@@ -152,10 +152,14 @@ async function checkView(where, view, folder, count) {
         m.maxScroll <= 1,
         `can scroll ${m.maxScroll}px`,
       );
-    await col.evaluate((el) => {
-      el.scrollTop = el.scrollHeight;
-    });
-    await page.waitForTimeout(100);
+    // With the mouse wheel, like a person.
+    const at = await col.boundingBox();
+    await page.mouse.move(at.x + at.width / 2, at.y + Math.min(at.height - 5, 40));
+    const left = () => col.evaluate((el) => el.scrollHeight - el.clientHeight - el.scrollTop);
+    for (let i = 0; i < 40 && (i === 0 || (await left()) > 0.5); i += 1) {
+      await page.mouse.wheel(0, 240);
+      await page.waitForTimeout(40);
+    }
     const r = await col.evaluate((el, last) => {
       const b = el.getBoundingClientRect();
       const i = [...el.querySelectorAll('[data-sink-files-item]')]

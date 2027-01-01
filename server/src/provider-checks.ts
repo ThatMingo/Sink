@@ -416,16 +416,23 @@ export function errorText(text: string, key: string | null): string {
   return hideKey(words, key);
 }
 
+/** Why no connection could be made, in plain words; null for a code without words of its own. */
+export function connectionWords(code: string): string | null {
+  if (code === 'ECONNREFUSED') return 'The computer refused the connection on this port.';
+  if (code === 'ENOTFOUND' || code === 'EAI_AGAIN') return 'The computer name was not found.';
+  if (code === 'EHOSTUNREACH' || code === 'ENETUNREACH') return 'No route to the computer.';
+  return null;
+}
+
 function networkDetail(code: string, limits: Limits): string {
+  const connection = connectionWords(code);
+  if (connection) return connection;
   if (code === 'TIMEOUT') return `No answer in ${Math.round(limits.timeoutMs / 1000)} seconds.`;
   if (code === 'BODY_TIMEOUT')
     return `The answer started but didn't finish in ${Math.round(limits.timeoutMs / 1000)} seconds.`;
   if (code === 'BODY_CUT') return 'The connection was cut partway through the answer.';
   if (code === 'CHECK_LIMIT')
     return `The check stopped: it took more than ${Math.round(limits.totalMs / 1000)} seconds in all.`;
-  if (code === 'ECONNREFUSED') return 'The computer refused the connection on this port.';
-  if (code === 'ENOTFOUND' || code === 'EAI_AGAIN') return 'The computer name was not found.';
-  if (code === 'EHOSTUNREACH' || code === 'ENETUNREACH') return 'No route to the computer.';
   if (code === 'ECONNRESET') return 'The connection was cut.';
   if (code === 'BAD_PORT')
     return "Sink can't ask this port: the web's safety rules block it. Use another port.";

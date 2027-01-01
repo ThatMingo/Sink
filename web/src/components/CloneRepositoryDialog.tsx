@@ -49,7 +49,7 @@ export function CloneRepositoryDialog({
     <SinkDialog
       kind="confirm"
       title="Clone repository"
-      body="Copies a repository into a new folder inside your Sink projects directory and opens it."
+      body="Copies a repository into a new folder in the projects folder and opens it."
       warning={error ?? undefined}
       foot={progress ?? undefined}
       okLabel={busy ? 'Cloning…' : 'Clone'}
