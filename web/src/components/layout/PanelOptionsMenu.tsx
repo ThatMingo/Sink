@@ -18,7 +18,8 @@ import {
 import { SinkPopup, type SinkPopupEntry } from '../primitives';
 import { useEditLayout } from './EditLayoutContext';
 
-const MENU_WIDTH = 236;
+// Wide enough for "Remove Floating with all 3 Panels".
+const MENU_WIDTH = 300;
 
 /** Where a section's icons sit across while nobody chose: the center in a Sidebar or Right Bar too narrow for its Panels. */
 function defaultIconsX(sectionId: string | undefined): SectionAlignEdge {
@@ -188,9 +189,9 @@ export function PanelOptionsMenu() {
     }
 
     rootEntries.push({
-      id: 'remove-from-layout',
+      id: 'remove-panel',
       icon: 'x',
-      label: 'Remove from layout',
+      label: `Remove ${titleLabel}`,
       danger: true,
       onClick: () => {
         mutateDraft((prev) => removePanelFromLayout(prev, itemId));
@@ -198,27 +199,23 @@ export function PanelOptionsMenu() {
       },
     });
 
-    if (tileId) {
+    // The whole place, only when it holds more than this Panel: with one, both would do the same.
+    const floating = layout.floatings.find((entry) => entry.id === floatingId);
+    const together = tileId
+      ? (section?.items ?? [])
+      : (floating?.sections ?? []).flatMap((s) => s.items);
+    const panelCount = together.filter(isPanelId).length;
+    if (panelCount > 1 && (tileId || floatingId)) {
+      const all = panelCount === 2 ? 'both Panels' : `all ${panelCount} Panels`;
       rootEntries.push({
-        id: 'remove-tile',
+        id: tileId ? 'remove-tile' : 'remove-floating',
         icon: 'trash',
-        label: 'Remove Tile',
+        label: `Remove ${tileId ? 'Tile' : 'Floating'} with ${all}`,
         danger: true,
         onClick: () => {
-          mutateDraft((prev) => removeTileFromLayout(prev, tileId));
-          closeOptionsMenu();
-        },
-      });
-    }
-
-    if (floatingId) {
-      rootEntries.push({
-        id: 'remove-floating',
-        icon: 'trash',
-        label: 'Remove Floating',
-        danger: true,
-        onClick: () => {
-          mutateDraft((prev) => closeFloating(prev, floatingId));
+          mutateDraft((prev) =>
+            tileId ? removeTileFromLayout(prev, tileId) : closeFloating(prev, floatingId!),
+          );
           closeOptionsMenu();
         },
       });

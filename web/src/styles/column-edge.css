@@ -1,0 +1,23 @@
+/* A column's left edge in a list's header: drag it, or double-click for the width it has by itself. */
+.sink-column-edge {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: -8px;
+  width: 9px;
+  cursor: col-resize;
+  touch-action: none;
+}
+
+.sink-column-edge::after {
+  content: '';
+  position: absolute;
+  inset-block: 2px;
+  inset-inline-start: 3px;
+  width: 1px;
+  background: var(--outline-dash);
+}
+
+.sink-column-edge:hover::after,
+.sink-column-edge:active::after {
+  background: var(--text-3);
+}

@@ -298,6 +298,9 @@ export function AgentActivityPanel({
     return () => window.clearInterval(id);
   }, [going]);
 
+  // With only working agents their number stands beside the title, and the group needs no name of its own.
+  const onlyWorking = waiting.length === 0 && working.length > 0;
+
   const group = (title: string, entries: ActivityEntry[]) =>
     entries.length > 0 ? (
       <div
@@ -305,9 +308,11 @@ export function AgentActivityPanel({
         aria-label={title}
         style={{ display: 'flex', flexDirection: 'column', gap: 10 }}
       >
-        <span style={{ padding: '0 8px', fontSize: 13, fontWeight: 700, color: 'var(--text-3)' }}>
-          {title} {entries.length}
-        </span>
+        {onlyWorking ? null : (
+          <span style={{ padding: '0 8px', fontSize: 13, fontWeight: 700, color: 'var(--text-3)' }}>
+            {title} {entries.length}
+          </span>
+        )}
         {entries.map((entry) => {
           const info = harnessInfo(entry.session.harnessId, settings.harnesses.added);
           const status = harnesses.find((h) => h.id === entry.session.harnessId);
@@ -333,7 +338,7 @@ export function AgentActivityPanel({
 
   return (
     <PanelShell label="Agent Activity">
-      <SinkPanelHeader title="Agent Activity" />
+      <SinkPanelHeader title="Agent Activity" count={onlyWorking ? working.length : undefined} />
       {going ? (
         <PanelScroll gap={10}>
           {group('Waiting for you', waiting)}

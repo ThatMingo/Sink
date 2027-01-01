@@ -245,11 +245,14 @@ try {
   check('opening a file brings it back in place', same(await floating.boundingBox(), place));
   await page.getByRole('button', { name: 'Edit Layout' }).first().click();
   await floating.getByRole('button', { name: 'Code Editor options' }).last().click();
-  await page.getByRole('menuitem', { name: 'Remove Floating' }).click();
+  await page.getByRole('menuitem', { name: 'Remove Code Editor' }).click();
   await floating.waitFor({ state: 'detached' });
   await page.getByRole('button', { name: 'Save', exact: true }).first().click();
   await page.waitForTimeout(800);
-  check('Remove Floating takes it out of View', (await view('Code Editor').count()) === 0);
+  check(
+    'removing its only Panel takes the Floating out of View',
+    (await view('Code Editor').count()) === 0,
+  );
 } catch (error) {
   failed += 1;
   console.log('FAIL', error);

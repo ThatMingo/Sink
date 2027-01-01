@@ -164,6 +164,17 @@ export const ICON_MAP = {
     w: 1.4,
     tf: 'translate(0.0 0.0)',
   },
+  /** `sidebar` and `topbar` with the line on the other side. */
+  rightbar: {
+    d: 'M4.5 3h7A2.5 2.5 0 0 1 14 5.5v5a2.5 2.5 0 0 1-2.5 2.5h-7A2.5 2.5 0 0 1 2 10.5v-5A2.5 2.5 0 0 1 4.5 3zM9.5 3v10',
+    w: 1.4,
+    tf: 'translate(0.0 0.0)',
+  },
+  bottombar: {
+    d: 'M4.5 3h7A2.5 2.5 0 0 1 14 5.5v5a2.5 2.5 0 0 1-2.5 2.5h-7A2.5 2.5 0 0 1 2 10.5v-5A2.5 2.5 0 0 1 4.5 3zM2 9.5h12',
+    w: 1.4,
+    tf: 'translate(0.0 0.0)',
+  },
   branch: {
     d: 'M4.5 2v12M4.5 11.5c0-3.5 7-2.5 7-6M11.5 5.5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 1 0 0 3',
     w: 1.4,

@@ -536,7 +536,7 @@ Boards: `Chat-Dark`, `Tiles-Dark`, `Breadcrumb-Dark`, `IconPopups-Dark`, `Floati
 - The Top Bar and the Bottom Bar are `height-bar` tall on `surface-0`, with no box.
 - The Sidebar and the Right Bar are full-height Panels. The Right Bar can be narrow.
 - Icon buttons in the Top Bar and the Sidebar foot are size L.
-- The top row is 44 tall across the window. The show/hide buttons in it are size M, 4 apart, 16 from the window's left (or right after the window's own buttons) and 7 from its top, in line with the Top Bar. They stay there whatever is hidden (owner, 2026-12-28). In a browser tab with the Top Bar Off they are 15 from the top.
+- The top row is 44 tall across the window. The show/hide buttons in it are size M, 4 apart, 16 from the window's left (or right after the window's own buttons) and 7 from its top, in line with the Top Bar. They stay there whatever is hidden (owner, 2026-12-28). Each shows the window with a line on the side where its Container is (owner, 2026-12-31). In a browser tab with the Top Bar Off they are 15 from the top.
 - The breadcrumb in the Top Bar has two parts: the project (SinkSign `letter`, or the project's own icon when it has one) and the session (harness badge xs and the session's name).
 - Each breadcrumb part is a 30 tall pill, padding 0 10, with `surface-4` behind it on hover and while its dropdown is open.
 - A breadcrumb part's dropdown is a plain popup 6 below the part.
@@ -619,7 +619,7 @@ Boards: `Chat-Dark`, `ChatSteps-Dark`, `ChatStates-Dark`. Behavior: `CHAT.md`.
 - A folded subagent's step row shows the number of its steps and how long it worked ("Subagent Read two UI files · general-purpose · 3 steps · 2m"). While it works, a line under the row says what it does, with the shimmer.
 - A handed-off session starts with "Handed off from" in row style, `text-3`, then the original session as a link in that session's harness color with the chat icon.
 - The original session ends with "Handed off to" in row style, `text-3`, then the new session as a link in that session's harness color with the chat icon.
-- A sent message has quiet Reply and Copy buttons (M) under its bubble, at the right end, always in view, like those under a reply.
+- A sent message has quiet Reply and Copy buttons (M) under its bubble, at the right end, always in view, like those under a reply. They stand 6 under the bubble, also under a steered message (owner, 2026-12-31).
 - **Reply** for marked words is a secondary button with the reply icon, 8 above the words on the desktop. On the phone it is 44 tall at the right edge of the transcript, 12 above the message box, or 8 under the title bar when the words are low on the screen: iOS draws its own menu beside the words, over the page.
 - A code block's header shows the language in mono, `text-3`, then the Wrap button and Copy code, both quiet icon buttons. The Wrap button shows chosen while **Wrap code** is On.
 - A Mermaid block is `surface-1`, radius-12, with a 40 tall header: "mermaid" in mono, `text-3`; a segmented Diagram / Code choice; and Copy code.
@@ -847,7 +847,7 @@ Boards: `Run-Dark`, `Test-Dark`, `RunningProcesses-Dark`. Behavior: `RUN.md`.
 - A command that failed to start shows the `failed` x and the reason in the text font above the output.
 - The Test Panel has the command picker (34 tall), and Run tests (main M, grayed out while running) and Stop (icon button M) on the right.
 - A test result card is `surface-3`, radius-16, padding 12: a 20 sign (an x in `failed`, a check in `connected`, the stop icon on `surface-5`, or the spinner in `text-2`), the state in weight 700, the end time · duration in meta style, `text-3`, and Ask Agent (secondary M) on a failed run.
-- Running Processes has the column labels Process, Port and RAM.
+- Running Processes has the column labels Process, Port and RAM, with a line 1 wide in `outline-dash` before Port and RAM, `text-3` under the pointer. By itself Port is as wide as what stands in it, at most 124, and RAM is 56. In a narrow Panel Port gives up room first, and the name keeps at least 88 (owner, 2026-12-31).
 - A Running Processes row is 42 tall: the process name in mono with project · source under it in meta style, `text-3`; the port in mono with Open in Preview (eye), Open on iPhone (qr) and Never let agents reach this (lock) as icon buttons S; the RAM right-aligned; then Stop (S).
 - A grayed icon button in Running Processes shows SinkTooltip on hover.
 
@@ -886,7 +886,7 @@ Boards: `Plan-Dark`, `AgentActivity-Dark`, `Usage-Dark`, `Usage-Popup`. Behavior
 
 - The Plan Panel shows SinkChecklist and the progress ("3 of 6 done") with SinkProgress S.
 - A reply that shows the plan uses SinkChecklist.
-- The Agent Activity Panel groups its cards under "Waiting for you" and "Working", in group style, `text-3`, with the count.
+- The Agent Activity Panel groups its cards under "Waiting for you" and "Working", in group style, `text-3`, with the count. While nothing waits there are no group names: the count of working agents stands beside the Panel's title (owner, 2026-12-31).
 - An Agent Activity card for work outside Sink shows the working outside Sink sign and no line.
 - A Usage card is `surface-3`, radius-16, padding 12: for a sign-in, the badge of the harness that holds it, the plan's name (Claude, ChatGPT) and the last report's time, then who is signed in and the harness's name in `text-3`, 12; then each limit with SinkProgress M and its reset time; then, in `text-3`, why the numbers are missing or old, when they are.
 - With no card at all, the panel shows the empty state "No subscriptions yet", saying where to sign in or add one.

@@ -7,7 +7,7 @@ The screen is made of Panels. Some are in the big area in the middle, others in 
 - **Make something bigger or smaller:** drag its edge, at any time. When the Sidebar or Right Bar gets too narrow for its Panels, it shows their icons, in the middle. Click one to open its Panel. **Align**, in a Panel's options in **Edit Layout**, puts the icons at a side instead.
 - **A name in the Top Bar is cut, with room beside it:** someone gave that Panel a width by hand. Open **Edit Layout**, drag its right edge until the names are whole again, and press **Save**. It then follows its names by itself.
 - **Move Panels:** the **Edit Layout** button at the top right. Drag a Panel to where it should go: onto another one to share its place as a tab, or to a side to split it. **Save** keeps it, and **Exit** drops the changes.
-- **Add or remove a Panel:** in Edit Layout, **Add Panel**, or a Panel's options button (**...**, beside its title).
+- **Add or remove a Panel:** in Edit Layout, **Add Panel**, or a Panel's options button (**...**, beside its title). **Remove Terminal** takes away only that Panel. When a place holds several, you can also remove the whole place with all of them.
 - **Files open by themselves:** open a file, and the Code Editor or Preview shows, also when you never added it. Code opens on the left, documents and pictures on the right.
 - **A Panel is missing from Add Panel:** its Module is off. Turn it on in Settings → **Modules**, then drag the Panel from **Add Panel** to its place. Run, Test, Server Stats and Running Processes are off at first.
 - **Start over:** Settings → **Layout** → **Reset layout to defaults**.
