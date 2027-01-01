@@ -46,7 +46,16 @@ export async function exportChat(
   });
   async function* bytes() {
     yield start;
-    for (const file of files) yield* await file.open();
+    // The note in front says how long each file is. With one byte less or more, every file after it would be damaged.
+    for (const { relativePath, size, open } of files) {
+      let sent = 0;
+      for await (const chunk of await open()) {
+        sent += (chunk as Buffer).length;
+        if (sent > size) break;
+        yield chunk as Buffer;
+      }
+      if (sent !== size) throw new Error(`${relativePath} changed while it was exported`);
+    }
   }
   return {
     size: files.reduce((n, f) => n + f.size, start.length),

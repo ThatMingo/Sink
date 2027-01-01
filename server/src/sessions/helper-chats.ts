@@ -27,7 +27,7 @@ import {
   type AgentToolAnswer,
   type AgentToolCall,
 } from '../agent-door.js';
-import { FREEDOMS } from '../connectors/types.js';
+import { type Freedom, FREEDOMS } from '../connectors/types.js';
 import { helpPagesFolder } from '../help-pages.js';
 import type { SessionManager } from '../session-manager.js';
 import { StoreError } from '../store.js';
@@ -671,6 +671,7 @@ export class HelperChats {
     };
     let started: { session: Session; turn?: Turn };
     try {
+      if (likeMainChat) await this.assertNotFreer(boss, agent, likeMainChat);
       started = helper
         ? await this.sm.sendTurn(
             helper.id,
@@ -803,22 +804,69 @@ export class HelperChats {
   ): Record<string, string> {
     const whose = 'of the chat that asks';
     if (boss.harnessId === agent.id)
-      return this.permissionModes(agent, model, boss.permissionModes ?? {}, whose);
+      return this.permissionModes(agent, model, this.modesNow(boss), whose);
     const { freedom } = this.sm.connector(agent.id);
     if (!freedom) return pickPermissionModes(this.modeGroups(agent.caps, model), undefined);
-    const bossCaps = this.sm.store.getCapabilities(boss.harnessId);
-    const bossModes = pickPermissionModes(
-      this.modeGroups(bossCaps, boss.model ?? bossCaps.defaultModel),
-      boss.permissionModes,
-    );
-    const wanted = this.sm.connector(boss.harnessId).freedom?.of(bossModes) ?? 'ask';
+    const wanted = this.freedomOf(boss);
     const modes = pickPermissionModes(this.modeGroups(agent.caps, model), freedom.modesFor(wanted));
-    const rank = (f: (typeof FREEDOMS)[number]) => FREEDOMS.indexOf(f);
+    const rank = (f: Freedom) => FREEDOMS.indexOf(f);
     if (rank(freedom.of(modes)) > Math.max(rank(wanted), rank('ask')))
       throw refuse(
         `${agent.name} can't be asked now: its helpers have the permissions of your chat, and it has no mode now that allows no more than yours. Only the owner can change that, in Settings → Harnesses.`,
       );
     return modes;
+  }
+
+  /**
+   * The harness's own file may let through what the mode would ask for (Pi's rules file). For a helper that counts as
+   * everything. For the asking chat it doesn't: the file can still forbid single things, which a helper on another
+   * harness wouldn't know.
+   */
+  private async assertNotFreer(
+    boss: Session,
+    agent: ReturnType<HelperChats['agent']>,
+    modes: Record<string, string>,
+  ): Promise<void> {
+    if (boss.harnessId === agent.id || this.freedomOf(boss) === 'all') return;
+    const why = await this.sm.connector(agent.id).freedom?.letsAllThrough?.(modes);
+    if (why)
+      throw refuse(
+        `${agent.name} can't be asked now: its helpers have the permissions of your chat, and ${why}. Only the owner can change that, in Settings → Harnesses → ${agent.name}.`,
+      );
+  }
+
+  /** How much the asking chat may do at this moment. An added harness doesn't say: it counts as one that asks. */
+  private freedomOf(boss: Session): Freedom {
+    return this.freedomWith(boss, this.modesNow(boss)) ?? 'ask';
+  }
+
+  private freedomWith(boss: Session, chosen: Record<string, string>): Freedom | undefined {
+    const modes = pickPermissionModes(this.groupsOf(boss), chosen);
+    return this.sm.connector(boss.harnessId).freedom?.of(modes);
+  }
+
+  private groupsOf(boss: Session) {
+    const caps = this.sm.store.getCapabilities(boss.harnessId);
+    return this.modeGroups(caps, boss.model ?? caps.defaultModel);
+  }
+
+  /**
+   * The modes the asking chat's reply works with. A mode that waits for the next reply doesn't count yet
+   * (`fromNextTurn`), or a helper would be freer than the chat; one that is stricter does, as the owner wants less now.
+   */
+  private modesNow(boss: Session): Record<string, string> {
+    const chosen = boss.permissionModes ?? {};
+    const active = this.sm.activeTurns.get(boss.id);
+    const used = active && this.turn(boss.id, active.turnId)?.permissionModesUsed;
+    if (!used) return chosen;
+    const now = { ...chosen };
+    for (const { id, options } of this.groupsOf(boss)) {
+      if (now[id] === used[id] || !options.find((o) => o.id === now[id])?.fromNextTurn) continue;
+      if (used[id] === undefined) delete now[id];
+      else now[id] = used[id];
+    }
+    const [inUse, next] = [now, chosen].map((modes) => this.freedomWith(boss, modes));
+    return inUse && next && FREEDOMS.indexOf(next) < FREEDOMS.indexOf(inUse) ? chosen : now;
   }
 
   private effort(

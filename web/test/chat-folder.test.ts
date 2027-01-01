@@ -71,6 +71,30 @@ test('reads only the start and the end of a big chat', async () => {
   assert.equal(chat!.lastUsedAt, Date.parse('2026-12-20T10:00:00.000Z'));
 });
 
+test('lists a chat whose first or last message is bigger than the part read', async () => {
+  const picture = { type: 'image', source: { type: 'base64', data: 'A'.repeat(700_000) } };
+  const first = user('/a', [picture, { type: 'text', text: 'What is on this picture?' }]);
+  const last = {
+    ...user('/a', 'x'.repeat(200_000), '2026-12-20T10:00:00.000Z'),
+    type: 'assistant',
+  };
+  const small = { ...user('/a', 'Short answer'), type: 'assistant' };
+  for (const all of [
+    [first, last],
+    [first, small],
+    [small, first, last],
+    [first, { type: 'mode', mode: 'default' }],
+  ]) {
+    const [chat] = await read([pick(`p/${id(1)}.jsonl`, lines(...all), 5)]);
+    assert.equal(chat?.title, 'What is on this picture?');
+    assert.equal(chat.folder, '/a');
+    const end = all.includes(last) ? '2026-12-20T10:00:00.000Z' : '2026-12-01T10:00:00.000Z';
+    assert.equal(chat.lastUsedAt, Date.parse(end));
+  }
+  const noChat = lines({ type: 'mode', big: 'x'.repeat(400_000) }, { type: 'mode' });
+  assert.deepEqual(await read([pick(`p/${id(1)}.jsonl`, noChat)]), []);
+});
+
 test('groups by project: worktrees with theirs, the one named like the project first', async () => {
   const at = (day: number) => `2026-12-${String(day).padStart(2, '0')}T10:00:00.000Z`;
   const found = await read([
@@ -185,6 +209,26 @@ test('Codex: a chat split off from another takes that one along, back to the fir
     Three: [`basis/${CODEX(2)}`, `basis/${CODEX(1)}`],
     Four: [],
   });
+});
+
+test('Codex: a split-off chat nobody wrote in yet is a chat, and the ones after it still find the first', async () => {
+  const split = (n: number) => ({ forked_from_id: id(n), forked_from_ordinal_exclusive: 5 });
+  const found = await readChatFolder(
+    [
+      pick(CODEX(1), lines(codexMeta(1), codexSaid('One'))),
+      pick(CODEX(2), lines(codexMeta(2, split(1)))),
+      pick(CODEX(3), lines(codexMeta(3, split(2)), codexSaid('Three'))),
+      pick(CODEX(4), lines(codexMeta(4, split(2)))),
+    ],
+    harnessTraits('codex').chatFiles!,
+  );
+  const along = (n: number) =>
+    found.find((c) => c.name === CODEX(n))?.sideFiles.map((s) => s.relativePath);
+  assert.deepEqual(along(2), [`basis/${CODEX(1)}`]);
+  assert.deepEqual(along(3), [`basis/${CODEX(2)}`, `basis/${CODEX(1)}`]);
+  // Without words of its own it has the name of the chat it goes on from.
+  const title = (n: number) => found.find((c) => c.name === CODEX(n))?.title;
+  assert.deepEqual([title(2), title(3), title(4)], ['One', 'Three', 'One']);
 });
 
 test('Pi: names a chat by its name or the first words, and leaves out subagents', async () => {

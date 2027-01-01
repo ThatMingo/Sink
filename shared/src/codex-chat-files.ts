@@ -84,7 +84,7 @@ function find(paths: readonly string[]): FoundChat[] {
   });
 }
 
-function describe(head: string, tail: string): ChatFacts | null {
+function describe(head: string, tail: string): ChatFacts | null | 'more' {
   let meta: CodexChatMeta | null = null;
   let prompt: string | null = null;
   let lastUsedAt: number | null = null;
@@ -100,9 +100,11 @@ function describe(head: string, tail: string): ChatFacts | null {
     const at = typeof entry?.timestamp === 'string' ? Date.parse(entry.timestamp) : NaN;
     if (at) lastUsedAt = Math.max(lastUsedAt ?? 0, at);
   }
-  if (!meta || meta.helper) return null;
-  // Opened and never used. In a big chat the first message may lie outside the parts read.
-  if (!prompt && !tail) return null;
+  if (!meta) return tail ? 'more' : null;
+  if (meta.helper) return null;
+  // Opened and never used. In a big chat the first message may lie outside the parts read. One split off from another
+  // chat holds that one's messages, also before the first of its own.
+  if (!prompt && !tail && !meta.needsBasis) return null;
   return {
     title: prompt,
     folder: meta.cwd,

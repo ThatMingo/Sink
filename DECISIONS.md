@@ -68,12 +68,17 @@ Checked with Claude Code 2.1.358 (Agent SDK 0.3.358), Codex 0.180.0 and Pi 1.12.
 - **A Codex chat carries every chat it goes on from,** since Codex can't open it without them.
 - **The harness's version isn't in the note:** the chat files say it themselves, and Import already compares it.
 - **No row in Transfers:** its window shows that it is being made, as with Import.
+- **A link in place of a chat's file is refused, not followed** (2027-01-01), and each harness's export reads only in its folder of chats, for Claude Code only in this project's. A whole file or none: when one gets shorter meanwhile, the download breaks off, because the note in front already says how long each file is.
 
 ## Files and small faults (2026-12-31)
 
 - **An SVG is drawn from its text in the browser, not sent as a picture by the server.** The server keeps refusing that, because an SVG opened as a page could run scripts (SINK-46); inside an `<img>` none run. Since 2027-01-01 the picture's address is the text itself (`data:`), everywhere, not a `blob:` address: a `blob:` one belongs to Sink's own origin, so a picture opened in a tab of its own would have been a page of Sink's. Not cleaned of scripts instead: a cleaner changes drawings and can miss something, and an address without an origin reaches nothing whatever the file holds (`web/src/lib/svg-picture.ts`).
 - **Removing a project stops its programs only after it is off the list,** so a refused removal stops nothing. If Sink can't say what still runs, the question says that, and removing stays possible.
 - **"Could not reach" from the model gateway uses the plain words of the provider check;** the log keeps the program's own words. Checked with Pi 1.12.0, the newest on that day: its retry news doesn't name the provider, so Sink remembers it from the error before.
+
+## Importing chats: messages bigger than the part read (2027-01-01)
+
+The browser reads only the start and the end of a big chat. When these hold no whole message, it reads on, four times as much each time: for what the file is, to its end if need be; for its name only up to 8 MB, because a folder can hold hundreds of big chats.
 
 ## Importing chats: Codex and Pi (2026-12-30)
 
@@ -448,6 +453,8 @@ Seen with a local model: it wrote to a brand-new helper "your districts are inte
 - **A choice, not the new default.** As the default, an update would give the helpers of every chat in Bypass the same freedom without anybody choosing it.
 - **Four steps of freedom compare the harnesses** (`FREEDOMS` in `connectors/types.ts`: look, ask, edit, everything); each connector says which its modes are. A mode in between counts as the lower one, so Claude Code's Auto, whose check only Anthropic does, gives no other harness everything. An added (ACP) harness only names its modes, so Sink guesses nothing there.
 - **Codex gets Untrusted for every main chat that isn't free.** On request runs commands in its sandbox without asking, and without a sandbox (Docker) nearly everything. OpenAI's docs call Untrusted retired in its settings file; Codex 0.180.0 still takes it the way Sink gives it, and asks before commands and changes (tried 2026-12-30). When it goes, such a helper is refused, never started freer.
+- **What the running reply may do counts** (2027-01-01), not a freer mode that waits for the next one, as in Codex. A stricter one counts at once: whoever picks it wants less now.
+- **Pi's rules file counts too** (2027-01-01): when its `defaultMode` is `allow` or missing, Pi asks for nothing it has no rule for, so a chat that has to ask gets no Pi helper, and the agent is told why. Sink doesn't change the file and has no stricter mode to give. For a Pi chat that asks for a helper the file makes nothing freer, because its single rules can still forbid things that another harness wouldn't know of. Rules for single tools aren't compared, as with Claude Code's own allow rules.
 - **A helper asked again follows anew,** or a main chat the owner made stricter would go on through a freer helper.
 - **Allow everything while Pi works: Sink answers the add-on's questions with Allow once.** Pi loads the add-on that asks only at its start, and starting it anew would cut off the reply. What Pi's rules deny stays denied until the next message.
 - **The message box says when a permission change waits for the next turn** (its first sentence in the words of the owner). Each harness marks the modes that wait (`fromNextTurn`); without a mark Sink says nothing, so it never claims a wait that isn't there. The turn keeps the modes it started with, so the line goes by itself when you change back or the turn ends. It stands above the text, where the box's other warnings are (owner, 2026-12-30), and inside the box because the box's bottom edge must not move.

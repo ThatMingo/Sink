@@ -41,7 +41,8 @@ import { startWorkspace } from '../src/workspace/index.js';
 import { createAcpConnector } from '../src/connectors/acp.js';
 import { createDshConnector, DSH_PACKAGE } from '../src/connectors/dsh.js';
 import { CLAUDE_FREEDOM } from '../src/connectors/claude/types.js';
-import { buildPiPermissionModeGroups, PI_FREEDOM } from '../src/connectors/pi/permissions.js';
+import { getPiAgentDir } from '../src/agents/paths.js';
+import { buildPiPermissionModeGroups, piFreedom } from '../src/connectors/pi/permissions.js';
 import { buildCodexPermissionModeGroups, CODEX_FREEDOM } from '../src/connectors/codex/types.js';
 import type { SinkConfig } from '../src/config.js';
 import { buildClaudeApprovalRequest } from '../src/connectors/claude/approvals.js';
@@ -1264,7 +1265,7 @@ const sink = createSinkServer({
     },
     pi: {
       ...fakeConnector('pi'),
-      freedom: PI_FREEDOM,
+      freedom: piFreedom(getPiAgentDir(config.dataDir)),
       // Pi's own rules file, opened and saved from Settings → Harnesses → Pi, as with the real Pi.
       rulesFile: piRulesFile(config.dataDir),
       // Pi's real model list: LiteLLM's models and each provider in Settings → Providers as its own group (going
