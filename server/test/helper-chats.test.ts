@@ -550,6 +550,11 @@ describe('who may ask, and how much', () => {
     assert.deepEqual(await toolsOf(own), ['sink_help'], "only Sink's help");
     refused(await callTool(own, 'ask_agent', { agent: 'pi', task: 'x' }), /helpers can't ask/);
     refused(await callTool(own, 'list_agents'), /helpers can't ask/);
+    // It hears that it is one, and its task stays as the boss wrote it.
+    assert.match(own.instructions, /you are a helper: .*final answer is all it gets/);
+    assert.match(own.instructions, /put the question at the end.* help pages are in/);
+    assert.ok(own.instructions.length < 2048, 'Claude Code cuts off what is longer');
+    assert.equal(runOf(helper)!.ctx.text, 'help me');
     // Nor when the owner goes on in its chat.
     runOf(helper)!.answer('ok');
     await idle(helper);
@@ -570,7 +575,9 @@ describe('who may ask, and how much', () => {
     assert.equal(ws.store.getSession(helper)!.helperOf, null);
     assert.equal(retired, 1);
     assert.equal((await ownerTurn()).ctx.asksNobody, false);
-    assert.ok((await toolsOf(await doorOf(ws.store.getSession(helper)!))).includes('ask_agent'));
+    const free = await doorOf(ws.store.getSession(helper)!);
+    assert.ok((await toolsOf(free)).includes('ask_agent'));
+    assert.doesNotMatch(free.instructions, /you are a helper/);
   });
 
   it("keeps each chat to its own helpers, and says nothing about others'", async () => {
@@ -1332,7 +1339,7 @@ describe('what the owner sets in Settings', () => {
     refused(await callTool(barred, 'ask_agent', { agent: 'pi', task: 'x' }), /owner turned off/);
     // It still knows where Sink's help is.
     assert.match(barred.instructions, /^You run in Sink.*help pages are in/);
-    assert.doesNotMatch(barred.instructions, /another agent/);
+    assert.doesNotMatch(barred.instructions, /another agent|you are a helper/);
     assert.match((await callTool(barred, 'sink_help')).text, /help pages are in/);
     // Others still may, and it can still be asked itself.
     const pi = await doorOf(await startChat('pi'));

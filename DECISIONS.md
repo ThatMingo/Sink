@@ -348,6 +348,13 @@ The tint is 16% harness color in the theme's Panel color (26% for the phone's sl
 - **A removed harness with chats keeps its row in the tree,** because its chats must stay readable. It has no **+**.
 - **The explanation in Settings → Models names only installed harnesses** ("Codex and Pi then offer thinking levels"), so it doesn't speak of a program that isn't there.
 
+## A helper knows that it is one (owner, 2026-12-31)
+
+- **Said where Sink's other sentences for agents stand** (`instructions` in `helper-chats.ts`), not added to the task: the task stays word for word what the asking agent wrote, in the chat and for the model.
+- **First, before Sink's help and `sink-install`:** Claude Code cuts what a server says at 2,048 characters ([reported](https://claudeissues.com/issue/39106-docs-mcp-docs-do-not-mention-the-2kb-cap-on-tool-descriptions-and-server-instruc), looked up 2026-12-31; its docs on MCP don't say it).
+- **"If you can do the work well without it",** and not for permissions: a helper should not guess what matters, nor find a way around an approval.
+- **An added agent may not show it to its model;** that is up to the agent. Claude Code, Codex and Pi do (`server/real-agents/`).
+
 ## Log out on the computer (owner, 2026-12-26)
 
 - **Settings → General has Log out,** beside the signed-in devices. This replaces the earlier decision that only the phone has one: strangers may sign in on a computer that isn't theirs, and a sign-in lasts a year. It asks nothing first, as on the phone: a mistake costs one sign-in.
