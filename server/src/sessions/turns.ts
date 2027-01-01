@@ -1,5 +1,6 @@
 import crypto from 'node:crypto';
 // Running and ending a turn, undo, rate limits, and sending the next queued message.
+import { findMadePictures } from './turn-pictures.js';
 import { harnessTraits, type Session, type Turn, type UndoPreview } from '@sink/shared';
 import type { ConnectorTurnEvent, SendTurnContext } from '../connectors/types.js';
 import type { SessionManager } from '../session-manager.js';
@@ -400,6 +401,11 @@ export async function finalizeTurn(sm: SessionManager, state: ActiveTurnState): 
     turn.undone = undefined;
     turn.undoSkipped = undefined;
   }
+
+  const project = sm.store.getProject(sm.store.getSession(sessionId)?.projectId ?? '');
+  // Without the agents' box, what was known so far stays.
+  if (project)
+    turn.pictures = await findMadePictures(turn, project.path).catch(() => turn.pictures);
 
   // Before the chat is free for its next message: that one must not go to a program that is about to end.
   await closeWhenFree(sm, sessionId);

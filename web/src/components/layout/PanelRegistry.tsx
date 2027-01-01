@@ -11,6 +11,7 @@ import {
   type PanelId,
   type Session,
 } from '@sink/shared';
+import { useAgentPicture } from '../AgentPictureLink';
 import { linkedProjectFile } from '../../lib/code-editor-utils';
 import { showsWorking } from '../../lib/session-works';
 import { api } from '../../state/api';
@@ -529,11 +530,16 @@ function PanelContentInner({ panelId, inContainer, inPopup = false }: PanelConte
     [sink.activeProject, canOpenCodeEditor, edit],
   );
 
+  const agentPicture = useAgentPicture(sink.activeTurns);
+  const openAgentPicture = agentPicture.open;
   const handleOpenLocalHref = useCallback(
     (href: string) => {
       if (!sink.activeProject || !canOpenCodeEditor) return;
       const parsed = linkedProjectFile(href, sink.activeProject.path);
-      if (!parsed) return;
+      if (!parsed) {
+        openAgentPicture(href);
+        return;
+      }
       edit.revealPanelById('code-editor');
       requestOpenFile({
         projectId: sink.activeProject.id,
@@ -543,7 +549,7 @@ function PanelContentInner({ panelId, inContainer, inPopup = false }: PanelConte
         target: 'code-editor',
       });
     },
-    [sink.activeProject, canOpenCodeEditor, edit],
+    [sink.activeProject, canOpenCodeEditor, edit, openAgentPicture],
   );
 
   const handleRevealInExplorer = useCallback(
@@ -664,44 +670,47 @@ function PanelContentInner({ panelId, inContainer, inPopup = false }: PanelConte
 
   if (panelId === 'chat') {
     return (
-      <ChatPanel
-        project={sink.activeProject}
-        session={sink.activeSession}
-        loading={sink.loadingSession}
-        turns={sink.activeTurns}
-        harnesses={sink.harnesses}
-        capabilities={sink.capabilities}
-        settings={sink.settings}
-        pendingApprovals={sink.pendingApprovals}
-        draft={sink.activeDraft}
-        draftTarget={sink.activeDraftTarget}
-        queue={sink.activeQueue}
-        stepsPanelVisible={edit.invariants.collapseStepsInChat}
-        hideFilesChanged={edit.invariants.hideFilesChangedInChat}
-        approvalsPanelVisible={edit.invariants.hideInlineApprovalsInChat}
-        composerDetached={edit.invariants.hideInlineComposerInChat}
-        activeBlankHarnessId={sink.activeBlankHarnessId}
-        onDshOpened={sink.rememberDshProject}
-        onSelectBlankHarness={sink.setActiveBlankHarnessId}
-        onSend={sink.sendMessage}
-        onInterrupt={sink.interruptActiveSession}
-        onSteerQueued={sink.steerQueuedMessage}
-        onQueueRemove={sink.removeQueuedMessage}
-        onQueueEdit={sink.editQueuedMessage}
-        onDraftChange={sink.updateDraft}
-        onUploadAttachment={sink.uploadAttachment}
-        onUploadPastedText={sink.uploadPastedText}
-        onResolveApproval={sink.resolveApproval}
-        onUpdateSessionPrefs={handleUpdateSessionPrefs}
-        onJumpToSteps={edit.onJumpToSteps}
-        onOpenProjectAction={edit.openNewProject}
-        onOpenSettings={edit.openSettings}
-        searchProjectFiles={sink.searchProjectFiles}
-        keyboardApprovalId={keyboardTarget?.id ?? null}
-        onOpenFile={canOpenCodeEditor ? handleOpenCodeFile : undefined}
-        onOpenLocalHref={canOpenCodeEditor ? handleOpenLocalHref : undefined}
-        localFileDisabledReason={codeEditorDisabledReason}
-      />
+      <>
+        <ChatPanel
+          project={sink.activeProject}
+          session={sink.activeSession}
+          loading={sink.loadingSession}
+          turns={sink.activeTurns}
+          harnesses={sink.harnesses}
+          capabilities={sink.capabilities}
+          settings={sink.settings}
+          pendingApprovals={sink.pendingApprovals}
+          draft={sink.activeDraft}
+          draftTarget={sink.activeDraftTarget}
+          queue={sink.activeQueue}
+          stepsPanelVisible={edit.invariants.collapseStepsInChat}
+          hideFilesChanged={edit.invariants.hideFilesChangedInChat}
+          approvalsPanelVisible={edit.invariants.hideInlineApprovalsInChat}
+          composerDetached={edit.invariants.hideInlineComposerInChat}
+          activeBlankHarnessId={sink.activeBlankHarnessId}
+          onDshOpened={sink.rememberDshProject}
+          onSelectBlankHarness={sink.setActiveBlankHarnessId}
+          onSend={sink.sendMessage}
+          onInterrupt={sink.interruptActiveSession}
+          onSteerQueued={sink.steerQueuedMessage}
+          onQueueRemove={sink.removeQueuedMessage}
+          onQueueEdit={sink.editQueuedMessage}
+          onDraftChange={sink.updateDraft}
+          onUploadAttachment={sink.uploadAttachment}
+          onUploadPastedText={sink.uploadPastedText}
+          onResolveApproval={sink.resolveApproval}
+          onUpdateSessionPrefs={handleUpdateSessionPrefs}
+          onJumpToSteps={edit.onJumpToSteps}
+          onOpenProjectAction={edit.openNewProject}
+          onOpenSettings={edit.openSettings}
+          searchProjectFiles={sink.searchProjectFiles}
+          keyboardApprovalId={keyboardTarget?.id ?? null}
+          onOpenFile={canOpenCodeEditor ? handleOpenCodeFile : undefined}
+          onOpenLocalHref={canOpenCodeEditor ? handleOpenLocalHref : undefined}
+          localFileDisabledReason={codeEditorDisabledReason}
+        />
+        {agentPicture.preview}
+      </>
     );
   }
 

@@ -109,6 +109,7 @@ import {
   markProjectHarnessSessionsReadOnly,
   refreshProjectSessions,
 } from './sessions/transcripts.js';
+import { getTurnPicture } from './sessions/turn-pictures.js';
 import { getStepPicture } from './sessions/step-pictures.js';
 import { ChatsToDelete } from './sessions/chats-to-delete.js';
 import { deleteChat } from './sessions/delete-chat.js';
@@ -445,6 +446,10 @@ export class SessionManager {
 
   getStepPicture(sessionId: string, stepId: string, index: number) {
     return getStepPicture(this, sessionId, stepId, index);
+  }
+
+  getTurnPicture(sessionId: string, turnId: string, index: number) {
+    return getTurnPicture(this, sessionId, turnId, index);
   }
 
   getSessionTranscript(sessionId: string): Promise<SessionTranscriptResponse> {

@@ -190,6 +190,15 @@ export interface WorkspaceRealPaths {
 /** At most this many paths in one `realpath` request (Core asks in parts). */
 export const WORKSPACE_REALPATH_MAX = 1000;
 
+/**
+ * `POST /v1/fs/pictures` with `{ paths }`: each picture's size and time, in the same order; null for what is no picture.
+ * Any full path may be asked, and `GET /v1/fs/picture?path=` reads one: only what is a picture by its content.
+ */
+export interface WorkspacePictures {
+  pictures: Array<{ size: number; mtimeMs: number } | null>;
+}
+export const WORKSPACE_PICTURES_MAX = 300;
+
 /** `GET /v1/fs/du?path=`: how much room a folder takes on the disk. */
 export interface WorkspaceDiskUsage {
   bytes: number;

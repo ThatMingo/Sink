@@ -641,8 +641,9 @@ export function createCodexConnectorObject(codex: CodexRuntime): HarnessConnecto
         });
         if (found.length > 0) return found;
       }
-      const viewed = (step.input as { path?: unknown } | null | undefined)?.path;
-      return step.toolName === 'imageView' && typeof viewed === 'string' ? pictureFile(viewed) : [];
+      const named = (step.input as { path?: unknown } | null | undefined)?.path;
+      const isPicture = step.toolName === 'imageView' || step.toolName === 'imageGeneration';
+      return isPicture && typeof named === 'string' ? pictureFile(named) : [];
     },
 
     async importChats(projectPath, files) {

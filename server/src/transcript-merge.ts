@@ -52,6 +52,7 @@ function sinkRecord(turn: Turn): Partial<Turn> {
   // the saved copy so an open tab can distinguish it from a slow response.
   if (turn.liveRevision !== undefined) keep.liveRevision = turn.liveRevision + 1;
   if (turn.filesChanged) keep.filesChanged = turn.filesChanged;
+  if (turn.pictures) keep.pictures = turn.pictures;
   if (turn.canUndo !== undefined) keep.canUndo = turn.canUndo;
   if (turn.undone) keep.undone = true;
   if (turn.undoSkipped) keep.undoSkipped = turn.undoSkipped;

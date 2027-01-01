@@ -38,7 +38,9 @@ try {
   const settled = async (id, turns) => {
     for (let i = 0; i < 200; i++) {
       const s = await call(`/sessions/${id}`, undefined, 'GET');
-      if (s.turns?.length === turns && s.turns.at(-1).completedAt) return s.turns;
+      // The reply's end is saved a moment before the chat is free: Sink still notes which files changed.
+      const free = s.turns?.at(-1)?.completedAt && !s.session.activeTurnId;
+      if (s.turns?.length === turns && free) return s.turns;
       await new Promise((r) => setTimeout(r, 50));
     }
     throw new Error('the chat never got there');

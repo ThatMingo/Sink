@@ -5,7 +5,7 @@ import type { AddressInfo } from 'node:net';
 import os from 'node:os';
 import path from 'node:path';
 import { after, before, describe, it } from 'node:test';
-import type { StepItem } from '@sink/shared';
+import { pictureType, type StepItem } from '@sink/shared';
 import { createSinkServer } from '../src/app.js';
 import { getCodexHomeDir, getPiAgentDir } from '../src/agents/paths.js';
 import { createClaudeConnector } from '../src/connectors/claude.js';
@@ -13,7 +13,6 @@ import { createCodexConnector } from '../src/connectors/codex.js';
 import { mapCodexItemToStep } from '../src/connectors/codex-mapper.js';
 import { createPiConnector } from '../src/connectors/pi.js';
 import { extractToolResultText } from '../src/connectors/pi/events.js';
-import { pictureType } from '../src/connectors/step-pictures.js';
 import { withoutCutPictures } from '../src/embedded-files.js';
 import { fakePng } from './fake-picture-turn.js';
 import {

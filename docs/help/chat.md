@@ -5,7 +5,7 @@
 - **Paste a long text:** above 25 lines or 2,000 characters it becomes a card in the message box. The agent gets all of it. Once sent, a very long one shows its start and **Show more**.
 - **Copy your own message:** the button under it copies exactly what you sent; under a reply, the reply.
 - **Reply to a message:** the arrow under it quotes it in the message box, a long one by its start. For only a part, mark the words and press **Reply**.
-- **See a picture large:** click it; Esc closes it. Open a step to see the picture an agent looked at.
+- **Pictures an agent made** stand under its reply; one it looked at, in its opened step. Click: large.
 - **Open a file the agent names:** click its name in the reply. (Not when several files share it.)
 - **Stop:** the button in the message box while the agent works and the box is empty.
 - **Write while it works:** the message waits in a list above the box and goes when the turn ends. **Steer** sends it at once, into the running turn. Click a waiting message to edit it.
