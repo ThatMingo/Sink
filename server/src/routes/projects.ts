@@ -143,6 +143,9 @@ export function registerProjectRoutes(router: Router, ctx: RouteContext): void {
 
       const projects = await sessionManager.removeProject(projectId, deleteSinkData);
       ctx.agentRemotes.remove(projectId);
+      // Only after the project is off the list: a removal that was refused stops nothing.
+      ctx.terminalManager?.closeProjectShells(projectId);
+      ctx.processRunner?.removeProject(projectId);
       res.json({ ok: true, projects });
     }),
   );

@@ -126,6 +126,8 @@ export interface ActiveTurnState {
   aborted: boolean;
   hadFatalError: boolean;
   hadRateLimit: boolean;
+  /** The provider of the newest error, as Pi names it: Pi's retry news doesn't say which one it was. */
+  errorProvider?: unknown;
   /** Why the model's newest message ended before it was finished, in words for the chat; null when it wasn't cut. */
   cutShort: string | null;
   sawAgentStart: boolean;

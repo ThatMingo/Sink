@@ -1,0 +1,4 @@
+- New: an SVG opens as a picture in the phone's Files, with a button that shows its code. The Files Panel on the computer draws SVGs too.
+- Fixed: removing a project stops its Terminals, Run commands and tests. The question lists them first.
+- Fixed: the Usage Panel says when Sink did not answer, instead of "No subscriptions yet".
+- Changed: when a model server is off, Pi's "Retrying" lines say so in plain words.

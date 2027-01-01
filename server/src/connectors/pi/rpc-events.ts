@@ -11,11 +11,16 @@ import {
   piReportEvent,
 } from './events.js';
 import { type PiSessionEntry, piUserMessageId, toIsoTimestamp } from './session-files.js';
-import type { PiManagedProcess, TrackedStep } from './types.js';
+import type { ActiveTurnState, PiManagedProcess, TrackedStep } from './types.js';
 import { cutShortMessage, piModelName } from './models.js';
 import { piErrorWords } from './error-words.js';
 import type { PiRuntime } from './runtime.js';
 import { providerName } from '../harness-providers.js';
+
+/** The error in Pi's retry news, in the same words as the error itself. */
+function retryWords(turn: ActiveTurnState, message: string | undefined): string | undefined {
+  return message && piErrorWords(message, turn.errorProvider, turn.ctx.litellm.providers);
+}
 
 export function createPiRpcEvents(pi: PiRuntime): PiRpcEvents {
   // --------------------------------------------------------------------------
@@ -328,6 +333,7 @@ export function createPiRpcEvents(pi: PiRuntime): PiRpcEvents {
               ? msg.errorMessage.trim()
               : 'Pi assistant turn ended with an error.';
           const errMsg = piErrorWords(raw, msg.provider, turn.ctx.litellm.providers);
+          turn.errorProvider = msg.provider;
           if (isRateLimitMessage(raw)) {
             turn.hadRateLimit = true;
             turn.ctx.onEvent({
@@ -674,12 +680,13 @@ export function createPiRpcEvents(pi: PiRuntime): PiRpcEvents {
       if (turn) {
         const attempt = typeof event.attempt === 'number' ? event.attempt : undefined;
         const maxAttempts = typeof event.maxAttempts === 'number' ? event.maxAttempts : undefined;
-        const errMsg = typeof event.errorMessage === 'string' ? event.errorMessage : undefined;
-        if (errMsg && isRateLimitMessage(errMsg)) {
+        const raw = typeof event.errorMessage === 'string' ? event.errorMessage : undefined;
+        const errMsg = retryWords(turn, raw);
+        if (raw && isRateLimitMessage(raw)) {
           turn.ctx.onEvent({
             type: 'rate_limit',
             rateLimit: {
-              message: errMsg,
+              message: errMsg ?? raw,
               retryAfterSeconds:
                 typeof event.delayMs === 'number' ? Math.ceil(event.delayMs / 1000) : undefined,
               raw: event,
@@ -713,7 +720,10 @@ export function createPiRpcEvents(pi: PiRuntime): PiRpcEvents {
             id: crypto.randomUUID(),
             type: 'auto_retry_end',
             label: event.success ? 'Retry succeeded' : 'Retry failed',
-            detail: typeof event.finalError === 'string' ? event.finalError : undefined,
+            detail: retryWords(
+              turn,
+              typeof event.finalError === 'string' ? event.finalError : undefined,
+            ),
             timestamp: new Date().toISOString(),
             raw: event,
           },

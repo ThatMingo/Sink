@@ -28,10 +28,10 @@ import {
 } from '@sink/shared';
 import { collectDroppedItems, takeDropEntries } from '../lib/dropped-files';
 import {
+  entryIcon,
   extOf,
   formatDate,
   formatSize,
-  IMAGE_EXT,
   isImage,
   isPdf,
   isText,
@@ -45,6 +45,7 @@ import { subscribeFilesReveal, takeFilesReveal } from '../state/files-reveal';
 import { startDownload, startUpload } from '../state/transfers';
 import { fsChangedTopic } from '../state/workspace-events';
 import { DownloadZipDialog } from './DownloadZipDialog';
+import { FilePicture } from './FilePicture';
 import { CLOSE_ROOM, PANEL_PAD, padAfter } from './panelPadding';
 import {
   SinkDialog,
@@ -135,13 +136,6 @@ function sortEntries(list: FileTreeEntry[], key: SortKey, desc: boolean): FileTr
   return [...list].sort(cmp);
 }
 
-function entryIcon(e: FileTreeEntry): SinkIconName {
-  if (e.link === 'outside') return 'outside';
-  if (e.isDirectory) return 'folder';
-  if (IMAGE_EXT.has(extOf(e.name))) return 'image';
-  return 'file';
-}
-
 // ---------------------------------------------------------------------------
 // Thumbnails: images through the browser, PDFs through pdfjs-dist; only when on screen.
 // ---------------------------------------------------------------------------
@@ -193,8 +187,9 @@ function Thumb({
   );
   if (seen && !broken && isImage(entry)) {
     body = (
-      <img
+      <FilePicture
         src={raw}
+        fileName={entry.name}
         alt=""
         loading="lazy"
         draggable={false}
@@ -1873,8 +1868,9 @@ function QuickLook({
   let body: ReactNode;
   if (isImage(entry))
     body = (
-      <img
+      <FilePicture
         src={raw}
+        fileName={entry.name}
         alt={entry.name}
         style={{ maxWidth: '100%', maxHeight: '100%', objectFit: 'contain' }}
       />

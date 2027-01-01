@@ -538,6 +538,12 @@ export class TerminalManager {
     return closed;
   }
 
+  /** The project was removed from Sink: its shells end with it. */
+  closeProjectShells(projectId: string): void {
+    for (const [id, shell] of [...this.shells])
+      if (shell.info.projectId === projectId) this.closeShell(id);
+  }
+
   private async refreshRunningCommands(): Promise<void> {
     if (this.pollingCommands) return;
     const running = [...this.shells.values()].filter(

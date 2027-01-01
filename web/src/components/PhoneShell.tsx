@@ -775,7 +775,7 @@ export function PhoneShell() {
         title="New project"
         className="sink-phone-new-project"
         confirmFirst
-        body="Creates a new folder inside your Sink projects directory and opens it."
+        body="Creates a new folder in the projects folder and opens it."
         field={{
           value: newProject?.name ?? '',
           onChange: (v) =>

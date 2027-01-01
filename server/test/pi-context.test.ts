@@ -62,6 +62,9 @@ async function turn(opts: Parameters<typeof writeFakePi>[1], text = 'hello') {
       rows: events.flatMap((e) =>
         e.type === 'harness_event' ? [`${e.event.type}: ${e.event.label}`] : [],
       ),
+      details: events.flatMap((e) =>
+        e.type === 'harness_event' ? [`${e.event.label} ${e.event.detail ?? ''}`.trim()] : [],
+      ),
       errors: events.flatMap((e) => (e.type === 'error' ? [e.message] : [])),
       status: events.flatMap((e) => (e.type === 'completed' ? [e.status] : [])),
     };
@@ -122,6 +125,37 @@ describe('Pi and the context window', () => {
         [8_000, WINDOW, 25],
       ],
     );
+  });
+
+  it('says in plain words why Pi tries again, like the error at the end (ease of use, 8)', async () => {
+    const answer = (status: number, message: string) =>
+      `${status}: ${JSON.stringify({ message, type: 'api_error', code: null })}`;
+    const down = answer(502, 'Sink could not reach Home box: No answer.');
+    const off = answer(424, "Home box is offline, so qwen can't answer.");
+    const failed = (errorMessage: string) => said(0, { stopReason: 'error', errorMessage });
+    const { details, errors } = await turn({
+      promptEvents: [
+        failed(down),
+        { type: 'auto_retry_start', attempt: 1, maxAttempts: 3, delayMs: 1, errorMessage: down },
+        failed('terminated'),
+        {
+          type: 'auto_retry_start',
+          attempt: 2,
+          maxAttempts: 3,
+          delayMs: 1,
+          errorMessage: 'terminated',
+        },
+        failed(off),
+        { type: 'auto_retry_end', success: false, attempt: 2, finalError: off },
+        ...ended,
+      ],
+    });
+    assert.deepEqual(details, [
+      'Retrying (1/3)… Sink could not reach Home box: No answer. (502)',
+      'Retrying (2/3)… Home box: terminated',
+      "Retry failed Home box is offline, so qwen can't answer. (424)",
+    ]);
+    assert.equal(errors.at(-1), "Home box is offline, so qwen can't answer. (424)");
   });
 
   it('says why when the model had no room left to answer, instead of ending without a word', async () => {
