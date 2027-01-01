@@ -59,7 +59,7 @@ import {
 } from './install.js';
 import {
   buildPiPermissionModeGroups,
-  PI_FREEDOM,
+  piFreedom,
   type PiPermissionMode,
   resolvePiPermissionMode,
 } from './permissions.js';
@@ -1216,7 +1216,7 @@ export function createPiConnectorObject(pi: PiRuntime): HarnessConnector {
       return message ? { message, adopt: { piPermissions: 'rules' } } : null;
     },
 
-    freedom: PI_FREEDOM,
+    freedom: piFreedom(getPiAgentDir(dataDir)),
 
     async setPermissionModes(sessionId: string, modes: Record<string, string>): Promise<void> {
       const piMode = resolvePiPermissionMode(modes);

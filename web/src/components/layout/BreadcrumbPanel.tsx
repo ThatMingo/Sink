@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { chatInList, withoutOlderVersions } from '../../lib/helper-rows';
 import { shortcutHint } from '../../lib/shortcut-labels';
 import {
   harnessColor,
@@ -27,13 +28,16 @@ export function BreadcrumbPanel({ inContainer, inPopup }: BreadcrumbPanelProps) 
 
   const projectSessions = useMemo(() => {
     if (!sink.activeProject) return [];
-    return sink.sessions
+    return withoutOlderVersions(sink.sessions)
       .filter((s) => s.projectId === sink.activeProject!.id && hasChatSessions(s.harnessId))
       .sort((a, b) => {
         if (a.pinned !== b.pinned) return a.pinned ? -1 : 1;
         return Date.parse(b.lastActivityAt) - Date.parse(a.lastActivityAt);
       });
   }, [sink.sessions, sink.activeProject]);
+
+  // An older version is shown: its chat in the list is the chosen one.
+  const activeInList = chatInList(sink.sessions, sink.activeSession?.id ?? null);
 
   const getHarnessColor = (id: HarnessId): string => harnessColor(id, sink.settings.harnesses);
 
@@ -264,7 +268,7 @@ export function BreadcrumbPanel({ inContainer, inPopup }: BreadcrumbPanelProps) 
                           signText: hm.badge,
                           harness: getHarnessColor(s.harnessId),
                           label: s.customLabel || s.title,
-                          chosen: sink.activeSession?.id === s.id,
+                          chosen: activeInList === s.id,
                           checkColor: 'var(--harness)',
                           onClick: () => {
                             setOpenMenu(null);

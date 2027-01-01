@@ -52,7 +52,7 @@ function projectFolder(cwd: string): string {
   return cwd.replace(/[\\/]\.claude[\\/]worktrees[\\/].*$/, '');
 }
 
-function describe(head: string, tail: string): ChatFacts | null {
+function describe(head: string, tail: string): ChatFacts | null | 'more' {
   let folder: string | null = null;
   let prompt: string | null = null;
   let lastUsedAt: number | null = null;
@@ -78,7 +78,7 @@ function describe(head: string, tail: string): ChatFacts | null {
     if (line.type === 'user' && line.isMeta !== true)
       prompt ??= writtenText((line.message as { content?: unknown } | undefined)?.content);
   }
-  if (!isChat) return null;
+  if (!isChat) return tail ? 'more' : null;
   return {
     title: titles.custom || titles.ai || titles.summary || prompt,
     folder,

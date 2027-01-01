@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ChangeEvent, type ReactNode } from 'react';
+import { useEffect, useMemo, useRef, useState, type ChangeEvent, type ReactNode } from 'react';
 import type { FileReadResponse, FileTreeResponse, Project } from '@sink/shared';
 import { api } from '../state/api';
 import {
@@ -16,7 +16,7 @@ import {
   transferPct,
   useTransfers,
 } from '../state/transfers';
-import { useSvgPicture } from '../lib/svg-picture';
+import { svgPicture } from '../lib/svg-picture';
 import { PhoneBackButton } from './PhoneBackButton';
 import { PhonePdf } from './PhonePdf';
 import { DownloadZipDialog } from './DownloadZipDialog';
@@ -296,7 +296,7 @@ function PhoneFilePreview({
   }, [image, pdf, project.id, path]);
 
   const text = result && 'data' in result ? result.data.content : undefined;
-  const picture = useSvgPicture(svg ? text : undefined);
+  const picture = useMemo(() => (svg && text !== undefined ? svgPicture(text) : null), [svg, text]);
   const missing = (result && 'error' in result) || previewFailed;
   let content: ReactNode;
   if (missing) content = <p role="alert">Couldn’t preview this file.</p>;

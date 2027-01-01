@@ -199,6 +199,24 @@ describe("The harness's id of a message, which Fork cuts by", () => {
     );
   });
 
+  it('comes to a message with only a picture, sent at the same time', () => {
+    const picture = (turn: Turn, name = 'shot.png'): Turn => ({
+      ...turn,
+      userMessage: { ...turn.userMessage, text: '', attachments: [{ id: name, name } as never] },
+    });
+    const claude = (turn: Turn): Turn => ({ ...turn, harnessId: 'claude' });
+    assert.deepEqual(
+      ids(
+        [local(11, 'yes', 10, null), picture(local(12, '', 30, null))].map(claude),
+        [imported(1, 'yes', 10), picture(imported(2, '', 30), 'image')].map(claude),
+      ),
+      [
+        ['turn-11', 'ext-1'],
+        ['turn-12', 'ext-2'],
+      ],
+    );
+  });
+
   it('is not guessed when the same words were sent more than once', () => {
     const [first] = ids(
       [local(11, 'go on', 1, null), local(12, 'go on', 5, null)],
@@ -209,58 +227,71 @@ describe("The harness's id of a message, which Fork cuts by", () => {
 });
 
 describe('Claude Code', () => {
-  it('forks with its own Agent SDK: a new file, and the first one untouched', async () => {
-    const configDir = path.join(ws.rootDir, 'claude-config');
-    const id = crypto.randomUUID();
-    const uuids: string[] = [];
-    const lines = ['one', 'two', 'three'].flatMap((text, n) =>
-      (['user', 'assistant'] as const).map((type, k) => {
-        const parentUuid = uuids.at(-1) ?? null;
-        uuids.push(crypto.randomUUID());
-        const content = type === 'user' ? text : [{ type: 'text', text: `re ${text}` }];
-        return JSON.stringify({
-          ...{ type, uuid: uuids.at(-1), parentUuid, sessionId: id, cwd: project.path },
-          ...{ isSidechain: false, userType: 'external', version: '2.1.358' },
-          timestamp: at(n * 10 + k),
-          message: { role: type, content, ...(k ? { id: `msg_${n}`, type: 'message' } : {}) },
+  for (const second of ['two', 'a picture'])
+    it(`forks with its own Agent SDK after ${second}: a new file, the first one untouched`, async () => {
+      const configDir = path.join(ws.rootDir, 'claude-config');
+      const id = crypto.randomUUID();
+      const uuids: string[] = [];
+      const lines = ['one', second, 'three'].flatMap((text, n) =>
+        (['user', 'assistant'] as const).map((type, k) => {
+          const parentUuid = uuids.at(-1) ?? null;
+          uuids.push(crypto.randomUUID());
+          const picture = {
+            type: 'image',
+            source: { type: 'base64', media_type: 'image/png', data: '' },
+          };
+          const words = text === 'a picture' ? [picture] : text;
+          const content = type === 'user' ? words : [{ type: 'text', text: `re ${text}` }];
+          return JSON.stringify({
+            ...{ type, uuid: uuids.at(-1), parentUuid, sessionId: id, cwd: project.path },
+            ...{ isSidechain: false, userType: 'external', version: '2.1.358' },
+            timestamp: at(n * 10 + k),
+            message: { role: type, content, ...(k ? { id: `msg_${n}`, type: 'message' } : {}) },
+          });
+        }),
+      );
+      const folder = path.join(
+        configDir,
+        'projects',
+        fs.realpathSync(project.path).replace(/[^a-zA-Z0-9]/g, '-'),
+      );
+      fs.mkdirSync(folder, { recursive: true });
+      const file = path.join(folder, `${id}.jsonl`);
+      fs.writeFileSync(file, `${lines.join('\n')}\n`);
+      await withEnv({ CLAUDE_CONFIG_DIR: configDir }, async () => {
+        const claude = createClaudeConnector({
+          dataDir: ws.dataDir,
+          harnessesDir: ws.harnessesDir,
+          litellm: () => defaultLiteLLMRuntime(),
         });
-      }),
-    );
-    const folder = path.join(
-      configDir,
-      'projects',
-      fs.realpathSync(project.path).replace(/[^a-zA-Z0-9]/g, '-'),
-    );
-    fs.mkdirSync(folder, { recursive: true });
-    const file = path.join(folder, `${id}.jsonl`);
-    fs.writeFileSync(file, `${lines.join('\n')}\n`);
-    await withEnv({ CLAUDE_CONFIG_DIR: configDir }, async () => {
-      const claude = createClaudeConnector({
-        dataDir: ws.dataDir,
-        harnessesDir: ws.harnessesDir,
-        litellm: () => defaultLiteLLMRuntime(),
+        const point = { last: uuids[2]!, next: uuids[4]! };
+        const forked = await claude.forkChat!(project.path, id, point, { title: 'One (fork)' });
+        const { turns } = await claude.loadSessionTranscript(
+          project.path,
+          forked.externalSessionId,
+        );
+        assert.deepEqual(
+          turns.map((t) => [t.externalTurnId, t.userMessage.text, t.answerText]),
+          [
+            [forked.turnIds!.get(uuids[0]!), 'one', 're one'],
+            [forked.turnIds!.get(uuids[2]!), second === 'two' ? 'two' : '', `re ${second}`],
+          ],
+        );
+        assert.deepEqual(
+          turns.map((t) => t.userMessage.attachments.map((a) => [a.kind, a.mimeType])),
+          [[], second === 'two' ? [] : [['image', 'image/png']]],
+        );
+        assert.equal(fs.readFileSync(file, 'utf8'), `${lines.join('\n')}\n`);
+        assert.deepEqual(
+          fs.readdirSync(folder).sort(),
+          [`${id}.jsonl`, `${forked.externalSessionId}.jsonl`].sort(),
+        );
+        await assert.rejects(
+          claude.forkChat!(project.path, id, { last: 'x', next: 'not there' }, { title: 'T' }),
+          /no message to fork this chat after/,
+        );
       });
-      const point = { last: uuids[2]!, next: uuids[4]! };
-      const forked = await claude.forkChat!(project.path, id, point, { title: 'One (fork)' });
-      const { turns } = await claude.loadSessionTranscript(project.path, forked.externalSessionId);
-      assert.deepEqual(
-        turns.map((t) => [t.externalTurnId, t.userMessage.text, t.answerText]),
-        [
-          [forked.turnIds!.get(uuids[0]!), 'one', 're one'],
-          [forked.turnIds!.get(uuids[2]!), 'two', 're two'],
-        ],
-      );
-      assert.equal(fs.readFileSync(file, 'utf8'), `${lines.join('\n')}\n`);
-      assert.deepEqual(
-        fs.readdirSync(folder).sort(),
-        [`${id}.jsonl`, `${forked.externalSessionId}.jsonl`].sort(),
-      );
-      await assert.rejects(
-        claude.forkChat!(project.path, id, { last: 'x', next: 'not there' }, { title: 'T' }),
-        /no message to fork this chat after/,
-      );
     });
-  });
 });
 
 describe('Codex', () => {

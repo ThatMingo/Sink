@@ -1,6 +1,8 @@
 // Any agent asks any agent, part 1 (docs/WORK/ASK-ANY-AGENT-PLAN.md): the door, the three tools and helper chats, with
 // fake harnesses that call the tools over MCP as real ones do.
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
 import { afterEach, beforeEach, describe, it } from 'node:test';
 import {
   type AskingSettings,
@@ -14,7 +16,8 @@ import { buildClaudeApprovalRequest } from '../src/connectors/claude/approvals.j
 import { CLAUDE_FREEDOM, CLAUDE_PERMISSION_MODE_GROUPS } from '../src/connectors/claude/types.js';
 import { buildCodexPermissionModeGroups, CODEX_FREEDOM } from '../src/connectors/codex/types.js';
 import { buildUserInputApprovalRequest } from '../src/connectors/codex-mapper.js';
-import { buildPiPermissionModeGroups, PI_FREEDOM } from '../src/connectors/pi/permissions.js';
+import { buildPiPermissionModeGroups, piFreedom } from '../src/connectors/pi/permissions.js';
+import { piRulesFilePath } from '../src/connectors/pi/install.js';
 import type { HarnessConnector, SendTurnContext } from '../src/connectors/types.js';
 import type { SessionManager } from '../src/session-manager.js';
 import { refreshLimitHolds } from '../src/sessions/limits.js';
@@ -72,8 +75,18 @@ function heldConnector(id: HarnessId): HarnessConnector {
 const runOf = (sessionId: string) =>
   running.find((r) => r.ctx.turnId === sm.activeTurns.get(sessionId)?.turnId);
 
-async function startChat(harnessId: HarnessId = 'claude', projectId = project.id) {
-  const { session } = await sm.createSessionAndSend({ projectId, harnessId, text: 'be the boss' });
+async function startChat(
+  harnessId: HarnessId = 'claude',
+  projectId = project.id,
+  permissionModes?: Record<string, string>,
+) {
+  const text = 'be the boss';
+  const { session } = await sm.createSessionAndSend({
+    projectId,
+    harnessId,
+    text,
+    permissionModes,
+  });
   await waitFor(() => Boolean(runOf(session.id)), 'the boss to run');
   return session;
 }
@@ -1464,7 +1477,7 @@ describe('what the owner sets in Settings', () => {
         codex: buildCodexPermissionModeGroups(sandbox),
         pi: buildPiPermissionModeGroups(true),
       };
-      const freedom = { claude: CLAUDE_FREEDOM, codex: CODEX_FREEDOM, pi: PI_FREEDOM };
+      const freedom = { claude: CLAUDE_FREEDOM, codex: CODEX_FREEDOM, pi: piFreedom(ws.dataDir) };
       for (const id of ['claude', 'codex', 'pi'] as const) {
         ws.store.mergeCapabilities(id, {
           ...ws.store.getCapabilities(id),
@@ -1483,7 +1496,8 @@ describe('what the owner sets in Settings', () => {
     const modesOf = (id: string) => ws.store.getSession(id)!.permissionModes;
     /** What a new helper on `to` gets from a chat on `from` with these modes. */
     const given = async (from: HarnessId, modes: Record<string, string>, to: HarnessId) => {
-      const boss = await startChat(from);
+      // Codex takes new modes only with its next reply, so it starts with them.
+      const boss = await startChat(from, project.id, from === 'codex' ? modes : undefined);
       const door = await doorOf(boss);
       // Chosen while it works: what counts is the mode at the moment it asks.
       await sm.updateSession(boss.id, { permissionModes: modes });
@@ -1553,6 +1567,86 @@ describe('what the owner sets in Settings', () => {
         /allows no more than yours\. Only the owner/,
       );
       assert.equal(ws.store.listSessions(project.id).length, chats);
+    });
+
+    it('gives no more than the running reply may do, when a freer mode waits for the next one', async () => {
+      realModes();
+      set({ likeMainChat: ['claude', 'codex', 'pi'] });
+      const strict = codex('untrusted', 'read-only');
+      const all = codex('never', 'danger-full-access');
+      const usual = codex('on-request', 'workspace-write');
+      const noQuestions = codex('never', 'workspace-write');
+
+      const change = async (from: Record<string, string>, to: Record<string, string>) => {
+        const chat = await startChat('codex', project.id, from);
+        const door = await doorOf(chat);
+        await sm.updateSession(chat.id, { permissionModes: to });
+        const got = async (agent: string) => {
+          const answer = await callTool(door, 'ask_agent', { agent, task: 'x' });
+          assert.equal(answer.isError, false, answer.text);
+          const helper = helperName(answer);
+          const modes = modesOf(helper);
+          await sm.interruptSession(helper);
+          await idle(helper);
+          return modes;
+        };
+        return { chat, got };
+      };
+      const first = await change(strict, all);
+      assert.deepEqual(await first.got('claude'), claude('plan'));
+      assert.deepEqual(await first.got('pi'), pi('rules'));
+      assert.deepEqual(await first.got('codex'), strict);
+      // With the next reply it has them, and so have its helpers.
+      runOf(first.chat.id)!.answer('ok');
+      await idle(first.chat.id);
+      await sm.sendTurn(first.chat.id, { text: 'go on' });
+      await waitFor(() => Boolean(runOf(first.chat.id)), 'the boss to run again');
+      const again = await callTool(await doorOf(first.chat), 'ask_agent', {
+        agent: 'claude',
+        task: 'x',
+      });
+      assert.deepEqual(modesOf(helperName(again)), claude('bypassPermissions'));
+      await sm.interruptSession(first.chat.id);
+      await idle(first.chat.id);
+      // Both change the project's files: what the reply runs with counts.
+      const second = await change(usual, noQuestions);
+      assert.deepEqual(await second.got('codex'), usual);
+      await sm.interruptSession(second.chat.id);
+      await idle(second.chat.id);
+      // A stricter choice of the owner holds for new helpers at once.
+      const third = await change(all, strict);
+      assert.deepEqual(await third.got('claude'), claude('plan'));
+      assert.deepEqual(await third.got('codex'), strict);
+    });
+
+    it("starts no helper that Pi's rules file would let do everything for a main chat that asks", async () => {
+      realModes();
+      const dir = path.join(ws.dataDir, 'pi-of-this-test');
+      sm.connectors.pi!.freedom = piFreedom(dir);
+      const rules = (text: string) => {
+        fs.mkdirSync(path.dirname(piRulesFilePath(dir)), { recursive: true });
+        fs.writeFileSync(piRulesFilePath(dir), text);
+      };
+      set({ likeMainChat: ['claude', 'pi'] });
+      const boss = await startChat();
+      const door = await doorOf(boss);
+      const ask = (name: string) => callTool(door, 'ask_agent', { agent: 'pi', task: 'x', name });
+      await sm.updateSession(boss.id, { permissionModes: claude('plan') });
+      for (const [nth, text] of ['{"defaultMode":"allow"}', '{"tools":{}}'].entries()) {
+        rules(text);
+        const chats = ws.store.listSessions(project.id).length;
+        refused(await ask(`a${nth}`), /Pi's rules file.*defaultMode.*Only the owner/);
+        assert.equal(ws.store.listSessions(project.id).length, chats);
+      }
+      // A main chat that may do everything, and rules that ask, as before.
+      await sm.updateSession(boss.id, { permissionModes: claude('bypassPermissions') });
+      assert.equal((await ask('b')).isError, false);
+      await sm.updateSession(boss.id, { permissionModes: claude('plan') });
+      rules('{"defaultMode":"ask"}');
+      assert.equal((await ask('c')).isError, false);
+      // Nor does such a file make a Pi chat that follows the rules one that may hand on everything.
+      rules('{"defaultMode":"allow"}');
+      assert.deepEqual(await given('pi', pi('rules'), 'claude'), claude('default'));
     });
 
     it('an added harness, which does not say what its modes allow, starts as a new chat and counts as one that asks', async () => {

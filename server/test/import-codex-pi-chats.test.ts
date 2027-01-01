@@ -9,6 +9,7 @@ import { text } from 'node:stream/consumers';
 import { after, beforeEach, describe, it } from 'node:test';
 import type { CodexRpcClient } from '../src/connectors/codex-rpc.js';
 import { exportCodexChat } from '../src/connectors/codex/export-chat.js';
+import { exportFile } from '../src/connectors/export-files.js';
 import { importCodexChats } from '../src/connectors/codex/import-chats.js';
 import { importPiChats } from '../src/connectors/pi/import-chats.js';
 import { getHandOffDir, getPiAgentDir } from '../src/agents/paths.js';
@@ -228,6 +229,20 @@ describe('Importing Codex chats', () => {
       [name(4)],
     );
     assert.deepEqual(await exportCodexChat(codexHome, id(9)), []);
+  });
+
+  it("exports a chat's own file only, never what a link in its place leads to", async () => {
+    const codexHome = path.join(dataDir, 'codex');
+    const day = path.join(codexHome, 'sessions/2026/12/01');
+    fs.mkdirSync(day, { recursive: true });
+    fs.writeFileSync(path.join(codexHome, 'auth.json'), `{"token":"${'secret'.repeat(200)}"}`);
+    const at = path.join(day, name(1));
+    fs.writeFileSync(at, chat(1));
+    const [found] = await exportCodexChat(codexHome, id(1));
+    fs.rmSync(at);
+    fs.symlinkSync('../../../../auth.json', at);
+    await assert.rejects(found!.open(), 'put there after Sink looked');
+    await assert.rejects(exportFile(at, name(1), codexHome), /link/);
   });
 
   it('refuses what is no chat of the user, with the reason, and takes the rest', async () => {

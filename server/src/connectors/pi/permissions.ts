@@ -4,6 +4,7 @@ import { buildAllowlistedHarnessEnv } from '../../agents/env.js';
 import type { AgentDoorPass } from '../../agent-door.js';
 import { ASK_CALL_LIMIT_MS, ASK_SERVER } from '../ask-others.js';
 import type { FreedomOfModes } from '../types.js';
+import { piRulesFilePath, readPiRules } from './install.js';
 import { SINK_PI_DOOR_ENV } from '../pi-extensions/sink-agents.js';
 import { SINK_PI_PROVIDERS_ENV } from '../pi-extensions/sink-providers.js';
 
@@ -54,11 +55,21 @@ export function buildPiPermissionModeGroups(
   ];
 }
 
-/** Pi's rules file decides what is asked; Pi has nothing between that and everything. */
-export const PI_FREEDOM: FreedomOfModes = {
+/**
+ * Pi's rules file decides what is asked; Pi has nothing between that and everything. A file that is missing is made,
+ * set to Ask, and with a broken one Pi doesn't start (`ensurePiRules`), so only one that says `allow` lets all through.
+ */
+export const piFreedom = (piAgentDir: string): FreedomOfModes => ({
   of: (modes) => (modes.piPermissions === 'allow' ? 'all' : 'ask'),
   modesFor: (freedom) => ({ piPermissions: freedom === 'all' ? 'allow' : 'rules' }),
-};
+  async letsAllThrough(modes) {
+    if (modes.piPermissions === 'allow') return null;
+    const rules = await readPiRules(piAgentDir);
+    return rules.state === 'ok' && rules.defaultMode === 'allow'
+      ? `Pi's rules file (${piRulesFilePath(piAgentDir)}) lets everything through that it has no rule for: its defaultMode is "allow", or it names none`
+      : null;
+  },
+});
 
 /** The door as Pi's own MCP support takes a server: its tools shown to the model at once, not behind a search. */
 function piDoor(door: AgentDoorPass) {

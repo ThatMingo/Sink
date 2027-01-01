@@ -1,0 +1,4 @@
+- Fixed: an SVG of a project can no longer run a script with your sign-in when its picture is opened in a tab of its own.
+- Fixed: in the Files Panel's Columns view, a picture chosen after an SVG still showed the SVG.
+- Fixed: when two windows show the same Terminal, both show it in the size the shell draws for. Click into one, and it gets its own size back. Before, the other window's text was garbled.
+- Fixed: resizing the Terminal while output arrives could break an emoji or a letter with an accent.

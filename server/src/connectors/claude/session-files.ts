@@ -1,5 +1,5 @@
 // Reading a conversation back from Claude Code's session lines (the files are reached in `session-store.ts`).
-import type { StepItem, Turn, WorkBlockItem } from '@sink/shared';
+import type { Attachment, StepItem, Turn, WorkBlockItem } from '@sink/shared';
 import type { LoadedSessionTranscript } from '../types.js';
 import type { ClaudeSdkSessionMessage } from './sdk-types.js';
 import { buildFileDiffsFromToolInput } from './diffs.js';
@@ -25,6 +25,26 @@ function extractUserPromptText(content: unknown): string {
     return texts.join('\n').trim();
   }
   return '';
+}
+
+/** The pictures and PDFs of a message: Claude Code's file has what is in them, but no name. */
+function sentFiles(content: unknown, messageId: string, createdAt: string): Attachment[] {
+  if (!Array.isArray(content)) return [];
+  return content.flatMap(
+    (block: { type?: string; source?: { media_type?: unknown } } | null, n) => {
+      if (block?.type !== 'image' && block?.type !== 'document') return [];
+      const isImage = block.type === 'image';
+      const type = block.source?.media_type;
+      return {
+        id: `${messageId}-file-${n}`,
+        kind: isImage ? 'image' : 'file',
+        name: block.type,
+        mimeType: typeof type === 'string' ? type : isImage ? 'image/*' : 'application/pdf',
+        sizeBytes: 0,
+        createdAt,
+      };
+    },
+  );
 }
 
 function isToolResultOnlyUserMessage(content: unknown): boolean {
@@ -197,7 +217,11 @@ export async function buildTurnsFromClaudeMessages(params: {
       if (parentToolUseId) continue;
 
       const rawText = extractUserPromptText(content);
-      if (!rawText) continue;
+      // Without words, it is a message of its own only when it brings a picture or a PDF.
+      const attachments = rawText
+        ? []
+        : sentFiles(content, record.uuid || `hist-user-${turns.length + 1}`, ts);
+      if (!rawText && !attachments.length) continue;
 
       // A background subagent finished: Claude Code tells its main agent, which goes on with the
       // same turn. Live, Sink shows this in that turn, so the saved copy does too.
@@ -283,7 +307,7 @@ export async function buildTurnsFromClaudeMessages(params: {
         userMessage: {
           id: record.uuid || `hist-user-${turns.length + 1}`,
           text: userText,
-          attachments: [],
+          attachments,
           createdAt: ts,
         },
         status: 'completed',
