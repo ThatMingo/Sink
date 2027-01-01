@@ -1,2 +1,0 @@
-- Changed: in a helper's chat, **Back to chat** stands in the same row as the search button and the x, so the chat gets more room. The name of the chat that asked stands in quotation marks, on the phone too.
-- Fixed: a subagent's page hid the x at the top of the Chat.

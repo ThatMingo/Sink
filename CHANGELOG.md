@@ -2,6 +2,43 @@
 
 What is new in each version of Sink, in plain words. What is coming in the next one: [`changes/`](changes/). How a version is released: [`docs/RELEASES.md`](docs/RELEASES.md).
 
+## 0.2.0
+
+Bring the chats from your own computer into Sink, and move them from one Sink to another. After the update you don't have to do anything by hand.
+
+**Moving chats**
+
+- **Import chats from your computer.** Right-click a project, press **Import chats…**, choose Claude Code, Codex or Pi and its folder, and tick the chats you want. Only those are sent to Sink, and you go on with them there. Put the project's files into Sink first: a chat holds the conversation, not the files.
+- **Take a chat to another Sink.** Right-click it and press **Export for another Sink…**. In the other Sink, press **Import chats…**, then **Choose exported file…**. It works for Claude Code, Codex and Pi.
+- **A chat can hold passwords** and whole files that the agent saw, and they come along. Give an exported file only to people who may see all of it.
+- Both work on a computer, not on the phone. More: [Moving chats](https://github.com/ThatMingo/Sink/blob/master/docs/help/moving-chats.md).
+
+**The Chat**
+
+- **Click a file name in an agent's reply to open the file.** A name in code style, such as `player.gd`, is a link when that file is in the project. It works on the phone too.
+- **Codex chats on a model from your providers no longer go missing.** They could be gone from the list while another Codex chat was open.
+- **More room in a helper's chat:** **Back to chat** stands in the same row as the search button and the x. The name of the chat that asked stands in quotation marks, on the phone too.
+- Links whose address stands further down in the text (`[text][1]`) work.
+- Code in a sentence keeps what stands between `<` and `>`, such as `Array<String>`.
+- A subagent's page no longer hides the x at the top of the Chat.
+
+**Updates**
+
+- **What's new:** after an update, a window shows once what changed. Settings → General → **What's new** opens it at any time, and a switch there stops it from opening by itself.
+
+**First steps**
+
+- While you have no provider yet, Settings → Providers shows the card to add one right away.
+- The model button opens the list of models directly when the chosen model has no thinking levels.
+- **Compare capabilities** in Settings → Harnesses scrolls to the table it opens.
+- On the phone, projects show an arrow, so you see which ones are folded.
+
+**Behind the scenes**
+
+- **In Running Processes each Claude Code chat is one row.** Before, it stood there twice, once without its memory. What the chat started stands below it, and stopping one of those asks first while the chat works.
+- **Short light flashes in Chrome on a Mac** while an agent writes are probably gone. The likely cause is a fault in Chrome, and Sink no longer uses the effect that can set it off (a blur behind two small buttons).
+- **Sink deletes its own old lists of Codex's models** once they are a day old and no program uses them. Before, each change of your models left a file behind, up to 12 MB with hundreds of models. Lists from before this update stay. If they take much space, remove them with [one command to paste](https://github.com/ThatMingo/Sink/blob/master/docs/DEPLOY.md#removing-old-copies-of-codexs-model-list).
+
 ## 0.1.1
 
 Faults fixed, most of them found by the first people who use Sink. After the update you don't have to do anything by hand. If you use Codex with many models, you may want to free disk space once: see **Models**.

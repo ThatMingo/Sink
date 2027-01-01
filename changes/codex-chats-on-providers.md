@@ -1,1 +1,0 @@
-- Fixed: a Codex chat that uses a model from Settings → Providers could be missing from the list while another Codex chat was open. This also hit Codex chats you had just imported.

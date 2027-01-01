@@ -1,1 +1,0 @@
-- Fixed: a likely cause of very short light flashes in Chrome on a Mac while an agent writes. It is a fault in Chrome, and Sink no longer uses the effect that can set it off (a blur behind two small buttons).
