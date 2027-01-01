@@ -71,7 +71,7 @@ Checked with Claude Code 2.1.358 (Agent SDK 0.3.358), Codex 0.180.0 and Pi 1.12.
 
 ## Files and small faults (2026-12-31)
 
-- **An SVG is drawn from its text in the browser, not sent as a picture by the server.** The server keeps refusing that, because an SVG opened as a page could run scripts (SINK-46); inside an `<img>` none run.
+- **An SVG is drawn from its text in the browser, not sent as a picture by the server.** The server keeps refusing that, because an SVG opened as a page could run scripts (SINK-46); inside an `<img>` none run. Since 2027-01-01 the picture's address is the text itself (`data:`), everywhere, not a `blob:` address: a `blob:` one belongs to Sink's own origin, so a picture opened in a tab of its own would have been a page of Sink's. Not cleaned of scripts instead: a cleaner changes drawings and can miss something, and an address without an origin reaches nothing whatever the file holds (`web/src/lib/svg-picture.ts`).
 - **Removing a project stops its programs only after it is off the list,** so a refused removal stops nothing. If Sink can't say what still runs, the question says that, and removing stays possible.
 - **"Could not reach" from the model gateway uses the plain words of the provider check;** the log keeps the program's own words. Checked with Pi 1.12.0, the newest on that day: its retry news doesn't name the provider, so Sink remembers it from the error before.
 
@@ -109,6 +109,8 @@ After a resize bash moves up the lines its prompt took at the old width and wipe
 - **Kept output is kept with its sizes** and drawn again step by step. VS Code's terminal does the same (`terminalRecorder.ts`, looked up 2026-12-31). xterm.js 6.0.0 is still the newest release, and has nothing for it.
 - **One resize when dragging ends** (0.15 seconds without a change), as the spec says.
 - **A shell from before the update** has no marks: the server notes the size when it asks for it, which is nearly the right place. Its output from before the update has no sizes.
+- **Any program can print such a mark** (2027-01-01). It gets no secret for that: a program may ask for another size anyway, as in every terminal. So the mark is only kept harmless: no size the Terminal can't have, and at most 200 sizes in the kept output.
+- **Two windows with the same shell** (2027-01-01): both follow the shell's one size, and the one that is clicked into takes its own back. tmux does the same by default (`window-size latest`). Before, a window kept its size while the shell drew for the other.
 - **At least 1 line, not 5:** the shell thought it had 5 lines when fewer were on the screen.
 
 ## Importing chats: the server's part, Claude Code first (2026-12-30)

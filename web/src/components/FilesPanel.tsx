@@ -1216,7 +1216,7 @@ export function FilesPanel() {
             gap: 10,
           }}
         >
-          <Thumb entry={pickedFile} projectId={projectId} size={200} />
+          <Thumb key={pickedFile.path} entry={pickedFile} projectId={projectId} size={200} />
           <div
             style={{
               fontSize: 13,
