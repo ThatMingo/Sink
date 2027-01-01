@@ -92,7 +92,6 @@ export const NEEDS = {
       },
     ],
   },
-  'waiting-and-failed-steps': { sink: { SINK_FAKE_NARRATE_MS: '1000' } },
   'follow-end': { sink: { SINK_FAKE_SUBAGENT_STEP_MS: '4000' } },
   'git-write-message': { sink: { SINK_FAKE_PROVIDER_CHECK_MS: '2000' } },
   'harnesses-not-installed': { sink: { SINK_FAKE_NOT_INSTALLED: 'pi,dsh' } },
@@ -132,6 +131,7 @@ export const NEEDS = {
   'theme-switch': { sink: { SINK_FAKE_PACKAGES: 'on' } },
   'usage-sources': { sink: { SINK_FAKE_PLAN_USAGE: '47,39' } },
   'usage-tokens': { sink: { SINK_FAKE_USAGE_STEP_MS: '20' } },
+  'waiting-and-failed-steps': { sink: { SINK_FAKE_NARRATE_MS: '1000' } },
 };
 
 export const allTests = () =>
