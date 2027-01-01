@@ -10,6 +10,7 @@ export * from './attachment-rules.js';
 export * from './effort-levels.js';
 export * from './git-worktree-info.js';
 export * from './harnesses.js';
+export * from './helper-names.js';
 export * from './harness-sign-in.js';
 export * from './harness-status.js';
 export * from './layout.js';

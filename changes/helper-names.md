@@ -1,0 +1,2 @@
+- New: an agent that asks other agents can name its helpers. The chat list shows the name, and the agent goes on with the same helper by it.
+- Fixed: an agent could take a new helper for an earlier one and tell it of work it never did. Now it is told that the helper is new, and which earlier ones it has.

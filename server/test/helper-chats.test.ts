@@ -361,6 +361,112 @@ describe('asking an agent', () => {
     assert.equal(ws.store.getSessionTurns(helper).length, 2);
   });
 
+  describe('by the name the boss gives it', () => {
+    const done = async (helper: string, text = 'Built.') => {
+      runOf(helper)!.answer(text);
+      await idle(helper);
+    };
+
+    it('goes on with it by that name, also after a restart and when the owner renamed it', async () => {
+      const boss = await startChat();
+      const door = await doorOf(boss);
+      const first = await askCodex(door, { name: ' Level  design ' });
+      const { helper } = first;
+      assert.match(first.answer.text, /^helper: \S+\nagent: codex.*\nname: Level design$/m);
+      const chat = () => ws.store.getSession(helper)!;
+      assert.deepEqual([chat().customLabel, chat().title], ['Level design', 'help me']);
+      await done(helper);
+      const ask = { helper: 'level design', agent: undefined };
+      assert.equal((await askCodex(door, { ...ask, task: 'more' })).helper, helper);
+      assert.equal(chat().helperOf?.name, 'Level design', 'a further task keeps the name');
+      await done(helper);
+      await sm.updateSession(helper, { customLabel: 'Skate parks' });
+      assert.equal((await askCodex(door, { ...ask, name: 'Level design' })).helper, helper);
+      assert.equal(chat().customLabel, 'Skate parks', "the owner's name stays");
+      await done(helper);
+      assert.match(
+        (await callTool(door, 'check_helper')).text,
+        /: codex, done, "Level design" \(the owner calls it "Skate parks"\)$/,
+      );
+      for (const name of ['LEVEL DESIGN', 'Skate parks', helper])
+        assert.match((await callTool(door, 'check_helper', { helper: name })).text, /Built\.$/);
+
+      const after = createTestSessionManager({ ...ws, store: new SinkStore(ws.config) });
+      const later = await after.helperChats.door.issue(boss.id, 0);
+      assert.match(
+        (await callTool(later, 'check_helper', { helper: 'Level design' })).text,
+        /Built\.$/,
+      );
+      later.revoke();
+      await after.helperChats.door.close();
+    });
+
+    it('starts no second one of that name, also not for two calls at the same moment', async () => {
+      const door = await doorOf(await startChat());
+      const { helper } = await askCodex(door, { name: 'Worker 1' });
+      await done(helper);
+      const before = running.length;
+      const second = { agent: 'codex', name: 'worker 1', task: 'Your districts are excellent.' };
+      refused(
+        await callTool(door, 'ask_agent', second),
+        /^Nothing was started: you already have a helper called "worker 1"\. To go on with it, call ask_agent with helper "worker 1"/,
+      );
+      assert.equal(running.length, before);
+      const both = await Promise.all(
+        [1, 2].map(() => callTool(door, 'ask_agent', { ...second, name: 'Worker 2' })),
+      );
+      assert.deepEqual(both.map((a) => a.isError).sort(), [false, true]);
+      refused(await callTool(door, 'ask_agent', { ...second, name: 'x'.repeat(61) }), /at most 60/);
+      // Another chat's helpers have names of their own.
+      const other = await doorOf(await startChat('pi'));
+      refused(await callTool(other, 'check_helper', { helper: 'Worker 1' }), /asked no helper/);
+      assert.ok((await askCodex(other, { name: 'Worker 1' })).helper);
+    });
+
+    it('says that a helper is new and which there were, not for one it goes on with', async () => {
+      const door = await doorOf(await startChat());
+      const first = await askCodex(door, { name: 'World' });
+      assert.match(first.answer.text, /\nThis helper is new: it knows only the task you wrote/);
+      assert.doesNotMatch(first.answer.text, /earlier helpers/);
+      await done(first.helper);
+      const second = (await askCodex(door)).answer.text;
+      assert.match(
+        second,
+        /is new:.*give its name or id as helper\. Your earlier helpers:\n\S+: codex, done, "World"\nstate: /,
+      );
+      const again = await askCodex(door, { helper: 'World', agent: undefined });
+      assert.doesNotMatch(again.answer.text, /is new/);
+      refused(
+        await callTool(door, 'ask_agent', { helper: 'Wrld', task: 'x' }),
+        /no helper "Wrld"\. Your earlier helpers:\n[^]*"World"/,
+      );
+    });
+
+    it('names one asked without a name later, and never guesses between two alike', async () => {
+      const door = await doorOf(await startChat());
+      const a = (await askCodex(door)).helper;
+      await done(a, 'From a.');
+      const b = (await askCodex(door)).helper;
+      await done(b);
+      refused(
+        await callTool(door, 'check_helper', { helper: 'help me' }),
+        /^Several of your helpers are called "help me"\. Give the id/,
+      );
+      await askCodex(door, { helper: a, agent: undefined, name: 'Sound' });
+      await done(a, 'Still a.');
+      assert.equal(ws.store.getSession(a)!.customLabel, 'Sound');
+      assert.match((await callTool(door, 'check_helper', { helper: 'Sound' })).text, /Still a\.$/);
+      refused(
+        await callTool(door, 'ask_agent', { helper: a, name: 'Music', task: 'x' }),
+        /That helper is called "Sound"/,
+      );
+      refused(
+        await callTool(door, 'ask_agent', { helper: b, name: 'Sound', task: 'x' }),
+        /already have a helper called "Sound"/,
+      );
+    });
+  });
+
   it('gives the answer to what the boss asked, not to what the owner asked there since', async () => {
     const door = await doorOf(await startChat());
     const { helper } = await askCodex(door);
