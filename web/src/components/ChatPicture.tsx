@@ -29,6 +29,7 @@ export function ChatPicture({
         onClick={() => setOpen(true)}
         style={{
           display: 'block',
+          // Also while an SVG's text is on its way and there is no <img> yet.
           minHeight: arrived ? undefined : PICTURE_HEIGHT,
           padding: 0,
           border: 'none',
@@ -55,6 +56,7 @@ export function ChatPicture({
             width: /\.svg$/i.test(name) ? PICTURE_HEIGHT : undefined,
             maxWidth: 'min(260px, 100%)',
             maxHeight: PICTURE_HEIGHT,
+            minHeight: arrived ? undefined : PICTURE_HEIGHT,
             borderRadius: 'var(--radius-12)',
             objectFit: 'contain',
             display: 'block',
