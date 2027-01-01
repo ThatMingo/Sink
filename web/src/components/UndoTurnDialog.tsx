@@ -35,6 +35,29 @@ function List({ title, items }: { title: string; items: { name: string; note: st
   );
 }
 
+/** What is taken back, and what stays with the reason. */
+export function UndoList({ plan }: { plan: UndoPreview }) {
+  return (
+    <>
+      <List
+        title="Files"
+        items={plan.files.map((f) => ({ name: f.name, note: ACTIONS[f.action] }))}
+      />
+      <List
+        title="Branches"
+        items={plan.branches.map((b) => ({ name: b.name, note: ACTIONS[b.action] }))}
+      />
+      <List
+        title="Skipped"
+        items={[...plan.skippedFiles, ...plan.skippedBranches].map((s) => ({
+          name: s.name,
+          note: s.reason,
+        }))}
+      />
+    </>
+  );
+}
+
 export function UndoTurnDialog({
   sessionId,
   turnId,
@@ -95,25 +118,7 @@ export function UndoTurnDialog({
       onCancel={onClose}
       onConfirm={() => void confirm()}
     >
-      {preview ? (
-        <>
-          <List
-            title="Files"
-            items={preview.files.map((f) => ({ name: f.name, note: ACTIONS[f.action] }))}
-          />
-          <List
-            title="Branches"
-            items={preview.branches.map((b) => ({ name: b.name, note: ACTIONS[b.action] }))}
-          />
-          <List
-            title="Skipped"
-            items={[...preview.skippedFiles, ...preview.skippedBranches].map((s) => ({
-              name: s.name,
-              note: s.reason,
-            }))}
-          />
-        </>
-      ) : null}
+      {preview ? <UndoList plan={preview} /> : null}
     </SinkDialog>
   );
 }

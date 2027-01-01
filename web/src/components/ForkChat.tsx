@@ -12,6 +12,7 @@ import {
 import { harnessTraits, type Session, type Turn } from '@sink/shared';
 import { requestJson } from '../state/api';
 import { useSink } from '../state/store';
+import { EditProvider } from './EditMessage';
 import { SinkIconButton } from './primitives';
 import { CanReplyContext } from './ReplyTo';
 
@@ -22,7 +23,7 @@ interface Forks {
   /** How this screen shows a chat. */
   open: (projectId: string, sessionId: string) => void;
 }
-const ForkContext = createContext<Forks | null>(null);
+export const ForkContext = createContext<Forks | null>(null);
 
 export function ForkProvider({ open, children }: { open: Forks['open']; children: ReactNode }) {
   const { sessions, pushToast } = useSink();
@@ -60,7 +61,11 @@ export function ForkProvider({ open, children }: { open: Forks['open']; children
     () => ({ fork, busy, open: (project, session) => latest.current(project, session) }),
     [fork, busy],
   );
-  return <ForkContext.Provider value={forks}>{children}</ForkContext.Provider>;
+  return (
+    <ForkContext.Provider value={forks}>
+      <EditProvider opens={setMade}>{children}</EditProvider>
+    </ForkContext.Provider>
+  );
 }
 
 /** **Fork from here** under a reply, where the harness can fork and knows this message. */

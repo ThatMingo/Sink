@@ -211,6 +211,7 @@ export function SentMessage({
   text,
   phone,
   from,
+  actions,
   children,
 }: {
   attachments: Attachment[];
@@ -219,6 +220,8 @@ export function SentMessage({
   phone: boolean;
   /** Who wrote it, when not the owner. */
   from?: string;
+  /** More buttons under it, beside Reply and Copy. */
+  actions?: ReactNode;
   /** The words of the message as they show; nothing when it has only attachments. */
   children?: ReactNode;
 }) {
@@ -262,7 +265,7 @@ export function SentMessage({
           <PastedWords key={att.id} attachment={att} />
         ))}
       </div>
-      {text || pasted.length > 0 ? (
+      {text || pasted.length > 0 || actions ? (
         <div
           style={{
             alignSelf: 'flex-end',
@@ -272,8 +275,11 @@ export function SentMessage({
             marginBottom: -8,
           }}
         >
-          <ReplyButton text={text || (pasted[0].textContent ?? '')} phone={phone} />
-          <CopyMessage text={text} pasted={pasted} phone={phone} />
+          <ReplyButton text={text || (pasted[0]?.textContent ?? '')} phone={phone} />
+          {actions}
+          {text || pasted.length > 0 ? (
+            <CopyMessage text={text} pasted={pasted} phone={phone} />
+          ) : null}
         </div>
       ) : null}
     </>

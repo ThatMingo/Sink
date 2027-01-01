@@ -10,13 +10,23 @@ export interface SessionsWithHelpers {
   helpers: Map<string, Session[]>;
 }
 
-/** A helper chat whose asking chat isn't in the list (deleted, for example) stands in the list like any chat. */
+/**
+ * A helper chat whose asking chat isn't in the list (deleted, for example) stands in the list like any chat. The older
+ * versions of an edited chat stand with its helpers, and so do the helpers of an older version.
+ */
 export function splitHelpers(sessions: readonly Session[]): SessionsWithHelpers {
-  const bosses = new Set(sessions.filter((s) => !s.helperOf).map((s) => s.id));
+  const ids = new Set(sessions.map((s) => s.id));
+  const newest = new Map(
+    sessions.flatMap((s) =>
+      s.olderVersionOf && ids.has(s.olderVersionOf) ? [[s.id, s.olderVersionOf] as const] : [],
+    ),
+  );
+  const bosses = new Set(sessions.filter((s) => !s.helperOf && !newest.has(s.id)).map((s) => s.id));
   const chats: Session[] = [];
   const helpers = new Map<string, Session[]>();
   for (const session of sessions) {
-    const boss = session.helperOf?.sessionId;
+    const asker = session.helperOf?.sessionId;
+    const boss = newest.get(session.id) ?? (asker && (newest.get(asker) ?? asker));
     if (!boss || !bosses.has(boss)) {
       chats.push(session);
       continue;
@@ -38,7 +48,14 @@ export function helperCount(helpers: readonly Session[]): string {
 /** What the row over the helpers says: how many there are, and how many of them work now. */
 export function helpersRowLabel(helpers: readonly Session[]): string {
   const working = helpers.filter((s) => works(s)).length;
-  return working ? `${helperCount(helpers)} · ${working} working` : helperCount(helpers);
+  const older = helpers.filter((s) => s.olderVersionOf).length;
+  return [
+    helpers.length > older && helperCount(helpers.filter((s) => !s.olderVersionOf)),
+    older && (older === 1 ? '1 earlier version' : `${older} earlier versions`),
+    working && `${working} working`,
+  ]
+    .filter(Boolean)
+    .join(' · ');
 }
 
 /** The helper chats that go too when the owner deletes this chat and says so: those whose harness can delete one. */

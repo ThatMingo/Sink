@@ -18,6 +18,7 @@ export function DeleteSessionDialog({
   const [withHelpers, setWithHelpers] = useState(false);
   const [busy, setBusy] = useState(false);
   const helpers = deletableHelpers(sessions, session.id);
+  const hasVersions = sessions.some((s) => s.olderVersionOf === session.id);
   const label = `Also delete its ${helperCount(helpers)}`;
   return (
     <SinkDialog
@@ -25,7 +26,7 @@ export function DeleteSessionDialog({
       kind="delete"
       danger
       title="Delete session?"
-      body={`Delete "${session.customLabel || session.title || 'this session'}" from Sink and its harness store? This cannot be undone.`}
+      body={`Delete "${session.customLabel || session.title || 'this session'}" from Sink and its harness store? This cannot be undone.${hasVersions ? ' Its earlier versions stay in the list as normal chats.' : ''}`}
       okLabel={busy ? 'Deleting…' : 'Delete'}
       okDisabled={busy}
       onCancel={onClose}

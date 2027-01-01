@@ -193,7 +193,11 @@ How the Chat shows a session, how the composer talks to the agent, and how Sink 
 - In a sent message, long pasted text shows its words in the bubble, after the typed words and exactly as pasted. When it is longer than 60 lines or 5,000 characters, its first lines show, with **Show more** and its length; **Show more** shows all of it and **Show less** folds it again, and neither moves what the user reads (owner, 2026-12-25). A message sent with **Steer** shows its attachments the same way (issue 154).
 - Typing `- ` or `1. ` at the start of a line starts a Markdown list.
 - A setting decides what Enter does: send, or start a new line.
-- Editing a sent message and retrying a turn are offered only where the harness has them.
+- **Edit message** under a sent message puts it into the composer, with its attachments. A line above says that a sent message is being edited, and **Cancel** brings back what was typed there before. Sending it goes on from before that message: what came after it is no longer in the chat (owner, 2026-12-31).
+- **Retry** under an agent's reply does the same with the same words, right away.
+- Nothing is lost: the chat as it was stays whole, as an earlier version. The chat keeps its name, its pin, its queue and its place in the list, also when it is edited more than once. An earlier version says at its end that it is one, and leads to the newest.
+- When Sink can take back file changes of the replies that are left behind, it asks first. The files stay as they are unless the user turns on **Take back the changed files too**. That is **Undo turn** for each of these replies, the newest first, with its rules and its list. Otherwise nothing is asked.
+- Edit and Retry are offered where the harness can fork a chat (Claude Code, Codex and Pi today), on the computer and on the phone page, and work only while the chat's agent isn't working. Helper chats, read-only sessions and messages that other agents sent don't have them.
 
 ## Approvals
 

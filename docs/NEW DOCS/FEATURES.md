@@ -305,8 +305,9 @@ Every feature of Sink, one feature per line. Each line starts with the feature's
 - [S1] Queued messages show in a list above the composer.
 - [S1] Steer: a queued message's button that sends the message to the agent right away.
 - [S2] Queued messages survive quitting and crashes.
-- [S2] Edit a sent message, where the harness has it.
-- [S2] Retry a turn, where the harness has it.
+- [S2] Edit a sent message, where the harness can fork a chat. The chat goes on from there, and the chat as it was stays as an earlier version.
+- [S2] Retry a turn, the same way, with the same words.
+- [S2] Before an edit or a retry, Sink asks what happens to files the later replies changed. They stay unless the user says otherwise.
 - [S1] Approval mode per session: Ask or Auto.
 - [S1] Approvals answered in the Chat.
 - [S4] Approvals answered in the Approvals Panel.
