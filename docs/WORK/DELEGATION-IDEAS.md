@@ -14,6 +14,7 @@ This page keeps three things apart: what the **owner said or agreed to**, what i
 
 **How it is built up**
 
+- The original idea is a kind of "clone" of the Claude app's Projects (beta), in the owner's own words (2027-01-01).
 - There must be a clear difference between normal chats and this.
 - One Lead for one project.
 - The Lead shows in the project list. Its Threads show somewhere else, so that 80 of them don't fill the list.
@@ -68,6 +69,14 @@ This page keeps three things apart: what the **owner said or agreed to**, what i
 - **At a plan's limit:** the work waits for the reset or for the person. Sink never goes to another account or plan by itself to get past a limit. Every Thread runs in the unchanged harness with the person's own login.
 - **The Settings section** holds the harnesses and models allowed, how many work at once, what the Lead may do without asking, and the Lead's job text (read, change, reset). A project can differ from it. Keep it short.
 - **Documentation and `AGENTS.md`:** a Thread writes them, not the Lead. The Lead stays free to talk, its memory stays clean, and there is one pull request to check. The price: the Lead must explain the work well, and a whole Thread is too much for one sentence.
+
+**From other apps** (proposed by Claude; on 2027-01-01 the owner agreed to add them here as ideas if they fit "something like Claude's Projects"; the details are for the plan). Read on 2027-01-01 in the makers' own pages, some as saved copies:
+
+- **A choice for each kind of action:** the Lead just does it, asks first, or leaves it to the person. It would be the setting behind "What the Lead may do alone". What can't be undone, or changes the goal, still goes to the person. The idea comes from [OpenAI's dots](https://learn.chatgpt.com/docs/dots/controls) (an assistant for one person in ChatGPT): there you describe an action and pick one of four ways to handle it, from "Take action without asking" to "Hand off to you". OpenAI says these are instructions that a dot tries to follow and can get wrong. So the plan should say which choices Sink itself can hold the Lead to, and which are only a request to the model.
+- **The list of Threads survives a restart of Sink,** with the state of each one, and a Thread that was cut off says so. The idea comes from [Hermes Agent's Kanban board](https://hermesagent.com/docs/user-guide/features/kanban), which keeps its tasks in a database on disk for work that "needs to survive restarts", and gives the task of a crashed worker out again. Sink has the base: helper chats are saved, and one that a restart cut off is reported as cut off.
+- **Notes that the person can open and edit.** That is already proposed above ("The shape of the notes"); only the comparison is new. In [Claude's Projects](https://code.claude.com/docs/en/claude-projects) you can read the memory files and delete most of them, and you ask Claude to change them. For dots, [OpenAI's help page](https://help.openai.com/en/articles/20001530-getting-started-with-your-dot) says that a dot's own saved memories go away only with the dot, and describes no way to edit them.
+
+Dots are made for one person, and Delegation is made for one project. It should stay that way.
 
 ## Open
 
