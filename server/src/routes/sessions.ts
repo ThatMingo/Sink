@@ -271,8 +271,10 @@ export function registerSessionRoutes(router: Router, ctx: RouteContext): void {
     '/sessions/:id',
     asyncRoute(async (req, res) => {
       const id = paramStr(req.params.id);
-      if (req.query.helpers === '1') await sessionManager.deleteSessionWithHelpers(id);
-      else await sessionManager.deleteSession(id);
+      await sessionManager.deleteSession(id, {
+        helpers: req.query.helpers === '1',
+        forks: req.query.forks === '1',
+      });
       res.json({ ok: true });
     }),
   );

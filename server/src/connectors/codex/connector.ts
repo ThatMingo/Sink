@@ -47,6 +47,7 @@ import type {
   SendTurnContext,
   TokenSourceRef,
 } from '../types.js';
+import { ChatStillNeededError } from '../types.js';
 import {
   type ActiveTurnState,
   type CodexProcessEntry,
@@ -603,7 +604,7 @@ export function createCodexConnectorObject(codex: CodexRuntime): HarnessConnecto
           .catch((err: Error) => {
             // Codex 0.180.0's words: a forked chat reads its first part from the chat it was forked from.
             if (!/forked history still references it/i.test(err.message)) throw err;
-            throw new Error(
+            throw new ChatStillNeededError(
               'a chat that was forked from it still needs it. Delete that chat first.',
             );
           });

@@ -2,7 +2,12 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import type { Session } from '@sink/shared';
-import { deletableHelpers, helpersRowLabel, splitHelpers } from '../src/lib/helper-rows.ts';
+import {
+  deletableHelpers,
+  forksOf,
+  helpersRowLabel,
+  splitHelpers,
+} from '../src/lib/helper-rows.ts';
 
 const chat = (id: string, boss?: string, more: Partial<Session> = {}): Session =>
   ({
@@ -32,6 +37,23 @@ describe('helper chats in the session list', () => {
     const { chats, helpers } = splitHelpers(list);
     assert.deepEqual(ids(chats), ['h1', 'h2', 'h3', 'a']);
     assert.equal(helpers.size, 0);
+  });
+
+  it('finds what can go with a chat: helpers of all its versions, its forks and their forks', () => {
+    const from = (sessionId: string) => ({ forkedFrom: { sessionId, turnId: 't' } });
+    const list = [
+      chat('new'),
+      chat('old', undefined, { olderVersionOf: 'new' }),
+      chat('h1', 'old'),
+      chat('h2', 'other'),
+      chat('f1', undefined, from('old')),
+      chat('f1-old', undefined, { ...from('old'), olderVersionOf: 'f1' }),
+      chat('f2', undefined, from('f1-old')),
+      chat('other'),
+    ];
+    assert.deepEqual(ids(deletableHelpers(list, 'new')), ['h1']);
+    assert.deepEqual(forksOf(list, 'new'), ['f1', 'f2']);
+    assert.deepEqual(forksOf(list, 'other'), []);
   });
 
   it('puts the older versions of an edited chat, and their helpers, under the newest one', () => {

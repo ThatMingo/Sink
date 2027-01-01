@@ -62,6 +62,7 @@ How projects and sessions work, and how the Project–Sessions Panel shows them.
 - When a session is missing from the harness for any other reason, such as an unreadable harness store or a failed refresh, Sink keeps the session copy and session label, and shows the session as a read-only session.
 - A failed or partial refresh never removes content from a session copy.
 - Deleting a session from Sink asks first. When its agent asked other agents, the question also offers to delete those helper chats, Off at first (owner, 2026-12-23). Off, they stay as normal chats. A helper chat whose harness can't delete sessions always stays. When a helper chat can't be deleted at that moment, the session stays too, and Sink says why.
+- Deleting a session deletes all its versions from before an edit or a retry with it, and the question says so (owner, 2027-01-01). Its forks are chats of their own: the question offers to delete them too, Off at first. When a harness still needs the session for a fork that stays (Codex today), the session leaves Sink at once, and the harness's own copy goes when the fork is deleted.
 
 ## Project–Sessions Panel
 
@@ -79,7 +80,7 @@ How projects and sessions work, and how the Project–Sessions Panel shows them.
 - Projects are in the user's own order, set by dragging. A new project goes to the top.
 - Sessions are ordered pinned first, then by latest activity.
 - **Helper chats** (chats an agent opened to ask another agent) stand under the session whose agent asked, behind one row that is closed at first (owner, 2026-12-23). The row says how many there are and how many are working, and closed it shows their session signs. With Group by harness On they stand there too, whatever harness they are of. The same on the phone. Without the session that asked, a helper chat stands in the list like any other.
-- **Earlier versions** of a chat, from before an edit or a retry, stand behind the same row as its helper chats, closed at first. The row says how many there are. When the newest version is deleted, they stay as normal chats, and the question before deleting says so.
+- **Earlier versions** of a chat, from before an edit or a retry, stand behind the same row as its helper chats, closed at first. The row says how many there are.
 - Each project row shows the project's icon and name.
 - Each session row shows the session's name and the time since its last activity: the last message or finished reply, or the start of the turn while it works. Closing its harness program is no activity. Pointing at the time says in words what it means, and when the session was created (owner, 2026-12-31). With Group by harness Off, it also shows its harness's icon.
 - Each harness icon has a harness dot next to it (owner, 2026-12-24). It is green while the session's harness program runs, and hollow while it doesn't. A harness that isn't connected has a dimmed icon, and hovering over the dot says why.

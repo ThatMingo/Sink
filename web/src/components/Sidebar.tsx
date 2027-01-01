@@ -10,6 +10,7 @@ import {
 } from 'react';
 import { labelWithShortcut } from '../lib/shortcut-labels';
 import {
+  type AlsoDelete,
   harnessColor as colorOf,
   harnessInfo,
   harnessTraits,
@@ -73,7 +74,7 @@ export interface ProjectsSessionsPanelProps {
   onTogglePinSession: (sessionId: string, pinned: boolean) => Promise<void>;
   onExportSession: (sessionId: string) => Promise<void>;
   onCloseHarnessProcess: (processId: string) => Promise<void>;
-  onDeleteSession: (sessionId: string, withHelpers: boolean) => Promise<void>;
+  onDeleteSession: (sessionId: string, also: AlsoDelete) => Promise<void>;
   onCopyText: (text: string, label: string) => void;
   /** Change Icon: the picked image file, or null to take the project's icon away. */
   onSetProjectIcon?: (projectId: string, file: File | null) => void;

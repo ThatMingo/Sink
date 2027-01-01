@@ -58,7 +58,24 @@ export function helpersRowLabel(helpers: readonly Session[]): string {
     .join(' · ');
 }
 
+/** The chat in the list that this one belongs to: itself, or its newest version. */
+const inList = (s: Session): string => s.olderVersionOf ?? s.id;
+
 /** The helper chats that go too when the owner deletes this chat and says so: those whose harness can delete one. */
-export function deletableHelpers(sessions: readonly Session[], bossId: string): Session[] {
-  return sessions.filter((s) => s.helperOf?.sessionId === bossId && s.supportsDelete !== false);
+export function deletableHelpers(sessions: readonly Session[], chatId: string): Session[] {
+  const versions = new Set(sessions.filter((s) => inList(s) === chatId).map((s) => s.id));
+  return sessions.filter(
+    (s) => s.helperOf && versions.has(s.helperOf.sessionId) && s.supportsDelete !== false,
+  );
+}
+
+/** The chats in the list that were forked from this one, in any of its versions, and those forked from them. */
+export function forksOf(sessions: readonly Session[], chatId: string): string[] {
+  const chatOf = new Map(sessions.map((s) => [s.id, inList(s)]));
+  const found = new Set([chatId]);
+  for (const id of found)
+    for (const s of sessions)
+      if (s.forkedFrom && chatOf.get(s.forkedFrom.sessionId) === id) found.add(inList(s));
+  found.delete(chatId);
+  return [...found];
 }

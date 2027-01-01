@@ -630,8 +630,8 @@ function PanelContentInner({ panelId, inContainer, inPopup = false }: PanelConte
           onCloseHarnessProcess={(pid) =>
             sink.sayIfFails('Could not close the harness', sink.closeHarnessProcess(pid))
           }
-          onDeleteSession={(sid, withHelpers) =>
-            sink.sayIfFails('Could not delete', sink.deleteSession(sid, withHelpers), true)
+          onDeleteSession={(sid, also) =>
+            sink.sayIfFails('Could not delete', sink.deleteSession(sid, also), true)
           }
           onCopyText={edit.onCopyText ?? handleCopyText}
           onSetProjectIcon={(projectId, file) => {
