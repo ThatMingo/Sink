@@ -570,12 +570,23 @@ export function createClaudeConnectorObject(claude: ClaudeRuntime): HarnessConne
       if (typeof mod.listSessions !== 'function') return [];
       const found = new Map<string, DiscoveredExternalSession>();
       for (const dir of await claudeSessionFolders(projectPath)) {
-        for (const s of await mod.listSessions({ dir, sessionStore })) {
+        let projectKey = '';
+        const store = {
+          ...sessionStore,
+          listSessionSummaries: (key: string) => {
+            projectKey = key;
+            return sessionStore.listSessionSummaries(key);
+          },
+        };
+        for (const s of await mod.listSessions({ dir, sessionStore: store })) {
+          // Not the file's time, which also moves when Claude Code's program closes.
+          const at =
+            sessionStore.lastMessageAt({ projectKey, sessionId: s.sessionId }) ?? s.lastModified;
           const session: DiscoveredExternalSession = {
             externalSessionId: s.sessionId,
             title: s.customTitle || s.summary || s.firstPrompt?.slice(0, 80) || undefined,
             createdAt: s.createdAt ? new Date(s.createdAt).toISOString() : undefined,
-            lastActivityAt: new Date(s.lastModified || Date.now()).toISOString(),
+            lastActivityAt: new Date(at || Date.now()).toISOString(),
             // Claude Code writes "HEAD" for a folder without a branch: one that is no Git repository, or that stands on a
             // commit instead of a branch (tried with 2.1.358). Git allows no branch of that name.
             worktreeBranch: s.gitBranch && s.gitBranch !== 'HEAD' ? s.gitBranch : null,

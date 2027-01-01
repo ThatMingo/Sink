@@ -129,7 +129,26 @@ const plainList = (list: Awaited<ReturnType<HarnessConnector['listSessions']>>) 
     branch: s.worktreeBranch,
   }));
 
-/** What Sink listed when the SDK read Claude Code's files itself (before this change). */
+/** When the newest message in a chat's file was written, read here on its own. */
+function newestMessageAt(id: string): string {
+  const projects = path.join(configDir, 'projects');
+  const dir = fs
+    .readdirSync(projects)
+    .find((d) => fs.existsSync(path.join(projects, d, `${id}.jsonl`)))!;
+  const lines = fs
+    .readFileSync(path.join(projects, dir, `${id}.jsonl`), 'utf8')
+    .trim()
+    .split('\n');
+  const messages = lines
+    .map((l) => JSON.parse(l) as Line)
+    .filter((l) => l.type === 'user' || l.type === 'assistant');
+  return messages
+    .map((l) => l.timestamp as string)
+    .sort()
+    .at(-1)!;
+}
+
+/** The list the SDK makes when it reads Claude Code's files itself, with the time of each chat's newest message. */
 async function listedBySdkItself(dir: string) {
   const sessions = (await sdk.listSessions!({ dir })) ?? [];
   return sessions
@@ -137,7 +156,7 @@ async function listedBySdkItself(dir: string) {
       id: s.sessionId,
       title: s.customTitle || s.summary || s.firstPrompt?.slice(0, 80) || undefined,
       createdAt: s.createdAt ? new Date(s.createdAt).toISOString() : undefined,
-      lastActivityAt: new Date(s.lastModified || Date.now()).toISOString(),
+      lastActivityAt: newestMessageAt(s.sessionId),
       branch: s.gitBranch ?? null,
     }))
     .sort((a, b) => Date.parse(b.lastActivityAt) - Date.parse(a.lastActivityAt));
@@ -180,6 +199,31 @@ describe('Claude Code chats through the Workspace', () => {
     writeSession(dir, a, chat(a, project.path, ['started over']));
     const again = plainList(await claude.listSessions(project.path, {}));
     assert.deepEqual(again, await listedBySdkItself(project.path));
+  });
+
+  // Claude Code 2.1.358 adds a line without a time when its program closes (owner, 2026-12-31: chats an hour old said 19m).
+  it('closing Claude Code is no activity, a new message is, also one written outside Sink', async () => {
+    const project = await ws.store.createNewProject('closed');
+    const id = crypto.randomUUID();
+    const lines = chat(id, project.path, ['a question']);
+    const file = writeSession(folderOf(project.path), id, lines);
+    const listed = async () => (await claude.listSessions(project.path, {}))[0]!.lastActivityAt;
+    const answered = lines.at(-1)!.timestamp;
+    assert.equal(await listed(), answered);
+
+    fs.appendFileSync(file, JSON.stringify({ type: 'cost-state', sessionId: id }) + '\n');
+    assert.equal(await listed(), answered, 'looked at before and after');
+    const fresh = createClaudeConnector({
+      dataDir: ws.dataDir,
+      harnessesDir: ws.harnessesDir,
+      litellm: () => defaultLiteLLMRuntime(),
+    } as Parameters<typeof createClaudeConnector>[0]);
+    const [seenFirst] = await fresh.listSessions(project.path, {});
+    assert.equal(seenFirst!.lastActivityAt, answered, 'looked at only after');
+
+    const more = chat(id, project.path, ['another question']);
+    fs.appendFileSync(file, more.map((l) => JSON.stringify(l)).join('\n') + '\n');
+    assert.equal(await listed(), more.at(-1)!.timestamp);
   });
 
   it('a chat in a folder without a branch has none, though Claude Code writes "HEAD" for it', async () => {
