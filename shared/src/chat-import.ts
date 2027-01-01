@@ -55,6 +55,9 @@ export interface ChatFiles {
   basisFolder?: string;
   /** The chats among all files of the chosen folder, which may also be one above or below `folder`. */
   find(paths: readonly string[]): FoundChat[];
-  /** From the file's first and last part (`tail` is empty when `head` is all of it). Null when it isn't a chat. */
-  describe(head: string, tail: string): ChatFacts | null;
+  /**
+   * From the file's first and last part (`tail` is empty when `head` is all of it). Null when it isn't a chat of the
+   * user; `more` when these parts are too small to tell, because one message can be bigger than they are.
+   */
+  describe(head: string, tail: string): ChatFacts | null | 'more';
 }

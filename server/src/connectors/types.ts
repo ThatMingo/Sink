@@ -453,6 +453,11 @@ export interface FreedomOfModes {
   of(modes: Record<string, string>): Freedom;
   /** The modes that come closest to it without more freedom, or asking the owner first where the harness has none. */
   modesFor(freedom: Freedom): Record<string, string>;
+  /**
+   * Where a file of the harness, not the mode, decides what is asked, and lets everything through now: why, in words
+   * that go before "Only the owner can change that". Null otherwise.
+   */
+  letsAllThrough?(modes: Record<string, string>): Promise<string | null>;
 }
 
 export interface HarnessConnector {

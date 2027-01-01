@@ -27,7 +27,7 @@ import {
   type AgentToolAnswer,
   type AgentToolCall,
 } from '../agent-door.js';
-import { FREEDOMS } from '../connectors/types.js';
+import { type Freedom, FREEDOMS } from '../connectors/types.js';
 import { helpPagesFolder } from '../help-pages.js';
 import type { SessionManager } from '../session-manager.js';
 import { StoreError } from '../store.js';
@@ -671,6 +671,7 @@ export class HelperChats {
     };
     let started: { session: Session; turn?: Turn };
     try {
+      if (likeMainChat) await this.assertNotFreer(boss, agent, likeMainChat);
       started = helper
         ? await this.sm.sendTurn(
             helper.id,
@@ -806,19 +807,42 @@ export class HelperChats {
       return this.permissionModes(agent, model, boss.permissionModes ?? {}, whose);
     const { freedom } = this.sm.connector(agent.id);
     if (!freedom) return pickPermissionModes(this.modeGroups(agent.caps, model), undefined);
-    const bossCaps = this.sm.store.getCapabilities(boss.harnessId);
-    const bossModes = pickPermissionModes(
-      this.modeGroups(bossCaps, boss.model ?? bossCaps.defaultModel),
-      boss.permissionModes,
-    );
-    const wanted = this.sm.connector(boss.harnessId).freedom?.of(bossModes) ?? 'ask';
+    const wanted = this.freedomOf(boss);
     const modes = pickPermissionModes(this.modeGroups(agent.caps, model), freedom.modesFor(wanted));
-    const rank = (f: (typeof FREEDOMS)[number]) => FREEDOMS.indexOf(f);
+    const rank = (f: Freedom) => FREEDOMS.indexOf(f);
     if (rank(freedom.of(modes)) > Math.max(rank(wanted), rank('ask')))
       throw refuse(
         `${agent.name} can't be asked now: its helpers have the permissions of your chat, and it has no mode now that allows no more than yours. Only the owner can change that, in Settings → Harnesses.`,
       );
     return modes;
+  }
+
+  /**
+   * The harness's own file may let through what the mode would ask for (Pi's rules file). For a helper that counts as
+   * everything. For the asking chat it doesn't: the file can still forbid single things, which a helper on another
+   * harness wouldn't know.
+   */
+  private async assertNotFreer(
+    boss: Session,
+    agent: ReturnType<HelperChats['agent']>,
+    modes: Record<string, string>,
+  ): Promise<void> {
+    if (boss.harnessId === agent.id || this.freedomOf(boss) === 'all') return;
+    const why = await this.sm.connector(agent.id).freedom?.letsAllThrough?.(modes);
+    if (why)
+      throw refuse(
+        `${agent.name} can't be asked now: its helpers have the permissions of your chat, and ${why}. Only the owner can change that, in Settings → Harnesses → ${agent.name}.`,
+      );
+  }
+
+  /** How much the asking chat may do at this moment. An added harness doesn't say: it counts as one that asks. */
+  private freedomOf(boss: Session): Freedom {
+    const caps = this.sm.store.getCapabilities(boss.harnessId);
+    const modes = pickPermissionModes(
+      this.modeGroups(caps, boss.model ?? caps.defaultModel),
+      boss.permissionModes,
+    );
+    return this.sm.connector(boss.harnessId).freedom?.of(modes) ?? 'ask';
   }
 
   private effort(

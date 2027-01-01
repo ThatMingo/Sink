@@ -22,7 +22,7 @@ An agent can give a task to another one, for example "ask Codex to check this". 
 - Under them stands how the harness starts as a new helper.
   - **Default model when asked:** used when you name no model. You can name another in the chat, such as "use Haiku in Claude Code, medium".
   - **Default permission mode when asked:** what the helper may do without asking you. Codex also has **Default sandbox when asked**. Only you can change these: here, or in the helper's own chat.
-  - **Same as the main chat** gives a helper what the chat that asks may do then, never more, also on another harness. An added agent follows only its own kind.
+  - **Same as the main chat** gives a helper what the chat that asks may do then, never more, also on another harness. An added agent follows only its own kind. When Pi's rules file allows everything (`defaultMode` is `allow` or missing), a Pi helper starts only for a chat that may do everything too.
   - **Same as a new chat** is the choice at first; the gray word beside it says what that is. A Claude Code helper then asks you before most edits and commands.
 - How many helpers may work at once is set at the top.
 - Stop on the asking chat stops its helpers too.

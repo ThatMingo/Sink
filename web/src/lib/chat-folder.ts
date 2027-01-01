@@ -2,6 +2,7 @@
 // tick are uploaded afterwards (state/chat-import.ts).
 import {
   type AddedHarness,
+  type ChatFacts,
   type ChatFiles,
   type HarnessId,
   type HarnessStatus,
@@ -44,6 +45,8 @@ export interface ChatGroup {
 /** Enough for the first message and, at the end, the newest title: chats can be over 100 MB. */
 const HEAD_BYTES = 128 * 1024;
 const TAIL_BYTES = 64 * 1024;
+/** A first message with a picture is bigger than that. For a chat's name Sink reads on up to here. */
+const NAME_BYTES = 8 * 1024 * 1024;
 const READ_AT_ONCE = 8;
 
 export const folderName = (folder: string): string =>
@@ -63,6 +66,33 @@ export async function eachOf<T>(
   );
 }
 
+/** What the list says about a file. Null when it isn't a chat, or can't be read. */
+async function factsOf(file: File, format: ChatFiles): Promise<ChatFacts | null> {
+  const { size } = file;
+  if (size <= HEAD_BYTES + TAIL_BYTES) {
+    const facts = format.describe(await file.text(), '');
+    return facts === 'more' ? null : facts;
+  }
+  let tailBytes = TAIL_BYTES;
+  let tail = await file.slice(size - tailBytes).text();
+  // The last line says when the chat was last used: back to where it begins, whatever its size.
+  while (tailBytes < size && !tail.slice(0, -1).includes('\n')) {
+    tailBytes = Math.min(tailBytes * 4, size);
+    tail = await file.slice(size - tailBytes).text();
+  }
+  let facts: ChatFacts | null = null;
+  for (let headBytes = HEAD_BYTES; ; headBytes *= 4) {
+    const whole = headBytes + tailBytes >= size;
+    const found = format.describe(
+      await (whole ? file : file.slice(0, headBytes)).text(),
+      whole ? '' : tail,
+    );
+    if (found !== 'more') facts = found ?? facts;
+    if (whole || found === null) return facts;
+    if (facts && (facts.title || headBytes * 4 > NAME_BYTES)) return facts;
+  }
+}
+
 export async function readChatFolder(
   picked: readonly PickedFile[],
   format: ChatFiles,
@@ -78,14 +108,8 @@ export async function readChatFolder(
   await eachOf(found, READ_AT_ONCE, async ({ id, path, name, sideFiles }) => {
     if (signal?.aborted) return;
     const file = files.get(path)!;
-    const whole = file.size <= HEAD_BYTES + TAIL_BYTES;
-    const facts = await Promise.all([
-      (whole ? file : file.slice(0, HEAD_BYTES)).text(),
-      whole ? '' : file.slice(-TAIL_BYTES).text(),
-    ]).then(
-      ([head, tail]) => format.describe(head, tail),
-      () => null, // Gone or changed since the folder was chosen.
-    );
+    // Null also when it is gone or changed since the folder was chosen.
+    const facts = await factsOf(file, format).catch(() => null);
     if (facts?.basis) basisOf.set(id, facts.basis);
     done += 1;
     onProgress(done, found.length);
@@ -94,7 +118,7 @@ export async function readChatFolder(
     if (!facts || (other && other.file.lastModified >= file.lastModified)) return;
     chats.set(name, {
       name,
-      title: facts.title ?? 'Chat without a name',
+      title: facts.title ?? '',
       folder: facts.folder ?? path.split('/').at(-2) ?? '',
       lastUsedAt: facts.lastUsedAt ?? file.lastModified,
       file,
@@ -104,7 +128,8 @@ export async function readChatFolder(
       })),
     });
   });
-  // Every chat it goes on from goes along, back to the first one.
+  const titles = new Map([...chats.values()].map((c) => [c.name, c.title]));
+  // Every chat it goes on from goes along, back to the first one. Without words of its own it has that one's name.
   for (const { id, name } of found) {
     const chat = chats.get(name);
     const seen = new Set([id]);
@@ -112,12 +137,14 @@ export async function readChatFolder(
       seen.add(at);
       const basis = byId.get(at);
       if (!basis) break; // The server says what is missing.
+      chat.title ||= titles.get(basis.name) ?? '';
       chat.sideFiles.push({
         relativePath: `${format.basisFolder}/${basis.name}`,
         file: files.get(basis.path)!,
       });
     }
   }
+  for (const chat of chats.values()) chat.title ||= 'Chat without a name';
   return [...chats.values()];
 }
 
