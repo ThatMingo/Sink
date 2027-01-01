@@ -293,6 +293,22 @@ export function createSinkServer(options: SinkServerOptions): SinkServer {
     ],
   });
 
+  const sendToTerminals = (clientIds: ReadonlySet<string>, event: ServerEvent) => {
+    const payload = JSON.stringify(event);
+    for (const cid of clientIds) {
+      const client = wsClients.get(cid);
+      if (!client || client.ws.readyState !== WebSocket.OPEN) continue;
+      if (client.ws.bufferedAmount > MAX_WS_BACKLOG_BYTES) {
+        client.ws.terminate();
+        continue;
+      }
+      try {
+        client.ws.send(payload);
+      } catch {
+        // ignore
+      }
+    }
+  };
   const terminalManager = new TerminalManager({
     kept: options.kept,
     getIdleMinutes: () => store.getSettings().modules.terminal.shellIdleMinutes,
@@ -303,26 +319,10 @@ export function createSinkServer(options: SinkServerOptions): SinkServer {
     onStopProblem: (message) => {
       broadcast({ type: 'error', message });
     },
-    onOutput: (shellId, data, subscribedClients) => {
-      const payload = JSON.stringify({
-        type: 'terminal_output',
-        shellId,
-        data,
-      } satisfies ServerEvent);
-      for (const cid of subscribedClients) {
-        const client = wsClients.get(cid);
-        if (!client || client.ws.readyState !== WebSocket.OPEN) continue;
-        if (client.ws.bufferedAmount > MAX_WS_BACKLOG_BYTES) {
-          client.ws.terminate();
-          continue;
-        }
-        try {
-          client.ws.send(payload);
-        } catch {
-          // ignore
-        }
-      }
-    },
+    onOutput: (shellId, data, subscribedClients) =>
+      sendToTerminals(subscribedClients, { type: 'terminal_output', shellId, data }),
+    onResized: (shellId, cols, rows, subscribedClients) =>
+      sendToTerminals(subscribedClients, { type: 'terminal_resized', shellId, cols, rows }),
     onExited: (shellId, state, exitCode, idleClosedMinutes) => {
       broadcast({
         type: 'terminal_exited',
@@ -629,14 +629,14 @@ export function createSinkServer(options: SinkServerOptions): SinkServer {
               break;
             case 'terminal_attach':
               if (typeof msg.shellId === 'string' && msg.shellId) {
-                const initial = terminalManager.attachClient(clientId, msg.shellId);
-                if (initial && ws.readyState === WebSocket.OPEN) {
+                const steps = terminalManager.attachClient(clientId, msg.shellId);
+                if (steps && ws.readyState === WebSocket.OPEN) {
                   try {
                     ws.send(
                       JSON.stringify({
-                        type: 'terminal_output',
+                        type: 'terminal_replay',
                         shellId: msg.shellId,
-                        data: initial,
+                        steps,
                       } satisfies ServerEvent),
                     );
                   } catch {

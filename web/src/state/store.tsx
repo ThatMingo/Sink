@@ -106,6 +106,8 @@ import {
   runUpdatedTopic,
   terminalExitedTopic,
   terminalOutputTopic,
+  terminalReplayTopic,
+  terminalResizedTopic,
   terminalShellsTopic,
   testOutputTopic,
   testUpdatedTopic,
@@ -1107,6 +1109,14 @@ export function SinkProvider({ children }: { children: ReactNode }) {
 
         case 'terminal_output':
           terminalOutputTopic.emit({ shellId: ev.shellId, data: ev.data });
+          break;
+
+        case 'terminal_replay':
+          terminalReplayTopic.emit({ shellId: ev.shellId, steps: ev.steps });
+          break;
+
+        case 'terminal_resized':
+          terminalResizedTopic.emit({ shellId: ev.shellId, cols: ev.cols, rows: ev.rows });
           break;
 
         case 'terminal_exited':

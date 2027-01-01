@@ -6,6 +6,7 @@ import type { GitWorktreeInfo } from './git-worktree-info.js';
 import type { SinkTheme } from './themes.js';
 import type { HarnessStatus, RunningHarnessProcess } from './harness-status.js';
 import type { StatsRow } from './inference.js';
+import type { TerminalReplayStep, TerminalShellInfo } from './terminal.js';
 import type { LimitScope, SessionLimitHold } from './queue-wait.js';
 import type { ApprovalFormAnswers, ApprovalFormField } from './approval-form.js';
 import type { ApprovalOption } from './approval-option.js';
@@ -1430,6 +1431,10 @@ export type ServerEvent =
       shellId: string;
       data: string;
     }
+  /** The answer to `terminal_attach`: all that was kept, each part with the size the shell had then. */
+  | { type: 'terminal_replay'; shellId: string; steps: TerminalReplayStep[] }
+  /** The shell has this size from here on: the output after it is drawn for it. */
+  | { type: 'terminal_resized'; shellId: string; cols: number; rows: number }
   | {
       type: 'terminal_exited';
       shellId: string;
@@ -1476,28 +1481,6 @@ export type ClientEvent =
   | { type: 'terminal_detach'; shellId: string }
   | { type: 'terminal_input'; shellId: string; data: string }
   | { type: 'terminal_resize'; shellId: string; cols: number; rows: number };
-
-// ============================================================================
-// Terminal Module
-// ============================================================================
-
-export type TerminalShellState = 'running' | 'exited' | 'closed_idle';
-
-export interface TerminalShellInfo {
-  id: string;
-  projectId: string | null;
-  cwd: string;
-  shellName: string;
-  runningCommand: string | null;
-  state: TerminalShellState;
-  exitCode?: number | null;
-  idleClosedMinutes?: number;
-  pid?: number;
-  createdAt: string;
-  lastActivityAt: string;
-  cols: number;
-  rows: number;
-}
 
 // ============================================================================
 // Run, Test & Running Processes Modules

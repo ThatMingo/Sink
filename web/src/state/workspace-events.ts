@@ -8,6 +8,7 @@
 import type {
   FileDiff,
   RunExecutionInfo,
+  TerminalReplayStep,
   TerminalShellInfo,
   TestExecutionInfo,
 } from '@sink/shared';
@@ -96,6 +97,8 @@ export const openPreviewTopic = new Topic<PreviewTargetRequest>();
 export const gitChangedTopic = new Topic<{ projectId: string }>();
 export const terminalShellsTopic = new Topic<TerminalShellInfo[]>();
 export const terminalOutputTopic = new Topic<{ shellId: string; data: string }>();
+export const terminalReplayTopic = new Topic<{ shellId: string; steps: TerminalReplayStep[] }>();
+export const terminalResizedTopic = new Topic<{ shellId: string; cols: number; rows: number }>();
 export const terminalExitedTopic = new Topic<{
   shellId: string;
   state: 'exited' | 'closed_idle';
