@@ -1,6 +1,6 @@
 # Delegation: the ideas so far
 
-Status: **ideas only, written down on 2026-12-30.** This is no plan, and nothing is built. The owner is still collecting ideas from other apps. Planning starts only when they say so.
+Status: **ideas only, written down on 2026-12-30; three open points decided on 2027-01-01.** This is no plan, and nothing is built. The owner is still collecting ideas from other apps. Planning starts only when they say so.
 
 On the "After public" list in [`SINK-STATUS.md`](../../SINK-STATUS.md) this is "Coordinator and worker sessions". It is planned for 0.4.0, after fork, edit and retry (2026-12-31).
 
@@ -8,7 +8,7 @@ This page keeps three things apart: what the **owner said or agreed to**, what i
 
 **The idea in one sentence:** one main chat in a project that you talk to; it hands work out to other chats, brings back the results and remembers what was decided.
 
-**Words used here:** the **Lead** is the main chat, a **Thread** is a chat that does one piece of work for it, **Delegation** is the feature. The owner finds Lead and Thread good. Delegation is the name for now (see "Open").
+**Words used here:** the **Lead** is the main chat, a **Thread** is a chat that does one piece of work for it, **Delegation** is the feature. The owner finds Lead and Thread good. Delegation is the decided name (owner, 2027-01-01); it can still change if a better one turns up.
 
 ## What the owner said or agreed to
 
@@ -47,6 +47,12 @@ This page keeps three things apart: what the **owner said or agreed to**, what i
 
 - Be careful here: nothing in Delegation may look like, or be, a way around a plan's limits.
 
+**Decided on 2027-01-01** (owner; don't ask again)
+
+- **The name is Delegation.** It is only a name on the screen, so it can change later.
+- **The Lead gets a job text,** the one exception to "never add system prompts" ([`SINK-WEB.md`](../../SINK-WEB.md), section 3). It is added to the harness's own instructions in the harness's official way, and the harness keeps everything it has. It says that the Lead leads and the Threads do the work. It doesn't show as a message in the chat, but the person can read, change and reset it in Settings. A changed text counts for sure only when the Lead starts fresh from its notes. For normal chats the rule stays as it is.
+- **A switch "Lead may change project files":** off at first, set for each project, and meant for small things only. Big things still go to a Thread.
+
 **Two rules for the plan** (owner, 2026-12-31), so that Delegation also works when Sink one day runs without Docker ([`SINK-STATUS.md`](../../SINK-STATUS.md), "One Sink in three parts"):
 
 - **A Thread's own folder goes through the Workspace from the start,** as Sink's files do today. Core never touches it directly.
@@ -65,10 +71,10 @@ This page keeps three things apart: what the **owner said or agreed to**, what i
 
 ## Open
 
-- **The rule "never add system prompts"** ([`SINK-WEB.md`](../../SINK-WEB.md), section 3). Without a text about its job, a Lead would probably often do the work itself. The owner asks whether the rule should count only for normal chats. Claude proposes to keep it and add one exception: a Lead gets one job text that the person can read, change and reset; normal chats get nothing; a Thread gets only the task, which the person can read too. The spec also says "Sink never coordinates agents by itself" (`HARNESSES.md`, "Agents"); that may need clearer words, because here an agent coordinates, not Sink.
-- **The final names.** The owner asked for alternatives to Delegation and hasn't picked. Claude would keep it; the others named were Crew and Teams (easily mixed up with Claude Code's agent teams).
-- **The switch "Lead may change project files"** (the owner's idea: a Lead that can also do work, on demand or as a setting). Proposed: off at first, for each project, and used for small things only. To check for each harness: whether it can be switched without a restart, and how firmly it can be blocked, because an agent can also change files through its shell.
-- **Which harness makes a good Lead.** To test with the same small project and the same job text: Claude Code, Codex and Pi as it comes. The owner also thinks of a Pi tuned for this job. Claude advises against that one: Sink would have to look after a harness of its own, against the rule that harnesses stay as their makers ship them, and people should be able to pick their Lead.
+- **The wording of the spec,** for the plan: `SINK-WEB.md`, section 3, needs the exception for the Lead's job text. "Sink never coordinates agents by itself" (`HARNESSES.md`, "Agents") may need clearer words, because here an agent coordinates, not Sink.
+- **What a Thread gets.** Proposed: only the task from the Lead, which the person can read too, and no job text.
+- **How the switch "Lead may change project files" works in each harness:** whether it can be switched without a restart, and how firmly it can be blocked, because an agent can also change files through its shell.
+- **Which harness makes a good Lead.** Nothing to decide now, it gets tested: Claude Code, Codex and Pi, all unmodified, with the same small project and the same job text. The owner's earlier thought, a Pi tuned for this job, isn't part of the test: Sink would have to look after a harness of its own, against the rule that harnesses stay as their makers ship them, and people should be able to pick their Lead.
 - **Changing the Lead's harness.** Not in the middle of a chat, because a chat belongs to its harness. Proposed: the Lead starts fresh from its notes, and then another harness can be picked. The Threads stay.
 
 ## What Sink has already
