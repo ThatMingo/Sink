@@ -88,7 +88,10 @@ export async function previewEditMessage(
 }
 
 /** The same message sent again after its answer got lost: the chat it began to go on in. */
-function sentBefore(sm: SessionManager, messageId: string | undefined): EditMessageResponse | null {
+export function sentBefore(
+  sm: SessionManager,
+  messageId: string | undefined,
+): EditMessageResponse | null {
   const session = messageId
     ? sm.store.listSessions().find((s) => s.phoneMessageIds?.includes(messageId))
     : undefined;

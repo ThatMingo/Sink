@@ -188,11 +188,12 @@ export function registerSessionRoutes(router: Router, ctx: RouteContext): void {
   router.post(
     '/sessions/:id/turns/:turnId/fork',
     asyncRoute(async (req, res) => {
-      const session = await sessionManager.forkChat(
+      const result = await sessionManager.forkAndSend(
         paramStr(req.params.id),
         paramStr(req.params.turnId),
+        readMessage((req.body ?? {}) as Partial<SendMessageRequest>),
       );
-      res.status(201).json({ session });
+      res.status(201).json(result);
     }),
   );
 

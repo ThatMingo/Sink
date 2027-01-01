@@ -1,33 +1,30 @@
-// Fork (CHAT.md, "Agent reply"): a new chat with everything up to a reply. The first chat stays as it is.
+// Fork (CHAT.md, "Agent reply"): a new chat with everything up to a reply. The first chat stays as it is. Pressing Fork
+// shows the chat up to there; the new one is made with its first message.
 import {
   createContext,
   type ReactNode,
-  useCallback,
   useContext,
   useEffect,
   useMemo,
   useRef,
   useState,
 } from 'react';
-import { harnessTraits, type Session, type Turn } from '@sink/shared';
-import { requestJson } from '../state/api';
+import { harnessTraits, type QueuedMessage, type Session, type Turn } from '@sink/shared';
+import { type Editing, setEditing, useEditing } from '../state/editing';
 import { useSink } from '../state/store';
+import { editMessageTopic } from '../state/workspace-events';
 import { EditProvider } from './EditMessage';
 import { SinkIconButton } from './primitives';
 import { CanReplyContext } from './ReplyTo';
 
 interface Forks {
-  fork: (turn: Turn) => void;
-  /** The turn a new chat is being made from; the harness takes a moment. */
-  busy: string | null;
   /** How this screen shows a chat. */
   open: (projectId: string, sessionId: string) => void;
 }
 export const ForkContext = createContext<Forks | null>(null);
 
 export function ForkProvider({ open, children }: { open: Forks['open']; children: ReactNode }) {
-  const { sessions, pushToast } = useSink();
-  const [busy, setBusy] = useState<string | null>(null);
+  const { sessions } = useSink();
   const [made, setMade] = useState<string | null>(null);
   const latest = useRef(open);
   latest.current = open;
@@ -40,32 +37,67 @@ export function ForkProvider({ open, children }: { open: Forks['open']; children
     latest.current(there.projectId, there.id);
   }, [there]);
 
-  const fork = useCallback(
-    (turn: Turn) => {
-      setBusy(turn.id);
-      const at = `${encodeURIComponent(turn.sessionId)}/turns/${encodeURIComponent(turn.id)}`;
-      requestJson<{ session: Session }>(`/api/sessions/${at}/fork`, { method: 'POST' })
-        .then(({ session }) => setMade(session.id))
-        .catch((err: unknown) =>
-          pushToast({
-            tone: 'error',
-            title: 'Could not fork the chat',
-            body: err instanceof Error ? err.message : undefined,
-          }),
-        )
-        .finally(() => setBusy(null));
-    },
-    [pushToast],
-  );
   const forks = useMemo<Forks>(
-    () => ({ fork, busy, open: (project, session) => latest.current(project, session) }),
-    [fork, busy],
+    () => ({ open: (project, session) => latest.current(project, session) }),
+    [],
   );
   return (
     <ForkContext.Provider value={forks}>
       <EditProvider opens={setMade}>{children}</EditProvider>
     </ForkContext.Provider>
   );
+}
+
+/** The turns a fork being written starts with, and nothing of what came after; all of them when none is. */
+export function useForkedTurns(sessionId: string | undefined, turns: Turn[]): Turn[] {
+  const editing = useEditing(sessionId);
+  const at = editing?.fork ? turns.findIndex((t) => t.id === editing.turnId) : -1;
+  return useMemo(() => (at < 0 ? turns : turns.slice(0, at + 1)), [turns, at]);
+}
+
+interface ComposerOfChat {
+  session: Session | null;
+  turns?: Turn[];
+  queue: QueuedMessage[];
+  onUpdateSessionPrefs: (patch: { model?: string; effort?: string }) => Promise<void>;
+  onUpdatePermissionModes?: (modes: Record<string, string>) => Promise<void>;
+}
+
+/** The message box of a fork that isn't made yet: what is chosen there is the new chat's, and no work of the first. */
+export function useForkedComposer<P extends ComposerOfChat>(props: P): P {
+  const { session, queue } = props;
+  const editing = useEditing(session?.id);
+  const turns = useForkedTurns(session?.id, props.turns ?? NO_TURNS);
+  if (!session || !editing?.fork) return props;
+  const choose = async (choice: Editing['fork']) =>
+    setEditing(session.id, { ...editing, fork: { ...editing.fork, ...choice } });
+  return {
+    ...props,
+    session: {
+      ...session,
+      ...editing.fork,
+      activeTurnId: null,
+      signs: { ...session.signs, working: false },
+    },
+    turns,
+    queue: queue.length > 0 ? [] : queue,
+    onUpdateSessionPrefs: (patch: { model?: string; effort?: string }) => choose(patch),
+    onUpdatePermissionModes: (permissionModes: Record<string, string>) =>
+      choose({ permissionModes }),
+  };
+}
+const NO_TURNS: Turn[] = [];
+
+/** Under the last reply of a fork being written. */
+export function ForkStartsHere({ session }: { session: Session | null }) {
+  return useEditing(session?.id)?.fork ? (
+    <ChatDivider>
+      <span style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 2 }}>
+        <span>The new chat starts here</span>
+        <span style={{ color: 'var(--text-3)' }}>It is made when you send a message</span>
+      </span>
+    </ChatDivider>
+  ) : null;
 }
 
 /** **Fork from here** under a reply, where the harness can fork and knows this message. */
@@ -82,8 +114,16 @@ export function ForkButton({ turn, phone }: { turn: Turn; phone: boolean }) {
       minSize={phone ? 'B' : undefined}
       tone="quiet"
       label={waits ? 'Fork works once the agent is done with this reply.' : 'Fork from here'}
-      disabled={Boolean(waits) || forks.busy !== null}
-      onClick={() => forks.fork(turn)}
+      disabled={Boolean(waits)}
+      onClick={() =>
+        editMessageTopic.emit({
+          sessionId: turn.sessionId,
+          turnId: turn.id,
+          fork: true,
+          text: '',
+          attachments: [],
+        })
+      }
     />
   );
 }

@@ -111,6 +111,29 @@ async function chat(...texts: string[]): Promise<string> {
 const said = (id: string) => ws.store.getSessionTurns(id).map((t) => t.userMessage.text);
 const stored = (id: string) => ws.store.getSession(id)!;
 
+describe('Forking with the first message', () => {
+  it('makes the chat and sends, once for each message, and leaves none behind when it can’t', async () => {
+    const first = await chat('one', 'two');
+    const [one] = ws.store.getSessionTurns(first);
+    const phoneMessageId = crypto.randomUUID();
+    const go = () => sm.forkAndSend(first, one!.id, { text: 'another way', phoneMessageId });
+    const { session, turn } = await go();
+    await done(session.id);
+    assert.deepEqual(said(session.id), ['one', 'another way']);
+    assert.equal(turn?.userMessage.text, 'another way');
+    assert.equal(stored(session.id).forkedFrom?.sessionId, first);
+    assert.equal(stored(session.id).customLabel, 'one (fork)');
+    assert.deepEqual(said(first), ['one', 'two']);
+    assert.equal((await go()).session.id, session.id, 'the same message again');
+    assert.equal(ws.store.listSessions().length, 2);
+
+    await assert.rejects(sm.forkAndSend(first, one!.id, { text: ' ' }), /text or attachment/);
+    sm.sendTurn = () => Promise.reject(new Error('no model'));
+    await assert.rejects(sm.forkAndSend(first, one!.id, { text: 'x' }), /no model/);
+    assert.equal(ws.store.listSessions().length, 2);
+  });
+});
+
 describe('Editing a sent message', () => {
   it('goes on from before it under the same name and place; the chat as it was stays under it', async () => {
     const first = await chat('one', 'two', 'three');

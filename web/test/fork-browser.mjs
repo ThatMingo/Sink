@@ -76,15 +76,50 @@ try {
     if (touch) check(`${where}: big enough for a finger`, forkBox.height >= 44, forkBox.height);
     await snap('button');
 
+    // Pressed: the chat up to there and an empty message box, and nothing made yet.
+    const box = page.locator('[data-sink-composer-input]');
+    const note = page.getByText('Your message starts a new chat from here.');
+    await box.fill('Half a thought');
     await press(fork.nth(1));
+    await note.waitFor();
+    await page.waitForTimeout(150);
+    check(`${where}: shows two replies`, (await turn.count()) === 2);
+    check(`${where}: an empty box`, (await box.inputValue()) === '');
+    await snap('not-yet');
+    await press(page.getByRole('button', { name: 'Cancel', exact: true }));
+    await turn.nth(2).waitFor();
+    check(`${where}: Cancel brings the text back`, (await box.inputValue()) === 'Half a thought');
+    check(
+      `${where}: and made no chat`,
+      (await chats()).every((s) => there.has(s.id)),
+    );
+
+    await press(fork.nth(1));
+    await note.waitFor();
+    if (!touch) {
+      // A model chosen now is the new chat's; the first chat keeps its own (checked below: it is as it was).
+      await page.locator('button:has-text("LiteLLM")').last().click();
+      await page.getByText('pc/demo', { exact: true }).click();
+      await page.keyboard.press('Escape');
+    }
+    const firstModel = (await chats()).find((s) => s.id === first).model;
+    await box.fill('Another way');
+    await press(page.getByRole('button', { name: /^Send( message)?$/ }).first());
     await line.waitFor();
-    check(`${where}: the new chat holds two replies`, (await turn.count()) === 2);
+    await page.locator('[data-turn-id]', { hasText: 'Fake answer to: Another way' }).waitFor();
+    check(`${where}: two replies and the new one`, (await turn.count()) === 3);
     const made = (await chats()).filter((s) => !there.has(s.id));
     check(
       `${where}: one new chat, called a fork`,
       made.length === 1 && made[0].customLabel === name,
       made[0]?.customLabel,
     );
+    if (!touch) {
+      const models = [made[0]?.model, (await chats()).find((s) => s.id === first).model];
+      check(`${where}: its own model`, /pc\/demo/.test(models[0]), models);
+      check(`${where}: the first chat keeps its model`, models[1] === firstModel, models);
+      check(`${where}: and the two differ`, models[0] !== models[1], models);
+    }
     check(
       `${where}: the first chat is as it was`,
       before === JSON.stringify(await settled(first, 3)),
@@ -93,9 +128,6 @@ try {
     check(`${where}: nothing sticks out`, wide <= 0, wide);
     await snap('new-chat');
 
-    await call(`/sessions/${made[0].id}/turns`, { text: 'Another way' });
-    await settled(made[0].id, 3);
-    await turn.nth(2).waitFor();
     const [lineBox, own] = [await line.boundingBox(), await turn.nth(2).boundingBox()];
     check(`${where}: two lines, however long the name is`, lineBox.height < 24, lineBox.height);
     check(`${where}: the line stands before what is new`, lineBox.y < own.y);
@@ -107,6 +139,7 @@ try {
     );
     await page.locator('[data-turn-id]', { hasText: 'Third idea' }).waitFor();
     check(`${where}: the line leads back to the first chat`, (await line.count()) === 0);
+    check(`${where}: its text is still there`, (await box.inputValue()) === 'Half a thought');
   };
 
   const show = async (page, sessionId) => {
@@ -129,8 +162,11 @@ try {
   await show(page, await newChat('codex', 'cannot fork'));
   const count = (await chats()).length;
   await page.getByRole('button', { name: 'Fork from here', exact: true }).click();
-  await page.getByText('Could not fork the chat').waitFor();
-  check('refused: with the reason', (await page.getByText('refused by the fake').count()) > 0);
+  await page.locator('[data-sink-composer-input]').fill('Another way');
+  await page.getByRole('button', { name: /^Send( message)?$/ }).click();
+  await page.getByText('refused by the fake').first().waitFor();
+  const kept = await page.locator('[data-sink-composer-input]').inputValue();
+  check('refused: the message is still in the box', kept === 'Another way', kept);
   check('refused: no new chat', (await chats()).length === count);
 
   const phone = await browser.newContext({

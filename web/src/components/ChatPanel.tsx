@@ -53,7 +53,7 @@ import { useSettingsOptional } from '../state/settings-context';
 import { Composer } from './Composer';
 import { DshPage } from './DshPage';
 import { FilesChanged, undoRefusal } from './FilesChanged';
-import { ChatDivider, ForkButton, ForkedFrom } from './ForkChat';
+import { ChatDivider, ForkButton, ForkedFrom, ForkStartsHere, useForkedTurns } from './ForkChat';
 import { EditButton, EditRefusedContext, OlderVersionLine, RetryButton } from './EditMessage';
 import { canEdit } from '../lib/can-edit';
 import { useNewestFirst } from '../lib/newest-first';
@@ -523,7 +523,7 @@ export function ChatPanel({
   project,
   session,
   loading,
-  turns,
+  turns: allTurns,
   harnesses,
   capabilities,
   settings,
@@ -560,6 +560,7 @@ export function ChatPanel({
   keyboardApprovalId,
 }: ChatPanelProps) {
   const phone = phoneHeader != null;
+  const turns = useForkedTurns(session?.id, allTurns);
   // The phone's own header has it.
   const undoRefused = undoRefusal(session);
   const askerHeader = useBackToAsker(session);
@@ -1349,7 +1350,10 @@ export function ChatPanel({
                             stepsPanelVisible={stepsPanelVisible}
                             hideFilesChanged={hideFilesChanged}
                             undoRefused={undoRefused}
-                            editable={canEdit(session, turns, idx, phoneTranscript?.hasOlder)}
+                            editable={
+                              turns === allTurns &&
+                              canEdit(session, turns, idx, phoneTranscript?.hasOlder)
+                            }
                             retryable={idx === turns.length - 1}
                             onJumpToSteps={turnActions.jumpToSteps!}
                             onOpenFile={turnActions.openFile}
@@ -1368,6 +1372,7 @@ export function ChatPanel({
                 )}
               </EditRefusedContext.Provider>
             </CanReplyContext.Provider>
+            <ForkStartsHere session={session} />
             <OlderVersionLine session={session} />
           </div>
         </div>
@@ -1443,7 +1448,7 @@ export function ChatPanel({
               phone={phone}
               project={project}
               session={session}
-              turns={turns}
+              turns={allTurns}
               harnesses={harnesses}
               capabilities={capabilities}
               settings={settings}

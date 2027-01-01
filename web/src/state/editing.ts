@@ -1,10 +1,13 @@
-// Which sent message is being edited in the message box of each chat (CHAT.md, "Composer"). It outlives a reload of the
+// Which sent message is being edited in the message box of each chat (CHAT.md, "Composer"), or after which reply a fork
+// starts with the next one. It outlives a reload of the
 // page or a closed app, as the draft does: without it, the old words in the box would go out as a new message.
 import { useSyncExternalStore } from 'react';
-import type { Attachment } from '@sink/shared';
+import type { Attachment, Session } from '@sink/shared';
 
 export interface Editing {
   turnId: string;
+  /** The message starts a fork after this turn, with what was chosen for it: the first chat keeps its own settings. */
+  fork?: Pick<Session, 'model' | 'effort' | 'permissionModes'>;
   /** What stood in the message box before; it comes back. */
   before: { text: string; attachments: Attachment[] };
 }

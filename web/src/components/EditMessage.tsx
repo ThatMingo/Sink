@@ -15,6 +15,7 @@ import type {
   EditMessageRequest,
   EditMessageResponse,
   EditPreview,
+  ForkMessageResponse,
   Session,
   SessionDraft,
   Turn,
@@ -38,6 +39,8 @@ interface Edits {
     message: NewMessage,
     retry: boolean,
   ) => Promise<Session | null>;
+  /** Makes the fork after this turn, with its first message. */
+  fork: (turn: { sessionId: string; id: string }, message: NewMessage) => Promise<Session>;
   retry: (turn: Turn) => void;
   /** The turn that is being retried; the harness takes a moment. */
   retrying: string | null;
@@ -49,6 +52,9 @@ interface Question {
   retry: boolean;
   answer: (files: EditMessageRequest['files'] | null) => void;
 }
+
+const turnPath = (sessionId: string, turnId: string, what: 'edit' | 'fork') =>
+  `/api/sessions/${encodeURIComponent(sessionId)}/turns/${encodeURIComponent(turnId)}/${what}`;
 
 /** `opens`: shows a chat as soon as the list has it. */
 export function EditProvider({
@@ -64,9 +70,34 @@ export function EditProvider({
   /** The same message sent again after its answer got lost keeps its id: the server never takes it twice. */
   const ids = useRef(new Map<string, string>());
 
+  const post = useCallback(
+    async <T extends { session: Session }>(at: string, message: object): Promise<T> => {
+      const key = JSON.stringify([at, message]);
+      const phoneMessageId = ids.current.get(key) ?? newPhoneMessageId('desk2');
+      ids.current.set(key, phoneMessageId);
+      try {
+        const answer = await requestJson<T>(at, {
+          method: 'POST',
+          body: JSON.stringify({ ...message, phoneMessageId }),
+        });
+        ids.current.delete(key);
+        opens(answer.session.id);
+        return answer;
+      } catch (err) {
+        if (refusedByServer(err)) ids.current.delete(key);
+        throw err;
+      }
+    },
+    [opens],
+  );
+  const fork = useCallback<Edits['fork']>(
+    async ({ sessionId, id }, message) =>
+      (await post<ForkMessageResponse>(turnPath(sessionId, id, 'fork'), message)).session,
+    [post],
+  );
   const send = useCallback<Edits['send']>(
     async ({ sessionId, id }, message, retry) => {
-      const at = `/api/sessions/${encodeURIComponent(sessionId)}/turns/${encodeURIComponent(id)}/edit`;
+      const at = turnPath(sessionId, id, 'edit');
       const plan = await requestJson<EditPreview>(at);
       const canTakeBack = plan.files.length + plan.branches.length > 0;
       const files = canTakeBack
@@ -75,33 +106,20 @@ export function EditProvider({
           ).finally(() => setQuestion(null))
         : 'keep';
       if (!files) return null;
-      const key = JSON.stringify([sessionId, id, message]);
-      const phoneMessageId = ids.current.get(key) ?? newPhoneMessageId('desk2');
-      ids.current.set(key, phoneMessageId);
-      try {
-        const { session, skipped } = await requestJson<EditMessageResponse>(at, {
-          method: 'POST',
-          body: JSON.stringify({ ...message, files, phoneMessageId }),
+      const { session, skipped } = await post<EditMessageResponse>(at, { ...message, files });
+      if (skipped.length > 0)
+        pushToast({
+          tone: 'info',
+          title: 'Some files stayed as they are',
+          body: skipped.map((s) => `${s.name} (${s.reason})`).join(', '),
         });
-        ids.current.delete(key);
-        opens(session.id);
-        if (skipped.length > 0)
-          pushToast({
-            tone: 'info',
-            title: 'Some files stayed as they are',
-            body: skipped.map((s) => `${s.name} (${s.reason})`).join(', '),
-          });
-        else if (!canTakeBack) {
-          const body = whatStays(plan);
-          if (body) pushToast({ tone: 'info', title: 'The files stay as they are', body });
-        }
-        return session;
-      } catch (err) {
-        if (refusedByServer(err)) ids.current.delete(key);
-        throw err;
+      else if (!canTakeBack) {
+        const body = whatStays(plan);
+        if (body) pushToast({ tone: 'info', title: 'The files stay as they are', body });
       }
+      return session;
     },
-    [opens, pushToast],
+    [post, pushToast],
   );
   const retry = useCallback<Edits['retry']>(
     (turn) => {
@@ -112,7 +130,10 @@ export function EditProvider({
     },
     [sayIfFails, send],
   );
-  const edits = useMemo<Edits>(() => ({ send, retry, retrying }), [send, retry, retrying]);
+  const edits = useMemo<Edits>(
+    () => ({ send, fork, retry, retrying }),
+    [send, fork, retry, retrying],
+  );
   return (
     <EditContext.Provider value={edits}>
       {children}
@@ -249,7 +270,7 @@ export function useEditInComposer({
         if (ev.sessionId !== sessionId) return;
         const { draft: now, editing: other } = latest.current;
         const before = other?.before ?? { text: now.text, attachments: now.attachments };
-        setEditing(sessionId, { turnId: ev.turnId, before });
+        setEditing(sessionId, { turnId: ev.turnId, before, ...(ev.fork ? { fork: {} } : {}) });
         fill(sessionId, ev.text, ev.attachments);
         latest.current.focus();
       }),
@@ -263,36 +284,43 @@ export function useEditInComposer({
   };
   const send = async (payload: SendMessagePayload) => {
     if (!sessionId || !editing || !edits) return;
-    const next = await edits.send(
-      { sessionId, id: editing.turnId },
-      {
-        text: payload.text,
-        attachments: payload.attachments,
-        model: payload.model ?? null,
-        effort: payload.effort,
-        permissionModes: payload.permissionModes,
-      },
-      false,
-    );
+    const at = { sessionId, id: editing.turnId };
+    const message: NewMessage = {
+      text: payload.text,
+      attachments: payload.attachments,
+      model: payload.model ?? null,
+      effort: payload.effort,
+      permissionModes: payload.permissionModes,
+    };
+    const { text, attachments } = editing.before;
+    if (editing.fork) {
+      await edits.fork(at, message);
+      // What was being written before belongs to this chat.
+      setEditing(sessionId, null);
+      fill(sessionId, text, attachments);
+      return;
+    }
+    const next = await edits.send(at, message, false);
     if (!next) return;
     setEditing(sessionId, null);
     fill(sessionId, '', []);
     // What was being written before goes along to the chat that goes on.
-    const { text, attachments } = editing.before;
     if (text || attachments.length > 0) fill(next.id, text, attachments);
   };
   return {
     editing: Boolean(editing && edits),
     send,
-    note: editing ? <EditingNote onCancel={stop} /> : null,
+    note: editing ? <EditingNote fork={Boolean(editing.fork)} onCancel={stop} /> : null,
   };
 }
 
-function EditingNote({ onCancel }: { onCancel: () => void }) {
+function EditingNote({ fork, onCancel }: { fork: boolean; onCancel: () => void }) {
   return (
     <div role="status" style={{ display: 'flex', alignItems: 'center', gap: 10, minWidth: 0 }}>
       <span style={{ flex: 1, minWidth: 0, fontSize: 13, fontWeight: 600, color: 'var(--text-2)' }}>
-        Editing a sent message. The chat goes on from there.
+        {fork
+          ? 'Your message starts a new chat from here.'
+          : 'Editing a sent message. The chat goes on from there.'}
       </span>
       <SinkButton kind="secondary" size="S" label="Cancel" onClick={onCancel} />
     </div>

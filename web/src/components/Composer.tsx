@@ -78,6 +78,7 @@ import {
 import { agentsBoxWait } from '../lib/agents-box-notice';
 import { resolveHarnessHex, SinkApprovalCard } from './ApprovalCard';
 import { useEditInComposer } from './EditMessage';
+import { useForkedComposer } from './ForkChat';
 import { ImagePreview } from './ImagePreview';
 import { ComposerModelList } from './ComposerModelList';
 import { QueueEditField } from './QueueEditField';
@@ -121,6 +122,8 @@ export interface ComposerProps {
     approvalMode?: ApprovalMode;
     extraControls?: Record<string, string | boolean>;
   }) => Promise<void>;
+  /** Instead of the chat's own, for a fork that isn't made yet. */
+  onUpdatePermissionModes?: (modes: Record<string, string>) => Promise<void>;
   onOpenSettings?: (section?: string) => void;
   searchProjectFiles: (
     q: string,
@@ -171,7 +174,12 @@ function resolvePermissionIcon(iconName?: string, isAutoLike?: boolean): SinkIco
 /** The @ mention being typed: its text and where it is in the message. */
 type MentionQuery = { query: string; start: number; end: number };
 
-export function Composer({
+/** While a fork is being written, the message box is already the new chat's. */
+export function Composer(props: ComposerProps) {
+  return <MessageBox {...useForkedComposer(props)} />;
+}
+
+function MessageBox({
   phone = false,
   project,
   session,
@@ -197,6 +205,7 @@ export function Composer({
   onUploadPastedText,
   onResolveApproval,
   onUpdateSessionPrefs,
+  onUpdatePermissionModes,
   searchProjectFiles,
   detached = false,
   keyboardApprovalId,
@@ -992,9 +1001,11 @@ export function Composer({
     };
     if (!session) return setBlankPermissionModes(nextModes);
     await sayIfRefused(
-      sink
-        ? sink.updateSession(session.id, { permissionModes: nextModes })
-        : onUpdateSessionPrefs({ extraControls: nextModes }),
+      onUpdatePermissionModes
+        ? onUpdatePermissionModes(nextModes)
+        : sink
+          ? sink.updateSession(session.id, { permissionModes: nextModes })
+          : onUpdateSessionPrefs({ extraControls: nextModes }),
     );
   };
 
