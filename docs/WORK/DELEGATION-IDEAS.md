@@ -76,6 +76,14 @@ This page keeps three things apart: what the **owner said or agreed to**, what i
 - **The list of Threads survives a restart of Sink,** with the state of each one, and a Thread that was cut off says so. The idea comes from [Hermes Agent's Kanban board](https://hermesagent.com/docs/user-guide/features/kanban), which keeps its tasks in a database on disk for work that "needs to survive restarts", and gives the task of a crashed worker out again. Sink has the base: helper chats are saved, and one that a restart cut off is reported as cut off.
 - **Notes that the person can open and edit.** That is already proposed above ("The shape of the notes"); only the comparison is new. In [Claude's Projects](https://code.claude.com/docs/en/claude-projects) you can read the memory files and delete most of them, and you ask Claude to change them. For dots, [OpenAI's help page](https://help.openai.com/en/articles/20001530-getting-started-with-your-dot) says that a dot's own saved memories go away only with the dot, and describes no way to edit them.
 
+**How Claude's Projects look with the main chat and a thread open** (read by Claude from the owner's screenshot of 2027-01-01; a model for the plan, not a decision):
+
+- The open thread stands beside the main chat, with a back arrow to the list. Each has its own message box, so the person can answer either one.
+- A post in the main chat names the thread it is about, above the text, and a click opens that thread.
+- A message of the person that was passed on to a thread stands there word for word, marked "Forwarded from project chat".
+- The thread shows its steps as a list, what it is doing right now, a stop button, and its pull request.
+- **To do better:** the two message boxes look nearly the same, apart from the grey text inside, and a message meant for the main chat has already gone to a thread by mistake. In Sink it must be clear at a glance whom you are writing to, the Lead or a Thread.
+
 Dots are made for one person, and Delegation is made for one project. It should stay that way.
 
 ## Open
