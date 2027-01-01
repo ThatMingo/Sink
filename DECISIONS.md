@@ -4,6 +4,16 @@ Per `SINK-WEB.md` §7, every gap or macOS-to-web adaptation not explicitly decid
 
 **Don't read it whole: search it for your topic.** A decision that is replaced moves to [`docs/history/REPLACED-DECISIONS.md`](docs/history/REPLACED-DECISIONS.md), with what replaced it. Some older sections still tell of a way that later sections changed: the newer date wins.
 
+## Edit a sent message, Retry a turn: the server's part (2026-12-31)
+
+- **The new chat takes over the name, the pin, the queue and the place; the old one is marked as its older version** (`olderVersionOf`) and stays whole, with its harness chat. So a message that can't be sent changes nothing: the new chat goes again. All older versions stand under the newest one. Delete the newest, and they are chats like any other.
+- **The first message begins a new chat at the harness,** since there is nothing before it to fork.
+- **Retry is an edit with the same words:** one way for both.
+- **Files are taken back by Undo turn,** from the newest turn to the edited one, before the message goes, with its rules: what the user changed since stays, and the answer names it.
+- **Undo turn comes along** for the turns before the message, unlike with Fork: it is the same chat for the user. The kept copies of the files are hard links, so they take no more disk.
+- **Helper chats** that were asked in the turns that came along belong to the new chat; the others stay with the older version. The messages of a helper chat itself can't be edited: its answer already went to the chat that asked.
+- **Only while nothing works in the chat,** background agents included.
+
 ## Fork a chat: the button (2026-12-31)
 
 - **Only under the agent's reply,** not under your own messages: a fork takes whole replies along. Going on from your own message is **Edit**, the next step.

@@ -17,6 +17,7 @@ export * from './layout.js';
 export * from './line-counts.js';
 export * from './modules.js';
 export * from './types.js';
+export * from './edit-message.js';
 export * from './settings.js';
 export * from './unified-diff.js';
 export * from './terminal.js';

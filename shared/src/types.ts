@@ -521,6 +521,8 @@ export interface Session {
   helperOf?: HelperMark | null;
   /** The chat this one was forked from, and the last turn here that came along from it; set by the server only. */
   forkedFrom?: { sessionId: string; turnId: string } | null;
+  /** This chat as it was before a message in it was edited: the chat that goes on; set by the server only. */
+  olderVersionOf?: string | null;
   /** Grows with every stored change of this session (an older snapshot never replaces a newer one). */
   rev?: number;
 }

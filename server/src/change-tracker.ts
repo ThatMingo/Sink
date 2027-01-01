@@ -163,6 +163,20 @@ export class ChangeTracker {
     }
   }
 
+  /** Gives another chat the records of these turns (old id, new id), for Undo turn there. The copies share the disk. */
+  copyTurns(fromId: string, toId: string, turnIds: ReadonlyMap<string, string>): void {
+    for (const record of this.load(fromId)) {
+      const turnId = turnIds.get(record.turnId);
+      if (!turnId) continue;
+      this.save(toId, { ...record, turnId });
+      for (const { hash } of record.files.flatMap((f) => [f.before ?? [], f.after ?? []].flat())) {
+        const [from, to] = [fromId, toId].map((id) => path.join(this.dir(id), hash));
+        // A copy never changes: its name is its content. One that is gone is missing there too, and Undo says so.
+        if (fs.existsSync(from!) && !fs.existsSync(to!)) fs.linkSync(from!, to!);
+      }
+    }
+  }
+
   // ---- Files -----------------------------------------------------------------------------------
 
   /** The path inside the project, or null when it's outside it. */

@@ -1,0 +1,171 @@
+// Edit a sent message, and Retry a turn (CHAT.md): the chat goes on from before that message, with other words or the
+// same ones. It is a fork that takes the chat's name and place; the chat as it was stays whole, as its older version.
+import type {
+  EditMessageRequest,
+  EditMessageResponse,
+  Session,
+  Turn,
+  UndoPreview,
+} from '@sink/shared';
+import type { SessionManager } from '../session-manager.js';
+import { StoreError } from '../store.js';
+import { forkableChat, forkAfter, saveForkedChat } from './fork-chat.js';
+import { deriveSessionTitle } from './helpers.js';
+import { deleteSession } from './session-ops.js';
+
+/** Chats in which a message is being edited: a second press must not fork them again. */
+const editing = new WeakMap<SessionManager, Set<string>>();
+
+function assertFree(sm: SessionManager, session: Session): void {
+  // Also while only its background agents work: they still change files, and the harness goes on after them.
+  if (sm.activeTurns.has(session.id) || sm.background.of(session.id).length > 0)
+    throw new StoreError('The agent is working. Edit the message once it is done.', 409);
+  if (sm.undoing.has(session.id))
+    throw new StoreError('Undo turn is running. Edit the message once it is done.', 409);
+  if (session.helperOf)
+    throw new StoreError("A helper chat's messages can't be edited: its answers went on.", 409);
+}
+
+/** The turns that an edit of this one leaves behind, the edited one first. */
+function leftBehind(turns: Turn[], turnId: string): Turn[] {
+  const at = turns.findIndex((t) => t.id === turnId);
+  if (at < 0) throw new StoreError('Turn not found', 404);
+  const { fromSessionId, helperAnswers } = turns[at]!.userMessage;
+  if (fromSessionId || helperAnswers)
+    throw new StoreError('Only your own messages can be edited', 409);
+  return turns.slice(at);
+}
+
+const undoable = (turns: Turn[]) => turns.filter((t) => t.canUndo && !t.undone).reverse();
+
+/** What "Take them back too" would do: Undo turn for the edited turn and each later one, newest first. */
+export async function previewEditMessage(
+  sm: SessionManager,
+  sessionId: string,
+  turnId: string,
+): Promise<UndoPreview> {
+  const session = sm.store.getSession(sessionId);
+  if (!session) throw new StoreError('Session not found', 404);
+  assertFree(sm, session);
+  const all: UndoPreview = { files: [], skippedFiles: [], branches: [], skippedBranches: [] };
+  // What a later turn changed again looks "changed since" from an earlier one: the newest turn's word counts.
+  const files = new Set<string>();
+  const branches = new Set<string>();
+  for (const turn of undoable(leftBehind(sm.store.getSessionTurns(sessionId), turnId))) {
+    const one = await sm.changes.previewUndo(sessionId, turn.id);
+    if (!one) continue;
+    const news = (seen: Set<string>) => (item: { name: string }) => !seen.has(item.name);
+    all.files.push(...one.files.filter(news(files)));
+    all.skippedFiles.push(...one.skippedFiles.filter(news(files)));
+    all.branches.push(...one.branches.filter(news(branches)));
+    all.skippedBranches.push(...one.skippedBranches.filter(news(branches)));
+    for (const { name } of [...one.files, ...one.skippedFiles]) files.add(name);
+    for (const { name } of [...one.branches, ...one.skippedBranches]) branches.add(name);
+  }
+  return all;
+}
+
+/** The same message sent again after its answer got lost: the chat it began to go on in. */
+function sentBefore(sm: SessionManager, messageId: string | undefined): EditMessageResponse | null {
+  const session = messageId
+    ? sm.store.listSessions().find((s) => s.phoneMessageIds?.includes(messageId))
+    : undefined;
+  if (!session) return null;
+  const turn = sm.store.getSessionTurns(session.id).find((t) => t.id === messageId);
+  return { session, turn, skipped: [] };
+}
+
+/** The chat as it was stands under the one that goes on, which takes over its queue and the helpers it still knows. */
+function becomeOlderVersion(
+  sm: SessionManager,
+  sessionId: string,
+  nextId: string,
+  turnIds: ReadonlyMap<string, string>,
+): void {
+  for (const s of sm.store.listSessions()) {
+    let changed: Partial<Session> | null = null;
+    const askedIn = s.helperOf?.sessionId === sessionId && turnIds.get(s.helperOf.askedInTurnId);
+    if (s.id === sessionId) changed = { olderVersionOf: nextId, pinned: false, queuedMessages: [] };
+    else if (s.olderVersionOf === sessionId) changed = { olderVersionOf: nextId };
+    else if (askedIn)
+      changed = { helperOf: { ...s.helperOf!, sessionId: nextId, askedInTurnId: askedIn } };
+    if (changed)
+      sm.broadcast({
+        type: 'session_updated',
+        session: sm.store.upsertSession({ ...s, ...changed }),
+      });
+  }
+}
+
+export async function editMessage(
+  sm: SessionManager,
+  sessionId: string,
+  turnId: string,
+  { files, ...message }: EditMessageRequest,
+): Promise<EditMessageResponse> {
+  const before = sentBefore(sm, message.phoneMessageId);
+  if (before) return before;
+  const busy = editing.get(sm) ?? new Set();
+  editing.set(sm, busy);
+  if (busy.has(sessionId)) throw new StoreError('This message is already being sent', 409);
+  busy.add(sessionId);
+  try {
+    if (!message.text.trim() && !message.attachments?.length)
+      throw new StoreError('Message text or attachment is required', 400);
+    const asked = sm.store.getSession(sessionId);
+    if (!asked) throw new StoreError('Session not found', 404);
+    assertFree(sm, asked);
+    const chat = await forkableChat(sm, sessionId);
+    const { session, turns } = chat;
+    const gone = leftBehind(turns, turnId);
+    const kept = turns.slice(0, turns.length - gone.length);
+    const last = kept.at(-1);
+    const forked = last
+      ? await forkAfter(sm, chat, last, session.customLabel || session.title)
+      : null;
+    // The harness took a moment.
+    const now = sm.store.getSession(sessionId);
+    if (!now) throw new StoreError('Session not found', 404);
+    const { saved, turnIds } = saveForkedChat(sm, { ...chat, session: now }, forked, kept, {
+      keepsUndo: true,
+      pinned: now.pinned,
+      queuedMessages: now.queuedMessages,
+      // Codex names a fork after its newest message: the chat keeps the name it has.
+      ...(last
+        ? { customLabel: now.customLabel || now.title }
+        : { title: deriveSessionTitle(message.text, message.attachments ?? []) }),
+    });
+    // A forked chat keeps its line about that, as long as the turn is there that it stands after.
+    const line = now.forkedFrom && turnIds.get(now.forkedFrom.turnId);
+    const next = line
+      ? sm.store.upsertSession({ ...saved, forkedFrom: { ...now.forkedFrom!, turnId: line } })
+      : saved;
+
+    const skipped = new Map<string, string>();
+    let sent;
+    try {
+      assertFree(sm, now);
+      if (files === 'undo')
+        for (const turn of undoable(sm.store.getSessionTurns(sessionId).slice(kept.length))) {
+          const { undone } = await sm.undoTurn(sessionId, turn.id);
+          for (const { name, reason } of [...undone.skippedFiles, ...undone.skippedBranches])
+            if (!skipped.has(name)) skipped.set(name, reason);
+        }
+      sent = await sm.sendTurn(next.id, { ...message, mode: 'send' });
+    } catch (err) {
+      // Nothing was sent: the chat stays as it was, and no second one is left behind.
+      await deleteSession(sm, next.id).catch((e: unknown) =>
+        sm.store.recordError('edit-message', sm.store.redact(String(e))),
+      );
+      throw err;
+    }
+    becomeOlderVersion(sm, sessionId, next.id, turnIds);
+    return {
+      session: sm.store.getSession(next.id)!,
+      turn: sent.turn,
+      skipped: [...skipped].map(([name, reason]) => ({ name, reason })),
+    };
+  } finally {
+    busy.delete(sessionId);
+  }
+}
