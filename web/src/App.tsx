@@ -17,6 +17,7 @@ import {
 } from '@sink/shared';
 import { SinkProvider, useSink } from './state/store';
 import { LoginScreen } from './components/LoginScreen';
+import { ForkProvider } from './components/ForkChat';
 import { HelperLinksProvider } from './components/HelperLinks';
 import { DshPage } from './components/DshPage';
 import { SettingsModal } from './components/SettingsModal';
@@ -833,26 +834,28 @@ function SinkAppShell() {
       harnesses={sink.harnesses}
       open={sink.selectSession}
     >
-      <EditLayoutProvider
-        openSettings={handleOpenSettings}
-        openStopWork={(restart) => setStopWorkOpen(restart ?? 'stop')}
-        openShortcuts={() => setShortcutsOpen(true)}
-        openNewProject={() => askProjectDialog('new')}
-        openExistingFolder={() => askProjectDialog('folder')}
-        projectDialogAsk={projectDialogAsk}
-        onCopyText={handleCopyText}
-      >
-        <WorkspaceShell
-          settingsOpen={settingsOpen}
-          settingsSection={settingsSection}
-          stopWorkOpen={stopWorkOpen}
-          shortcutsOpen={shortcutsOpen}
-          setSettingsOpen={setSettingsOpen}
-          setStopWorkOpen={setStopWorkOpen}
-          setShortcutsOpen={setShortcutsOpen}
+      <ForkProvider open={sink.selectSession}>
+        <EditLayoutProvider
+          openSettings={handleOpenSettings}
+          openStopWork={(restart) => setStopWorkOpen(restart ?? 'stop')}
+          openShortcuts={() => setShortcutsOpen(true)}
+          openNewProject={() => askProjectDialog('new')}
+          openExistingFolder={() => askProjectDialog('folder')}
+          projectDialogAsk={projectDialogAsk}
           onCopyText={handleCopyText}
-        />
-      </EditLayoutProvider>
+        >
+          <WorkspaceShell
+            settingsOpen={settingsOpen}
+            settingsSection={settingsSection}
+            stopWorkOpen={stopWorkOpen}
+            shortcutsOpen={shortcutsOpen}
+            setSettingsOpen={setSettingsOpen}
+            setStopWorkOpen={setStopWorkOpen}
+            setShortcutsOpen={setShortcutsOpen}
+            onCopyText={handleCopyText}
+          />
+        </EditLayoutProvider>
+      </ForkProvider>
     </HelperLinksProvider>
   );
 }

@@ -18,6 +18,7 @@ import {
 } from '@sink/shared';
 import { askedBy, askerOf } from '../lib/helper-links';
 import { blankChatHarness, missingForChat } from '../lib/shown-harnesses';
+import { ForkProvider } from './ForkChat';
 import { HelperLinksProvider } from './HelperLinks';
 import { linkedProjectFile } from '../lib/code-editor-utils';
 import { PhoneBackButton } from './PhoneBackButton';
@@ -829,7 +830,7 @@ export function PhoneShell() {
       harnesses={sink.harnesses}
       open={handleOpenSession}
     >
-      {page}
+      <ForkProvider open={handleOpenSession}>{page}</ForkProvider>
     </HelperLinksProvider>
   );
 }

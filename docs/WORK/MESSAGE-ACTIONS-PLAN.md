@@ -1,6 +1,6 @@
 # Edit, reply, fork: plan (2026-12-26)
 
-**Where it stands (2026-12-31):** the owner said yes to building Fork, then Edit and Retry, for 0.3.0. Fork's server part is built (1 of 4). How it works, and what the real programs do: `DECISIONS.md`, "Fork a chat: the server's part".
+**Where it stands (2026-12-31):** the owner said yes to building Fork, then Edit and Retry, for 0.3.0. Fork is built (2 of 4 pull requests). How it works, and what the real programs do: `DECISIONS.md`, "Fork a chat: the server's part".
 
 The owner asked for: copy my prompt, edit a sent message, reply, fork, "where the harness supports it", and for other useful ideas. **Copy is built** (`docs/history/2026-12.md`, "Copying your own message"). **The owner chose on 2026-12-26: Reply now (built), Fork, Edit and Retry right after going public.** Those three are not built.
 

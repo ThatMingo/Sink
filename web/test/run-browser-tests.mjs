@@ -92,6 +92,7 @@ export const NEEDS = {
       },
     ],
   },
+  fork: { sink: { SINK_FAKE_FORKS: 'on' } },
   'follow-end': { sink: { SINK_FAKE_SUBAGENT_STEP_MS: '4000' } },
   'git-write-message': { sink: { SINK_FAKE_PROVIDER_CHECK_MS: '2000' } },
   'harnesses-not-installed': { sink: { SINK_FAKE_NOT_INSTALLED: 'pi,dsh' } },

@@ -264,6 +264,7 @@ Every feature of Sink, one feature per line. Each line starts with the feature's
 - [S4] The Plan Panel shows how many of its items are done.
 - [S2] Subagent names on their messages and tool calls.
 - [S1] Copy a whole reply.
+- [S2] Fork a chat from any reply, where the harness can: a new chat with everything up to there.
 - [S1] Copy a sent message, exactly as it was sent (owner, 2026-12-26).
 - [S1] Reply: quote a message, or the words marked in the chat, in the next message (owner, 2026-12-26).
 - [S1] Copy a single code block.
