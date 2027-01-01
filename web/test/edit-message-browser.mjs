@@ -163,6 +163,22 @@ try {
   await page.getByRole('button', { name: 'Open the newest', exact: true }).click();
   await page.getByText('An earlier version, from before an edit.').waitFor({ state: 'detached' });
 
+  // Deleting the chat: every version goes, and its fork only when asked.
+  const mine = (await chats()).find((s) => !s.olderVersionOf);
+  const [reply] = await settled(mine.id, 2);
+  await call(`/sessions/${mine.id}/turns/${reply.id}/fork`, { text: 'A fork' });
+  await page.getByText('First idea (fork)').first().waitFor();
+  await rows.filter({ hasNotText: '(fork)' }).first().click({ button: 'right' });
+  await page.getByText('Delete', { exact: true }).click();
+  await page.getByText('and all its versions').waitFor();
+  await page.getByRole('switch', { name: 'Also delete its fork' }).waitFor();
+  if (process.env.SHOTS)
+    await page.screenshot({ path: path.join(process.env.SHOTS, 'edit-desktop-delete.png') });
+  await page.getByRole('dialog').getByRole('button', { name: 'Delete', exact: true }).click();
+  await page.getByRole('dialog').waitFor({ state: 'detached' });
+  const stay = (await chats()).map((s) => s.customLabel);
+  check('deleted: only the fork stays', stay.join('|') === 'First idea (fork)', stay);
+
   // Changed files: Sink asks, and keeps them unless told otherwise.
   const files = await newChat('codex', 'First idea', 'files');
   await show(page, files);

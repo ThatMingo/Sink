@@ -8,6 +8,8 @@ Per `SINK-WEB.md` §7, every gap or macOS-to-web adaptation not explicitly decid
 
 - **Retry only under the last reply** (owner): on the first one it took the whole chat away at one press. For an older message there is Edit, which shows what it does.
 - **A fork is made with its first message** (owner), by one request: the harness's fork, then the message. If it can't be sent, the new chat is deleted again. Until then only the browser knows of it, in the same place as an edit (`web/src/state/editing.ts`), with the model chosen for it.
+- **Deleting a chat deletes all its versions** (owner), the newest first, because Codex's newer chats need the older ones. If one can't be deleted now, what is left stays one chat in the list.
+- **A Codex chat that a fork still needs** is deleted from Sink at once and noted in `chats-to-delete.json`: it doesn't come back into the list, and each later deletion tries it again. Refusing, as before, left the user stuck with it.
 - **Commands are told, not asked about:** Sink doesn't know which files a command changed, or whether it changed any. A question at each edit would be about nothing most of the time, so it is a short message after sending.
 
 ## Edit a sent message, Retry a turn: the buttons (2026-12-31)
@@ -21,7 +23,7 @@ Per `SINK-WEB.md` §7, every gap or macOS-to-web adaptation not explicitly decid
 
 ## Edit a sent message, Retry a turn: the server's part (2026-12-31)
 
-- **The new chat takes over the name, the pin, the queue and the place; the old one is marked as its older version** (`olderVersionOf`) and stays whole, with its harness chat. So a message that can't be sent changes nothing: the new chat goes again. All older versions stand under the newest one. Delete the newest, and they are chats like any other.
+- **The new chat takes over the name, the pin, the queue and the place; the old one is marked as its older version** (`olderVersionOf`) and stays whole, with its harness chat. So a message that can't be sent changes nothing: the new chat goes again. All older versions stand under the newest one.
 - **The first message begins a new chat at the harness,** since there is nothing before it to fork.
 - **Retry is an edit with the same words:** one way for both.
 - **Files are taken back by Undo turn,** from the newest turn to the edited one, before the message goes, with its rules: what the user changed since stays, and the answer names it.
@@ -43,7 +45,7 @@ Checked with Claude Code 2.1.358 (Agent SDK 0.3.358), Codex 0.180.0 and Pi 1.12.
 - **A fork is made after a reply, whole.** Codex can't cut inside a turn, and a harness can't go on from half a turn. A message sent into a running turn (Steer) belongs to that turn's reply. Earlier replies can be forked while a later one still runs.
 - **Where to cut comes from the harness's own copy of the chat,** by its id of the message. Sink now gives Claude Code's messages their id itself. Older copies in Sink get the harness's id only when no other message can be meant (sent at the same time, or words that are there once); a message without one can't be forked, and Sink says so.
 - **Sink copies its own record of the turns** (steps, times, changed files), under new ids. **Undo turn** isn't offered on copied turns: its records belong to the first chat.
-- **Codex keeps the first chat as long as a fork of it is there:** the fork reads its first part from it. Deleting the first chat is refused, and Sink says to delete the fork first.
+- **Codex keeps the first chat as long as a fork of it is there:** the fork reads its first part from it. What Sink does then: "Fork, Edit and Retry after the owner's test".
 - **Tokens aren't counted twice.** Codex goes on with the first chat's running total; it tells that just after the fork, so Sink waits for it. Claude Code starts at zero.
 - **ACP agents and dsh can't fork.** ACP's `session/fork` is still marked unstable (ACP SDK 2.16.1: "may be removed or changed at any point").
 

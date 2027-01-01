@@ -109,7 +109,6 @@ How the Chat shows a session, how the composer talks to the agent, and how Sink 
 - A forked chat has the first chat's name with "(fork)", its harness, model and permissions, and no **Undo turn** for the replies that came along.
 - Forking changes no files: both chats work in the project's folder. Two short lines in the new chat, after the last reply that came along, say so and lead to the first chat. A long name is cut off.
 - Fork is offered where the harness can fork a chat (Claude Code, Codex and Pi today), on the computer and on the phone page. A reply the harness doesn't know any more has no **Fork from here**.
-- When a harness still needs the first chat for the fork (Codex today), deleting the first chat is refused with the reason.
 - Text the user marks and copies in the Chat reads as it shows: a link stays in its line, without its icon.
 - **Copy** on a reply copies the whole reply as Markdown. **Copy** on a code block copies only the code.
 

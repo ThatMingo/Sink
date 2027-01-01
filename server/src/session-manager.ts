@@ -3,6 +3,7 @@
 // as `sm`. Its members are not marked private, because those files use them.
 import {
   type AddedHarness,
+  type AlsoDelete,
   type ApprovalRequest,
   type ApprovalResolution,
   type Attachment,
@@ -94,8 +95,6 @@ import {
   validateRequestedPermissionModes,
 } from './sessions/send.js';
 import {
-  deleteSession,
-  deleteSessionWithHelpers,
   exportSessionMarkdown,
   getCompactingSessions,
   getDiagnosticsReport,
@@ -109,6 +108,8 @@ import {
   markProjectHarnessSessionsReadOnly,
   refreshProjectSessions,
 } from './sessions/transcripts.js';
+import { ChatsToDelete } from './sessions/chats-to-delete.js';
+import { deleteChat } from './sessions/delete-chat.js';
 import { editMessage, previewEditMessage } from './sessions/edit-message.js';
 import { exportChat } from './sessions/export-chat.js';
 import { forkAndSend } from './sessions/fork-and-send.js';
@@ -185,6 +186,7 @@ export class SessionManager {
   /** Sink is ending: what it stops now is cut off by that, not stopped by the owner. */
   closing = false;
   readonly changes: ChangeTracker;
+  readonly chatsToDelete: ChatsToDelete;
   /** Agents asking other agents: their tools, and the chats those run in. */
   readonly helperChats: HelperChats;
   /** Programs agents ask for; null where agents have no box of their own. */
@@ -206,6 +208,7 @@ export class SessionManager {
   }) {
     this.config = params.config;
     this.changes = new ChangeTracker(params.config.dataDir);
+    this.chatsToDelete = new ChatsToDelete(this);
     this.store = params.store;
     this.litellm = params.litellm;
     this.connectors = { ...params.connectors };
@@ -661,12 +664,9 @@ export class SessionManager {
     return updateSession(this, sessionId, req);
   }
 
-  deleteSession(sessionId: string): Promise<void> {
-    return deleteSession(this, sessionId);
-  }
-
-  deleteSessionWithHelpers(sessionId: string): Promise<void> {
-    return deleteSessionWithHelpers(this, sessionId);
+  /** With its versions from before an edit, and what else the user chose. */
+  deleteSession(sessionId: string, also?: Partial<AlsoDelete>): Promise<void> {
+    return deleteChat(this, sessionId, also);
   }
 
   removeProject(projectId: string, deleteSinkData: boolean): Promise<Project[]> {

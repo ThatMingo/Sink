@@ -723,7 +723,7 @@ describe('Stop and approvals', () => {
     await idle(done.helper);
     const undeletable = await askCodex(door, { agent: 'pi' });
     const ofOther = await askCodex(await doorOf(other));
-    await sm.deleteSessionWithHelpers(boss.id);
+    await sm.deleteSession(boss.id, { helpers: true });
     for (const gone of [boss.id, working.helper, done.helper])
       assert.equal(ws.store.getSession(gone), null);
     assert.equal(sm.activeTurns.has(working.helper), false);
@@ -739,7 +739,10 @@ describe('Stop and approvals', () => {
     const boss = await startChat();
     const { helper } = await askCodex(await doorOf(boss));
     runOf(helper)!.ctx.onEvent({ type: 'external_session_id', externalSessionId: 'thr-1' });
-    await assert.rejects(() => sm.deleteSessionWithHelpers(boss.id), /could not delete.*in use/);
+    await assert.rejects(
+      () => sm.deleteSession(boss.id, { helpers: true }),
+      /could not delete.*in use/,
+    );
     assert.ok(ws.store.getSession(helper));
     assert.ok(ws.store.getSession(boss.id));
   });
@@ -1685,7 +1688,7 @@ describe('what a helper still does after its reply, and an ask still on its way'
       };
       const asking = callTool(door, 'ask_agent', { agent: 'codex', task: 'x' });
       await waitFor(() => checking, 'folder check');
-      if (action === 'delete both') await sm.deleteSessionWithHelpers(boss.id);
+      if (action === 'delete both') await sm.deleteSession(boss.id, { helpers: true });
       if (action === 'finish') runOf(boss.id)!.answer('done');
       if (action === 'stop') await sm.interruptSession(boss.id);
       if (action.startsWith('turn off')) {

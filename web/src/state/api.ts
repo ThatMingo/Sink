@@ -1,4 +1,5 @@
 import type {
+  AlsoDelete,
   ModelLimits,
   ApprovalMode,
   ApprovalResolution,
@@ -465,9 +466,9 @@ export const api = {
     return 'session' in res ? res.session : res;
   },
 
-  deleteSession(sessionId: string, withHelpers: boolean): Promise<{ ok: boolean }> {
+  deleteSession(sessionId: string, also: AlsoDelete): Promise<{ ok: boolean }> {
     return requestJson<{ ok: boolean }>(
-      `/api/sessions/${encodeURIComponent(sessionId)}${withHelpers ? '?helpers=1' : ''}`,
+      `/api/sessions/${encodeURIComponent(sessionId)}?helpers=${Number(also.helpers)}&forks=${Number(also.forks)}`,
       { method: 'DELETE' },
     );
   },

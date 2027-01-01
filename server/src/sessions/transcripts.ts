@@ -61,6 +61,7 @@ export async function refreshProjectSessions(
             continue;
           }
           if (existing?.hiddenSubagent) continue;
+          if (!existing && sm.chatsToDelete.has(harnessId, ext.externalSessionId)) continue;
           const now = new Date().toISOString();
 
           if (existing) {

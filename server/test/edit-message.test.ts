@@ -6,7 +6,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { afterEach, beforeEach, describe, it } from 'node:test';
 import type { Turn } from '@sink/shared';
-import type { ChatForkPoint } from '../src/connectors/types.js';
+import { type ChatForkPoint, ChatStillNeededError } from '../src/connectors/types.js';
 import type { SessionManager } from '../src/session-manager.js';
 import {
   createMockConnector,
@@ -166,11 +166,16 @@ describe('Editing a sent message', () => {
     assert.equal(stored(first).olderVersionOf, again.session.id);
     assert.equal(stored(session.id).olderVersionOf, again.session.id);
 
-    // The newest deleted: the older ones are chats like any other, also in the next Sink.
-    await sm.deleteSession(again.session.id);
+    // An older version edited: all the others stand under the new one, which has the chat's name and pin.
+    ws.store.upsertSession({ ...stored(again.session.id), customLabel: 'Plan B' });
+    const last = await sm.editMessage(first, turns[2]!.id, { text: 'three, new', files: 'keep' });
+    await done(last.session.id);
+    const versions = [first, session.id, again.session.id].map(stored);
+    assert.ok(versions.every((s) => s.olderVersionOf === last.session.id && !s.pinned));
+    const now = stored(last.session.id);
     assert.deepEqual(
-      [stored(first).olderVersionOf, stored(session.id).olderVersionOf],
-      [null, null],
+      [now.customLabel, now.pinned, now.olderVersionOf],
+      ['Plan B', true, undefined],
     );
   });
 
@@ -305,5 +310,86 @@ describe('Editing a sent message', () => {
     const two = await sm.editMessage(first, turn!.id, req);
     assert.deepEqual([two.session.id, two.turn?.id], [one.session.id, one.turn?.id]);
     assert.equal(ws.store.listSessions().length, 2);
+  });
+});
+
+describe('Deleting a chat with versions and forks', () => {
+  const edit = async (id: string, at: number, text: string) => {
+    const turn = ws.store.getSessionTurns(id)[at]!;
+    const { session } = await sm.editMessage(id, turn.id, { text, files: 'keep' });
+    await done(session.id);
+    return session.id;
+  };
+  const left = () => ws.store.listSessions().map((s) => s.id);
+
+  it('deletes every version, the newest first, and leaves other chats alone', async () => {
+    const other = await chat('else');
+    const first = await chat('one', 'two');
+    const newest = await edit(await edit(first, 1, 'two, better'), 1, 'two, best');
+    deleted.length = 0;
+    await sm.deleteSession(newest);
+    assert.deepEqual(left(), [other]);
+    assert.deepEqual(deleted, ['fork-2', 'fork-1', 'new-2']);
+  });
+
+  it('what could not be deleted stays one chat in the list, and deleting it works later', async () => {
+    const first = await chat('one', 'two');
+    const second = await edit(first, 1, 'two, better');
+    const newest = await edit(second, 1, 'two, best');
+    const remove = sm.connectors.codex!.deleteSession!;
+    sm.connectors.codex!.deleteSession = async (_path, id) => {
+      if (id === 'fork-1') throw new Error('in use');
+    };
+    await assert.rejects(sm.deleteSession(newest), /could not delete the session: in use/);
+    assert.deepEqual(left().sort(), [first, second].sort());
+    assert.deepEqual([stored(second).olderVersionOf, stored(first).olderVersionOf], [null, second]);
+    sm.connectors.codex!.deleteSession = remove;
+    await sm.deleteSession(second);
+    assert.deepEqual(left(), []);
+  });
+
+  it('a fork stays and works, and the harness lets the first chat go once the fork is gone', async () => {
+    const first = await chat('one', 'two');
+    const newest = await edit(first, 1, 'two, better');
+    const [one] = ws.store.getSessionTurns(first);
+    const fork = (await sm.forkChat(first, one!.id)).id;
+    // As Codex does it: a chat can't go while one that was forked from it is there.
+    const needs = new Map(forks.map((f, i) => [`fork-${i + 1}`, f.from]));
+    const gone = new Set<string>();
+    sm.connectors.codex!.deleteSession = async (_path, id) => {
+      for (const [child, parent] of needs)
+        if (parent === id && !gone.has(child)) throw new ChatStillNeededError('still needed');
+      gone.add(id);
+    };
+    sm.connectors.codex!.listSessions = async () =>
+      [...native.keys()]
+        .filter((id) => !gone.has(id))
+        .map((externalSessionId) => ({ externalSessionId, title: 'x' }) as never);
+
+    await sm.deleteSession(newest);
+    assert.deepEqual(left(), [fork]);
+    assert.deepEqual([...gone], ['fork-1']);
+    // Codex still lists the first chat, but the user deleted it. Also in the next Sink.
+    await sm.refreshProjectSessions(project.id);
+    await createTestSessionManager(ws, { codex: sm.connectors.codex! }).refreshProjectSessions(
+      project.id,
+    );
+    assert.deepEqual(left(), [fork]);
+    await sm.deleteSession(fork);
+    assert.deepEqual([left(), [...gone]], [[], ['fork-1', 'fork-2', 'new-1']]);
+  });
+
+  it('deletes the forks too, with their own versions and forks, when asked', async () => {
+    const first = await chat('one', 'two');
+    const [one] = ws.store.getSessionTurns(first);
+    const fork = (await sm.forkChat(first, one!.id)).id;
+    await sm.sendTurn(fork, { text: 'another way' });
+    await done(fork);
+    const edited = await edit(fork, 1, 'a better way');
+    await sm.forkChat(edited, ws.store.getSessionTurns(edited)[1]!.id);
+    await edit(first, 1, 'two, better');
+    assert.equal(left().length, 5);
+    await sm.deleteSession(first, { forks: true });
+    assert.deepEqual(left(), []);
   });
 });

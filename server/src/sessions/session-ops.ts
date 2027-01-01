@@ -9,6 +9,7 @@ import {
   type WorkBlockStepItem,
   messageFrom,
 } from '@sink/shared';
+import { ChatStillNeededError } from '../connectors/types.js';
 import type { SessionManager } from '../session-manager.js';
 import { StoreError } from '../store.js';
 import { isReleasedImage } from '../released.js';
@@ -183,6 +184,7 @@ export async function removeProject(
   return projects;
 }
 
+/** This one chat only. What the user deletes goes through `deleteChat`, with its versions. */
 export async function deleteSession(sm: SessionManager, sessionId: string): Promise<void> {
   const session = sm.store.getSession(sessionId);
   if (!session) {
@@ -220,6 +222,15 @@ async function stopAndDelete(sm: SessionManager, session: Session): Promise<void
 
   const project = sm.store.getProject(session.projectId);
   const connector = sm.connectors[session.harnessId];
+  const harnessKeepsIt = (err: unknown): StoreError => {
+    const safeMsg = sm.store.redact(err instanceof Error ? err.message : String(err));
+    sm.store.recordError(`delete:${session.harnessId}`, safeMsg);
+    // SINK-20: The harness still has the session, so Sink keeps it too and says why.
+    return new StoreError(
+      `${connector!.displayName} could not delete the session: ${safeMsg}`,
+      502,
+    );
+  };
   if (project && session.externalSessionId && connector?.deleteSession) {
     try {
       await connector.deleteSession(project.path, session.externalSessionId, {
@@ -227,13 +238,14 @@ async function stopAndDelete(sm: SessionManager, session: Session): Promise<void
         externalSessionPath: session.externalSessionPath,
       });
     } catch (err) {
-      const safeMsg = sm.store.redact(err instanceof Error ? err.message : String(err));
-      sm.store.recordError(`delete:${session.harnessId}`, safeMsg);
-      // SINK-20: The harness still has the session, so Sink keeps it too and says why.
-      throw new StoreError(
-        `${connector.displayName} could not delete the session: ${safeMsg}`,
-        502,
-      );
+      if (!(err instanceof ChatStillNeededError)) throw harnessKeepsIt(err);
+      // It goes from Sink now, and from the harness once the fork is gone.
+      sm.chatsToDelete.add({
+        harnessId: session.harnessId,
+        externalSessionId: session.externalSessionId,
+        externalSessionPath: session.externalSessionPath ?? null,
+        projectPath: project.path,
+      });
     }
   }
 
@@ -251,35 +263,7 @@ async function stopAndDelete(sm: SessionManager, session: Session): Promise<void
     sessionId,
     projectId: session.projectId,
   });
-}
-
-/**
- * Deletes a chat and the helper chats its agent asked for (the owner chose that in the question). One whose harness
- * can't delete chats stays, as everywhere. When one can't be deleted now, the chat itself stays too: the owner sees
- * why, and what is left still stands under it.
- */
-export async function deleteSessionWithHelpers(
-  sm: SessionManager,
-  sessionId: string,
-): Promise<void> {
-  const session = sm.store.getSession(sessionId);
-  if (!session) {
-    throw new StoreError('Session not found', 404);
-  }
-  // First the one who asks: a chat that still works could ask for another helper meanwhile.
-  await sm.interruptSession(sessionId);
-  // Also asks still on their way, which the list below doesn't have yet.
-  await sm.helperChats.stopHelpersOf(sessionId);
-  const helpers = sm.store
-    .listSessions(session.projectId)
-    .filter(
-      (s) => s.helperOf?.sessionId === sessionId && sm.connectors[s.harnessId]?.deleteSession,
-    );
-  for (const helper of helpers) {
-    // Gone already when the owner deleted it on another device just now.
-    if (sm.store.getSession(helper.id)) await deleteSession(sm, helper.id);
-  }
-  await deleteSession(sm, sessionId);
+  await sm.chatsToDelete.tryAgain(session.harnessId);
 }
 
 export async function exportSessionMarkdown(

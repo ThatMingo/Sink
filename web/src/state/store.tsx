@@ -11,6 +11,7 @@ import {
   type ReactNode,
 } from 'react';
 import {
+  type AlsoDelete,
   harnessColor,
   listHarnessIds,
   DEFAULT_SETTINGS,
@@ -252,7 +253,7 @@ export interface SinkContextValue {
   uploadPastedText: (text: string) => Promise<Attachment>;
   resolveApproval: (approvalId: string, resolution: ApprovalResolution) => Promise<void>;
   updateSession: (sessionId: string, patch: UpdateSessionRequest) => Promise<Session>;
-  deleteSession: (sessionId: string, withHelpers: boolean) => Promise<void>;
+  deleteSession: (sessionId: string, also: AlsoDelete) => Promise<void>;
   exportSession: (sessionId: string) => Promise<void>;
   refreshHarnesses: (checkUpdates?: boolean) => Promise<void>;
   addHarness: (name: string, command: string) => Promise<void>;
@@ -1798,8 +1799,8 @@ export function SinkProvider({ children }: { children: ReactNode }) {
   );
 
   const deleteSession = useCallback(
-    async (sessionId: string, withHelpers: boolean) => {
-      await api.deleteSession(sessionId, withHelpers);
+    async (sessionId: string, also: AlsoDelete) => {
+      await api.deleteSession(sessionId, also);
       setSessions((prev) => prev.filter((s) => s.id !== sessionId));
       setTurnsBySession((prev) => {
         if (!(sessionId in prev)) return prev;

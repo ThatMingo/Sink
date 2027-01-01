@@ -10,15 +10,19 @@ import type {
 import type { SessionManager } from '../session-manager.js';
 import { StoreError } from '../store.js';
 import { forkableChat, forkAfter, saveForkedChat } from './fork-chat.js';
+import { versionsOf } from './delete-chat.js';
 import { deriveSessionTitle } from './helpers.js';
 import { deleteSession } from './session-ops.js';
 
 /** Chats in which a message is being edited: a second press must not fork them again. */
 const editing = new WeakMap<SessionManager, Set<string>>();
 
+/** Also while only its background agents work: they still change files, and the harness goes on after them. */
+const works = (sm: SessionManager, { id }: Session): boolean =>
+  sm.activeTurns.has(id) || sm.background.of(id).length > 0;
+
 function assertFree(sm: SessionManager, session: Session): void {
-  // Also while only its background agents work: they still change files, and the harness goes on after them.
-  if (sm.activeTurns.has(session.id) || sm.background.of(session.id).length > 0)
+  if (versionsOf(sm, session).some((version) => works(sm, version)))
     throw new StoreError('The agent is working. Edit the message once it is done.', 409);
   if (sm.undoing.has(session.id))
     throw new StoreError('Undo turn is running. Edit the message once it is done.', 409);
@@ -100,18 +104,21 @@ export function sentBefore(
   return { session, turn, skipped: [] };
 }
 
-/** The chat as it was stands under the one that goes on, which takes over its queue and the helpers it still knows. */
-function becomeOlderVersion(
+/**
+ * The chat as it was, and its other versions, stand under the one that goes on. That one takes over the queue, and the
+ * helpers it still knows.
+ */
+function becomeOlderVersions(
   sm: SessionManager,
   sessionId: string,
   nextId: string,
   turnIds: ReadonlyMap<string, string>,
 ): void {
+  const versions = new Set(versionsOf(sm, sm.store.getSession(sessionId)!).map((s) => s.id));
   for (const s of sm.store.listSessions()) {
     let changed: Partial<Session> | null = null;
     const askedIn = s.helperOf?.sessionId === sessionId && turnIds.get(s.helperOf.askedInTurnId);
-    if (s.id === sessionId) changed = { olderVersionOf: nextId, pinned: false, queuedMessages: [] };
-    else if (s.olderVersionOf === sessionId) changed = { olderVersionOf: nextId };
+    if (versions.has(s.id)) changed = { olderVersionOf: nextId, pinned: false, queuedMessages: [] };
     else if (askedIn)
       changed = { helperOf: { ...s.helperOf!, sessionId: nextId, askedInTurnId: askedIn } };
     if (changed)
@@ -151,13 +158,14 @@ export async function editMessage(
     // The harness took a moment.
     const now = sm.store.getSession(sessionId);
     if (!now) throw new StoreError('Session not found', 404);
+    const [inList] = versionsOf(sm, now);
     const { saved, turnIds } = saveForkedChat(sm, { ...chat, session: now }, forked, kept, {
       keepsUndo: true,
-      pinned: now.pinned,
-      queuedMessages: now.queuedMessages,
+      pinned: inList!.pinned,
+      queuedMessages: inList!.queuedMessages,
       // Codex names a fork after its newest message: the chat keeps the name it has.
       ...(last
-        ? { customLabel: now.customLabel || now.title }
+        ? { customLabel: inList!.customLabel || now.customLabel || now.title }
         : { title: deriveSessionTitle(message.text, message.attachments ?? []) }),
     });
     // A forked chat keeps its line about that, as long as the turn is there that it stands after.
@@ -184,7 +192,7 @@ export async function editMessage(
       );
       throw err;
     }
-    becomeOlderVersion(sm, sessionId, next.id, turnIds);
+    becomeOlderVersions(sm, sessionId, next.id, turnIds);
     return {
       session: sm.store.getSession(next.id)!,
       turn: sent.turn,

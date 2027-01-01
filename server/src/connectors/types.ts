@@ -722,6 +722,9 @@ export interface StartedHarnessSignIn {
 /** A question a harness can't answer because it isn't installed: nothing went wrong, so nothing is reported. */
 export class HarnessNotInstalledError extends Error {}
 
+/** `deleteSession`: a chat that was forked from this one reads its first part there, so the harness keeps it. */
+export class ChatStillNeededError extends Error {}
+
 /** The harness's own way of signing in, run as the agents' user with the harness's own folder. */
 export interface HarnessSignIn {
   /** How it works, in plain words, for the card. */

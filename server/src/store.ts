@@ -590,7 +590,7 @@ export class SinkStore {
       onDamaged,
     );
     // Left by a Sink from before 2026-12-24.
-    if (this.freeHelpers().length + this.freeOlderVersions()) this.persistSessions();
+    if (this.freeHelpers().length + this.regroupVersions()) this.persistSessions();
     this.kept = new KeptProjects(d, onDamaged);
     this.blankDrafts = readDrafts(this.blankDraftsFile, onDamaged);
     if (this.kept.settle(this.projects, this.sessions, this.blankDrafts)) this.saveMoveNowOrLater();
@@ -1516,7 +1516,7 @@ export class SinkStore {
     this.deleteSessionTurnsFile(sessionId);
     this.sessions.delete(sessionId);
     const freed = this.freeHelpers();
-    this.freeOlderVersions();
+    this.regroupVersions();
     this.persistSessions();
     this.cleanupUnreferencedAttachments(candidateAttachmentIds);
     return freed;
@@ -1534,16 +1534,19 @@ export class SinkStore {
     return freed;
   }
 
-  /** The versions from before an edit, once the chat that went on is gone: chats like any other. */
-  private freeOlderVersions(): number {
-    const freed = [...this.sessions.values()].filter(
-      (s) => s.olderVersionOf && !this.sessions.has(s.olderVersionOf),
-    );
-    for (const session of freed) {
-      session.olderVersionOf = null;
+  /** The newest version of a chat is gone and older ones stay (one couldn't be deleted): still one chat in the list. */
+  private regroupVersions(): number {
+    const left = [...this.sessions.values()]
+      .filter((s) => s.olderVersionOf && !this.sessions.has(s.olderVersionOf))
+      .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+    const newest = new Map<string, string>();
+    for (const session of left) {
+      const gone = session.olderVersionOf!;
+      session.olderVersionOf = newest.get(gone) ?? null;
+      if (!newest.has(gone)) newest.set(gone, session.id);
       session.rev = this.nextSessionRev(session.id);
     }
-    return freed.length;
+    return left.length;
   }
 
   private readonly transcripts = new TranscriptFiles(this);

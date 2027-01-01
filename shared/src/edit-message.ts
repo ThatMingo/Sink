@@ -27,3 +27,11 @@ export interface ForkMessageResponse {
   session: Session;
   turn?: Turn;
 }
+
+/** What the user deletes together with a chat and all its versions. */
+export interface AlsoDelete {
+  /** The helper chats its agent asked for. */
+  helpers: boolean;
+  /** The chats forked from it, and those forked from them. */
+  forks: boolean;
+}
