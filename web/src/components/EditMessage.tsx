@@ -14,10 +14,10 @@ import type {
   Attachment,
   EditMessageRequest,
   EditMessageResponse,
+  EditPreview,
   Session,
   SessionDraft,
   Turn,
-  UndoPreview,
 } from '@sink/shared';
 import type { DraftUpdateInput } from '../state/draft-helpers';
 import { refusedByServer, requestJson } from '../state/api';
@@ -45,7 +45,7 @@ interface Edits {
 const EditContext = createContext<Edits | null>(null);
 
 interface Question {
-  plan: UndoPreview;
+  plan: EditPreview;
   retry: boolean;
   answer: (files: EditMessageRequest['files'] | null) => void;
 }
@@ -67,13 +67,13 @@ export function EditProvider({
   const send = useCallback<Edits['send']>(
     async ({ sessionId, id }, message, retry) => {
       const at = `/api/sessions/${encodeURIComponent(sessionId)}/turns/${encodeURIComponent(id)}/edit`;
-      const plan = await requestJson<UndoPreview>(at);
-      const files =
-        plan.files.length + plan.branches.length > 0
-          ? await new Promise<EditMessageRequest['files'] | null>((answer) =>
-              setQuestion({ plan, retry, answer }),
-            ).finally(() => setQuestion(null))
-          : 'keep';
+      const plan = await requestJson<EditPreview>(at);
+      const canTakeBack = plan.files.length + plan.branches.length > 0;
+      const files = canTakeBack
+        ? await new Promise<EditMessageRequest['files'] | null>((answer) =>
+            setQuestion({ plan, retry, answer }),
+          ).finally(() => setQuestion(null))
+        : 'keep';
       if (!files) return null;
       const key = JSON.stringify([sessionId, id, message]);
       const phoneMessageId = ids.current.get(key) ?? newPhoneMessageId('desk2');
@@ -91,6 +91,10 @@ export function EditProvider({
             title: 'Some files stayed as they are',
             body: skipped.map((s) => `${s.name} (${s.reason})`).join(', '),
           });
+        else if (!canTakeBack) {
+          const body = whatStays(plan);
+          if (body) pushToast({ tone: 'info', title: 'The files stay as they are', body });
+        }
         return session;
       } catch (err) {
         if (refusedByServer(err)) ids.current.delete(key);
@@ -115,6 +119,14 @@ export function EditProvider({
       {question ? <FilesQuestion {...question} /> : null}
     </EditContext.Provider>
   );
+}
+
+/** Said when files may have changed and Sink can take nothing back: otherwise nobody would know. */
+function whatStays({ skippedFiles, skippedBranches, commands }: EditPreview): string | null {
+  const skipped = [...skippedFiles, ...skippedBranches];
+  if (skipped.length > 0)
+    return `Sink can't take these back: ${skipped.map((s) => `${s.name} (${s.reason})`).join(', ')}.`;
+  return commands ? "If a command changed files, Sink can't take that back." : null;
 }
 
 /** Asked only when Sink can take back changes of the replies that are left behind. */
@@ -147,6 +159,7 @@ function FilesQuestion({ plan, retry, answer }: Question) {
           <span style={{ fontSize: 13, fontWeight: 600, color: 'var(--text-1)' }}>{label}</span>
           <span style={{ fontSize: 12, color: 'var(--text-3)' }}>
             Keep off and the files stay as they are now. Files you changed since always stay.
+            {plan.commands ? ' So does what a command changed.' : ''}
           </span>
         </div>
         <SinkToggle checked={back} onChange={setBack} label={label} />

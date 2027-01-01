@@ -1,5 +1,11 @@
 // Edit a sent message and Retry a turn (CHAT.md): what the screen asks and gets.
-import type { SendMessageRequest, Session, Turn } from './types.js';
+import type { SendMessageRequest, Session, Turn, UndoPreview } from './types.js';
+
+/** What Sink can take back of the edited turn and the later ones, and what it can't (the skipped ones). */
+export interface EditPreview extends UndoPreview {
+  /** The agent ran commands there. Sink doesn't know which files a command changed. */
+  commands: boolean;
+}
 
 export interface EditMessageRequest extends Omit<SendMessageRequest, 'mode'> {
   /** What happens to the files that the edited turn and the later ones changed. `undo`: Undo turn for each of them. */

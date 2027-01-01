@@ -59,7 +59,7 @@ try {
     const press = (locator) => (touch ? locator.tap() : locator.click());
     const fork = page.getByRole('button', { name: 'Fork from here', exact: true });
     const turn = page.locator('[data-turn-id]');
-    const line = page.getByText('Both chats work in the same files.');
+    const line = page.getByText('Both chats work in the same files');
     const snap = async (shot) => {
       if (process.env.SHOTS)
         await page.screenshot({ path: path.join(process.env.SHOTS, `fork-${where}-${shot}.png`) });
@@ -97,11 +97,14 @@ try {
     await settled(made[0].id, 3);
     await turn.nth(2).waitFor();
     const [lineBox, own] = [await line.boundingBox(), await turn.nth(2).boundingBox()];
+    check(`${where}: two lines, however long the name is`, lineBox.height < 24, lineBox.height);
     check(`${where}: the line stands before what is new`, lineBox.y < own.y);
     await line.scrollIntoViewIfNeeded();
     await snap('goes-on');
 
-    await press(page.getByRole('button', { name: 'First idea', exact: true }).last());
+    await press(
+      page.getByRole('button', { name: name.replace(/ \(fork.*/, ''), exact: true }).last(),
+    );
     await page.locator('[data-turn-id]', { hasText: 'Third idea' }).waitFor();
     check(`${where}: the line leads back to the first chat`, (await line.count()) === 0);
   };
@@ -135,9 +138,11 @@ try {
     storageState: await desktop.storageState(),
   });
   const other = await newChat('pi', ...THREE);
+  const long = 'A first chat with a name that is far too long for one line on a phone';
+  await call(`/sessions/${other}`, { customLabel: long }, 'PATCH');
   const phonePage = await phone.newPage();
   await phonePage.goto(`${base}/?phone-session=${other}`);
-  await look(phonePage, 'phone', true, other, 'First idea (fork 2)');
+  await look(phonePage, 'phone', true, other, `${long} (fork)`);
 } catch (err) {
   failed += 1;
   console.log('FAIL', err);

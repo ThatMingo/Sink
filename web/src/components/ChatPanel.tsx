@@ -276,6 +276,8 @@ interface TurnViewProps {
   undoRefused?: string;
   /** Whether the chat can go on from before this message (**Edit**, **Retry**). */
   editable: boolean;
+  /** Retry stands only under the last reply: an older one would take the chat's later part away at one press. */
+  retryable: boolean;
   onJumpToSteps: (turnId: string, stepId?: string) => void;
   onOpenFile?: (path: string, opts?: { line?: number; highlightDiff?: boolean }) => void;
   onOpenLocalHref?: (href: string) => void;
@@ -289,6 +291,7 @@ const TurnView = memo(function TurnView({
   projectId,
   undoRefused,
   editable,
+  retryable,
   hideFilesChanged,
   harness,
   settings,
@@ -492,7 +495,7 @@ const TurnView = memo(function TurnView({
             ) : null}
             <ReplyButton text={turn.answerText || buildCopyableReplyMarkdown(turn)} phone={phone} />
             <ForkButton turn={turn} phone={phone} />
-            {editable ? <RetryButton turn={turn} phone={phone} /> : null}
+            {editable && retryable ? <RetryButton turn={turn} phone={phone} /> : null}
             <span
               style={{
                 marginLeft: buildCopyableReplyMarkdown(turn) ? 14 : 8,
@@ -1347,6 +1350,7 @@ export function ChatPanel({
                             hideFilesChanged={hideFilesChanged}
                             undoRefused={undoRefused}
                             editable={canEdit(session, turns, idx, phoneTranscript?.hasOlder)}
+                            retryable={idx === turns.length - 1}
                             onJumpToSteps={turnActions.jumpToSteps!}
                             onOpenFile={turnActions.openFile}
                             onOpenLocalHref={turnActions.openLocalHref}
