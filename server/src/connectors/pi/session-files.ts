@@ -8,7 +8,13 @@ import { workspaceHost } from '../../workspace/host.js';
 import { lookAt } from '../../workspace/look.js';
 import type { HarnessProvider, LoadedSessionTranscript } from '../types.js';
 import { piErrorWords } from './error-words.js';
-import { classifyPiTool, extractTextFromPiContent, piFileDiff, piReportEvent } from './events.js';
+import {
+  classifyPiTool,
+  extractTextFromPiContent,
+  piToolAnswerText,
+  piFileDiff,
+  piReportEvent,
+} from './events.js';
 import { piModelName } from './models.js';
 
 // ----------------------------------------------------------------------------
@@ -577,7 +583,7 @@ export async function parsePiTranscriptFromFile(
       const toolCallId = typeof msg.toolCallId === 'string' ? msg.toolCallId : '';
       const step = toolCallId ? stepByToolCallId.get(toolCallId) : undefined;
       if (step) {
-        const outputText = extractTextFromPiContent(msg.content);
+        const outputText = piToolAnswerText(msg.content);
         step.output = outputText || null;
         step.completedAt = msgTs;
         const dur = Date.parse(msgTs) - Date.parse(step.startedAt);

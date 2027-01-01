@@ -36,6 +36,7 @@ import {
   resetCodexBaseInstructionsCache,
   resolveCodexBinary,
 } from '../codex-rpc.js';
+import { pictureFile, picturesInChat } from '../step-pictures.js';
 import type {
   DiscoveredExternalSession,
   HarnessConnector,
@@ -625,6 +626,23 @@ export function createCodexConnectorObject(codex: CodexRuntime): HarnessConnecto
 
     exportChat(_projectPath, threadId) {
       return exportCodexChat(getCodexHomeDir(opts.dataDir), threadId);
+    },
+
+    async stepPictures(_projectPath, threadId, step) {
+      const id = step.toolCallId ?? step.id;
+      // A subagent's work is in a chat of its own.
+      for (const chat of new Set([threadId, step.subagentId ?? threadId])) {
+        const files = await exportCodexChat(getCodexHomeDir(opts.dataDir), chat);
+        const found = await picturesInChat(files, id, ({ payload }) => {
+          const item = payload as Record<string, unknown> | undefined;
+          return /_call_output$/.test(String(item?.type)) && item?.call_id === id
+            ? item.output
+            : null;
+        });
+        if (found.length > 0) return found;
+      }
+      const viewed = (step.input as { path?: unknown } | null | undefined)?.path;
+      return step.toolName === 'imageView' && typeof viewed === 'string' ? pictureFile(viewed) : [];
     },
 
     async importChats(projectPath, files) {

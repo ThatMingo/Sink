@@ -35,6 +35,7 @@ import {
   providerOfModel,
 } from '../harness-providers.js';
 import { PI_FORMATS, piModelsFileSinkNames } from '../pi-models-config.js';
+import { picturesInChat } from '../step-pictures.js';
 import type {
   DiscoveredExternalSession,
   HarnessConnector,
@@ -649,6 +650,15 @@ export function createPiConnectorObject(pi: PiRuntime): HarnessConnector {
       );
       const root = file && (await piSessionsRootOf(getPiAgentDir(dataDir), file));
       return root ? [await exportFile(file, path.basename(file), root)] : [];
+    },
+
+    async stepPictures(projectPath, externalSessionId, step, options) {
+      const files = await this.exportChat!(projectPath, externalSessionId, options);
+      const id = step.toolCallId ?? step.id;
+      return picturesInChat(files, id, (line) => {
+        const message = line.message as Record<string, unknown> | undefined;
+        return message?.role === 'toolResult' && message.toolCallId === id ? message.content : null;
+      });
     },
 
     async importChats(projectPath, files) {

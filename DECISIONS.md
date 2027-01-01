@@ -4,6 +4,16 @@ Per `SINK-WEB.md` §7, every gap or macOS-to-web adaptation not explicitly decid
 
 **Don't read it whole: search it for your topic.** A decision that is replaced moves to [`docs/history/REPLACED-DECISIONS.md`](docs/history/REPLACED-DECISIONS.md), with what replaced it. Some older sections still tell of a way that later sections changed: the newer date wins.
 
+## Pictures an agent looked at show in their step (2027-01-01)
+
+Checked with Codex 0.180.0 (run with a stand-in model: what it keeps of a viewed picture and of an MCP tool's), Claude Agent SDK 0.3.358 and Pi 1.12.0, the newest on that day.
+
+- **Read from the harness's own file of the chat when the step is opened,** not kept a second time by Sink. Nothing has to be cleaned up, opening a chat stays as fast as it is, and chats from before show their pictures too. The price: when the harness has thrown a chat away, only the line "[Picture: …]" is left.
+- **The line in the output says where a picture was,** and how many. The screen asks for each by its number; if there is none, the line stays. So a text that only looks like such a line does no harm.
+- **Codex's own interface doesn't give the pictures back:** it shortens a big MCP answer, and names a viewed file only by its path. Its file has what the model was given, by the same id.
+- **The server looks at the bytes** and sends only PNG, JPEG, GIF, WebP and AVIF. An SVG could run scripts as a page of Sink's.
+- **Not for added (ACP) agents:** Sink has no file of their chats to read.
+
 ## A chat and its versions are one chat for every lock (2027-01-01)
 
 From Gemini's review of everything since 0.1.0. Most of its findings about Edit had one cause: each version is a chat of its own, and Sink looked only at the one that was asked for.

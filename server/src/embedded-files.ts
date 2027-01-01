@@ -32,6 +32,34 @@ export function embeddedFileOf(block: Record<string, unknown>): string | null {
   return null;
 }
 
+/** The same for a picture a harness only names by its place on the disk. */
+export function viewedPictureNote(file: string): string {
+  const kind = /\.(\w{1,5})$/.exec(file)?.[1]?.toUpperCase().replace(/^JPG$/, 'JPEG');
+  return kind ? `[Picture: ${kind}]` : '[Picture: unknown kind]';
+}
+
+/**
+ * Codex keeps a big answer of an MCP tool as one text: the answer's JSON with its middle cut out (seen with 0.180.0),
+ * so a picture in it can't be read from there. What was said around it comes back, with the picture named.
+ */
+export function withoutCutPictures(text: string): string {
+  if (text.length < LONG || !text.startsWith('{"content":[')) return text;
+  const named = text.replace(
+    /\{"type":"image","data":"[^"]{1000,}"(?:,"mimeType":"image\/([\w.-]+)[^"]*")?\}/g,
+    (_all, kind?: string) =>
+      JSON.stringify({ type: 'text', text: viewedPictureNote(`picture.${kind ?? 'png'}`) }),
+  );
+  if (named === text) return text;
+  try {
+    const { content } = JSON.parse(named) as { content: unknown[] };
+    return content
+      .map((block) => (block as { text?: unknown }).text ?? JSON.stringify(block))
+      .join('\n');
+  } catch {
+    return named;
+  }
+}
+
 /** Shorter than this, base64 text costs nothing and may be what a program really printed. */
 const LONG = 1000;
 const LONG_BASE64 = /[A-Za-z0-9+/=]{1000}/;

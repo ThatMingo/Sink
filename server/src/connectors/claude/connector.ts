@@ -13,6 +13,7 @@ import {
   signInModelId,
   signInModelName,
 } from '@sink/shared';
+import { picturesInChat } from '../step-pictures.js';
 import type { ClaudeModelRoute } from './models.js';
 import {
   anyInWorkspace,
@@ -665,6 +666,19 @@ export function createClaudeConnectorObject(claude: ClaudeRuntime): HarnessConne
     async exportChat(projectPath, sessionId) {
       const { mod } = await claude.loadClaudeSdk();
       return exportClaudeChat({ mod, sessionStore, projectPath, sessionId });
+    },
+
+    async stepPictures(projectPath, sessionId, step) {
+      const { mod } = await claude.loadClaudeSdk();
+      const files = await exportClaudeChat({ mod, sessionStore, projectPath, sessionId });
+      const id = step.toolCallId ?? step.id;
+      return picturesInChat(files, id, (line) => {
+        const content = (line.message as { content?: unknown } | undefined)?.content;
+        if (!Array.isArray(content)) return null;
+        return (content as Record<string, unknown>[]).find(
+          (block) => block?.type === 'tool_result' && block.tool_use_id === id,
+        )?.content;
+      });
     },
 
     async importChats(projectPath, files) {

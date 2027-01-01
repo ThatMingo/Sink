@@ -1,0 +1,1 @@
+- New: when an agent looks at a picture or takes a screenshot, open that step to see it. A click makes it large.

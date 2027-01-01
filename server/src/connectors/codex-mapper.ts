@@ -1,7 +1,12 @@
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { parseUnifiedDiff, type ApprovalResolution } from '@sink/shared';
-import { dataAddressNote, embeddedFileOf } from '../embedded-files.js';
+import {
+  dataAddressNote,
+  embeddedFileOf,
+  viewedPictureNote,
+  withoutCutPictures,
+} from '../embedded-files.js';
 import {
   buildCodexQuestionForm,
   buildMcpElicitationForm,
@@ -324,7 +329,7 @@ function serializeMcpResult(
         'text' in block &&
         typeof (block as { text?: unknown }).text === 'string'
       ) {
-        parts.push((block as { text: string }).text);
+        parts.push(withoutCutPictures((block as { text: string }).text));
       } else {
         const file =
           block && typeof block === 'object'
@@ -564,6 +569,7 @@ export function mapCodexItemToStep(
         status: 'completed',
         startedAt: startedAtIso,
         input: { path: item.path },
+        output: viewedPictureNote(item.path),
       };
     }
 
