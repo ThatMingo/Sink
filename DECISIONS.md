@@ -63,6 +63,15 @@ Read on 2026-12-30 in the source of the newest versions: oMLX 0.8.9, llama-swap 
 - **While the Code Editor is Off the names are grayed out** like every other file link (`CHAT.md`, "Links").
 - **A `%20` in a file link is read as a space on the computer too,** as the phone already did.
 
+## Where Sink goes (owner, 2026-12-31)
+
+The direction only; how each part is built is open. The ideas and the order: `SINK-STATUS.md`, "What's next" and "One Sink in three parts".
+
+- **One Sink, never several versions.** Core, the Workspace and the page are its parts, and the person chooses where the Workspace runs: in Docker (recommended) or directly on the computer. Several versions would mean fixing every fault several times.
+- **Someone with one computer never sees anything about several.**
+- **Delegation comes before Sink without Docker.** It lives in Core and the other changes the Workspace, so neither waits for the other. Where they meet, `DELEGATION-IDEAS.md` has two rules.
+- **Several users in one Sink: not now, but don't wall it off.** No new thing should make it needlessly hard later, and nothing extra is built for it.
+
 ## Short rules (2026-12-30)
 
 - **One short rules file and pages beside it,** because newer models work better with few rules and with details they open when they need them ([Anthropic, 2026-07-24](https://claude.com/blog/the-new-rules-of-context-engineering-for-claude-5-generation-models), read 2026-12-30). The test for each line: would something go wrong without it?
