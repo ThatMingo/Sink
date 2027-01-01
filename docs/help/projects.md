@@ -8,8 +8,8 @@ The Projects Panel lists projects and the sessions (chats) in them.
 - **Right-click a session:** rename, pin, export as Markdown, export for another Sink, delete. While its harness program runs, there is also **Close** with the harness's name. Some harnesses can't delete a chat.
 - **Fork a chat:** the button with the branch under a reply opens a new chat with everything up to there, so you can try another way. The first chat stays as it is. Both chats work in the same files. For Claude Code, Codex and Pi. A Codex chat with a fork can be deleted only after the fork.
 - **Edit a sent message:** the pencil under your message puts it back into the message box. Change it and send it: the chat goes on from there.
-- **Retry:** the round arrow under a reply sends the same message again.
-- **Earlier versions:** after an edit or a retry, the chat as it was stays, behind the small row under the chat in the list. If files were changed after that message, Sink asks whether to take the changes back too. They stay unless you say so. Edit and Retry work for Claude Code, Codex and Pi, once the agent is done.
+- **Retry:** the round arrow under the last reply sends the same message again.
+- **Earlier versions:** after an edit or a retry, the chat as it was stays, behind the small row under the chat in the list. If files were changed after that message, Sink asks whether to take the changes back too. They stay unless you say so. What a command changed, Sink can't take back. Edit and Retry work for Claude Code, Codex and Pi, once the agent is done.
 - **A lock on a session** means that it can only be read. The Chat says why, for example that its harness isn't signed in.
 - **The dot at a harness icon** is green while that session's harness program runs.
 - **Order:** drag projects. Sessions are sorted by last use, pinned ones first.

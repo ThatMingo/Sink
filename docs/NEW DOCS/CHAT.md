@@ -107,7 +107,7 @@ How the Chat shows a session, how the composer talks to the agent, and how Sink 
 - **Reply** under a message, the user's or the agent's, puts it into the composer as a Markdown quote, after what is typed there, with the cursor below it. A message longer than 6 lines or 400 characters is quoted by its start. **Reply** beside words marked in the transcript quotes exactly those words. A read-only session has no **Reply** (owner, 2026-12-26).
 - **Fork from here** under an agent's reply opens a new chat with everything up to and including that reply (owner, 2026-12-31). The first chat stays as it is, and no message is sent.
 - A forked chat has the first chat's name with "(fork)", its harness, model and permissions, and no **Undo turn** for the replies that came along.
-- Forking changes no files: both chats work in the project's folder. A line in the new chat, after the last reply that came along, says so and leads to the first chat.
+- Forking changes no files: both chats work in the project's folder. Two short lines in the new chat, after the last reply that came along, say so and lead to the first chat. A long name is cut off.
 - Fork is offered where the harness can fork a chat (Claude Code, Codex and Pi today), on the computer and on the phone page. A reply the harness doesn't know any more has no **Fork from here**.
 - When a harness still needs the first chat for the fork (Codex today), deleting the first chat is refused with the reason.
 - Text the user marks and copies in the Chat reads as it shows: a link stays in its line, without its icon.
@@ -194,9 +194,9 @@ How the Chat shows a session, how the composer talks to the agent, and how Sink 
 - Typing `- ` or `1. ` at the start of a line starts a Markdown list.
 - A setting decides what Enter does: send, or start a new line.
 - **Edit message** under a sent message puts it into the composer, with its attachments. A line above says that a sent message is being edited, and **Cancel** brings back what was typed there before. Sending it goes on from before that message: what came after it is no longer in the chat (owner, 2026-12-31).
-- **Retry** under an agent's reply does the same with the same words, right away.
+- **Retry** does the same with the same words, right away. It stands only under the last reply, so that one press never takes a longer part of the chat away (owner, 2027-01-01).
 - Nothing is lost: the chat as it was stays whole, as an earlier version. The chat keeps its name, its pin, its queue and its place in the list, also when it is edited more than once. An earlier version says at its end that it is one, and leads to the newest.
-- When Sink can take back file changes of the replies that are left behind, it asks first. The files stay as they are unless the user turns on **Take back the changed files too**. That is **Undo turn** for each of these replies, the newest first, with its rules and its list. Otherwise nothing is asked.
+- When Sink can take back file changes of the replies that are left behind, it asks first. The files stay as they are unless the user turns on **Take back the changed files too**. That is **Undo turn** for each of these replies, the newest first, with its rules and its list. Otherwise nothing is asked. When files were changed and Sink can't take that back, or when the agent ran commands, which may have changed files, Sink says so after sending (owner, 2027-01-01).
 - Edit and Retry are offered where the harness can fork a chat (Claude Code, Codex and Pi today), on the computer and on the phone page, and work only while the chat's agent isn't working. Helper chats, read-only sessions and messages that other agents sent don't have them.
 
 ## Approvals

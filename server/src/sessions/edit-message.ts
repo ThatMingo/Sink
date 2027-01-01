@@ -3,9 +3,9 @@
 import type {
   EditMessageRequest,
   EditMessageResponse,
+  EditPreview,
   Session,
   Turn,
-  UndoPreview,
 } from '@sink/shared';
 import type { SessionManager } from '../session-manager.js';
 import { StoreError } from '../store.js';
@@ -43,15 +43,25 @@ export async function previewEditMessage(
   sm: SessionManager,
   sessionId: string,
   turnId: string,
-): Promise<UndoPreview> {
+): Promise<EditPreview> {
   const session = sm.store.getSession(sessionId);
   if (!session) throw new StoreError('Session not found', 404);
   assertFree(sm, session);
-  const all: UndoPreview = { files: [], skippedFiles: [], branches: [], skippedBranches: [] };
+  const turns = sm.store.getSessionTurns(sessionId);
+  const gone = leftBehind(turns, turnId);
+  const all: EditPreview = {
+    files: [],
+    skippedFiles: [],
+    branches: [],
+    skippedBranches: [],
+    commands: gone.some((t) =>
+      t.workItems.some((i) => i.type === 'step' && i.step.kind === 'command'),
+    ),
+  };
   // What a later turn changed again looks "changed since" from an earlier one: the newest turn's word counts.
   const files = new Set<string>();
   const branches = new Set<string>();
-  for (const turn of undoable(leftBehind(sm.store.getSessionTurns(sessionId), turnId))) {
+  for (const turn of undoable(gone)) {
     const one = await sm.changes.previewUndo(sessionId, turn.id);
     if (!one) continue;
     const news = (seen: Set<string>) => (item: { name: string }) => !seen.has(item.name);
@@ -61,6 +71,18 @@ export async function previewEditMessage(
     all.skippedBranches.push(...one.skippedBranches.filter(news(branches)));
     for (const { name } of [...one.files, ...one.skippedFiles]) files.add(name);
     for (const { name } of [...one.branches, ...one.skippedBranches]) branches.add(name);
+  }
+  // Changes the chat shows, without a way back: Sink never had a copy, or it stayed with the chat this one was forked from.
+  const forkedAt = turns.findIndex((t) => t.id === session.forkedFrom?.turnId);
+  for (const turn of gone) {
+    if (turn.canUndo || turn.undone) continue;
+    const reason =
+      turns.indexOf(turn) <= forkedAt ? 'changed before the fork' : 'Sink has no copy from before';
+    for (const { path: name, undone } of turn.filesChanged ?? [])
+      if (!undone && !files.has(name)) {
+        files.add(name);
+        all.skippedFiles.push({ name, reason });
+      }
   }
   return all;
 }

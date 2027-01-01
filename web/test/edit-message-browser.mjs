@@ -76,7 +76,7 @@ try {
     };
     await button('Edit message').nth(2).waitFor();
     check(`${where}: Edit under each message`, (await button('Edit message').count()) === 3);
-    check(`${where}: Retry under each reply`, (await button('Retry').count()) === 3);
+    check(`${where}: Retry only under the last reply`, (await button('Retry').count()) === 1);
 
     // Cancel brings back what stood there.
     await box.fill('Half a thought');
@@ -105,6 +105,9 @@ try {
         .first(),
     );
     await message('Fake answer to: Second idea, better').waitFor();
+    // The fake runs a command for each message: what that changed can't be taken back, and nobody else says so.
+    await page.getByText('The files stay as they are').first().waitFor();
+    await snap('files-stay');
     check(`${where}: what came after is not there`, (await message('Third idea').count()) === 0);
     const second = await newestOf(first);
     check(`${where}: the old chat is an older version`, Boolean(second), second);
@@ -120,7 +123,7 @@ try {
     const wide = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
     check(`${where}: nothing sticks out`, wide <= 0, wide);
 
-    await press(button('Retry').nth(1));
+    await press(button('Retry'));
     let third = null;
     for (let i = 0; i < 100 && !third; i++) {
       third = await newestOf(second);
@@ -163,7 +166,7 @@ try {
   // Changed files: Sink asks, and keeps them unless told otherwise.
   const files = await newChat('codex', 'First idea', 'files');
   await show(page, files);
-  await page.getByRole('button', { name: 'Retry', exact: true }).nth(1).click();
+  await page.getByRole('button', { name: 'Retry', exact: true }).click();
   const dialog = page.getByRole('dialog');
   await dialog.getByText('Retry this message?').waitFor();
   const toggle = dialog.getByRole('switch', { name: 'Take back the changed files too' });
@@ -174,7 +177,7 @@ try {
   await dialog.getByRole('button', { name: 'Cancel' }).click();
   await page.waitForTimeout(300);
   check('files: Cancel changes nothing', !(await newestOf(files)));
-  await page.getByRole('button', { name: 'Retry', exact: true }).nth(1).click();
+  await page.getByRole('button', { name: 'Retry', exact: true }).click();
   await toggle.click();
   await dialog.getByRole('button', { name: 'Retry', exact: true }).click();
   await dialog.waitFor({ state: 'detached' });

@@ -4,12 +4,17 @@ Per `SINK-WEB.md` §7, every gap or macOS-to-web adaptation not explicitly decid
 
 **Don't read it whole: search it for your topic.** A decision that is replaced moves to [`docs/history/REPLACED-DECISIONS.md`](docs/history/REPLACED-DECISIONS.md), with what replaced it. Some older sections still tell of a way that later sections changed: the newer date wins.
 
+## Fork, Edit and Retry after the owner's test (2027-01-01)
+
+- **Retry only under the last reply** (owner): on the first one it took the whole chat away at one press. For an older message there is Edit, which shows what it does.
+- **Commands are told, not asked about:** Sink doesn't know which files a command changed, or whether it changed any. A question at each edit would be about nothing most of the time, so it is a short message after sending.
+
 ## Edit a sent message, Retry a turn: the buttons (2026-12-31)
 
 - **Edit uses the normal message box,** not a second one inside the chat: files, pasted text, models and the phone keyboard work there already. What was typed there before is kept, and comes back with **Cancel** or after sending.
 - **Which message is being edited is kept in the browser,** like the draft: after a reload or a closed app the old words must not go out as a new message.
 - **Sink asks about files only when it can take something back,** and the switch is off: a question without a choice only costs a click. Keeping is the safe answer.
-- **Retry stands under the reply, Edit under the message,** since that is what each one is about.
+- **Retry stands under the reply, Edit under the message,** since that is what each one is about. Since 2027-01-01 only under the last reply.
 - **Earlier versions share the row of the helper chats:** one row under a chat, not two.
 - The harness's capabilities "Edit sent message" and "Retry turn" now say **available** for Claude Code, Codex and Pi, because Sink does both by forking.
 

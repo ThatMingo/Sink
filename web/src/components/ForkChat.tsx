@@ -96,7 +96,9 @@ export function ChatDivider({ children }: { children: ReactNode }) {
   return (
     <div style={{ display: 'flex', alignItems: 'center', gap: 10, margin: '4px 0' }}>
       {line}
-      <span style={{ fontSize: 12, fontWeight: 600, color: 'var(--text-1)' }}>{children}</span>
+      <span style={{ minWidth: 0, fontSize: 12, fontWeight: 600, color: 'var(--text-1)' }}>
+        {children}
+      </span>
       {line}
     </div>
   );
@@ -113,33 +115,36 @@ function ForkedFromLine({ sessionId }: { sessionId: string }) {
   const forks = useContext(ForkContext);
   const first = useSink().sessions.find((s) => s.id === sessionId);
   if (!first) return <ChatDivider>Forked from a chat that is deleted</ChatDivider>;
+  const name = first.customLabel || first.title;
   return (
     <ChatDivider>
-      <span
-        style={{
-          display: 'block',
-          textAlign: 'center',
-          textWrap: 'balance',
-          overflowWrap: 'anywhere',
-        }}
-      >
-        Forked from{' '}
-        <button
-          type="button"
-          onClick={() => forks?.open(first.projectId, first.id)}
-          style={{
-            padding: 0,
-            border: 'none',
-            background: 'none',
-            font: 'inherit',
-            color: 'inherit',
-            textDecoration: 'underline',
-            cursor: 'pointer',
-          }}
-        >
-          {first.customLabel || first.title}
-        </button>
-        . Both chats work in the same files.
+      <span style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 2 }}>
+        <span style={{ display: 'flex', gap: 4, maxWidth: '100%' }}>
+          <span style={{ flexShrink: 0 }}>Forked from</span>
+          <button
+            type="button"
+            title={name}
+            onClick={() => forks?.open(first.projectId, first.id)}
+            style={{
+              minWidth: 0,
+              overflow: 'hidden',
+              textOverflow: 'ellipsis',
+              whiteSpace: 'nowrap',
+              padding: 0,
+              border: 'none',
+              background: 'none',
+              font: 'inherit',
+              color: 'inherit',
+              textDecoration: 'underline',
+              cursor: 'pointer',
+            }}
+          >
+            {name}
+          </button>
+        </span>
+        <span style={{ color: 'var(--text-3)', textAlign: 'center' }}>
+          Both chats work in the same files
+        </span>
       </span>
     </ChatDivider>
   );

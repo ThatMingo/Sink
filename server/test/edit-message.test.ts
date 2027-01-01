@@ -45,7 +45,7 @@ beforeEach(async () => {
       native.set(id, turns.slice(0, turns.findIndex((t) => t.externalTurnId === point.last) + 1));
       return { externalSessionId: id };
     },
-    // "write a=1" writes 1 into the file a.
+    // "write a=1" writes 1 into the file a, "run" runs a command.
     sendTurn: async (ctx) => {
       sent.push({ chat: ctx.externalSessionId, text: ctx.text });
       const chat = ctx.externalSessionId ?? `new-${sent.length}`;
@@ -62,6 +62,14 @@ beforeEach(async () => {
         fs.writeFileSync(file(name), text!);
         ctx.onEvent({ type: 'step_complete', stepId: id, patch: { status: 'completed' } });
         await sm.changes.filesSoFar(ctx.turnId);
+      }
+      if (ctx.text === 'run') {
+        const step = { id: crypto.randomUUID(), kind: 'command', verb: 'Run', target: 'ls' };
+        const at = new Date().toISOString();
+        ctx.onEvent({
+          type: 'step_start',
+          step: { ...step, status: 'completed', startedAt: at } as never,
+        });
       }
       const answerText = `did ${ctx.text}`;
       const now = new Date().toISOString();
@@ -189,6 +197,25 @@ describe('Editing a sent message', () => {
     });
     await done(session.id);
     assert.deepEqual([read('a'), skipped.map((s) => s.name)], ['mine', ['a']]);
+  });
+
+  it('says what it can’t take back: commands, and changes from before a fork', async () => {
+    const first = await chat('one', 'write a=1', 'run');
+    const [one, write, run] = ws.store.getSessionTurns(first);
+    const plan = (id: string, turn: Turn) => sm.previewEditMessage(id, turn.id);
+    assert.equal((await plan(first, one!)).commands, true);
+    assert.equal((await plan(first, run!)).commands, true);
+    assert.deepEqual((await plan(first, write!)).skippedFiles, []);
+
+    const fork = await sm.forkChat(first, write!.id);
+    const [, copy] = ws.store.getSessionTurns(fork.id);
+    assert.deepEqual(await plan(fork.id, copy!), {
+      files: [],
+      skippedFiles: [{ name: 'a', reason: 'changed before the fork' }],
+      branches: [],
+      skippedBranches: [],
+      commands: false,
+    });
   });
 
   it('takes the queue and the helpers of the turns that came along with it', async () => {
