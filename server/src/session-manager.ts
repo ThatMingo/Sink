@@ -18,6 +18,7 @@ import {
   type HarnessStatus,
   type HarnessUpdateResponse,
   listHarnessIds,
+  type MessageVersions,
   type Project,
   type QueuedMessage,
   type ResolveApprovalRequest,
@@ -90,7 +91,6 @@ import {
   promotePendingAnswerBeforeWork,
   scheduleTurnPersist,
   type SendOrigin,
-  sendTurn,
   syncLegacyApprovalModeFromPermissionModes,
   validateRequestedPermissionModes,
 } from './sessions/send.js';
@@ -111,6 +111,7 @@ import {
 import { ChatsToDelete } from './sessions/chats-to-delete.js';
 import { deleteChat } from './sessions/delete-chat.js';
 import { editMessage, previewEditMessage } from './sessions/edit-message.js';
+import { messageVersions, sendInVersion } from './sessions/versions.js';
 import { exportChat } from './sessions/export-chat.js';
 import { forkAndSend } from './sessions/fork-and-send.js';
 import { forkChat } from './sessions/fork-chat.js';
@@ -423,6 +424,10 @@ export class SessionManager {
     return editMessage(this, sessionId, turnId, req);
   }
 
+  messageVersions(sessionId: string): MessageVersions[] {
+    return messageVersions(this, sessionId);
+  }
+
   /** A new chat with everything up to the end of this turn. */
   forkChat(sessionId: string, turnId: string): Promise<Session> {
     return forkChat(this, sessionId, turnId);
@@ -482,7 +487,7 @@ export class SessionManager {
     queued?: QueuedMessage;
     steered?: boolean;
   }> {
-    return sendTurn(this, sessionId, req, origin);
+    return sendInVersion(this, sessionId, req, origin);
   }
 
   scheduleTurnPersist(state: ActiveTurnState, immediate = false): void {

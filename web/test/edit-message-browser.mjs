@@ -1,5 +1,6 @@
 // Edit a sent message and Retry a turn (CHAT.md): Edit puts the message into the message box, and sending it goes on
-// from before it; Retry does the same with the same words. The chat as it was stays, folded under the new one. When the
+// from before it; Retry does the same with the same words. The chat as it was stays: arrows
+// under the message lead to it. When the
 // replies after it changed files, Sink asks what happens to them. Computer and phone.
 // Run against an isolated fake Sink with SINK_FAKE_FORKS=on:
 // SINK_URL=http://127.0.0.1:3091 node web/test/edit-message-browser.mjs
@@ -131,8 +132,38 @@ try {
     }
     const again = await said(third, 2);
     check(`${where}: Retry sends the same words`, again.join('|') === now.join('|'), again);
+
+    // The arrows under the message lead through its three versions, and it stays where it is.
+    const arrows = page.getByRole('group', { name: 'Versions' });
+    const shows = (words) => page.getByText(words, { exact: true }).waitFor();
+    await shows('3 of 3');
+    check(`${where}: arrows under that message only`, (await arrows.count()) === 1);
     await page.waitForTimeout(400);
-    return third;
+    await snap('versions');
+    await press(button('Previous version'));
+    await shows('2 of 3');
+    await press(button('Previous version'));
+    await shows('1 of 3');
+    await message('Fake answer to: Third idea').waitFor();
+    await page.waitForTimeout(400);
+    await snap('first-version');
+    check(`${where}: the first one`, await button('Previous version').isDisabled());
+    const inView = await arrows.first().evaluate((el) => {
+      const { top, bottom } = el.getBoundingClientRect();
+      return top > 0 && bottom < innerHeight;
+    });
+    check(`${where}: the message stays in view`, inView);
+    check(`${where}: looking changes nothing`, !(await newestOf(third)));
+
+    // Writing there goes on there: that version stands in the list now.
+    await box.fill('Fourth idea');
+    await press(button('Send').or(button('Send message')).first());
+    await message('Fake answer to: Fourth idea').waitFor();
+    const old4 = await said(first, 4);
+    check(`${where}: goes on in the old version`, old4.at(-1) === 'Fourth idea', old4);
+    check(`${where}: and it stands in the list`, (await newestOf(third)) === first);
+    await shows('1 of 3');
+    return first;
   };
 
   const show = async (page, sessionId) => {
@@ -151,21 +182,15 @@ try {
   await show(page, first);
   await look(page, 'desktop', false, first);
 
-  // The list: one chat, and the older versions behind one row.
-  const row = page.getByRole('button', { name: '2 earlier versions' });
-  await row.click();
-  await page.screenshot({ path: path.join(process.env.SHOTS ?? '/tmp', 'edit-desktop-list.png') });
+  // The list: one chat, and nothing of its versions.
   const rows = page.locator('[role="button"]', { hasText: /^Cx?.*First idea/ });
-  await rows.last().click();
-  await page.getByText('An earlier version, from before an edit.').waitFor();
-  if (process.env.SHOTS)
-    await page.screenshot({ path: path.join(process.env.SHOTS, 'edit-desktop-older.png') });
-  await page.getByRole('button', { name: 'Open the newest', exact: true }).click();
-  await page.getByText('An earlier version, from before an edit.').waitFor({ state: 'detached' });
+  await rows.first().waitFor();
+  check('list: one row', (await rows.count()) === 1, await rows.count());
+  check('list: no word of versions', (await page.getByText('earlier version').count()) === 0);
 
   // Deleting the chat: every version goes, and its fork only when asked.
   const mine = (await chats()).find((s) => !s.olderVersionOf);
-  const [reply] = await settled(mine.id, 2);
+  const [reply] = await settled(mine.id, 4);
   await call(`/sessions/${mine.id}/turns/${reply.id}/fork`, { text: 'A fork' });
   await page.getByText('First idea (fork)').first().waitFor();
   await rows.filter({ hasNotText: '(fork)' }).first().click({ button: 'right' });

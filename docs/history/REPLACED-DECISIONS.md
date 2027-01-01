@@ -2,6 +2,12 @@
 
 **None of these count any more.** They moved here word for word from [`DECISIONS.md`](../../DECISIONS.md), each with what replaced it, so that nobody builds by them or tries the same thing twice without knowing.
 
+## Edit a sent message: where earlier versions stand (2026-12-31)
+
+**Replaced by:** "Fork, Edit and Retry after the owner's test" (2027-01-01): arrows under the message.
+
+- **Earlier versions share the row of the helper chats:** one row under a chat, not two.
+
 ## Edit Layout: a clash with another device (2026-12-04)
 
 **Replaced by:** "Save in Edit Layout always saves" (2026-12-30).

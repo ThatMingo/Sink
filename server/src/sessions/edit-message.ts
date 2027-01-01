@@ -10,19 +10,15 @@ import type {
 import type { SessionManager } from '../session-manager.js';
 import { StoreError } from '../store.js';
 import { forkableChat, forkAfter, saveForkedChat } from './fork-chat.js';
-import { versionsOf } from './delete-chat.js';
 import { deriveSessionTitle } from './helpers.js';
 import { deleteSession } from './session-ops.js';
+import { asOlderVersion, versionsOf, works } from './versions.js';
 
 /** Chats in which a message is being edited: a second press must not fork them again. */
 const editing = new WeakMap<SessionManager, Set<string>>();
 
-/** Also while only its background agents work: they still change files, and the harness goes on after them. */
-const works = (sm: SessionManager, { id }: Session): boolean =>
-  sm.activeTurns.has(id) || sm.background.of(id).length > 0;
-
 function assertFree(sm: SessionManager, session: Session): void {
-  if (versionsOf(sm, session).some((version) => works(sm, version)))
+  if (works(sm, versionsOf(sm, session)))
     throw new StoreError('The agent is working. Edit the message once it is done.', 409);
   if (sm.undoing.has(session.id))
     throw new StoreError('Undo turn is running. Edit the message once it is done.', 409);
@@ -118,7 +114,7 @@ function becomeOlderVersions(
   for (const s of sm.store.listSessions()) {
     let changed: Partial<Session> | null = null;
     const askedIn = s.helperOf?.sessionId === sessionId && turnIds.get(s.helperOf.askedInTurnId);
-    if (versions.has(s.id)) changed = { olderVersionOf: nextId, pinned: false, queuedMessages: [] };
+    if (versions.has(s.id)) changed = asOlderVersion(s, nextId);
     else if (askedIn)
       changed = { helperOf: { ...s.helperOf!, sessionId: nextId, askedInTurnId: askedIn } };
     if (changed)

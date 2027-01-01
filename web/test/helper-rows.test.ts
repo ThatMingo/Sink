@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import type { Session } from '@sink/shared';
 import {
+  chatInList,
   deletableHelpers,
   forksOf,
   helpersRowLabel,
@@ -56,7 +57,7 @@ describe('helper chats in the session list', () => {
     assert.deepEqual(forksOf(list, 'other'), []);
   });
 
-  it('puts the older versions of an edited chat, and their helpers, under the newest one', () => {
+  it('leaves out the older versions of an edited chat; their helpers stand under the one in the list', () => {
     const { chats, helpers } = splitHelpers([
       chat('new'),
       chat('old', undefined, { olderVersionOf: 'new' }),
@@ -65,9 +66,12 @@ describe('helper chats in the session list', () => {
       chat('alone', undefined, { olderVersionOf: 'gone' }),
     ]);
     assert.deepEqual(ids(chats), ['new', 'alone']);
-    assert.deepEqual(ids(helpers.get('new')), ['old', 'h1', 'h2']);
-    assert.equal(helpersRowLabel(helpers.get('new')!), '2 helper chats · 1 earlier version');
-    assert.equal(helpersRowLabel([helpers.get('new')![0]!]), '1 earlier version');
+    assert.deepEqual(ids(helpers.get('new')), ['h1', 'h2']);
+    const list = [chat('new'), chat('old', undefined, { olderVersionOf: 'new' })];
+    assert.deepEqual(
+      ['new', 'old', 'gone', null].map((id) => chatInList(list, id)),
+      ['new', 'new', 'gone', null],
+    );
   });
 
   it('says how many there are and how many work', () => {

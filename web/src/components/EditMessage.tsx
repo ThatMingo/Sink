@@ -1,5 +1,5 @@
 // Edit a sent message and Retry a turn (CHAT.md): the chat goes on from before that message. As it was, it stays as an
-// older version, under the new one in the list.
+// older version, which the arrows under the message lead to.
 import {
   createContext,
   type ReactNode,
@@ -26,7 +26,7 @@ import { setEditing, useEditing } from '../state/editing';
 import { newPhoneMessageId } from '../state/phone-drafts';
 import { type SendMessagePayload, useSink } from '../state/store';
 import { editMessageTopic } from '../state/workspace-events';
-import { ChatDivider, ForkContext } from './ForkChat';
+import { useHasVersions, VersionArrows } from './MessageVersions';
 import { SinkButton, SinkDialog, SinkIconButton, SinkToggle } from './primitives';
 import { UndoList } from './UndoTurnDialog';
 
@@ -160,7 +160,7 @@ function FilesQuestion({ plan, retry, answer }: Question) {
       kind="confirm"
       width={450}
       title={retry ? 'Retry this message?' : 'Send the edited message?'}
-      body="The chat goes on from this message. What came after it stays in an earlier version of the chat."
+      body="The chat goes on from this message. The arrows under it lead back to what came after it."
       okLabel={retry ? 'Retry' : 'Send'}
       onCancel={() => answer(null)}
       onConfirm={() => answer(back ? 'undo' : 'keep')}
@@ -195,8 +195,20 @@ export const EditRefusedContext = createContext<string | undefined>(undefined);
 
 const WORKS = 'works once the agent is done.';
 
+/** Under a sent message: the arrows to its other versions, and **Edit**. */
+export function useMessageActions(turn: Turn, phone: boolean, editable: boolean): ReactNode {
+  const hasVersions = useHasVersions(turn.id);
+  if (!hasVersions && !editable) return null;
+  return (
+    <>
+      {hasVersions ? <VersionArrows turn={turn} phone={phone} /> : null}
+      {editable ? <EditButton turn={turn} phone={phone} /> : null}
+    </>
+  );
+}
+
 /** **Edit** under a sent message: puts it into the message box. */
-export function EditButton({ turn, phone }: { turn: Turn; phone: boolean }) {
+function EditButton({ turn, phone }: { turn: Turn; phone: boolean }) {
   const refused = useContext(EditRefusedContext);
   const { id: turnId, sessionId, userMessage } = turn;
   return (
@@ -324,38 +336,5 @@ function EditingNote({ fork, onCancel }: { fork: boolean; onCancel: () => void }
       </span>
       <SinkButton kind="secondary" size="S" label="Cancel" onClick={onCancel} />
     </div>
-  );
-}
-
-/** At the end of a chat's older version: where it goes on. */
-export function OlderVersionLine({ session }: { session: Session | null }) {
-  return session?.olderVersionOf ? <GoesOnIn sessionId={session.olderVersionOf} /> : null;
-}
-
-function GoesOnIn({ sessionId }: { sessionId: string }) {
-  const forks = useContext(ForkContext);
-  const next = useSink().sessions.find((s) => s.id === sessionId);
-  if (!next || !forks) return null;
-  return (
-    <ChatDivider>
-      <span style={{ display: 'block', textAlign: 'center', textWrap: 'balance' }}>
-        An earlier version, from before an edit.{' '}
-        <button
-          type="button"
-          onClick={() => forks.open(next.projectId, next.id)}
-          style={{
-            padding: 0,
-            border: 'none',
-            background: 'none',
-            font: 'inherit',
-            color: 'inherit',
-            textDecoration: 'underline',
-            cursor: 'pointer',
-          }}
-        >
-          Open the newest
-        </button>
-      </span>
-    </ChatDivider>
   );
 }

@@ -35,3 +35,10 @@ export interface AlsoDelete {
   /** The chats forked from it, and those forked from them. */
   forks: boolean;
 }
+
+/** A message that was edited or retried, with all its versions, the oldest first; one of them is this message. */
+export interface MessageVersions {
+  turnId: string;
+  /** The chat that shows this version, and the message there. */
+  versions: { sessionId: string; turnId: string }[];
+}

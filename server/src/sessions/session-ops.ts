@@ -18,6 +18,7 @@ import { stopAllBackground } from './background.js';
 import { closeProgramsOfChats } from './harnesses.js';
 import { TRANSCRIPT_FAILED } from './helpers.js';
 import { refreshLimitHolds } from './limits.js';
+import { versionsOf } from './versions.js';
 
 export async function updateSession(
   sm: SessionManager,
@@ -159,6 +160,13 @@ export async function updateSession(
   const modelChanged = req.model !== undefined && req.model !== before;
   const updated = sm.store.saveSessionEdit(session);
   sm.broadcast({ type: 'session_updated', session: updated });
+  // One chat for the user, so one name.
+  if (req.customLabel !== undefined)
+    for (const version of versionsOf(sm, updated)) {
+      if (version.id === sessionId) continue;
+      const named = sm.store.upsertSession({ ...version, customLabel: updated.customLabel });
+      sm.broadcast({ type: 'session_updated', session: named });
+    }
   // Which limits cover the chat depends on its model: the answer, and a waiting queue, follow a switch at once (GPT's
   // third M3 re-check: a queue stayed behind after a switch to a model no limit holds).
   if (modelChanged) {

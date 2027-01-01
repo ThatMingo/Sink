@@ -183,7 +183,7 @@ export function PhoneProjectRows({
             {project.name}
           </span>
           {project.missing && <SinkSign kind="warning" ariaLabel="Project folder missing" />}
-          {!open && <SessionSigns sessions={sessions} />}
+          {!open && <SessionSigns sessions={[...chats, ...[...helpers.values()].flat()]} />}
         </button>
         {!project.missing && (
           <SinkIconButton

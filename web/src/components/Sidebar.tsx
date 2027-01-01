@@ -43,7 +43,7 @@ import { importHarnesses } from '../lib/chat-folder';
 import { shownHarnessIds } from '../lib/shown-harnesses';
 import type { ProjectDialogAsk } from './layout/EditLayoutContext';
 import { works } from '../lib/session-works';
-import { helpersRowKey, splitHelpers } from '../lib/helper-rows';
+import { chatInList, helpersRowKey, splitHelpers } from '../lib/helper-rows';
 import { CloneRepositoryDialog } from './CloneRepositoryDialog';
 import { ExportChatDialog } from './ExportChatDialog';
 import { ImportChatsDialog } from './ImportChatsDialog';
@@ -332,6 +332,7 @@ export function ProjectsSessionsPanel({
     top: Math.max(8, Math.min(y, window.innerHeight - popupHeight - 8)),
   });
 
+  const shownChatId = chatInList(sessions, layout.activeSessionId);
   const chatIndent = (grouped: boolean) => (grouped ? 40 : 28);
   /** Helper chats stand one small step to the right of the chat they belong to, in line with their fold arrow. */
   const HELPER_STEP = 8;
@@ -339,7 +340,7 @@ export function ProjectsSessionsPanel({
     <SessionRow
       key={session.id}
       session={session}
-      selected={layout.activeSessionId === session.id}
+      selected={shownChatId === session.id}
       connected={isHarnessConnected(session.harnessId)}
       dot={harnessDot(session.harnessId, isChatOn(session))}
       badge={grouped ? null : harnessInfo(session.harnessId, settings.harnesses.added).badge}
@@ -365,7 +366,7 @@ export function ProjectsSessionsPanel({
         <HelpersRow
           helpers={helpers}
           open={open}
-          selected={!open && helpers.some((h) => h.id === layout.activeSessionId)}
+          selected={!open && helpers.some((h) => h.id === shownChatId)}
           indent={chatIndent(grouped) + HELPER_STEP}
           onToggle={() => onToggleHarnessGroupExpanded(key)}
         />
@@ -476,7 +477,7 @@ export function ProjectsSessionsPanel({
             const expanded = layout.expandedProjectIds.includes(project.id);
             const projectSessions = sessionsByProject.get(project.id) ?? [];
             const { chats, helpers } = splitHelpers(projectSessions);
-            const projectSigns = collectProjectSigns(projectSessions);
+            const projectSigns = collectProjectSigns([...chats, ...[...helpers.values()].flat()]);
             const isHovered = hoveredProjectId === project.id;
             const isActiveProject =
               layout.activeProjectId === project.id && layout.activeSessionId === null;

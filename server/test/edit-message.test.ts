@@ -313,6 +313,72 @@ describe('Editing a sent message', () => {
   });
 });
 
+describe('The versions of a message', () => {
+  const edit = async (id: string, at: number, text: string) => {
+    const turn = ws.store.getSessionTurns(id)[at]!;
+    const { session } = await sm.editMessage(id, turn.id, { text, files: 'keep' });
+    await done(session.id);
+    return session.id;
+  };
+  /** What the arrows under each message of this chat lead to, as the words there. */
+  const arrows = (id: string) =>
+    sm.messageVersions(id).map(({ turnId, versions }) => ({
+      at: ws.store.getSessionTurns(id).findIndex((t) => t.id === turnId),
+      words: versions.map(
+        (v) =>
+          ws.store.getSessionTurns(v.sessionId).find((t) => t.id === v.turnId)!.userMessage.text,
+      ),
+      here: versions.findIndex((v) => v.sessionId === id),
+    }));
+
+  it('are found under each edited message, also when a version was edited further down', async () => {
+    const first = await chat('one', 'two', 'three');
+    assert.deepEqual(arrows(first), []);
+    const b = await edit(first, 1, 'two b');
+    await sm.sendTurn(b, { text: 'four' });
+    await done(b);
+    const c = await edit(b, 2, 'four c');
+    const d = await edit(c, 0, 'one d');
+    const two = { at: 1, words: ['two', 'two b'] };
+    const one = { at: 0, words: ['one', 'one d'] };
+    const four = { at: 2, words: ['four', 'four c'] };
+    assert.deepEqual(arrows(first), [
+      { ...one, here: 0 },
+      { ...two, here: 0 },
+    ]);
+    assert.deepEqual(arrows(b), [
+      { ...one, here: 0 },
+      { ...two, here: 1 },
+      { ...four, here: 0 },
+    ]);
+    assert.deepEqual(arrows(c), [
+      { ...one, here: 0 },
+      { ...two, here: 1 },
+      { ...four, here: 1 },
+    ]);
+    assert.deepEqual(arrows(d), [{ ...one, here: 1 }]);
+  });
+
+  it('a message sent in an older version goes on there, under the chat’s name and pin', async () => {
+    const first = await chat('one', 'two');
+    const second = await edit(first, 1, 'two, better');
+    ws.store.upsertSession({ ...stored(second), pinned: true });
+    await sm.updateSession(second, { customLabel: 'Plan' });
+    assert.equal(stored(first).customLabel, 'Plan');
+
+    sm.activeTurns.set(second, { turnId: 'x', sessionId: second } as never);
+    await assert.rejects(sm.sendTurn(first, { text: 'x' }), /works in another version/);
+    sm.activeTurns.delete(second);
+    assert.equal(stored(first).olderVersionOf, second);
+
+    const { session } = await sm.sendTurn(first, { text: 'three' });
+    await done(first);
+    assert.deepEqual([session.olderVersionOf, session.pinned], [null, true]);
+    assert.deepEqual([stored(second).olderVersionOf, stored(second).pinned], [first, false]);
+    assert.deepEqual(said(first), ['one', 'two', 'three']);
+  });
+});
+
 describe('Deleting a chat with versions and forks', () => {
   const edit = async (id: string, at: number, text: string) => {
     const turn = ws.store.getSessionTurns(id)[at]!;
