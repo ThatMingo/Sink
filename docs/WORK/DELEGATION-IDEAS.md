@@ -1,6 +1,6 @@
 # Delegation: the ideas so far
 
-Status: **ideas only, written down on 2026-12-30; three open points decided on 2027-01-01.** This is no plan, and nothing is built. The owner is still collecting ideas from other apps. Planning starts only when they say so.
+Status: **ideas only, written down on 2026-12-30; three open points decided on 2027-01-01.** Nothing is built. The proposed plan, which the owner asked for on 2027-01-01, is [`DELEGATION-PLAN.md`](DELEGATION-PLAN.md).
 
 On the "After public" list in [`SINK-STATUS.md`](../../SINK-STATUS.md) this is "Coordinator and worker sessions". It is planned for 0.4.0, after fork, edit and retry (2026-12-31).
 
