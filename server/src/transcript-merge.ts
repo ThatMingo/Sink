@@ -7,7 +7,7 @@ function comparableText(text: string): string {
 }
 
 /** A harness stores a message's attachments as part of its text, so only then is containing it enough. */
-function isSameMessage(
+export function isSameMessage(
   local: { text: string; attachments?: Attachment[] },
   importedText: string,
 ): boolean {
@@ -29,6 +29,9 @@ function sameTurnId(local: Turn, imported: Turn): boolean {
     Boolean(local.externalTurnId && local.externalTurnId === imported.externalTurnId)
   );
 }
+
+const NEAR_MS = 2 * 60_000;
+const near = (a: string, b: string) => Math.abs(Date.parse(a) - Date.parse(b)) < NEAR_MS;
 
 function contentSize(turn: Turn): number {
   let size = turn.preWorkText.length + turn.answerText.length;
@@ -146,6 +149,20 @@ export function mergeImportedTurns(localTurns: Turn[], importedTurns: Turn[]): T
   if (localTurns.length === 0) return importedTurns;
   const merged: Turn[] = [];
   let next = 0;
+  const importedIds = new Set(importedTurns.map((t) => t.externalTurnId));
+  /** Its harness id is in no imported turn: the harness keeps the message under another one. */
+  const unknownId = (local: Turn) =>
+    Boolean(local.externalTurnId) && !importedIds.has(local.externalTurnId);
+  /**
+   * Fork cuts a chat by the harness's id of a message. A copy from before Sink kept that id gets it only when no other
+   * message can be meant: sent at the same time, or with words that are there once.
+   */
+  const surelySame = (local: Turn, imported: Turn): boolean => {
+    if (near(local.startedAt, imported.startedAt)) return true;
+    const once = (all: Turn[]) =>
+      all.filter((t) => isSameMessage(local.userMessage, t.userMessage.text)).length === 1;
+    return once(localTurns) && once(importedTurns);
+  };
 
   for (const imported of importedTurns) {
     let matchAt = localTurns.findIndex((local, i) => i >= next && sameTurnId(local, imported));
@@ -153,7 +170,8 @@ export function mergeImportedTurns(localTurns: Turn[], importedTurns: Turn[]): T
       matchAt = localTurns.findIndex(
         (local, i) =>
           i >= next &&
-          !(local.externalTurnId && imported.externalTurnId) &&
+          (!(local.externalTurnId && imported.externalTurnId) ||
+            (unknownId(local) && near(local.startedAt, imported.startedAt))) &&
           isSameMessage(local.userMessage, imported.userMessage.text),
       );
     } else if (
@@ -198,9 +216,11 @@ export function mergeImportedTurns(localTurns: Turn[], importedTurns: Turn[]): T
       });
     } else {
       merged.push(
-        local.externalTurnId || !imported.externalTurnId || !piMerge
-          ? local
-          : { ...local, externalTurnId: imported.externalTurnId },
+        (!local.externalTurnId || unknownId(local)) &&
+          imported.externalTurnId &&
+          (piMerge || surelySame(local, imported))
+          ? { ...local, externalTurnId: imported.externalTurnId }
+          : local,
       );
     }
   }

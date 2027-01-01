@@ -181,6 +181,76 @@ if (agent in CHAT_AGENTS) {
       );
     });
 
+    it('forks a chat after any reply: the new one knows what came before, the first one stays as it is', () =>
+      open(async (c) => {
+        const chat = { id: null as string | null, path: null as string | null };
+        const ids: string[] = [];
+        const told = async (text: string, to: typeof chat, sessionId = 'first') => {
+          const from = model.asked.length;
+          const said = await send(c, text, to, 'deny', { sessionId }, (e) => {
+            if (e.type === 'external_turn_id' && sessionId === 'first') ids.push(e.externalTurnId);
+          });
+          assert.deepEqual([said.status, said.errors], ['completed', []]);
+          return JSON.stringify(model.asked.slice(from));
+        };
+        for (const text of ['my word is gooseberry', 'and which word was it', 'now it is quince'])
+          await told(text, chat);
+        const read = async (id: string) =>
+          (await c.loadSessionTranscript(project.path, id)).turns.map((t) => [
+            t.externalTurnId,
+            t.userMessage.text,
+          ]);
+        const whole = await read(chat.id!);
+        assert.deepEqual(
+          whole.map(([id]) => id),
+          ids,
+          'the harness keeps each message under the id Sink was told',
+        );
+        const options = { externalSessionPath: chat.path, model: MODEL, title: 'Named (fork)' };
+        const fork = (last: number) =>
+          c.forkChat!(
+            project.path,
+            chat.id!,
+            { last: ids[last]!, next: ids[last + 1] ?? null },
+            options,
+          );
+
+        const early = await fork(1);
+        // Only Codex goes on counting where the first chat stood; Sink must know, or it counts those tokens twice.
+        assert.equal(Boolean(early.runningTotals?.['codex-chat']), agent === 'codex');
+        const newId = (n: number) => early.turnIds?.get(ids[n]!) ?? ids[n];
+        assert.deepEqual(await read(early.externalSessionId), [
+          [newId(0), 'my word is gooseberry'],
+          [newId(1), 'and which word was it'],
+        ]);
+        await moveOn(c, early.externalSessionId);
+        const onIt = { id: early.externalSessionId, path: early.externalSessionPath ?? null };
+        const asked = await told('go on', onIt, 'fork');
+        assert.ok(asked.includes('gooseberry') && !asked.includes('quince'), asked);
+
+        const full = await fork(2);
+        assert.equal((await read(full.externalSessionId)).length, 3);
+        assert.deepEqual(await read(chat.id!), whole, 'the first chat is as it was');
+        await c.closeAllProcesses();
+        const listed = await c.listSessions(project.path);
+        for (const id of [chat.id, early.externalSessionId, full.externalSessionId])
+          assert.ok(
+            listed.some((s) => s.externalSessionId === id && !s.isSubagent),
+            `${id} among ${JSON.stringify(listed)}`,
+          );
+        const further = await told('and on', chat);
+        assert.ok(further.includes('quince') && !further.includes('go on'), further);
+
+        // Codex's fork reads its first part from the first chat, and Codex keeps that one as long.
+        if (agent === 'codex')
+          await assert.rejects(
+            c.deleteSession!(project.path, chat.id!),
+            /a chat that was forked from it still needs it/,
+          );
+        for (const id of [early.externalSessionId, full.externalSessionId, chat.id!])
+          await c.deleteSession!(project.path, id);
+      }));
+
     it('asks the user before a command, and does what the user says', async () => {
       const chat = { id: null as string | null };
       const file = (name: string) => path.join(project.path, name);

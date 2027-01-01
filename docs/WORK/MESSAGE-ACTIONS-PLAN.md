@@ -1,5 +1,7 @@
 # Edit, reply, fork: plan (2026-12-26)
 
+**Where it stands (2026-12-31):** the owner said yes to building Fork, then Edit and Retry, for 0.3.0. Fork's server part is built (1 of 4). How it works, and what the real programs do: `DECISIONS.md`, "Fork a chat: the server's part".
+
 The owner asked for: copy my prompt, edit a sent message, reply, fork, "where the harness supports it", and for other useful ideas. **Copy is built** (`docs/history/2026-12.md`, "Copying your own message"). **The owner chose on 2026-12-26: Reply now (built), Fork, Edit and Retry right after going public.** Those three are not built.
 
 ## What was there already
@@ -18,7 +20,7 @@ The owner asked for: copy my prompt, edit a sent message, reply, fork, "where th
 | Added ACP agents | Not yet: `session/fork` is still unstable, and forking at a message is newer still | No | [ACP's proposal](https://agentclientprotocol.com/rfds/session-fork) |
 | dsh 0.3.0-rc.5 | Has its own page in Sink, so Sink adds no buttons there. Its own "Retract and redo from here" add-on was removed again after 0.3.0-alpha.1 | No | its upgrade guide |
 
-Only read, not run: no fork was tried with a real harness yet. Codex's `thread/revert` works only on its newer "paginated" chats, so `thread/fork` is the safe base; Sink already uses it to move a chat to another provider. All three work the same with local models and need no account.
+Checked again on 2026-12-31: these are still the newest versions, and all three forks work with the real programs and a stand-in model. Codex's `thread/revert` works only on its newer "paginated" chats, so `thread/fork` is the safe base; Sink already uses it to move a chat to another provider. All three work the same with local models and need no account.
 
 ## What others do
 

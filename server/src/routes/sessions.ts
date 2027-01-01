@@ -150,6 +150,17 @@ export function registerSessionRoutes(router: Router, ctx: RouteContext): void {
     }),
   );
 
+  router.post(
+    '/sessions/:id/turns/:turnId/fork',
+    asyncRoute(async (req, res) => {
+      const session = await sessionManager.forkChat(
+        paramStr(req.params.id),
+        paramStr(req.params.turnId),
+      );
+      res.status(201).json({ session });
+    }),
+  );
+
   router.get(
     '/sessions/:id/changed-files',
     asyncRoute(async (req, res) => {
