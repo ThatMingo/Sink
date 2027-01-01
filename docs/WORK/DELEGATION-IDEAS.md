@@ -82,7 +82,14 @@ This page keeps three things apart: what the **owner said or agreed to**, what i
 - A post in the main chat names the thread it is about, above the text, and a click opens that thread.
 - A message of the person that was passed on to a thread stands there word for word, marked "Forwarded from project chat".
 - The thread shows its steps as a list, what it is doing right now, a stop button, and its pull request.
-- **To do better:** the two message boxes look nearly the same, apart from the grey text inside, and a message meant for the main chat has already gone to a thread by mistake. In Sink it must be clear at a glance whom you are writing to, the Lead or a Thread.
+- **The two message boxes look alike,** apart from the grey text inside. The owner agrees, but finds them hard to mix up on a computer, because the thread is on the right. On the iPhone, a screenshot shared with the Claude app goes to the chat that was open last, and so one went to a thread instead of the main chat. What Sink does about either is open.
+- **To do better:** with the sidebar closed, only a small dot shows that something is new in the threads. It doesn't say whether something needs the person or is just finished. The button "2 need you" (see "The list of Threads") says it.
+
+**Question cards** (proposed by Claude from the owner's screenshots of 2027-01-01; the owner wants to discuss them when that part of the plan comes): keep Sink's own style, so that a question looks the same in a normal chat and from a Thread, and add three things that the Claude app has:
+
+- The Thread's name on top, and a tap opens the Thread.
+- A small mark "Recommended" on the answer that the Thread would pick.
+- After the answer, the card folds up to the question and the choice. It can be opened again to see the other choices. This would be good for normal chats too.
 
 Dots are made for one person, and Delegation is made for one project. It should stay that way.
 
