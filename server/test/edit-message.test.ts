@@ -23,6 +23,10 @@ let sent: { chat: string | null; text: string }[];
 let deleted: string[];
 /** The harness's own copy of each chat. */
 let native: Map<string, Turn[]>;
+/** The model each fork was asked for. */
+let forkModels: unknown[];
+/** Lets every reply to "hold" end. */
+let release: () => void;
 
 const file = (name: string) => path.join(project.path, name);
 const read = (name: string) =>
@@ -35,11 +39,14 @@ beforeEach(async () => {
   sent = [];
   deleted = [];
   native = new Map();
+  forkModels = [];
+  const held = new Promise<void>((resolve) => (release = resolve));
   const codex = createMockConnector('codex', {
     loadSessionTranscript: async (_path, id) => ({ turns: structuredClone(native.get(id) ?? []) }),
     deleteSession: async (_path, id) => void deleted.push(id),
-    forkChat: async (_path, from, point) => {
+    forkChat: async (_path, from, point, { model }) => {
       forks.push({ from, point });
+      forkModels.push(model);
       const id = `fork-${forks.length}`;
       const turns = native.get(from)!;
       native.set(id, turns.slice(0, turns.findIndex((t) => t.externalTurnId === point.last) + 1));
@@ -71,6 +78,7 @@ beforeEach(async () => {
           step: { ...step, status: 'completed', startedAt: at } as never,
         });
       }
+      if (ctx.text === 'hold') await held;
       const answerText = `did ${ctx.text}`;
       const now = new Date().toISOString();
       const turn = { id: externalTurnId, externalTurnId, harnessId: 'codex', answerText };
@@ -85,7 +93,10 @@ beforeEach(async () => {
   });
   sm = createTestSessionManager(ws, { codex });
 });
-afterEach(() => ws.cleanup());
+afterEach(() => {
+  release();
+  ws.cleanup();
+});
 
 async function done(sessionId: string): Promise<Turn[]> {
   for (let i = 0; i < 200; i += 1) {
@@ -457,5 +468,185 @@ describe('Deleting a chat with versions and forks', () => {
     assert.equal(left().length, 5);
     await sm.deleteSession(first, { forks: true });
     assert.deepEqual(left(), []);
+  });
+});
+
+describe('One chat with several versions is one chat: only one of them works, and nothing is half done', () => {
+  const edit = (id: string, at: number, text: string, files: 'keep' | 'undo' = 'keep') =>
+    sm.editMessage(id, ws.store.getSessionTurns(id)[at]!.id, { text, files });
+  const queue = (id: string, text: string) => {
+    const item = { id: `q-${text}`, sessionId: id, text, attachments: [] };
+    const at = new Date().toISOString();
+    ws.store.upsertSession({
+      ...stored(id),
+      queuedMessages: [{ ...item, createdAt: at, updatedAt: at }],
+    });
+  };
+  const texts = () => sent.map((s) => s.text);
+  const settle = () => new Promise((resolve) => setTimeout(resolve, 100));
+
+  it('a waiting message goes once, after the edited one, also when files are taken back', async () => {
+    const first = await chat('write a=1', 'write a=2');
+    queue(first, 'waits');
+    const { session } = await edit(first, 0, 'edited', 'undo');
+    for (let i = 0; i < 100 && said(session.id).length < 2; i += 1)
+      await new Promise((resolve) => setTimeout(resolve, 20));
+    await done(session.id);
+    await settle();
+    assert.deepEqual(texts(), ['write a=1', 'write a=2', 'edited', 'waits']);
+    assert.deepEqual([said(first).length, said(session.id)], [2, ['edited', 'waits']]);
+    assert.equal(read('a'), null);
+  });
+
+  it('a waiting message goes on waiting in the chat it is in when the edit can’t be sent', async () => {
+    const first = await chat('one', 'two');
+    ws.store.upsertSession({ ...stored(first), limitHold: null });
+    sm.queueHeldBack = () => true;
+    sm.drainNextQueuedMessage = () => undefined;
+    queue(first, 'waits');
+    sm.sendTurn = () => Promise.reject(new Error('refused by the test'));
+    await assert.rejects(edit(first, 1, 'new'), /refused by the test/);
+    assert.deepEqual(
+      stored(first).queuedMessages.map((q) => [q.text, q.sessionId]),
+      [['waits', first]],
+    );
+  });
+
+  it('a waiting message that came along can be changed and removed', async () => {
+    const first = await chat('one', 'two');
+    queue(first, 'waits');
+    const { session } = await edit(first, 1, 'hold');
+    const [item] = stored(session.id).queuedMessages;
+    assert.equal(item?.sessionId, session.id);
+    sm.updateQueuedMessage(item!.sessionId, item!.id, { text: 'waits more' });
+    sm.removeQueuedMessage(item!.sessionId, item!.id);
+    assert.deepEqual(stored(session.id).queuedMessages, []);
+  });
+
+  it('takes no file back and makes no fork for a message that can’t be sent', async () => {
+    const first = await chat('one', 'write a=1');
+    const [, turn] = ws.store.getSessionTurns(first);
+    const attachments = [{ id: 'not there' } as never];
+    const message = { text: 'x', attachments };
+    await assert.rejects(
+      sm.editMessage(first, turn!.id, { ...message, files: 'undo' }),
+      /Attachment not found/,
+    );
+    await assert.rejects(sm.forkAndSend(first, turn!.id, message), /Attachment not found/);
+    assert.deepEqual([read('a'), forks, ws.store.listSessions().length], ['1', [], 1]);
+    assert.equal(ws.store.getSessionTurns(first)[1]!.undone, undefined);
+  });
+
+  it('takes back what it can when the records of an earlier turn are deleted, and names the rest', async () => {
+    const first = await chat('one', 'write x=1');
+    ws.store.deleteBranchRecords(first);
+    await sm.sendTurn(first, { text: 'write y=1' });
+    const [, write] = await done(first);
+    const plan = await sm.previewEditMessage(first, write!.id);
+    const missing = [{ name: 'x', reason: 'Sink has no copy from before' }];
+    assert.deepEqual([plan.files.map((f) => f.name), plan.skippedFiles], [['y'], missing]);
+    const { session, skipped } = await edit(first, 1, 'look', 'undo');
+    await done(session.id);
+    assert.deepEqual([read('x'), read('y'), skipped], ['1', null, missing]);
+  });
+
+  it('says what becomes of a file that several turns changed', async () => {
+    const first = await chat('write a=1', 'write a=2', 'write b=1');
+    const [one] = ws.store.getSessionTurns(first);
+    // Made by the first turn and changed by the second: it goes.
+    assert.deepEqual((await sm.previewEditMessage(first, one!.id)).files, [
+      { name: 'b', action: 'remove' },
+      { name: 'a', action: 'remove' },
+    ]);
+
+    // Changed once before a fork and once after it: only the later change can be taken back.
+    const fork = await sm.forkChat(first, one!.id);
+    fs.writeFileSync(file('a'), '1');
+    await sm.sendTurn(fork.id, { text: 'write a=3' });
+    await done(fork.id);
+    const plan = await sm.previewEditMessage(fork.id, ws.store.getSessionTurns(fork.id)[0]!.id);
+    const rest = [{ name: 'a', reason: 'an earlier change stays: changed before the fork' }];
+    assert.deepEqual([plan.files, plan.skippedFiles], [[{ name: 'a', action: 'restore' }], rest]);
+    const { session, skipped } = await edit(fork.id, 0, 'look', 'undo');
+    await done(session.id);
+    assert.deepEqual([read('a'), skipped], ['1', rest]);
+  });
+
+  it('a file the user changed between two turns goes back only as far as that', async () => {
+    const first = await chat('one', 'write a=1');
+    fs.writeFileSync(file('a'), 'mine');
+    await sm.sendTurn(first, { text: 'write a=2' });
+    await done(first);
+    const plan = await sm.previewEditMessage(first, ws.store.getSessionTurns(first)[1]!.id);
+    const rest = [{ name: 'a', reason: 'an earlier change stays: changed again since the turn' }];
+    assert.deepEqual([plan.files, plan.skippedFiles], [[{ name: 'a', action: 'restore' }], rest]);
+    const { session, skipped } = await edit(first, 1, 'look', 'undo');
+    await done(session.id);
+    assert.deepEqual([read('a'), skipped], ['mine', rest]);
+  });
+
+  it('nothing is undone, queued or edited in one version while another works', async () => {
+    const first = await chat('one', 'write a=1');
+    const second = (await edit(first, 1, 'hold')).session.id;
+    const [, write] = ws.store.getSessionTurns(first);
+    await assert.rejects(sm.undoTurn(first, write!.id), /another version/);
+    await assert.rejects(sm.previewUndoTurn(first, write!.id), /another version/);
+    await assert.rejects(sm.addQueuedMessage(first, 'x'), /another version/);
+    await assert.rejects(edit(first, 1, 'x'), /The agent is working/);
+    assert.deepEqual([read('a'), stored(first).queuedMessages], ['1', []]);
+    await settle();
+    assert.deepEqual([sm.activeTurns.has(first), stored(first).olderVersionOf], [false, second]);
+  });
+
+  it('a message queued in an older version goes on there, as one that is sent', async () => {
+    const first = await chat('one', 'two');
+    const second = (await edit(first, 1, 'two, better')).session.id;
+    await done(second);
+    await sm.addQueuedMessage(first, 'three');
+    assert.deepEqual([stored(first).olderVersionOf, stored(second).olderVersionOf], [null, first]);
+    for (let i = 0; i < 100 && said(first).length < 3; i += 1)
+      await new Promise((resolve) => setTimeout(resolve, 20));
+    await done(first);
+    assert.deepEqual(said(first), ['one', 'two', 'three']);
+  });
+
+  it('two messages sent at once in two versions: one is taken, the other refused', async () => {
+    const first = await chat('one', 'two');
+    const second = (await edit(first, 1, 'two, better')).session.id;
+    await done(second);
+    const both = await Promise.allSettled([
+      sm.sendTurn(second, { text: 'hold' }),
+      sm.sendTurn(first, { text: 'hold' }),
+    ]);
+    assert.deepEqual(both.map((r) => r.status).sort(), ['fulfilled', 'rejected']);
+    assert.equal(sm.activeTurns.size, 1);
+  });
+
+  it('two edits at once in two versions: one is taken, and nothing is sent meanwhile', async () => {
+    const first = await chat('one', 'two');
+    const second = (await edit(first, 1, 'two, better')).session.id;
+    await done(second);
+    const one = edit(second, 1, 'hold');
+    await assert.rejects(edit(first, 1, 'hold'), /already being sent|being edited/);
+    await assert.rejects(sm.sendTurn(first, { text: 'x' }), /being edited/);
+    await one;
+    assert.equal(sm.activeTurns.size, 1);
+  });
+
+  it('forks with the model chosen for the new message, and says why when it can’t', async () => {
+    const first = await chat('one', 'two');
+    ws.store.upsertSession({ ...stored(first), model: 'sink-signin/gpt-5' });
+    const [one] = ws.store.getSessionTurns(first);
+    const model = 'sink-local/qwen';
+    await done((await sm.forkAndSend(first, one!.id, { text: 'x', model })).session.id);
+    const two = ws.store.getSessionTurns(first)[1]!;
+    await done(
+      (await sm.editMessage(first, two.id, { text: 'x', model, files: 'keep' })).session.id,
+    );
+    assert.deepEqual(forkModels, [model, model]);
+    sm.connectors.codex!.forkChat = () => {
+      throw new Error('signed out');
+    };
+    await assert.rejects(sm.forkChat(first, one!.id), /could not fork this chat: signed out/);
   });
 });

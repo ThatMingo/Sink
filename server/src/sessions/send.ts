@@ -23,6 +23,7 @@ import { isPhoneMessageId, phoneMessageTimestamp } from '../phone-message-ids.js
 import { whyNotSaved } from '../save-later.js';
 import type { SessionManager } from '../session-manager.js';
 import { StoreError } from '../store.js';
+import { assertOthersRest, othersWork, putInList } from './versions.js';
 import { providerModelImages } from '../connectors/harness-providers.js';
 import {
   type ActiveTurnState,
@@ -368,6 +369,46 @@ export function takenBefore(
   );
 }
 
+/** What a message starts its turn with: the session's saved choices, with the ones sent now in their place. */
+function checkMessage(
+  sm: SessionManager,
+  session: Session,
+  req: SendMessageRequest,
+): { savedModes: Session['permissionModes']; attachments: Attachment[] } {
+  // A saved mode that this turn's model can't have (Claude Code's Auto, after a switch to a local model) is the
+  // harness's default from this message on, as the Composer shows it.
+  const model = req.model !== undefined ? req.model : session.model;
+  const savedModes = savedPermissionModesFor(
+    ...modesAndModel(sm, session.harnessId, model),
+    session.permissionModes,
+  );
+  sm.validateRequestedPermissionModes(
+    session.harnessId,
+    { ...(savedModes ?? {}), ...(req.permissionModes ?? {}) },
+    model,
+  );
+  const attachments = sm.hydrateAttachments(req.attachments);
+  if (!req.text.trim() && attachments.length === 0) {
+    throw new StoreError('Message text or attachment is required', 400);
+  }
+  sm.assertAttachmentsAccepted(session.harnessId, attachments, req.model ?? session.model);
+  return { savedModes, attachments };
+}
+
+/**
+ * Throws what `sendTurn` would refuse this message for. Edit and Fork ask first: once the harness has made a new chat
+ * for the message, or files were taken back for it, a refusal comes too late.
+ */
+export async function assertSendable(
+  sm: SessionManager,
+  session: Session,
+  req: SendMessageRequest,
+): Promise<void> {
+  await askAgainIfLooser(sm, session, req.permissionModes);
+  (await checkProjectFolder(sm, sm.store.getProject(session.projectId))).need();
+  checkMessage(sm, session, req);
+}
+
 export async function sendTurn(
   sm: SessionManager,
   sessionId: string,
@@ -427,29 +468,17 @@ export async function sendTurn(
   }
   const validatedProjectPath = folder.need(project.path);
 
-  // What this turn will use: the session's saved choices, with the ones sent now in their place.
-  // A saved mode that this turn's model can't have (Claude Code's Auto, after a switch to a local model) is the
-  // harness's default from this message on, as the Composer shows it.
-  const model = req.model !== undefined ? req.model : session.model;
-  const savedModes = savedPermissionModesFor(
-    ...modesAndModel(sm, session.harnessId, model),
-    session.permissionModes,
-  );
-  sm.validateRequestedPermissionModes(
-    session.harnessId,
-    { ...(savedModes ?? {}), ...(req.permissionModes ?? {}) },
-    model,
-  );
+  const { savedModes, attachments } = checkMessage(sm, session, req);
 
-  const attachments = sm.hydrateAttachments(req.attachments);
-  if (!req.text.trim() && attachments.length === 0) {
-    throw new StoreError('Message text or attachment is required', 400);
-  }
-  sm.assertAttachmentsAccepted(session.harnessId, attachments, req.model ?? session.model);
-
-  if (sm.undoing.has(sessionId)) {
-    throw new StoreError('Undo turn is running. Send the message once it is done.', 409);
-  }
+  const held = sm.heldChats.get(sessionId);
+  // What waits in the queue goes on when that is done, in the version that stands in the list then.
+  if (origin.automatic && (held || othersWork(sm, session))) throw new QueueItemNotTaken('busy');
+  if (held)
+    throw new StoreError(
+      `${held === 'undo' ? 'Undo turn is running' : 'A message of this chat is being edited'}. Send the message once it is done.`,
+      409,
+    );
+  assertOthersRest(sm, session);
 
   // An agent's message never waits in the owner's queue nor goes into the owner's reply: the agent is told instead.
   if (origin.askedBy) {
@@ -596,6 +625,11 @@ export async function sendTurn(
   };
   sm.activeTurns.set(session.id, activeState);
 
+  // Written in an older version: the chat goes on there.
+  if (savedSession.olderVersionOf) {
+    putInList(sm, sessionId);
+    savedSession = sm.store.getSession(sessionId)!;
+  }
   sm.broadcast({ type: 'session_updated', session: savedSession });
   sm.broadcast({ type: 'turn_started', sessionId: session.id, turn });
   sm.broadcast({

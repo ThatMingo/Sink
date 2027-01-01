@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { createPortal } from 'react-dom';
 import type { Session, Turn } from '@sink/shared';
+import { anotherVersionWorks } from '../lib/helper-rows';
 import { works } from '../lib/session-works';
 import { SinkButton, SinkIcon, SinkTooltip } from './primitives';
 import { UndoTurnDialog } from './UndoTurnDialog';
@@ -8,11 +9,16 @@ import { UndoTurnDialog } from './UndoTurnDialog';
 const FIRST_FILES = 3;
 export const CODE_EDITOR_OFF = 'Turn on the Code Editor to open files.';
 
-export function undoRefusal(session: Session | null): string | undefined {
+export function undoRefusal(
+  session: Session | null,
+  sessions: readonly Session[],
+): string | undefined {
   if (!session) return undefined;
   if (session.readOnly) return 'This session is read-only.';
   if (session.activeTurnId || works(session))
     return 'Undo turn works once the session is done working.';
+  if (anotherVersionWorks(sessions, session))
+    return 'Undo turn works once the other version of this chat is done working.';
   return undefined;
 }
 
