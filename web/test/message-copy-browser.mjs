@@ -113,6 +113,21 @@ const checkChat = async (page, where, touch) => {
     await pressCopy(page, copy.nth(1), touch),
     HUGE,
   );
+  // Reply and Copy stand as far under a steered message as under any other (owner, 2026-12-31).
+  const under = (button) =>
+    button.evaluate((el) => {
+      const row = el.parentElement;
+      return (
+        row.getBoundingClientRect().top - row.previousElementSibling.getBoundingClientRect().bottom
+      );
+    });
+  const normal = await under(copy.first());
+  const steered = await under(steer.getByRole('button', { name: 'Copy message' }));
+  check(
+    `${where}: the buttons under a steered message stand as under any other`,
+    normal > 0 && Math.abs(normal - steered) < 0.5,
+    `${normal} and ${steered}`,
+  );
   const box = await copy.first().boundingBox();
   if (touch) check(`${where}: button big enough for a finger`, box.width >= 44 && box.height >= 44);
   await copy.first().scrollIntoViewIfNeeded();

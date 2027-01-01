@@ -110,7 +110,7 @@ There is only ever one composer.
 - Tiles can be shown and hidden from the View Panel or the View menu, at any time. A Tile that shows its Panel in full also has a close button (x) in its top right corner. It hides the whole Tile, also one with tabs, the same as its View entry: the Tile keeps its place and size, unsaved code stays, and shells keep running. Edit Layout mode shows the options button there instead (owner, 2026-12-27).
 - When all Tiles are hidden, the main area stays at its last size, empty.
 - In Edit Layout mode, a whole Tile can be dragged to a new spot. It snaps to the other Tiles.
-- In Edit Layout mode, **Remove Tile** takes a Tile away. Its Panels leave the layout.
+- In Edit Layout mode, a Panel's options can take away a whole Tile with several Panels: **Remove Tile with all 3 Panels**, or **with both Panels** for two. Its Panels leave the layout. With one Panel in the Tile, removing that Panel does it (owner, 2026-12-31).
 - When the last Panel leaves a Tile, the Tile closes.
 
 ### Containers
@@ -205,7 +205,7 @@ These signs show on a Panel's tab and on the Panel's icon:
 - Edit Layout mode starts from the Edit Layout button, the View menu, or a keyboard shortcut.
 - Everything that Edit Layout mode draws, such as outlines, markers, drop zones and the Add Panel list, is loaded only while Edit Layout mode is on, and released when Edit Layout mode ends.
 - Agents, terminals and sessions keep working while Edit Layout mode is on.
-- Changing what is where needs Edit Layout mode: moving Panels and Tiles, Add Panel, Remove from layout, Show in Floating, Remove Tile, reordering tabs, and resizing the sections of a Container.
+- Changing what is where needs Edit Layout mode: moving Panels and Tiles, Add Panel, removing Panels, Tiles and Floatings, Show in Floating, reordering tabs, and resizing the sections of a Container.
 - Resizing Tiles and Containers works at any time, with or without Edit Layout mode.
 - Showing and hiding Tiles and Containers works at any time, with or without Edit Layout mode.
 - While Edit Layout mode is on, hidden Tiles show in their places, marked as hidden. They stay hidden after Edit Layout mode ends.
@@ -230,7 +230,7 @@ These signs show on a Panel's tab and on the Panel's icon:
 - While Edit Layout mode is on, right-clicking a Panel or a Panel's icon opens the Panel's options.
 - A Panel's options close on a choice, a click outside them, or Esc. Opening another Panel's options closes the first: one is open at a time.
 - Opening Settings closes any open popup.
-- **Remove from layout** is a Panel option. The Panel can be placed again with Add Panel.
+- **Remove** with the Panel's name, such as **Remove Terminal**, is a Panel option. It takes only that Panel out of the layout. The Panel can be placed again with Add Panel (owner, 2026-12-31).
 - **Add Panel** opens a list of all Panels. Panels that aren't in the layout are marked. Dragging a Panel from the list into a place puts it there.
 - In the Add Panel list, a Panel whose Module is turned Off is grayed out and says that its Module is Off. It can't be placed until its Module is turned On in Settings.
 - A Panel that has never been in the layout doesn't appear by itself. It is placed with Add Panel, or by opening something in it (see "Panels").
@@ -259,7 +259,7 @@ These signs show on a Panel's tab and on the Panel's icon:
 - When the window shrinks, a Floating moves to stay inside it.
 - When a Floating is too small for its Panels, they turn into icons. A Floating is never smaller than one icon.
 - **Close** on a Floating hides it, like the x of a Tile. It stays in the layout, and its entry in the View Panel, or opening something in it, brings it back (owner, 2026-12-27).
-- In Edit Layout mode, **Remove Floating** (in a Panel's options) takes a Floating away. Its Panels leave the layout.
+- In Edit Layout mode, a Panel's options can take away a whole Floating with several Panels: **Remove Floating with all 3 Panels**. Its Panels leave the layout. With one Panel in the Floating, removing that Panel does it (owner, 2026-12-31).
 - Close on a Floating works at any time.
 - In Edit Layout mode, dragging a Panel out of a Floating into a Tile or a Container moves it there.
 - When the last Panel leaves a Floating, the Floating closes.

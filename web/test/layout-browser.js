@@ -1085,7 +1085,7 @@ async (page) => {
   );
 
   await verify(
-    'A Panel can move to a Floating. Close keeps its place, View brings it back, and Remove Floating takes it out.',
+    'A Panel can move to a Floating. Close keeps its place, View brings it back, and Remove Plan takes it out.',
     async () => {
       await enterEdit();
       await startAdd('Plan');
@@ -1128,7 +1128,7 @@ async (page) => {
       await floating.waitFor();
       await (await control('Edit Layout')).click();
       await floating.getByRole('button', { name: 'Plan options' }).click();
-      await page.getByRole('menuitem', { name: 'Remove Floating' }).click();
+      await page.getByRole('menuitem', { name: 'Remove Plan' }).click();
       await view.waitFor({ state: 'detached' });
       await (await control('Save')).click();
       await edit.waitFor({ state: 'detached' });

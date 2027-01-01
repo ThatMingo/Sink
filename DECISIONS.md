@@ -2518,3 +2518,9 @@ The owner chose: a normal prompt stays text in the message box, and a sent paste
 
 - **Dockview's own watching of its box is one picture late on purpose** (`watchElementResize` waits for an animation frame, against a browser warning about resize loops). Checked 2026-12-28 in 8.11.1, the newest version, and in [its docs](https://dockview.dev/docs/core/sizing). Sink now watches the box itself in `DockGrid.tsx` and calls Dockview's public `api.layout(width, height)` before the picture is drawn.
 - **Dockview's `disableAutoResizing` is not set.** The docs name it for this, but in 8.11.1 the outer part of `DockviewReact` watches its box whatever it says. It does no harm: by then the size is already right, and it does nothing.
+
+## Columns in Running Processes (2026-12-31)
+
+- **The widths are kept in the browser, not in the saved layout,** like the choices of the Files Panel. The layout holds where Panels are, and a screen's own width decides what fits.
+- **Only Port and RAM have a width; the name takes the rest.** So the list always fills the Panel and never scrolls sideways, and a width dragged in a wide Panel can't squeeze the name in a narrow one.
+- **A Tile's count leaves out Panels whose Module is off.** With one shown Panel only "Remove Terminal" is offered, so the Panel that is off keeps its place.

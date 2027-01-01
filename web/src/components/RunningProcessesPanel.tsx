@@ -1,8 +1,18 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState, type PointerEvent } from 'react';
 import { canRevealPanel, type RunningProcessEntry, type SinkSettings } from '@sink/shared';
 import { api } from '../state/api';
 import { useSink } from '../state/store';
 import { requestOpenPreview } from '../state/workspace-events';
+import {
+  NAME_MIN,
+  draggedWidth,
+  loadProcessColumns,
+  portMinimum,
+  processColumnWidths,
+  processGridColumns,
+  saveProcessColumns,
+  type ProcessColumn,
+} from '../lib/process-columns';
 import { useEditLayout } from './layout/EditLayoutContext';
 import {
   SinkDialog,
@@ -83,7 +93,60 @@ export function RunningProcessesPanel({ settings }: RunningProcessesPanelProps) 
     [performStop],
   );
 
-  const gridCols = 'minmax(0, 1fr) 124px 68px 28px';
+  const [chosenWidths, setChosenWidths] = useState(loadProcessColumns);
+  const headerRef = useRef<HTMLDivElement>(null);
+  const ports = processes.map((proc) => proc.ports);
+  const portLeast = portMinimum(ports, canOpenPreview);
+  const gridCols = processGridColumns(
+    processColumnWidths(chosenWidths, ports, canOpenPreview),
+    portLeast,
+  );
+
+  const startColumnResize = (event: PointerEvent<HTMLSpanElement>, column: ProcessColumn) => {
+    if (event.button !== 0 || !headerRef.current) return;
+    event.preventDefault();
+    const handle = event.currentTarget;
+    // What is drawn now, which a narrow Panel makes smaller than what was chosen.
+    const [name, port, ram] = Array.from(
+      headerRef.current.children,
+      (cell) => cell.getBoundingClientRect().width,
+    );
+    const start = event.clientX;
+    const drawn = { port, ram };
+    let next = chosenWidths;
+    handle.setPointerCapture(event.pointerId);
+    const move = (pointer: globalThis.PointerEvent) => {
+      const moved = pointer.clientX - start;
+      const width = draggedWidth(column, drawn[column], moved, name - NAME_MIN, portLeast);
+      next = { ...chosenWidths, [column]: width };
+      setChosenWidths(next);
+    };
+    handle.addEventListener('pointermove', move);
+    handle.addEventListener(
+      'lostpointercapture',
+      () => {
+        handle.removeEventListener('pointermove', move);
+        saveProcessColumns(next);
+      },
+      { once: true },
+    );
+  };
+
+  const columnEdge = (column: ProcessColumn, label: string) => (
+    <span
+      role="separator"
+      aria-orientation="vertical"
+      aria-label={`Resize ${label} column`}
+      className="sink-column-edge"
+      onPointerDown={(event) => startColumnResize(event, column)}
+      onDoubleClick={() => {
+        const next = { ...chosenWidths };
+        delete next[column];
+        setChosenWidths(next);
+        saveProcessColumns(next);
+      }}
+    />
+  );
 
   return (
     <div
@@ -126,6 +189,7 @@ export function RunningProcessesPanel({ settings }: RunningProcessesPanelProps) 
         >
           {/* Column headers (`processes.py` lines 33–34) */}
           <div
+            ref={headerRef}
             style={{
               display: 'grid',
               gridTemplateColumns: gridCols,
@@ -139,8 +203,10 @@ export function RunningProcessesPanel({ settings }: RunningProcessesPanelProps) 
             }}
           >
             <span>Process</span>
-            <span>Port</span>
-            <span style={{ textAlign: 'right' }}>RAM</span>
+            <span style={{ position: 'relative' }}>{columnEdge('port', 'Port')}Port</span>
+            <span style={{ position: 'relative', textAlign: 'right' }}>
+              {columnEdge('ram', 'RAM')}RAM
+            </span>
             <span />
           </div>
 
@@ -159,13 +225,21 @@ export function RunningProcessesPanel({ settings }: RunningProcessesPanelProps) 
                     alignItems: 'center',
                     columnGap: 8,
                     minHeight: 42,
-                    // A process another row started sits right under it, a step in (issue 217).
-                    padding: proc.startedBy ? '4px 6px 4px 26px' : '4px 6px 4px 10px',
+                    padding: '4px 6px 4px 10px',
                     borderRadius: 'var(--radius-10)',
                     background: hovered ? 'var(--surface-3)' : 'transparent',
                   }}
                 >
-                  <div style={{ minWidth: 0, display: 'flex', flexDirection: 'column' }}>
+                  <div
+                    style={{
+                      minWidth: 0,
+                      display: 'flex',
+                      flexDirection: 'column',
+                      // A process another row started sits right under it, a step in (issue 217). Only the name moves
+                      // in, so that the columns stay under each other.
+                      paddingLeft: proc.startedBy ? 16 : 0,
+                    }}
+                  >
                     <span
                       title={proc.command}
                       style={{
@@ -195,7 +269,12 @@ export function RunningProcessesPanel({ settings }: RunningProcessesPanelProps) 
                   {primaryPort ? (
                     <span style={{ display: 'flex', alignItems: 'center', gap: 2, minWidth: 0 }}>
                       <span
+                        title={proc.ports.length > 1 ? proc.ports.join(', ') : undefined}
                         style={{
+                          minWidth: 0,
+                          overflow: 'hidden',
+                          textOverflow: 'ellipsis',
+                          whiteSpace: 'nowrap',
                           fontFamily: 'var(--font-mono)',
                           fontSize: 12,
                           color: 'var(--text-2)',
@@ -230,6 +309,9 @@ export function RunningProcessesPanel({ settings }: RunningProcessesPanelProps) 
                       textAlign: 'right',
                       fontSize: 13,
                       color: 'var(--text-2)',
+                      whiteSpace: 'nowrap',
+                      overflow: 'hidden',
+                      textOverflow: 'ellipsis',
                       fontVariantNumeric: 'tabular-nums',
                     }}
                   >
