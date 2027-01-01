@@ -8,6 +8,7 @@ import fs from 'node:fs';
 import { pipeline } from 'node:stream/promises';
 import type {
   CreateSessionRequest,
+  EditMessageRequest,
   HarnessId,
   ResolveApprovalRequest,
   SaveDraftRequest,
@@ -24,6 +25,19 @@ import {
   readPhoneMessageId,
   type RouteContext,
 } from './context.js';
+
+function readMessage(body: Partial<SendMessageRequest>): Omit<SendMessageRequest, 'mode'> {
+  return {
+    phoneMessageId: readPhoneMessageId(body.phoneMessageId),
+    text: typeof body.text === 'string' ? body.text : '',
+    attachments: Array.isArray(body.attachments) ? body.attachments : [],
+    model: body.model,
+    effort: body.effort,
+    approvalMode: body.approvalMode,
+    permissionModes: body.permissionModes,
+    extraControlValues: body.extraControlValues,
+  };
+}
 
 export function registerSessionRoutes(router: Router, ctx: RouteContext): void {
   const { store, sessionManager, upload } = ctx;
@@ -114,14 +128,7 @@ export function registerSessionRoutes(router: Router, ctx: RouteContext): void {
     asyncRoute(async (req, res) => {
       const body = (req.body ?? {}) as Partial<SendMessageRequest>;
       const result = await sessionManager.sendTurn(paramStr(req.params.id), {
-        phoneMessageId: readPhoneMessageId(body.phoneMessageId),
-        text: typeof body.text === 'string' ? body.text : '',
-        attachments: Array.isArray(body.attachments) ? body.attachments : [],
-        model: body.model,
-        effort: body.effort,
-        approvalMode: body.approvalMode,
-        permissionModes: body.permissionModes,
-        extraControlValues: body.extraControlValues,
+        ...readMessage(body),
         mode: body.mode,
       });
 
@@ -147,6 +154,45 @@ export function registerSessionRoutes(router: Router, ctx: RouteContext): void {
     '/sessions/:id/turns/:turnId/undo',
     asyncRoute(async (req, res) => {
       res.json(await sessionManager.undoTurn(String(req.params.id), String(req.params.turnId)));
+    }),
+  );
+
+  router.get(
+    '/sessions/:id/turns/:turnId/edit',
+    asyncRoute(async (req, res) => {
+      res.json(
+        await sessionManager.previewEditMessage(
+          paramStr(req.params.id),
+          paramStr(req.params.turnId),
+        ),
+      );
+    }),
+  );
+
+  router.post(
+    '/sessions/:id/turns/:turnId/edit',
+    asyncRoute(async (req, res) => {
+      const body = (req.body ?? {}) as Partial<EditMessageRequest>;
+      const { files } = body;
+      if (files !== 'keep' && files !== 'undo')
+        throw new StoreError('Say whether to keep the files or take them back', 400);
+      const result = await sessionManager.editMessage(
+        paramStr(req.params.id),
+        paramStr(req.params.turnId),
+        { ...readMessage(body), files },
+      );
+      res.status(201).json(result);
+    }),
+  );
+
+  router.post(
+    '/sessions/:id/turns/:turnId/fork',
+    asyncRoute(async (req, res) => {
+      const session = await sessionManager.forkChat(
+        paramStr(req.params.id),
+        paramStr(req.params.turnId),
+      );
+      res.status(201).json({ session });
     }),
   );
 

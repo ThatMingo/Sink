@@ -77,6 +77,7 @@ import {
 } from './primitives';
 import { agentsBoxWait } from '../lib/agents-box-notice';
 import { resolveHarnessHex, SinkApprovalCard } from './ApprovalCard';
+import { useEditInComposer } from './EditMessage';
 import { ImagePreview } from './ImagePreview';
 import { ComposerModelList } from './ComposerModelList';
 import { QueueEditField } from './QueueEditField';
@@ -340,6 +341,13 @@ export function Composer({
       textareaRef.current?.focus();
     });
   }, [draftTarget, onDraftChange]);
+
+  const edit = useEditInComposer({
+    sessionId: draftTarget?.kind === 'session' ? draftTarget.id : undefined,
+    draft,
+    onDraftChange,
+    focus: () => textareaRef.current?.focus(),
+  });
 
   // Measure composer height for ChatPanel transcript bottom padding
   useEffect(() => {
@@ -794,7 +802,7 @@ export function Composer({
       }
       setHistoryIndex(-1);
       // The draft empties while the message is on its way, and comes back if sending fails.
-      await onSend({
+      await (edit.editing ? edit.send : onSend)({
         target,
         text: textToSend,
         attachments: attachToSend,
@@ -1273,6 +1281,8 @@ export function Composer({
           })}
         </div>
       ) : null}
+
+      {edit.note}
 
       {/* Refused attachment / send error inline notice */}
       {refusedMsg ? (

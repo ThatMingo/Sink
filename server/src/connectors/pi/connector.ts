@@ -1,6 +1,7 @@
 // Sink's HarnessConnector for Pi: the parts the rest of Sink calls (health, turns, sessions, install).
 import path from 'node:path';
 import { exportFile } from '../export-files.js';
+import { forkPiChat } from './fork-chat.js';
 import { importPiChats } from './import-chats.js';
 import {
   type ApprovalMode,
@@ -160,8 +161,8 @@ export function createPiConnectorObject(pi: PiRuntime): HarnessConnector {
           deleteSession: base,
           subagents: installed && subagents.installed ? 'available' : 'unavailable',
           subagentTextForwarding: installed && subagents.installed ? 'available' : 'unavailable',
-          editMessage: 'unavailable',
-          retryTurn: 'unavailable',
+          editMessage: 'available',
+          retryTurn: 'available',
           planEvents: 'unavailable',
           undoTurn: 'unavailable',
         };
@@ -286,8 +287,8 @@ export function createPiConnectorObject(pi: PiRuntime): HarnessConnector {
         extraControls: [],
         supportsSteer: true,
         supportsNativeQueue: false,
-        supportsEditMessage: false,
-        supportsRetryTurn: false,
+        supportsEditMessage: true,
+        supportsRetryTurn: true,
         supportsAttachments: true,
         supportedAttachmentTypes: ['image', 'text', 'file'],
         supportsContextUsage: true,
@@ -654,6 +655,19 @@ export function createPiConnectorObject(pi: PiRuntime): HarnessConnector {
       const bin = await resolvePiBinary(dataDir, harnessesDir);
       if (!bin) throw new Error('Pi is not installed.');
       return importPiChats({ dataDir, binPath: bin.binPath, projectPath, files });
+    },
+
+    async forkChat(projectPath, externalSessionId, { next }, options) {
+      const bin = await resolvePiBinary(dataDir, harnessesDir);
+      if (!bin) throw new Error('Pi is not installed.');
+      const file = await pi.findSessionFileOnDisk(
+        dataDir,
+        projectPath,
+        externalSessionId,
+        options.externalSessionPath,
+      );
+      if (!file) throw new Error('Pi could not find the saved conversation file.');
+      return forkPiChat({ dataDir, binPath: bin.binPath, projectPath, file, next });
     },
 
     async sendTurn(ctx: SendTurnContext): Promise<void> {

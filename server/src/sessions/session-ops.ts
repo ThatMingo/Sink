@@ -237,7 +237,10 @@ async function stopAndDelete(sm: SessionManager, session: Session): Promise<void
     }
   }
 
+  const older = sm.store.listSessions().filter((s) => s.olderVersionOf === sessionId);
   const freed = sm.store.deleteSession(sessionId);
+  for (const { id } of older)
+    sm.broadcast({ type: 'session_updated', session: sm.store.getSession(id)! });
   sm.limitHolds.forget(sessionId);
   // Its helper chats that stay are chats like any other now, and may ask others themselves. A program gets those tools
   // only when it starts, so the running ones serve no further message (as after a change in Settings).

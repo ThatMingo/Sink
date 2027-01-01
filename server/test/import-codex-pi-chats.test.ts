@@ -294,6 +294,17 @@ fs.writeFileSync(path.join(dir, '2026-12-30T10-00-00-000Z_' + id + '.jsonl'), [J
     assert.deepEqual(all(path.join(getPiAgentDir(dataDir), 'sessions')), sessions);
   });
 
+  it('does not take a chat that was forked in Sink for the imported one', async () => {
+    const dir = path.join(getPiAgentDir(dataDir), 'sessions/--p--');
+    fs.mkdirSync(dir, { recursive: true });
+    fs.writeFileSync(
+      path.join(dir, name(7)),
+      chat(7, { cwd: project, parentSession: path.join(dir, name(1)) }),
+    );
+    const [added] = await take([file(name(1), chat(1))]);
+    assert.equal(added?.status, 'added', added?.message);
+  });
+
   it('refuses with the reason, also when Pi itself refuses', async () => {
     const results = await take([
       file('notes.jsonl', '{}\n'),

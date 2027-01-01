@@ -4,6 +4,43 @@ Per `SINK-WEB.md` §7, every gap or macOS-to-web adaptation not explicitly decid
 
 **Don't read it whole: search it for your topic.** A decision that is replaced moves to [`docs/history/REPLACED-DECISIONS.md`](docs/history/REPLACED-DECISIONS.md), with what replaced it. Some older sections still tell of a way that later sections changed: the newer date wins.
 
+## Edit a sent message, Retry a turn: the buttons (2026-12-31)
+
+- **Edit uses the normal message box,** not a second one inside the chat: files, pasted text, models and the phone keyboard work there already. What was typed there before is kept, and comes back with **Cancel** or after sending.
+- **Which message is being edited is kept in the browser,** like the draft: after a reload or a closed app the old words must not go out as a new message.
+- **Sink asks about files only when it can take something back,** and the switch is off: a question without a choice only costs a click. Keeping is the safe answer.
+- **Retry stands under the reply, Edit under the message,** since that is what each one is about.
+- **Earlier versions share the row of the helper chats:** one row under a chat, not two.
+- The harness's capabilities "Edit sent message" and "Retry turn" now say **available** for Claude Code, Codex and Pi, because Sink does both by forking.
+
+## Edit a sent message, Retry a turn: the server's part (2026-12-31)
+
+- **The new chat takes over the name, the pin, the queue and the place; the old one is marked as its older version** (`olderVersionOf`) and stays whole, with its harness chat. So a message that can't be sent changes nothing: the new chat goes again. All older versions stand under the newest one. Delete the newest, and they are chats like any other.
+- **The first message begins a new chat at the harness,** since there is nothing before it to fork.
+- **Retry is an edit with the same words:** one way for both.
+- **Files are taken back by Undo turn,** from the newest turn to the edited one, before the message goes, with its rules: what the user changed since stays, and the answer names it.
+- **Undo turn comes along** for the turns before the message, unlike with Fork: it is the same chat for the user. The kept copies of the files are hard links, so they take no more disk.
+- **Helper chats** that were asked in the turns that came along belong to the new chat; the others stay with the older version. The messages of a helper chat itself can't be edited: its answer already went to the chat that asked.
+- **Only while nothing works in the chat,** background agents included.
+
+## Fork a chat: the button (2026-12-31)
+
+- **Only under the agent's reply,** not under your own messages: a fork takes whole replies along. Going on from your own message is **Edit**, the next step.
+- **Your message box text stays with the first chat.** The new chat starts with an empty one.
+- **No question before forking:** it changes nothing, and the new chat can be deleted.
+
+## Fork a chat: the server's part (2026-12-31)
+
+Checked with Claude Code 2.1.358 (Agent SDK 0.3.358), Codex 0.180.0 and Pi 1.12.0, the newest on that day. Plan: `docs/WORK/MESSAGE-ACTIONS-PLAN.md`.
+
+- **The harness makes the new chat, not Sink:** the Agent SDK's `forkSession`, Codex's `thread/fork` with `lastTurnId`, Pi's `fork` and `clone`. For Claude Code the SDK hands Sink the new chat's lines, and Sink adds them as a new file among its chats, never over one that is there.
+- **A fork is made after a reply, whole.** Codex can't cut inside a turn, and a harness can't go on from half a turn. A message sent into a running turn (Steer) belongs to that turn's reply. Earlier replies can be forked while a later one still runs.
+- **Where to cut comes from the harness's own copy of the chat,** by its id of the message. Sink now gives Claude Code's messages their id itself. Older copies in Sink get the harness's id only when no other message can be meant (sent at the same time, or words that are there once); a message without one can't be forked, and Sink says so.
+- **Sink copies its own record of the turns** (steps, times, changed files), under new ids. **Undo turn** isn't offered on copied turns: its records belong to the first chat.
+- **Codex keeps the first chat as long as a fork of it is there:** the fork reads its first part from it. Deleting the first chat is refused, and Sink says to delete the fork first.
+- **Tokens aren't counted twice.** Codex goes on with the first chat's running total; it tells that just after the fork, so Sink waits for it. Claude Code starts at zero.
+- **ACP agents and dsh can't fork.** ACP's `session/fork` is still marked unstable (ACP SDK 2.16.1: "may be removed or changed at any point").
+
 ## Export for another Sink (2026-12-30)
 
 - **The file is Sink's own simple form, not a ZIP:** a short note (harness, name, list of files with their sizes), then the files one after the other, unchanged (`shared/src/chat-package.ts`). Sink can't open a ZIP, and the library for it would be a new package. This way the browser also reads a big chat in parts.
@@ -1953,7 +1990,7 @@ The owner picked five of the gaps found by going through `FEATURES.md` line by l
 
 - **What guards it:** `server/test/harness-folders-untouched.test.ts` and `server/test/harness-folder-fence.test.ts`. Sink's own place is `server/src/agents/sink-place.ts` (`getSinkGeneratedDir`), next to the harnesses' folders; the harness is pointed at it by a flag, an add-on or an environment variable. New files go there with `addSinkFile`, which never writes over anything. No fingerprints, no name patterns.
 - **The rule:** in a harness's settings folder (Pi's, Codex's, dsh's) Sink only ever ADDS a file under a name that is free. It never writes over a file there and never deletes one. GPT reproduced both other ways losing the owner's text: Codex's model list was written over at a fixed name (also after Sink's folder was swapped for a link to a personal folder), and Pi's providers file was deleted after a "still unchanged" check that an editor's save can slip past. Any check followed by a change is two steps, and in a shared folder someone else's edit can land between them; creating under a free name is one step that fails safely. This replaces "removed only if unchanged" and "written only when it changed" from the second re-check.
-- **One addition, for importing chats** (owner, 2026-12-30): when the user presses Import, Sink may add the chat as a new file in the harness's own folder, never over an existing one. Harnesses list only chats that lie there. Plan: `docs/WORK/MOVE-CHATS-PLAN.md`.
+- **One addition, for importing chats** (owner, 2026-12-30): when the user presses Import, Sink may add the chat as a new file in the harness's own folder, never over an existing one. Harnesses list only chats that lie there. Plan: `docs/WORK/MOVE-CHATS-PLAN.md`. The same goes for a chat the user forks (2026-12-31).
 - **Files are named after their content** (`providers-<16 hex>.json`, `model-catalog-<16 hex>.json`, `providers-overlay-<16 hex>.yaml`, the first 16 digits of a SHA-256 of the text) and made with a create that fails when the name is taken. Programs started with the same settings share one file (a file already at that name is used only when it is a plain file holding exactly that text); anything else there is left alone and the text goes to a fresh random name.
 - **Old files stay** (owner, 2026-12-20): a new file appears only when a model or provider list changes. A tidy-up the owner presses and confirms is parked; nothing else is removed automatically than what the next point says.
 - **One exception: Sink deletes its own old lists of Codex's models** (owner, 2026-12-30: "Yes, delete old lists by itself"). Each real change of the list makes a new file; the owner's changed about 121 times in under two weeks, at 12 MB each. When a new list is made, older ones go if all of this is true: it lies in Sink's own checked place, its whole content still has the SHA-256 in its name (`codex-models-<64 hex>.json`), it is older than a day, no running program names it, and no Codex was given it in the last day. Not a check followed by a delete: the Workspace moves the file away in one step, checks what it really took, and puts anything else back. If Sink can't ask which programs run, everything stays. Lists of older Sinks (`model-catalog-…`) can't be proved this way (many have a random name), so they stay for the command in `docs/DEPLOY.md`. Files for Pi, dsh and Git are small and still never deleted.
