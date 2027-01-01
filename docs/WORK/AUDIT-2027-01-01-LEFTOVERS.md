@@ -1,8 +1,8 @@
 # What is left of the audit of 2027-01-01
 
-Gemini looked at everything merged since 0.1.0 (pull requests 3 to 58) and found 37 things. The 16 that had to go before 0.3.0 are in three pull requests: Fork, Edit and Retry (1, 5 to 9, 13, 14), pictures and the Terminal (2, 11, 29, 30), and export, import and helpers (3, 4, 10, 18). The other 21 wait for the owner's pick.
+Gemini looked at everything merged since 0.1.0 (pull requests 3 to 58) and found 37 things. 17 of them go into 0.3.0, in three pull requests: Fork, Edit and Retry (1, 5 to 9, 13, 14), pictures and the Terminal (2, 11, 29, 30), and export, import and helpers (3, 4, 10, 18, 26). The other 20 wait for the owner's pick.
 
-**These are the audit's findings, not checked again.** "Tried" means the audit made it happen in a test, "read" that it only followed the code. Play each one through on the code of that day first. The causes of the 16 were right, but the suggested fix was not always the best one. Two of the 21 (23 and 26) get their text here only together with their fix, because this page is public; the owner has the whole audit.
+**These are the audit's findings, not checked again.** "Tried" means the audit made it happen in a test, "read" that it only followed the code. Play each one through on the code of that day first. The causes of the 17 were right, but the suggested fix was not always the best one. One of the 20 (23) gets its text here only together with its fix, because this page is public; the owner has the whole audit.
 
 ## Fork, Edit and Retry
 

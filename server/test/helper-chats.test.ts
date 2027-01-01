@@ -75,8 +75,18 @@ function heldConnector(id: HarnessId): HarnessConnector {
 const runOf = (sessionId: string) =>
   running.find((r) => r.ctx.turnId === sm.activeTurns.get(sessionId)?.turnId);
 
-async function startChat(harnessId: HarnessId = 'claude', projectId = project.id) {
-  const { session } = await sm.createSessionAndSend({ projectId, harnessId, text: 'be the boss' });
+async function startChat(
+  harnessId: HarnessId = 'claude',
+  projectId = project.id,
+  permissionModes?: Record<string, string>,
+) {
+  const text = 'be the boss';
+  const { session } = await sm.createSessionAndSend({
+    projectId,
+    harnessId,
+    text,
+    permissionModes,
+  });
   await waitFor(() => Boolean(runOf(session.id)), 'the boss to run');
   return session;
 }
@@ -1486,7 +1496,8 @@ describe('what the owner sets in Settings', () => {
     const modesOf = (id: string) => ws.store.getSession(id)!.permissionModes;
     /** What a new helper on `to` gets from a chat on `from` with these modes. */
     const given = async (from: HarnessId, modes: Record<string, string>, to: HarnessId) => {
-      const boss = await startChat(from);
+      // Codex takes new modes only with its next reply, so it starts with them.
+      const boss = await startChat(from, project.id, from === 'codex' ? modes : undefined);
       const door = await doorOf(boss);
       // Chosen while it works: what counts is the mode at the moment it asks.
       await sm.updateSession(boss.id, { permissionModes: modes });
@@ -1556,6 +1567,56 @@ describe('what the owner sets in Settings', () => {
         /allows no more than yours\. Only the owner/,
       );
       assert.equal(ws.store.listSessions(project.id).length, chats);
+    });
+
+    it('gives no more than the running reply may do, when a freer mode waits for the next one', async () => {
+      realModes();
+      set({ likeMainChat: ['claude', 'codex', 'pi'] });
+      const strict = codex('untrusted', 'read-only');
+      const all = codex('never', 'danger-full-access');
+      const usual = codex('on-request', 'workspace-write');
+      const noQuestions = codex('never', 'workspace-write');
+
+      const change = async (from: Record<string, string>, to: Record<string, string>) => {
+        const chat = await startChat('codex', project.id, from);
+        const door = await doorOf(chat);
+        await sm.updateSession(chat.id, { permissionModes: to });
+        const got = async (agent: string) => {
+          const answer = await callTool(door, 'ask_agent', { agent, task: 'x' });
+          assert.equal(answer.isError, false, answer.text);
+          const helper = helperName(answer);
+          const modes = modesOf(helper);
+          await sm.interruptSession(helper);
+          await idle(helper);
+          return modes;
+        };
+        return { chat, got };
+      };
+      const first = await change(strict, all);
+      assert.deepEqual(await first.got('claude'), claude('plan'));
+      assert.deepEqual(await first.got('pi'), pi('rules'));
+      assert.deepEqual(await first.got('codex'), strict);
+      // With the next reply it has them, and so have its helpers.
+      runOf(first.chat.id)!.answer('ok');
+      await idle(first.chat.id);
+      await sm.sendTurn(first.chat.id, { text: 'go on' });
+      await waitFor(() => Boolean(runOf(first.chat.id)), 'the boss to run again');
+      const again = await callTool(await doorOf(first.chat), 'ask_agent', {
+        agent: 'claude',
+        task: 'x',
+      });
+      assert.deepEqual(modesOf(helperName(again)), claude('bypassPermissions'));
+      await sm.interruptSession(first.chat.id);
+      await idle(first.chat.id);
+      // Both change the project's files: what the reply runs with counts.
+      const second = await change(usual, noQuestions);
+      assert.deepEqual(await second.got('codex'), usual);
+      await sm.interruptSession(second.chat.id);
+      await idle(second.chat.id);
+      // A stricter choice of the owner holds for new helpers at once.
+      const third = await change(all, strict);
+      assert.deepEqual(await third.got('claude'), claude('plan'));
+      assert.deepEqual(await third.got('codex'), strict);
     });
 
     it("starts no helper that Pi's rules file would let do everything for a main chat that asks", async () => {

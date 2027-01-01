@@ -2,3 +2,4 @@
 - Fixed: a Codex chat that was imported or forked and not used yet couldn't be taken to another Sink, and neither could some chats made from it.
 - Fixed: a chat exported for another Sink holds only its own files. If one of them changes while it is saved, the export stops instead of giving you a damaged file.
 - Fixed: with **Same as the main chat**, a Pi helper could do everything without asking when Pi's rules file allows everything. Now it doesn't start for a chat that has to ask, and the agent is told why. To use it, set `"defaultMode": "ask"` in Pi's rules file (Settings → Harnesses → Pi), or choose another permission mode for Pi's helpers.
+- Fixed: with **Same as the main chat**, a helper could get a freer permission mode that you had just chosen, while the main chat itself still waited for its next message to use it.
