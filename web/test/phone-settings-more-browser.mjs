@@ -86,7 +86,10 @@ try {
     await button('Never').click();
     await until(`${at}: thinking open saved`, async () => (await chat()).thinkingOpen === 'never');
     await button(/^Thinking open.*Never/).waitFor();
-    for (const [label, key] of [['Wrap code', 'codeWrap']]) {
+    for (const [label, key] of [
+      ['Open failed steps', 'failedStepsOpen'],
+      ['Wrap code', 'codeWrap'],
+    ]) {
       await page.getByRole('switch', { name: label }).click();
       await until(`${at}: ${label} saved`, async () => (await chat())[key] === !before[key]);
     }

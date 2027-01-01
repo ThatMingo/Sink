@@ -60,3 +60,20 @@ it('reads the On and Off an older Sink saved', () => {
     ws.cleanup();
   }
 });
+
+it('opens failed steps at first, also with settings saved before that setting', () => {
+  const ws = createTestWorkspace();
+  try {
+    assert.equal(ws.store.getSettings().chat.failedStepsOpen, true);
+    ws.store.updateSettings({ chat: { failedStepsOpen: false } });
+    assert.equal(new SinkStore(ws.config).getSettings().chat.failedStepsOpen, false);
+    assert.ok(settingsPatchProblem({ chat: { failedStepsOpen: 'no' } } as never, []));
+    const file = path.join(ws.dataDir, 'settings.json');
+    const saved = JSON.parse(fs.readFileSync(file, 'utf8'));
+    delete saved.chat.failedStepsOpen;
+    fs.writeFileSync(file, JSON.stringify(saved));
+    assert.equal(new SinkStore(ws.config).getSettings().chat.failedStepsOpen, true);
+  } finally {
+    ws.cleanup();
+  }
+});

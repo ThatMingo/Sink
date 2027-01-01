@@ -2,7 +2,7 @@
 
 A harness is an agent program. Sink runs Claude Code, Codex, Pi and dsh, and others that speak ACP. Everything is in Settings → **Harnesses**.
 
-- **Install, update, remove:** each harness has a card with **Install**, **Update to …** when there is a newer version, and **Uninstall**. **Check for updates** is at the top of the page. Sink never installs or updates one by itself.
+- **Install, update, remove:** each harness has a card with **Install**, **Update to …** when there is a newer version, and **Uninstall**. **Check for updates** is at the top. None updates by itself, also not in the Terminal.
 - **Claude Code says "Not ready":** Sink also needs a small part from Anthropic for it and couldn't download it. The card says why. Sink tries again every minute; the other harnesses go on working.
 - **Not installed:** Sink shows a harness in its lists and settings only once it is installed. After **Uninstall** its chats can still be read, and its settings come back if you install it again.
 - **Sign in with a plan** (Claude Code, Codex): turn on **Use own sign-in** on the card, then **Log in**. Codex shows a code to type on its page; the button next to it copies it. Every agent in this Sink can read that login, because all agents run as the same user.
@@ -14,7 +14,7 @@ A harness is an agent program. Sink runs Claude Code, Codex, Pi and dsh, and oth
 
 ## Agents asking other agents
 
-An agent can give a task to another one, for example "ask Codex to check this". It works in a chat of its own under yours, where you can watch, answer and stop it. **Open chat** beside the step opens it.
+An agent can give a task to another one, for example "ask Codex to check this". It works in a chat of its own under yours, where you can watch, answer and stop it. The step shows its newest sentence; **Open chat** opens it.
 
 - Claude Code, Codex, Pi and added agents can ask and be asked. dsh can't yet.
 - Each card has two switches: whether the harness can ask others, and whether others can ask it.

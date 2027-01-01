@@ -23,10 +23,13 @@ import { SubagentModel, SubagentTag } from './SubagentTag';
 import { DiffView, Markdown } from './Markdown';
 import { HarnessNotice } from './HarnessNotice';
 import { CompactionRow } from './CompactionRow';
+import { HelperWords } from './HelperLinks';
+import { OPENED_ITSELF, StepOutputBox } from './StepOutputBox';
 import { WritingMark } from './WritingMark';
 import { compactionKind, type CompactionState } from '../lib/compaction';
-import { useOpenHelperOf } from '../lib/helper-links';
+import { useHelperWaitsForOwner, useOpenHelperOf, waitsForHelper } from '../lib/helper-links';
 import { WaitsForOwnerContext } from '../lib/session-works';
+import { HELPER_WAITS_FOR_YOU, rowOpen, stepFailed, stepWords } from '../lib/step-rows';
 import { showSubagent, subagentTask } from '../lib/subagent-page';
 
 /* ----------------------------------------------------------------------------
@@ -145,6 +148,12 @@ export function resolveStepVerb(step: StepItem): string {
   return tuple[0];
 }
 
+/** "Running npm test", or "Waiting for helper". */
+function stepActionText(step: StepItem): string {
+  const { verb, target } = stepWords(step, resolveStepVerb);
+  return target ? `${verb} ${target}` : verb;
+}
+
 /** "Read: Reading /app/x" (a subagent's progress line) → "Reading /app/x". */
 export function agentActionText(action: string | undefined | null): string {
   return (action ?? '').replace(/^[A-Za-z_][\w-]*:\s+/, '').trim();
@@ -188,8 +197,7 @@ export function summarizeWorkItems(
       totalSteps += 1;
       if (s.status === 'failed' || s.status === 'denied') failedCount += 1;
       if (s.status === 'running') {
-        const verb = resolveStepVerb(s);
-        liveAction = s.target ? `${verb} ${s.target}` : verb;
+        liveAction = stepActionText(s);
       }
       switch (s.kind) {
         case 'read':
@@ -263,81 +271,6 @@ export function getLatestLiveLine(liveOutput: string | null | undefined): string
 }
 
 /* ----------------------------------------------------------------------------
- * Collapsible Long Output Block (1-click expand inside open step row)
- * ---------------------------------------------------------------------------- */
-
-const OUTPUT_COLLAPSE_LINES = 16;
-
-function StepOutputBox({
-  text,
-  label,
-  tone = 'normal',
-}: {
-  text: string;
-  label?: string;
-  tone?: 'normal' | 'error';
-}) {
-  const [expanded, setExpanded] = useState(false);
-  const lines = useMemo(() => text.split('\n'), [text]);
-  const isLong = lines.length > OUTPUT_COLLAPSE_LINES;
-  const shown = isLong && !expanded ? lines.slice(0, OUTPUT_COLLAPSE_LINES).join('\n') : text;
-
-  return (
-    <div
-      style={{
-        margin: '2px 0 6px',
-        padding: '8px 12px',
-        borderRadius: 'var(--radius-12)',
-        background: 'var(--surface-1)',
-        fontFamily: 'var(--font-mono)',
-        fontSize: 12,
-        lineHeight: 1.7,
-        color: tone === 'error' ? 'var(--git-removed)' : 'var(--code-plain)',
-        overflowX: 'auto',
-      }}
-    >
-      {label ? (
-        <div
-          style={{
-            fontFamily: 'var(--font-sans)',
-            fontSize: 11,
-            fontWeight: 600,
-            color: 'var(--text-3)',
-            marginBottom: 4,
-          }}
-        >
-          {label}
-        </div>
-      ) : null}
-      <div style={{ whiteSpace: 'pre-wrap', wordBreak: 'break-word' }}>{shown}</div>
-      {isLong ? (
-        <button
-          type="button"
-          aria-expanded={expanded}
-          onClick={() => setExpanded((v) => !v)}
-          style={{
-            border: 'none',
-            background: 'transparent',
-            padding: '6px 0 0',
-            margin: 0,
-            fontFamily: 'var(--font-sans)',
-            fontSize: 12,
-            fontWeight: 600,
-            color: 'var(--text-3)',
-            display: 'inline-flex',
-            alignItems: 'center',
-            gap: 4,
-          }}
-        >
-          {expanded ? 'Collapse output' : `Show ${lines.length - OUTPUT_COLLAPSE_LINES} more lines`}
-          <SinkIcon icon={expanded ? 'chevU' : 'chevD'} size={12} color="var(--text-3)" />
-        </button>
-      ) : null}
-    </div>
-  );
-}
-
-/* ----------------------------------------------------------------------------
  * StepRow & Subagent Children Renderer (shared by WorkBlock and StepsPanel)
  * ---------------------------------------------------------------------------- */
 
@@ -357,13 +290,17 @@ export type NestedSubagentEntry =
 export interface StepRowProps {
   step: StepItem;
   isOpen: boolean;
-  onToggle: (stepId: string, altKey: boolean) => void;
+  /** It failed and nobody opened it: it shows less than one that somebody opened. */
+  openedItself?: boolean;
+  onToggle: (stepId: string, altKey: boolean, isOpen: boolean) => void;
   nowMs: number;
   highlighted?: boolean;
   nested?: NestedSubagentItems;
   openMap?: Record<string, boolean>;
   showSubagentTag?: boolean;
   thinkingOpen?: ThinkingOpenSetting;
+  /** Settings → Chat → Open failed steps, for the steps of a subagent under this one. */
+  failedStepsOpen?: boolean;
   onPhoneFileHref?: (href: string) => void;
 }
 
@@ -394,8 +331,7 @@ export function subagentLiveAction(nested: NestedSubagentItems): string | null {
   for (let i = nested.ordered.length - 1; i >= 0; i--) {
     const e = nested.ordered[i];
     if (e.kind === 'step' && e.step.status === 'running') {
-      const verb = resolveStepVerb(e.step);
-      return e.step.target ? `${verb} ${e.step.target}` : verb;
+      return stepActionText(e.step);
     }
     if (e.kind === 'thinking' && e.item.streaming) return 'Thinking';
     if (e.kind === 'prose' && e.item.streaming) return 'Writing';
@@ -534,7 +470,8 @@ function SubagentTextFold({ label, text }: { label: string; text: string }) {
 
 export function StepRow({
   step,
-  isOpen,
+  isOpen: opened,
+  openedItself = false,
   onToggle,
   nowMs,
   highlighted = false,
@@ -542,15 +479,20 @@ export function StepRow({
   openMap,
   showSubagentTag = true,
   thinkingOpen = 'while_thinking',
+  failedStepsOpen = true,
   onPhoneFileHref,
 }: StepRowProps) {
+  // A step with a subagent's work under it is a fold of its own: its row opens and closes
+  // everything the subagent did, closed by default (owner, 2026-12-07). Failed, it shows its error and stays folded.
+  const hasNested = Boolean(nested && nested.ordered.length > 0);
+  const isOpen = opened && !(hasNested && openedItself);
   const isRunning = step.status === 'running';
-  const spins = !useContext(WaitsForOwnerContext) && isRunning;
-  const isFailed =
-    step.status === 'failed' || step.status === 'denied' || step.status === 'cancelled';
+  const waitsForOwner = useContext(WaitsForOwnerContext);
+  const helperWaits = useHelperWaitsForOwner(step);
+  const spins = !waitsForOwner && !helperWaits && isRunning;
+  const isFailed = stepFailed(step);
   const icon: SinkIconName = spins ? 'spin' : isFailed ? 'x' : stepKindIcon(step.kind);
   const iconColor = isFailed ? 'var(--failed)' : isRunning ? 'var(--text-1)' : 'var(--text-3)';
-  const verb = resolveStepVerb(step);
   const elapsed = formatDurationMs(getStepElapsedMs(step, nowMs));
   const liveLine = isRunning ? getLatestLiveLine(step.liveOutput) : null;
   const diffs = normalizeDiffs(step.diff);
@@ -579,24 +521,28 @@ export function StepRow({
       ? 'no result reported'
       : (step.note ?? null);
 
-  // A step with a subagent's work under it is a fold of its own: its row opens and closes
-  // everything the subagent did, closed by default (owner, 2026-12-07).
-  const hasNested = Boolean(nested && nested.ordered.length > 0);
   const groupLive = hasNested ? subagentLiveAction(nested!) : null;
   const groupStepCount = hasNested ? nested!.steps.length : 0;
   const groupElapsedMs = hasNested ? subagentGroupElapsedMs(step, nested!, nowMs) : 0;
 
   const handleRowClick = (e: MouseEvent<HTMLButtonElement>) => {
-    onToggle(step.id, e.altKey);
+    onToggle(step.id, e.altKey, isOpen);
   };
 
+  // A step that asked another agent opens that agent's chat, a subagent's step the subagent's page.
+  const openHelper = useOpenHelperOf(step);
+  // Not while the owner still has to allow the call: then no helper works yet.
+  const waits = waitsForHelper(step) && !(waitsForOwner && !openHelper);
+  const { verb, target } = helperWaits
+    ? { verb: HELPER_WAITS_FOR_YOU }
+    : waits
+      ? stepWords(step, resolveStepVerb)
+      : { verb: resolveStepVerb(step), target: step.target };
   const fileTarget =
     onPhoneFileHref &&
     (step.kind === 'write' || step.kind === 'edit' || (step.kind === 'read' && verb !== 'List'))
       ? (diffs[0]?.path ?? step.target)
       : undefined;
-  // A step that asked another agent opens that agent's chat, a subagent's step the subagent's page.
-  const openHelper = useOpenHelperOf(step);
   const openSubagent = hasNested
     ? () => showSubagent({ sessionId: step.sessionId, stepId: step.id })
     : null;
@@ -641,7 +587,7 @@ export function StepRow({
       >
         {/* Tool calls stand out from the agent's text around them. */}
         <span style={{ fontWeight: 600 }}>{verb}</span>
-        {step.target && !fileTarget ? (
+        {target && !fileTarget ? (
           <>
             {' '}
             <span
@@ -651,7 +597,7 @@ export function StepRow({
                 color: isFailed ? 'var(--failed)' : 'var(--text-1)',
               }}
             >
-              {step.target}
+              {target}
             </span>
           </>
         ) : null}
@@ -748,6 +694,8 @@ export function StepRow({
         </div>
       ) : null}
 
+      {waits ? <HelperWords step={step} /> : null}
+
       {/* Live running snippet (single-line ellipsis below row) */}
       {liveLine && !isOpen && !hasNested ? (
         <div
@@ -765,20 +713,30 @@ export function StepRow({
         </div>
       ) : null}
 
+      {hasNested && openedItself && step.error ? (
+        <StepOutputBox text={step.error} tone="error" short />
+      ) : null}
+
       {/* Expanded details */}
       {isOpen && !hasNested ? (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
-          {isFailed && step.error ? <StepOutputBox text={step.error} tone="error" /> : null}
+          {isFailed && step.error ? (
+            <StepOutputBox text={step.error} tone="error" short={openedItself} />
+          ) : null}
 
           {diffs.length > 0 ? (
             <div style={{ display: 'flex', flexDirection: 'column', gap: 6, margin: '2px 0 6px' }}>
               {diffs.map((d, i) => (
-                <DiffView key={`${d.path}-${i}`} diff={d} maxLines={24} />
+                <DiffView
+                  key={`${d.path}-${i}`}
+                  diff={d}
+                  maxLines={openedItself ? OPENED_ITSELF.lines : 24}
+                />
               ))}
             </div>
           ) : null}
 
-          {inputStr ? <StepOutputBox text={inputStr} label="Input" /> : null}
+          {inputStr ? <StepOutputBox text={inputStr} label="Input" short={openedItself} /> : null}
 
           {outputText && !isFailed ? (
             <StepOutputBox
@@ -859,21 +817,17 @@ export function StepRow({
               );
             }
             const childStep = entry.step;
-            const childFailed =
-              childStep.status === 'failed' ||
-              childStep.status === 'denied' ||
-              childStep.status === 'cancelled';
-            const childOpen = openMap?.[childStep.id] ?? childFailed;
             return (
               <StepRow
                 key={childStep.id}
                 step={childStep}
-                isOpen={childOpen}
+                {...rowOpen(childStep, openMap, failedStepsOpen)}
                 onToggle={onToggle}
                 nowMs={nowMs}
                 openMap={openMap}
                 showSubagentTag={false}
                 thinkingOpen={thinkingOpen}
+                failedStepsOpen={failedStepsOpen}
                 onPhoneFileHref={onPhoneFileHref}
               />
             );
@@ -1244,7 +1198,10 @@ export function WorkBlock({
   const agentsWorking = replyIsWorking && !isWorking && (turn.agents?.length ?? 0) > 0;
   const showsNow = isWorking || agentsWorking;
   const waits = useContext(WaitsForOwnerContext);
-  const moves = showsNow && !waits;
+  // The step the top line names: the last one that runs.
+  const runs = turn.workItems.findLast((w) => w.type === 'step' && w.step.status === 'running');
+  const helperWaits = useHelperWaitsForOwner(runs?.type === 'step' ? runs.step : undefined);
+  const moves = showsNow && !waits && !helperWaits;
   const [nowMs, setNowMs] = useState(() => Date.now());
   const [userExpanded, setUserExpanded] = useState<boolean | null>(null);
   const [showEarlier, setShowEarlier] = useState(false);
@@ -1356,30 +1313,10 @@ export function WorkBlock({
     return ids;
   }, [turn.workItems]);
 
-  const handleToggleStep = (stepId: string, altKey: boolean) => {
-    if (altKey) {
-      // Alt+click expands or collapses all step rows in this WorkBlock
-      setOpenStepIds((prev) => {
-        const currentlyOpen = prev[stepId] ?? false;
-        const target = !currentlyOpen;
-        const next: Record<string, boolean> = {};
-        for (const id of allStepIds) {
-          next[id] = target;
-        }
-        return next;
-      });
-      return;
-    }
-    setOpenStepIds((prev) => {
-      const stepItem = turn.workItems.find((i) => i.type === 'step' && i.step.id === stepId);
-      const isFailed =
-        stepItem?.type === 'step' &&
-        (stepItem.step.status === 'failed' ||
-          stepItem.step.status === 'denied' ||
-          stepItem.step.status === 'cancelled');
-      const cur = prev[stepId] ?? isFailed;
-      return { ...prev, [stepId]: !cur };
-    });
+  const handleToggleStep = (stepId: string, altKey: boolean, isOpen: boolean) => {
+    // Alt+click expands or collapses all step rows in this WorkBlock
+    const ids = altKey ? allStepIds : [stepId];
+    setOpenStepIds((prev) => ({ ...prev, ...Object.fromEntries(ids.map((id) => [id, !isOpen])) }));
   };
 
   // With nothing in it yet, the line of the stretch that works still says that the agent works, and for how long.
@@ -1433,7 +1370,13 @@ export function WorkBlock({
             textOverflow: 'ellipsis',
           }}
         >
-          {!showsNow ? summary : moves ? liveAction : 'Waiting for your answer'}
+          {!showsNow
+            ? summary
+            : waits
+              ? 'Waiting for your answer'
+              : helperWaits
+                ? HELPER_WAITS_FOR_YOU
+                : liveAction}
         </span>
         {elapsedStr ? (
           <span style={{ color: 'var(--text-3)', whiteSpace: 'nowrap', flexShrink: 0 }}>
@@ -1567,11 +1510,6 @@ export function WorkBlock({
                 ) : null}
 
                 {visibleSteps.map((step) => {
-                  const isFailed =
-                    step.status === 'failed' ||
-                    step.status === 'denied' ||
-                    step.status === 'cancelled';
-                  const rowOpen = openStepIds[step.id] ?? isFailed;
                   const nested =
                     (step.toolCallId ? nestedByParentId.get(step.toolCallId) : undefined) ??
                     nestedByParentId.get(step.id);
@@ -1580,12 +1518,13 @@ export function WorkBlock({
                     <StepRow
                       key={step.id}
                       step={step}
-                      isOpen={rowOpen}
+                      {...rowOpen(step, openStepIds, settings.chat.failedStepsOpen)}
                       onToggle={handleToggleStep}
                       nowMs={nowMs}
                       nested={nested}
                       openMap={openStepIds}
                       thinkingOpen={settings.chat.thinkingOpen}
+                      failedStepsOpen={settings.chat.failedStepsOpen}
                       onPhoneFileHref={onPhoneFileHref}
                     />
                   );

@@ -5,7 +5,7 @@
  *
  * What a message makes the fake do: "approve" asks for permission, "bigask" asks with a huge command, "remember" asks as Claude Code does for a command with two parts ("remember mixed": suggestions that last differently long), "choose…" asks one question as Claude Code's model does ("choose later…" after 2 seconds), "question" asks several
  * questions, "noresult" leaves a step without a result, "fail" ends in an error, "refused" is refused by a weekly limit after 3 s, "too many" by a limit that gives no time (both queue-at-limit-browser.mjs),
- * "long" runs until stopped, "files" changes four files ("files wide name" a fifth with a very long name), "limits" reports plan limits as Claude Code does (a weekly warning), "usage" reports context usage like the real harness (10 model calls, cache
+ * "break loudly" runs a long script that prints 60 lines and one of 4,000 letters, and fails after 3 seconds, "long" runs until stopped, "files" changes four files ("files wide name" a fifth with a very long name), "limits" reports plan limits as Claude Code does (a weekly warning), "usage" reports context usage like the real harness (10 model calls, cache
  * and turn totals) and the tokens used (the sign-in's or the model's provider's), "compacting" compacts the context for 8 seconds (Claude Code's events; "compacting pi" / "compacting pi abort" Pi's),
  * "resumes" writes a reply while a background subagent works, ends, and starts again by itself 3 seconds later
  * (SINK_FAKE_RESUME_MS), "The menu covers the logo" is a real-looking turn that tells what it does between its steps
@@ -892,6 +892,35 @@ function fakeConnector(id: HarnessId): HarnessConnector {
         if (news.turn && news.turn !== 'clear')
           ctx.onEvent({ type: 'rate_limit', rateLimit: news.turn });
         ctx.onEvent({ type: 'completed', status: 'rate_limited', error: 'Limit reached' } as never);
+        return;
+      }
+      if (text.includes('break loudly')) {
+        const id = crypto.randomUUID();
+        const line = (i: number) => `error ${i}: the build could not find module number ${i}`;
+        ctx.onEvent({
+          type: 'step_start',
+          step: {
+            id,
+            kind: 'command',
+            verb: 'Run',
+            target: 'npm run build',
+            status: 'running',
+            startedAt: now(),
+            input: { command: `cat > build.sh <<'EOF'\n${'echo building\n'.repeat(80)}EOF` },
+          } as never,
+        });
+        await sleep(3000);
+        ctx.onEvent({
+          type: 'step_complete',
+          stepId: id,
+          patch: {
+            status: 'failed',
+            completedAt: now(),
+            error: `${'x'.repeat(4000)}\n${Array.from({ length: 60 }, (_, i) => line(i + 1)).join('\n')}`,
+          },
+        });
+        await sleep(2000);
+        ctx.onEvent({ type: 'completed', status: 'completed', answerText: 'The build broke.' });
         return;
       }
       if (text.includes('fail')) {

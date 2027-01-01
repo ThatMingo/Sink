@@ -110,6 +110,13 @@ describe('Step 5: Terminal PTY server', () => {
       assert.ok(output.includes('SINK_PTY_MARKER_123'));
       assert.ok(mgr.getShellBuffer(sh1.id).includes('SINK_PTY_MARKER_123'));
 
+      // Claude Code in this shell leaves updating to Settings → Harnesses.
+      mgr.writeInput(sh1.id, 'echo "updater off: [$DISABLE_AUTOUPDATER]"\n');
+      while (Date.now() < deadline && !output.includes('updater off: [1]')) {
+        await new Promise((r) => setTimeout(r, 40));
+      }
+      assert.ok(output.includes('updater off: [1]'));
+
       mgr.writeInput(sh1.id, 'exit 0\n');
       const exitDeadline = Date.now() + 4000;
       while (Date.now() < exitDeadline && !exited.some((e) => e.shellId === sh1.id)) {

@@ -1,4 +1,5 @@
 import {
+  finalReply,
   type HelperMark,
   HELPER_TASK_CHARS,
   type Session,
@@ -6,11 +7,14 @@ import {
   type Turn,
 } from '@sink/shared';
 import { createContext, useContext } from 'react';
+import { works } from './session-works';
 
 type Helper = Pick<Session, 'id' | 'projectId' | 'harnessId'> & {
   helperOf: HelperMark;
   /** The agent as people call it ("Claude Code"): an asking agent may write either name. */
   harnessName?: string;
+  /** It asked the owner something, such as whether it may run a command, and waits for the answer. */
+  waitsForOwner?: boolean;
 };
 
 /** The chat whose agent opened this helper chat, or null when this is none or that chat is deleted. */
@@ -126,6 +130,49 @@ export function helperOfStep<T extends Helper>(
   return rival ? null : asked[0];
 }
 
+/**
+ * Whether a step is one of Sink's own calls that waits for a helper now: ask_agent, answer_helper, or check_helper with
+ * a helper's name (without one it only lists them). By the tool's name alone, never by a guess from what it takes.
+ */
+export function waitsForHelper(step: StepItem): boolean {
+  if (step.status !== 'running') return false;
+  const name = step.toolName?.trim() ?? '';
+  if (!ASK_TOOL.test(name) && !(step.toolTitle && ASK_IN_TITLE.test(name))) return false;
+  const ask = askStep(step);
+  return Boolean(ask?.task || ask?.helper);
+}
+
+/** The newest sentence of what a reply wrote so far, as plain text on one line; '' before its first word. */
+export function latestWords(turn: Turn): string {
+  const lines = finalReply(turn)
+    .split('\n')
+    // Marks of Markdown: headings, quotes, lists, bold, code. A line of nothing else says nothing.
+    .map((line) => line.replace(/^[\s>#]*(?:[-*+]\s+|\d+[.)]\s+)?/, '').replace(/\*\*|`/g, ''))
+    .filter((line) => /[\p{L}\p{N}]/u.test(line));
+  return (
+    lines
+      .at(-1)
+      ?.trim()
+      .split(/(?<=[.!?])\s+/)
+      .at(-1) ?? ''
+  );
+}
+
+/** What each helper that works now for the chat that asked wrote last, by the helper chat's id. */
+export function helperWords(
+  helpers: readonly (Pick<Helper, 'id' | 'helperOf'> & Pick<Session, 'signs'>)[],
+  turns: Readonly<Record<string, Turn[]>>,
+): Record<string, string> {
+  const words: Record<string, string> = {};
+  for (const h of helpers) {
+    if (!works(h)) continue;
+    const turn = turns[h.id]?.find((t) => t.id === h.helperOf.turnId);
+    const latest = turn && latestWords(turn);
+    if (latest) words[h.id] = latest;
+  }
+  return words;
+}
+
 /** The calls of Sink's tools in the replies that run now in these chats. */
 export function runningAsks(turns: readonly Turn[]): AskStep[] {
   return turns
@@ -146,11 +193,21 @@ export interface HelperLinks {
 /** The helper chats and how this screen opens one; the desktop and the phone each give their own. */
 export const HelperLinksContext = createContext<HelperLinks | null>(null);
 
+/** What the helpers write now (`helperWords`). Apart from the links, because it changes with every word. */
+export const HelperWordsContext = createContext<Readonly<Record<string, string>>>({});
+
 /** Opens the helper chat this step asked, or null when it asked none (or that chat is deleted). */
 export function useOpenHelperOf(step: StepItem): (() => void) | null {
   const links = useContext(HelperLinksContext);
   const helper = links && helperOfStep(step, links.helpers, links.asks);
   return helper ? () => links.open(helper.projectId, helper.id) : null;
+}
+
+/** Whether this step waits for a helper that itself waits for the owner's answer. */
+export function useHelperWaitsForOwner(step: StepItem | undefined): boolean {
+  const links = useContext(HelperLinksContext);
+  if (!links || !step || !waitsForHelper(step)) return false;
+  return Boolean(helperOfStep(step, links.helpers, links.asks)?.waitsForOwner);
 }
 
 /** Who asked, on top of a helper chat. In quotation marks, because a chat is often named after its first message. */

@@ -1,5 +1,6 @@
 import type { ApprovalRequest, FilesChangedEntry, Project, Session, Turn } from '@sink/shared';
 import { agentActionText, resolveStepVerb } from '../components/WorkBlock';
+import { stepWords } from './step-rows';
 
 export interface ActivityEntry {
   session: Session;
@@ -36,7 +37,8 @@ export function currentAction(turn: Turn | undefined): { verb: string; object: s
   for (let i = items.length - 1; i >= 0; i -= 1) {
     const item = items[i];
     if (item.type === 'step' && item.step.status === 'running' && !item.step.subagentId) {
-      return { verb: resolveStepVerb(item.step), object: item.step.target ?? '' };
+      const { verb, target } = stepWords(item.step, resolveStepVerb);
+      return { verb, object: target ?? '' };
     }
   }
   const last = items[items.length - 1];
