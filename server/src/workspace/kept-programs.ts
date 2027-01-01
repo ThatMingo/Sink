@@ -14,7 +14,7 @@ export type KeptProgram = {
   programId: string;
   pid: number;
 } & (
-  | { kind: 'terminal'; info: TerminalShellInfo; shellPid: number | null }
+  | { kind: 'terminal'; info: TerminalShellInfo; shellPid: number | null; marksSize?: boolean }
   | { kind: 'run'; info: RunExecutionInfo }
   | { kind: 'test'; info: TestExecutionInfo }
 );
