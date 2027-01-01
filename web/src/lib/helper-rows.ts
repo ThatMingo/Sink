@@ -78,3 +78,15 @@ export function forksOf(sessions: readonly Session[], chatId: string): string[] 
   found.delete(chatId);
   return [...found];
 }
+
+/** Which chat this one was forked from, in words; null when it isn't a fork. An edit near the start of a fork makes a
+ *  version without that note, so the other versions are asked too. */
+export function forkedFromWords(sessions: readonly Session[], chat: Session): string | null {
+  const from =
+    chat.forkedFrom ?? sessions.find((s) => s.forkedFrom && inList(s) === inList(chat))?.forkedFrom;
+  if (!from) return null;
+  const first = sessions.find((s) => s.id === from.sessionId);
+  return first
+    ? `Forked from ${first.customLabel || first.title}`
+    : 'Forked from a chat that is deleted';
+}

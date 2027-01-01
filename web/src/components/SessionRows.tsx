@@ -3,6 +3,7 @@ import type { Session } from '@sink/shared';
 import { chatAge, chatTimeWords } from '../lib/chat-time';
 import { helpersRowLabel } from '../lib/helper-rows';
 import { showsWorking } from '../lib/session-works';
+import { ForkMark } from './ForkMark';
 import { SinkIcon, SinkPill, SinkSign, type SinkSignKind } from './primitives';
 
 function collectSessionSigns(session: Session): SinkSignKind[] {
@@ -124,6 +125,7 @@ export function SessionRow({
           <SinkSign kind="pin" />
         </span>
       ) : null}
+      <ForkMark session={session} marginRight={-4} />
 
       <span
         style={{

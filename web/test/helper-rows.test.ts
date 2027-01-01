@@ -5,6 +5,7 @@ import type { Session } from '@sink/shared';
 import {
   chatInList,
   deletableHelpers,
+  forkedFromWords,
   forksOf,
   helpersRowLabel,
   splitHelpers,
@@ -94,5 +95,26 @@ describe('helper chats in the session list', () => {
       chat('h3', 'b', { supportsDelete: true }),
     ];
     assert.deepEqual(ids(deletableHelpers(list, 'a')), ['h1']);
+  });
+
+  it('says of a fork where it comes from, in every version of it', () => {
+    const forkedFrom = { sessionId: 'a', turnId: 't' };
+    const list = [
+      chat('a', undefined, { title: 'First words', customLabel: 'My chat' }),
+      chat('fork', undefined, { forkedFrom }),
+      chat('edited'),
+      chat('before', undefined, { olderVersionOf: 'edited', forkedFrom }),
+      chat('lost', undefined, { forkedFrom: { ...forkedFrom, sessionId: 'gone' } }),
+    ];
+    assert.deepEqual(
+      list.map((s) => forkedFromWords(list, s)),
+      [
+        null,
+        'Forked from My chat',
+        'Forked from My chat',
+        'Forked from My chat',
+        'Forked from a chat that is deleted',
+      ],
+    );
   });
 });

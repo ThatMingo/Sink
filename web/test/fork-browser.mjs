@@ -140,6 +140,27 @@ try {
     await page.locator('[data-turn-id]', { hasText: 'Third idea' }).waitFor();
     check(`${where}: the line leads back to the first chat`, (await line.count()) === 0);
     check(`${where}: its text is still there`, (await box.inputValue()) === 'Half a thought');
+
+    // The list: a branch in front of the fork's name, also once it has another name.
+    await call(`/sessions/${made[0].id}`, { customLabel: `A better name, ${where}` }, 'PATCH');
+    if (touch) await page.goto(base);
+    const renamed = page.getByText(`A better name, ${where}`, { exact: true });
+    const mark = page.getByRole('img', { name: `Forked from ${name.replace(/ \(fork.*/, '')}` });
+    await renamed
+      .or(page.getByRole('button', { name: /^Fork \d/ }))
+      .first()
+      .waitFor();
+    if (!(await renamed.isVisible()))
+      await press(page.getByRole('button', { name: /^Fork \d/ }).first());
+    await renamed.waitFor();
+    check(`${where}: one branch in the list, at the fork`, (await mark.count()) === 1);
+    const [markBox, nameBox] = [await mark.boundingBox(), await renamed.boundingBox()];
+    check(
+      `${where}: in front of its name`,
+      markBox.x + markBox.width <= nameBox.x && Math.abs(markBox.y - nameBox.y) < 12,
+      [markBox, nameBox],
+    );
+    await snap('list');
   };
 
   const show = async (page, sessionId) => {

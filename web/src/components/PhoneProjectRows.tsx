@@ -15,6 +15,7 @@ import {
 } from '../lib/phone-layout';
 import { useSink } from '../state/store';
 import { resolveHarnessHex } from './ApprovalCard';
+import { ForkMark } from './ForkMark';
 import { SinkIcon, SinkIconButton, SinkPill, SinkSign } from './primitives';
 
 function SessionSigns({ sessions }: { sessions: Session[] }) {
@@ -81,6 +82,7 @@ function SessionRow({
     >
       <HarnessBadge id={session.harnessId} chats={[session]} dotOnly={grouped} />
       {session.pinned && <SinkSign kind="pin" />}
+      <ForkMark session={session} />
       <span className="sink-phone-tree-name" data-dim={readOnly || undefined}>
         {session.customLabel || session.title}
       </span>
