@@ -253,14 +253,20 @@ function inTurn<T>(work: () => Promise<T>): Promise<T> {
   return run;
 }
 
-/** Adds Codex's model list (as {@link addSinkFile}). A new one is the moment to delete old ones, in the background. */
+/**
+ * Adds Codex's model list (as {@link addSinkFile}). A new one is the moment to delete old ones, in the background.
+ * `content` is best a function, asked only when it is this list's turn: a list can be over 20 MB, and one for each start
+ * that waits filled Sink's memory (2027-01-02). Null for no list: the answer is then empty.
+ */
 export async function addCodexModelList(
   dataDir: string,
   harnessFolder: string,
-  content: string,
+  content: string | (() => string | null),
 ): Promise<string> {
   const { file, made } = await inTurn(async () => {
-    const added = await add(dataDir, harnessFolder, MODEL_LIST_STEM, '.json', content, 64);
+    const text = typeof content === 'string' ? content : content();
+    if (text === null) return { file: '', made: false };
+    const added = await add(dataDir, harnessFolder, MODEL_LIST_STEM, '.json', text, 64);
     givenAt.set(added.file, Date.now());
     return added;
   });

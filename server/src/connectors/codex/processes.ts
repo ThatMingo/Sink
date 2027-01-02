@@ -297,12 +297,47 @@ export function createCodexProcesses(codex: CodexRuntime): CodexProcesses {
     }
   }
 
+  /** Questions waiting for the one program below, and whether it runs. */
+  const questions: Array<{
+    ask: (client: CodexRpcClient) => Promise<void>;
+    fail: (err: unknown) => void;
+  }> = [];
+  let answering = false;
+
+  function withSharedClient<T>(
+    dataDir: string,
+    fn: (client: CodexRpcClient) => Promise<T>,
+  ): Promise<T> {
+    const answer = new Promise<T>((resolve, reject) =>
+      questions.push({ ask: (client) => fn(client).then(resolve, reject), fail: reject }),
+    );
+    if (!answering) {
+      answering = true;
+      let done = false;
+      // In Codex's own folder, as for the sign-in: the program belongs to no project.
+      void withOneShotClient(getCodexHomeDir(dataDir), dataDir, async (client) => {
+        while (questions.length > 0)
+          await Promise.all(questions.splice(0).map(({ ask }) => ask(client)));
+        // From here on the program ends: the next question starts a new one.
+        done = true;
+        answering = false;
+      }).catch((err: unknown) => {
+        // All were answered and only its end failed: what waits now is for the next program.
+        if (done) return;
+        answering = false;
+        for (const { fail } of questions.splice(0)) fail(err);
+      });
+    }
+    return answer;
+  }
+
   return {
     refreshCapabilitiesFromClient,
     getOrSpawnProcess,
     holdChat,
     findAnyAliveClient,
     withOneShotClient,
+    withSharedClient,
   };
 }
 
@@ -328,6 +363,11 @@ export interface CodexProcesses {
     onNotification?: (method: string, params: unknown) => void,
     oneShot?: OneShotOptions,
   ): Promise<T>;
+  /**
+   * A question that belongs to no project's folder. Those asked at the same time share one short-lived program: opening
+   * Sink asks for the chats of every project at once.
+   */
+  withSharedClient<T>(dataDir: string, fn: (client: CodexRpcClient) => Promise<T>): Promise<T>;
 }
 
 export interface OneShotOptions {
