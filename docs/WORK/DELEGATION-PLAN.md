@@ -1,8 +1,8 @@
 # Delegation: the plan
 
-Status: **proposal, written on 2027-01-01. Nothing is built.** Building starts only when the owner has said yes to it and 0.3.0 is released. What the owner said and decided stands in [`DELEGATION-IDEAS.md`](DELEGATION-IDEAS.md); where this plan goes further, it is Claude's proposal.
+Status: **written on 2027-01-01, and the owner said yes to it on 2027-01-02. Nothing is built.** Building starts when 0.3.0 is released. The yes covers the order of the steps, the notes in Sink's own data, that only the person presses Merge, and the question cards. Still open: the two message boxes (see "To discuss"). What was said and decided before stands in [`DELEGATION-IDEAS.md`](DELEGATION-IDEAS.md).
 
-**Size: big, about 14 pull requests in 6 steps.** It doesn't change Sink's direction: the Lead is a normal chat with a few extras, and a Thread is a helper chat, which Sink has already.
+**Size: big, about 15 pull requests:** 2 for the question cards, then 13 in 6 steps. It doesn't change Sink's direction: the Lead is a normal chat with a few extras, and a Thread is a helper chat, which Sink has already.
 
 ## What it is like to use
 
@@ -20,12 +20,36 @@ Status: **proposal, written on 2027-01-01. Nothing is built.** Building starts o
 | A folder for each Thread | Worktrees (a second copy of the project on a branch of its own), with Merge and Delete | Making one for a Thread by itself |
 | A list of Threads | Helper chats fold under their chat; Agent Activity shows what runs now | The Threads Panel, with Done and search |
 | Starting fresh | An edited message goes on in a new chat, and the old one stays folded under it | The same for the Lead, from its notes |
-| Questions to the person | Cards in the chat and on the phone | The three additions (see "To discuss") |
+| Questions to the person | Cards in the chat and on the phone | One card for every question, and a folded one after the answer |
 | Notes | Nothing | The page, and a tool to write it |
 
 ## The steps
 
 Each step is useful by itself, and after each one the owner can stop or change the rest. **Delegation is a switch in Settings, Off at first.** While it is Off, nothing in Sink looks or works differently.
+
+### First: the question cards (medium, 2 pull requests)
+
+Agreed with the owner on 2027-01-02. They come right after 0.3.0 and before the Lead, because they help in normal chats too. They don't depend on the Delegation switch.
+
+**Why:** Sink has two different cards today. For Claude Code, one question with one answer becomes a row of buttons: a long choice runs out of the card, the question is cut off, the description of a choice shows only when the mouse is over it, and the first choice always has the harness's color, as if it were recommended. Several questions become a form, with square marks also where only one answer can be picked (`server/src/connectors/claude/approvals.ts`, `web/src/components/ApprovalForm.tsx`).
+
+**Pull request 1: one card for every question,** at the Composer as now and in Sink's own style:
+
+- The whole question on top, never cut off.
+- The choices one under the other over the full width, and long text goes on in the next line. The description stands below its choice, smaller and gray; when the model sends none, there is no empty line.
+- A round mark where one answer can be picked, a square one where several can.
+- No choice has a color from the start. Only the small mark **Recommended** says what the agent would pick, and only when the agent said so.
+- A box for your own answer, always last.
+- **Several questions come one at a time,** with arrows and a number such as "2 of 3". A pick goes on to the next question by itself; with several picks or your own words you press **Next**. The arrows go back and forward, also past a question without an answer, and the answers stay.
+- **Send answers** at the end sends them all together. Nothing is sent before.
+- One question alone has no arrows and no number. If one answer can be picked, a click sends it at once, as today; otherwise you press **Send answers**.
+- The same on the phone, and for the questions of Codex and the other agents. **Approve and Deny stay as they are.**
+
+**Pull request 2: the folded card in the chat.** After the answer, a small card stays at the place where the agent asked, with the question and your choice. Opened, it shows the other choices too. A secret never shows there: the card only says "Answered". Approve and Deny leave no card.
+
+**With Delegation:** a question from a Thread waits at that Thread's own Composer, its card names the Thread, and "2 need you" in the Lead leads there.
+
+**To check when building:** how each harness says which choice it recommends; the answer that goes back must keep the choice's exact words. Several questions at once must still fit on a small phone with the keyboard open.
 
 ### Step 1: the Lead (medium, 3 pull requests)
 
@@ -47,7 +71,7 @@ The same small project, the same job text and the same wishes, with **Claude Cod
 - How firmly can changing files be blocked, and can the switch change without a restart?
 - What does it cost, compared with one normal chat doing the same work?
 
-**Then the owner decides:** go on, change the job text first, or stop. If none of them leads well, we have built 3 pull requests and not 14.
+**Then the owner decides:** go on, change the job text first, or stop. If none of them leads well, we have built 3 pull requests for the Lead and not 13, and the question cards are useful anyway.
 
 ### Step 3: a folder of its own for each Thread (medium, 2 pull requests)
 
@@ -70,13 +94,13 @@ The same small project, the same job text and the same wishes, with **Claude Cod
 - The list is saved, so it survives a restart of Sink; a Thread that was cut off says so.
 - It is a Panel like every other, without special cases, and takes each state from the same source as Agent Activity.
 
-### Step 6: how much it may do alone, and the last touches (medium, 3 pull requests)
+### Step 6: how much it may do alone, and the last touches (medium, 2 pull requests)
 
 - For each kind of action: the Lead does it, asks first, or leaves it to the person.
 - A waiting line when the limit of Threads is reached, a stop after about 10 messages back and forth without the person, and a question near a plan's limit.
-- The question cards, as agreed in the discussion, and the line with the Thread's pull request and its checks.
+- The line with the Thread's pull request and its checks.
 
-**For 0.4.0:** steps 1 to 5. Step 6 can come right after, because the limits that matter for safety are in step 1 or exist today.
+**For 0.4.0:** the question cards and steps 1 to 5. Step 6 can come right after, because the limits that matter for safety are in step 1 or exist today.
 
 ## Where it must fit together
 
@@ -106,16 +130,19 @@ Found while writing this plan. Each would be a fault if it were only noticed whi
 - **The plans' rules** don't say clearly where "ordinary, individual usage" ends (see the ideas page). Threads run in the unmodified harness with the person's own login, and Sink never goes around a limit. The rules are read again before the release.
 - **Many parts of Sink are touched:** chats, the chat list, layout, phone, Git. So small steps behind a switch, and a review by a model of another company after steps 1, 3 and 5.
 
-## To discuss with the owner
+## Decided and still to discuss
 
-1. **Where the notes live.** Recommended: in Sink's own data, not in the project's folder. Then nothing lands in Git by mistake, and the copies in the worktrees can't say different things. The price: a program outside Sink doesn't see them, so the page gets **Copy**.
-2. **Who presses Merge.** Recommended: always the person, at first. In step 6 it can become one of the choices.
-3. **The question cards.** Recommended: keep Sink's style and add the Thread's name on top, the mark "Recommended", and folding up after the answer. Folding up for normal chats too.
-4. **The two message boxes.** Recommended: each box says who gets the message, in words ("Message the Lead", "Message Level design"), and the one you are writing in has a clear edge. Small, part of step 5.
+**Decided** (owner, 2027-01-02):
+
+- **The notes live in Sink's own data,** not in the project's folder. Then nothing lands in Git by mistake, and the copies in the worktrees can't say different things. The price: a program outside Sink doesn't see them, so the page gets **Copy**.
+- **Only the person presses Merge.**
+- **The question cards,** as described above.
+
+**To discuss, before step 5: the two message boxes.** Recommended: each box says who gets the message, in words ("Message the Lead", "Message Level design"), and the one you are writing in has a clear edge. Small.
 
 ## What changes in the spec
 
-With the owner's yes to this plan, each step changes its pages in the same pull request: `SINK-WEB.md`, section 3 (the job text); `HARNESSES.md`, "Agents" (an agent coordinates, not Sink) and "Agents asking agents"; `TERMS.md` (Lead, Thread, Delegation); `FEATURES.md`, `CHAT.md`, `PROJECTS-SESSIONS.md`, `GIT.md` and `DESIGN.md` for what is seen; and a help page.
+The owner said yes to this plan, so each step changes its pages in the same pull request: `SINK-WEB.md`, section 3 (the job text); `HARNESSES.md`, "Agents" (an agent coordinates, not Sink) and "Agents asking agents"; `TERMS.md` (Lead, Thread, Delegation); `FEATURES.md`, `CHAT.md`, `PROJECTS-SESSIONS.md`, `GIT.md` and `DESIGN.md` for what is seen; and a help page.
 
 ## Checked before writing (2027-01-01)
 

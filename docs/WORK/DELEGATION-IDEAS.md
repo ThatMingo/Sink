@@ -1,6 +1,6 @@
 # Delegation: the ideas so far
 
-Status: **ideas only, written down on 2026-12-30; three open points decided on 2027-01-01.** Nothing is built. The proposed plan, which the owner asked for on 2027-01-01, is [`DELEGATION-PLAN.md`](DELEGATION-PLAN.md).
+Status: **ideas only, written down on 2026-12-30; three open points decided on 2027-01-01.** Nothing is built. The plan, which the owner said yes to on 2027-01-02, is [`DELEGATION-PLAN.md`](DELEGATION-PLAN.md).
 
 On the "After public" list in [`SINK-STATUS.md`](../../SINK-STATUS.md) this is "Coordinator and worker sessions". It is planned for 0.4.0, after fork, edit and retry (2026-12-31).
 
@@ -85,11 +85,7 @@ This page keeps three things apart: what the **owner said or agreed to**, what i
 - **The two message boxes look alike,** apart from the grey text inside. The owner agrees, but finds them hard to mix up on a computer, because the thread is on the right. On the iPhone, a screenshot shared with the Claude app goes to the chat that was open last, and so one went to a thread instead of the main chat. What Sink does about either is open.
 - **To do better:** with the sidebar closed, only a small dot shows that something is new in the threads. It doesn't say whether something needs the person or is just finished. The button "2 need you" (see "The list of Threads") says it.
 
-**Question cards** (proposed by Claude from the owner's screenshots of 2027-01-01; the owner wants to discuss them when that part of the plan comes): keep Sink's own style, so that a question looks the same in a normal chat and from a Thread, and add three things that the Claude app has:
-
-- The Thread's name on top, and a tap opens the Thread.
-- A small mark "Recommended" on the answer that the Thread would pick.
-- After the answer, the card folds up to the question and the choice. It can be opened again to see the other choices. This would be good for normal chats too.
+**Question cards:** discussed and decided on 2027-01-02; they stand in the [plan](DELEGATION-PLAN.md), "First: the question cards".
 
 Dots are made for one person, and Delegation is made for one project. It should stay that way.
 
