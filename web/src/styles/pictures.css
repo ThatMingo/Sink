@@ -76,6 +76,8 @@
 /* For a mouse that can't scroll sideways. */
 .sink-picture-row-arrow.sink-icon-btn {
   position: absolute;
+  /* Over the pictures: their fade makes a layer of its own, which covered the arrow before it. */
+  z-index: 1;
   inset-block-start: calc((var(--height-picture) - var(--height-button-l)) / 2);
   opacity: 0;
   pointer-events: none;
@@ -110,7 +112,7 @@
   display: flex;
   align-items: center;
   gap: var(--space-10);
-  padding: var(--space-10) var(--space-16);
+  padding: var(--space-10) var(--space-28);
   font-size: 13px;
 }
 
