@@ -106,7 +106,11 @@ try {
     });
     check(
       `${where}: ${name} has no frame, and the x is at the top right of the window`,
-      !at.frame && at.right >= 0 && at.right < 24 && at.top >= 0 && at.top < 24,
+      !at.frame &&
+        at.right >= (where.startsWith('phone') ? 0 : 20) &&
+        at.right < 32 &&
+        at.top >= 0 &&
+        at.top < 24,
       JSON.stringify(at),
     );
     const seen = await img

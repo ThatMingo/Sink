@@ -210,9 +210,24 @@ try {
       );
       await row.hover();
       await row.getByRole('button', { name: 'More pictures' }).click();
-      await row.getByRole('button', { name: 'Pictures before' }).waitFor();
+      const back = row.getByRole('button', { name: 'Pictures before' });
+      await back.waitFor();
       check('desktop: the arrow at the end of the row scrolls it', true);
-      await row.locator('.sink-picture-row-scroller').evaluate((el) => (el.scrollLeft = 0));
+      // A real click, which also fails when a picture lies over the arrow.
+      const clicked = await back.click({ timeout: 3000 }).then(
+        () => true,
+        () => false,
+      );
+      const scroller = row.locator('.sink-picture-row-scroller');
+      const first = await scroller
+        .evaluate(async (el) => {
+          for (let i = 0; i < 40 && el.scrollLeft > 0; i += 1)
+            await new Promise((r) => setTimeout(r, 50));
+          return el.scrollLeft;
+        })
+        .catch(() => -1);
+      check('desktop: the arrow at its start brings it back', clicked && first === 0, `${first}`);
+      await scroller.evaluate((el) => (el.scrollLeft = 0));
     }
     const total = (await call(`/sessions/${many.id}`, { method: 'GET' })).turns[0].pictures.length;
     await press(small.nth(1));

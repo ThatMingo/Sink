@@ -14,6 +14,7 @@ From the owner's test of the pictures. Tried in Chromium, as a computer and as a
 - **Zoom with two fingers is Sink's own** (`web/src/lib/picture-zoom.ts`): the browser's would zoom the whole page.
 - **On a computer the view is black in every theme; on the phone it has the page's color,** so the phone's clock stays readable.
 - **On the phone a picture's name opens the same view,** with the file as it is now. In the phone's Files the file page stays, and on a computer the name still opens the Code Editor.
+- **The x is a round button, as the arrows,** a little in from the corner (owner, 2027-01-02): a bare one was small and hard to see.
 - **No text recognition** (the button in Apple's own viewer): a web app can't have it, and the owner doesn't want it rebuilt.
 
 ## Pictures an agent made show under its reply (2027-01-01)

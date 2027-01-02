@@ -171,7 +171,10 @@ function ImagePreview({
         <SinkIconButton
           icon="x"
           className={phonePage ? 'sink-phone-close' : undefined}
-          size={phonePage ? 'B' : 'L'}
+          // Round, as the arrows: it can be seen on any picture.
+          {...(phonePage
+            ? { size: 'B' }
+            : { size: 'RL', iconSize: 22, fill: 'var(--surface-4)', color: 'var(--text-1)' })}
           label="Close preview"
           autoFocus
           onClick={onClose}

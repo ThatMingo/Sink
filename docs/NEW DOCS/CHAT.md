@@ -194,7 +194,7 @@ How the Chat shows a session, how the composer talks to the agent, and how Sink 
 - Each attachment can be removed before the message is sent.
 - A file dragged from File Explorer into the composer becomes a file reference, not an attachment.
 - Attached images show as small previews, in the composer and in a sent message. Clicking a preview enlarges the image, over the whole page. Escape, the x or a click beside the image closes it.
-- A large picture has no frame: its name stands at the top left, the x at the top right of the window. With several pictures in a message or reply, it also says which one it is ("3 of 24"); arrows, the arrow keys, or a swipe on the phone go through them (owner, 2027-01-02).
+- A large picture has no frame: its name stands at the top left, the x, a round button, near the top right corner of the window. With several pictures in a message or reply, it also says which one it is ("3 of 24"); arrows, the arrow keys, or a swipe on the phone go through them (owner, 2027-01-02).
 - On the phone, two fingers zoom a large picture, and one button saves or shares it (owner, 2027-01-02).
 - In the composer, attached files and long pasted text show as cards with a name and one detail, such as the file type or the line count.
 - An attachment the harness or the model can't take is refused, with the reason.
