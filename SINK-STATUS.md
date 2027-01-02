@@ -24,7 +24,7 @@ Each step starts only after the owner's yes.
 
 1. **0.2.0.**
 2. **0.3.0: fork a chat, edit a sent message, retry a turn** (step 3 above, about 4 pull requests). Before Delegation, because it changes how Sink keeps chats, and Delegation builds on those.
-3. **0.4.0: Delegation** ([ideas](docs/WORK/DELEGATION-IDEAS.md)).
+3. **0.4.0: one card for every question, then Delegation** ([plan](docs/WORK/DELEGATION-PLAN.md), the owner said yes on 2027-01-02; [ideas](docs/WORK/DELEGATION-IDEAS.md)). Building starts when 0.3.0 is released.
 4. **Sink without Docker** ("One Sink in three parts" below).
 
 "Connect a folder" and small things from the lists fit in between. The version numbers are proposed; the owner can still change them.
@@ -187,8 +187,8 @@ New features or systems, not small behavior changes. Each needs its own plan and
   4. **Connect a real Windows PC or Mac** for the real Excel or Premiere Pro. Very big and riskier. Remote runners is its first part; seeing that computer's screen comes on top.
 - **Agents calling each other**: for example Claude Code starting Codex as a helper through MCP, and the other way round. Also the fallback if one Claude Code session can't mix Claude and local models.
 - **Coordinator and worker sessions**: a local model (Qwen) as the coordinator, with workers on the PC and a shared memory file; see "Parked for later", "From the first plan of December" (frontier "boss" with local workers).
-  - The owner would like to start on this after fork, edit and retry, so for 0.4.0 (2026-12-31; before, it was 0.3.0). **Nobody plans or builds it before the owner has been asked for their comments and ideas.**
-  - The ideas so far, and rules for the plan: [`DELEGATION-IDEAS.md`](docs/WORK/DELEGATION-IDEAS.md).
+  - The owner would like to start on this after fork, edit and retry, so for 0.4.0 (2026-12-31; before, it was 0.3.0). They were asked for their ideas, and said yes to the plan on 2027-01-02.
+  - [`DELEGATION-PLAN.md`](docs/WORK/DELEGATION-PLAN.md), and the ideas before it: [`DELEGATION-IDEAS.md`](docs/WORK/DELEGATION-IDEAS.md).
 - **Several users in one Sink** (owner, 2026-12-31): not now; perhaps for a big version one day (2.0 or later). Today each person runs their own Sink, and everyone who signs in is its admin. Until then: don't build new things so that they make it needlessly hard, and don't build anything extra for it either (`DECISIONS.md`, "Where Sink goes"). One Workspace per person is the likely way, not decided.
 - **Better walls for harness sign-ins**: every agent runs as the one `agent` user, so any agent can read every harness sign-in; the docs say so. Ideas: a separate user per harness, Sink handing a login token to the harness (such as Claude Code's setup-token), whatever each harness offers to protect its login.
 - **A native iPhone app** for Sink (the owner found a tested way to sign Apple apps wirelessly).
