@@ -1,0 +1,219 @@
+/* Pictures in a chat: the row of small ones (PictureRow.tsx) and the large view (ImagePreview.tsx). */
+
+.sink-chat-picture {
+  flex: none;
+  display: block;
+  height: var(--height-picture);
+  /* A panorama is cut at its sides: all pictures of a row are equally tall. */
+  max-width: 100%;
+  padding: 0;
+  border: none;
+  border-radius: var(--radius-12);
+  overflow: hidden;
+  background: none;
+  cursor: pointer;
+}
+
+/* Its room until it is there, so the messages around it don't jump. */
+.sink-chat-picture[data-waits] {
+  min-width: var(--height-picture);
+  background: var(--surface-3);
+}
+
+.sink-chat-picture > img {
+  display: block;
+  width: auto;
+  height: 100%;
+  max-width: 100%;
+  object-fit: cover;
+}
+
+.sink-phone-page {
+  --height-picture: var(--height-picture-phone);
+}
+
+.sink-picture-row {
+  position: relative;
+  min-width: 0;
+}
+
+.sink-picture-row-scroller {
+  display: flex;
+  gap: var(--space-8);
+  overflow: auto hidden;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  --fade-start: 0px;
+  --fade-end: 0px;
+}
+
+.sink-picture-row-scroller::-webkit-scrollbar {
+  display: none;
+}
+
+.sink-picture-row-scroller:is([data-more-start], [data-more-end]) {
+  mask-image: linear-gradient(
+    to right,
+    transparent,
+    black var(--fade-start),
+    black calc(100% - var(--fade-end)),
+    transparent
+  );
+}
+
+.sink-picture-row-scroller[data-more-start] {
+  --fade-start: 20px;
+}
+
+.sink-picture-row-scroller[data-more-end] {
+  --fade-end: 20px;
+}
+
+[data-reduced-transparency='true'] .sink-picture-row-scroller {
+  mask-image: none;
+}
+
+/* For a mouse that can't scroll sideways. */
+.sink-picture-row-arrow.sink-icon-btn {
+  position: absolute;
+  inset-block-start: calc((var(--height-picture) - var(--height-button-l)) / 2);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.sink-picture-row-arrow:first-child {
+  inset-inline-start: var(--space-8);
+}
+
+.sink-picture-row-arrow:last-child {
+  inset-inline-end: var(--space-8);
+}
+
+@media (hover: hover) {
+  .sink-picture-row:hover .sink-picture-row-arrow {
+    opacity: 1;
+    pointer-events: auto;
+  }
+}
+
+.sink-overlay.sink-picture-view {
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: flex-start;
+  padding: env(titlebar-area-height, 0px) 0 var(--space-16);
+  background: var(--overlay-picture);
+  color: var(--text-1);
+}
+
+.sink-picture-view > header {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: var(--space-10);
+  padding: var(--space-10) var(--space-16);
+  font-size: 13px;
+}
+
+.sink-picture-view-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 600;
+}
+
+.sink-picture-view-count {
+  flex: 1;
+  white-space: nowrap;
+  color: var(--text-2);
+}
+
+.sink-picture-view-stage {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+}
+
+.sink-picture-view-track {
+  height: 100%;
+  display: flex;
+  overflow: auto hidden;
+  overscroll-behavior: contain;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+
+.sink-picture-view-track::-webkit-scrollbar {
+  display: none;
+}
+
+.sink-picture-view-slide {
+  flex: 0 0 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  /* Room for the arrows beside the picture. */
+  padding-inline: 64px;
+  container-type: size;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+}
+
+/* As large as fits, whatever its own size is: an SVG often has none. */
+.sink-picture-view-slide > img {
+  flex: none;
+  width: min(100cqw, 100cqh * var(--picture-ratio, 1));
+  height: auto;
+  max-height: 100cqh;
+  object-fit: contain;
+}
+
+.sink-picture-view-arrow.sink-icon-btn {
+  position: absolute;
+  inset-block-start: calc(50% - var(--height-button-l) / 2);
+}
+
+.sink-picture-view-arrow[data-way='back'] {
+  inset-inline-start: var(--space-16);
+}
+
+.sink-picture-view-arrow[data-way='on'] {
+  inset-inline-end: var(--space-16);
+}
+
+.sink-picture-view-note {
+  flex: none;
+  padding: var(--space-10) var(--space-16) 0;
+  text-align: center;
+  font-size: 13px;
+  color: var(--text-2);
+}
+
+/* On the phone it is a page of its own, in the phone's colors, so the clock above it stays readable. */
+.sink-phone-page > .sink-overlay.sink-picture-view {
+  position: absolute;
+  padding-block: env(safe-area-inset-top, 0px) env(safe-area-inset-bottom, 0px);
+  background: var(--surface-2);
+}
+
+.sink-phone-page > .sink-picture-view > header {
+  padding-inline: var(--space-10);
+  font-size: inherit;
+}
+
+.sink-phone-page > .sink-picture-view .sink-picture-view-slide {
+  padding-inline: 0;
+}
+
+/* The browser scrolls sideways itself; two fingers are for the zoom (picture-zoom.ts). */
+.sink-phone-page > .sink-picture-view {
+  touch-action: pan-x;
+}
+
+.sink-picture-view-track[data-zoomed] {
+  overflow: hidden;
+  touch-action: none;
+}

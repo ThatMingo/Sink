@@ -1,4 +1,5 @@
 import { PICTURE_FILE, type Turn } from '@sink/shared';
+import { api } from '../state/api';
 
 /** How the server names a picture in a tool's answer (`server/src/embedded-files.ts`), on a line of its own. */
 const NOTE = /^\[Picture: [^\]\n]{1,60}\]$/;
@@ -39,11 +40,20 @@ export function turnPictureUrl(turn: Turn, index: number): string {
 
 const nameOf = (file: string) => file.slice(file.lastIndexOf('/') + 1);
 
+interface PictureAt {
+  pictures: { url: string; name: string }[];
+  at: number;
+}
+
+/** All pictures the agent made in a turn. */
+export const turnPictures = (turn: Turn): PictureAt['pictures'] =>
+  (turn.pictures ?? []).map((p, i) => ({ url: turnPictureUrl(turn, i), name: nameOf(p.path) }));
+
 /**
  * The picture outside the project (most are in /tmp) that a link in the chat leads to, when the agent made it or looked
- * at it there; the newest wins. Null for any other link.
+ * at it there, among the others of its reply; the newest wins. Null for any other link.
  */
-export function agentPictureFor(href: string, turns: Turn[]): { url: string; name: string } | null {
+export function agentPictureFor(href: string, turns: Turn[]): PictureAt | null {
   let file = href.trim().replace(/^file:\/\//, '');
   try {
     file = decodeURIComponent(file);
@@ -54,15 +64,32 @@ export function agentPictureFor(href: string, turns: Turn[]): { url: string; nam
   const name = nameOf(file);
   for (const turn of [...turns].reverse()) {
     const made = turn.pictures?.findIndex((p) => p.path === file) ?? -1;
-    if (made >= 0) return { url: turnPictureUrl(turn, made), name };
+    if (made >= 0) return { pictures: turnPictures(turn), at: made };
     for (const item of [...turn.workItems].reverse()) {
       if (item.type !== 'step' || !item.step.output) continue;
       const { step } = item;
       const input = (step.input ?? {}) as { file_path?: unknown; path?: unknown };
       if (![step.target, input.file_path, input.path].includes(file)) continue;
       if (outputAndPictures(step.output!, new Set()).pictures.length > 0)
-        return { url: stepPictureUrl(step.sessionId, step.id, 0), name };
+        return { pictures: [{ url: stepPictureUrl(step.sessionId, step.id, 0), name }], at: 0 };
     }
   }
   return null;
+}
+
+/**
+ * A picture in the project, as its file is now, among the others of the reply the agent made it in. Null for a file
+ * that isn't a picture.
+ */
+export function projectPictureFor(
+  projectId: string,
+  path: string,
+  turns: Turn[],
+): PictureAt | null {
+  if (!PICTURE_FILE.test(path)) return null;
+  const now = { url: api.getFsRawUrl(projectId, path), name: nameOf(path) };
+  const turn = turns.findLast((t) => t.pictures?.some((p) => p.path === path));
+  if (!turn) return { pictures: [now], at: 0 };
+  const at = turn.pictures!.findIndex((p) => p.path === path);
+  return { pictures: turnPictures(turn).map((p, i) => (i === at ? now : p)), at };
 }

@@ -62,6 +62,18 @@ export async function pictureTurn(ctx: SendTurnContext): Promise<void> {
     path.join(ctx.projectPath, 'logo.svg'),
     '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 100"><script>document.title="ran"</script><rect width="200" height="100" rx="20" fill="#2f6f5e"/><circle cx="100" cy="50" r="30" fill="#ffe9a8"/></svg>',
   );
+  // "look at the picture, many": a row that doesn't fit, one of them as an SVG of the same size.
+  const more = ctx.text.includes('many')
+    ? Array.from({ length: 12 }, (_, i) => `shot-${String(i + 1).padStart(2, '0')}.png`)
+    : [];
+  for (const name of more) fs.writeFileSync(path.join(ctx.projectPath, name), fakePng(640, 400));
+  if (more.length > 0) {
+    fs.writeFileSync(
+      path.join(ctx.projectPath, 'shot-00.svg'),
+      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 400"><rect width="640" height="400" fill="#2f6f5e"/></svg>',
+    );
+    more.unshift('shot-00.svg');
+  }
   const id = crypto.randomUUID();
   const at = new Date().toISOString();
   ctx.onEvent({ type: 'external_session_id', externalSessionId: `fake-${ctx.sessionId}` });
@@ -89,7 +101,7 @@ export async function pictureTurn(ctx: SendTurnContext): Promise<void> {
   ctx.onEvent({
     type: 'completed',
     status: 'completed',
-    answerText: `The sun is there. I drew \`logo.svg\` and took [a shot](${shot}), and \`${outside}/gone.png\`.`,
+    answerText: `${more.length > 0 ? `The row: ${more.map((name) => `\`${name}\``).join(', ')}. ` : ''}The sun is there. I drew \`logo.svg\` and took [a shot](${shot}), and \`${outside}/gone.png\`.`,
   });
 }
 

@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import type { StepItem } from '@sink/shared';
 import { outputAndPictures, stepPictureUrl } from '../lib/step-pictures';
-import { ChatPicture } from './ChatPicture';
+import { PictureRow } from './PictureRow';
 import { StepOutputBox } from './StepOutputBox';
 
 const NONE: ReadonlySet<number> = new Set();
@@ -20,15 +20,15 @@ export function StepOutput({ step, text: output }: { step: StepItem; text: strin
         />
       ) : null}
       {pictures.length > 0 ? (
-        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, margin: '2px 0 6px' }}>
-          {pictures.map((n) => (
-            <ChatPicture
-              key={n}
-              url={stepPictureUrl(step.sessionId, step.id, n)}
-              name={name}
-              onMissing={() => setMissing((before) => new Set([...before, n]))}
-            />
-          ))}
+        <div style={{ margin: '2px 0 6px', minWidth: 0 }}>
+          <PictureRow
+            pictures={pictures.map((n) => ({
+              key: n,
+              url: stepPictureUrl(step.sessionId, step.id, n),
+              name,
+            }))}
+            onMissing={(n) => setMissing((before) => new Set([...before, n]))}
+          />
         </div>
       ) : null}
     </>

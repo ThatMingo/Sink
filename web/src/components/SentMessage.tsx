@@ -12,6 +12,7 @@ import { countLines, HoldPlaceContext, sentWords, startOfLongPaste } from '../li
 import { formatBytes } from '../state/transfers';
 import { api } from '../state/api';
 import { ChatPicture } from './ChatPicture';
+import { usePicturePreview } from './ImagePreview';
 import { copyToClipboard } from './Markdown';
 import { SinkIcon, SinkIconButton } from './primitives';
 import { ReplyButton } from './ReplyTo';
@@ -105,8 +106,15 @@ function PastedWords({ attachment: att }: { attachment: Attachment }) {
   );
 }
 
-function SentAttachment({ attachment: att }: { attachment: Attachment }) {
-  if (att.kind === 'image' && att.url) return <ChatPicture url={att.url} name={att.name} />;
+function SentAttachment({
+  attachment: att,
+  onOpen,
+}: {
+  attachment: Attachment;
+  onOpen: () => void;
+}) {
+  if (att.kind === 'image' && att.url)
+    return <ChatPicture url={att.url} name={att.name} onOpen={onOpen} />;
   return (
     <span style={CHIP}>
       <SinkIcon icon="file" size={14} color="var(--text-3)" />
@@ -184,6 +192,8 @@ export function SentMessage({
 }) {
   const pasted = attachments.filter((att) => att.kind === 'pasted_text');
   const files = attachments.filter((att) => att.kind !== 'pasted_text');
+  const photos = files.filter((att) => att.kind === 'image' && att.url);
+  const { open, preview } = usePicturePreview();
 
   return (
     <>
@@ -213,10 +223,15 @@ export function SentMessage({
         {files.length > 0 ? (
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
             {files.map((att) => (
-              <SentAttachment key={att.id} attachment={att} />
+              <SentAttachment
+                key={att.id}
+                attachment={att}
+                onOpen={() => open(photos, photos.indexOf(att))}
+              />
             ))}
           </div>
         ) : null}
+        {preview}
         {children}
         {pasted.map((att) => (
           <PastedWords key={att.id} attachment={att} />
