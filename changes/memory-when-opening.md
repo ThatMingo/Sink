@@ -1,0 +1,1 @@
+- Fixed: with many projects and hundreds of models, Sink could run out of memory whenever its page was opened, and restart again and again.

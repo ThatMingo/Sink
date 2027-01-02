@@ -756,17 +756,6 @@ export async function ensureCodexConfigToml(
   // Codex's own models only while its own sign-in is On and signed in (going public, step 9).
   const signInModels =
     litellmConfig.signIns?.includes('codex') && 'models' in native ? native.models : [];
-  const {
-    json: catalogJson,
-    hash: catalogHash,
-    slugs,
-  } = buildCodexModelCatalog(
-    litellmConfig,
-    baseInstructions,
-    options?.extraModelSlugs ?? [],
-    signInModels,
-    options?.chosenModel,
-  );
 
   // Codex's own folder, where it keeps its login and runs: made when there is none, nothing written in it.
   {
@@ -780,9 +769,24 @@ export async function ensureCodexConfigToml(
   // named after its content, never changed, and deleted only when old and unused (sink-place.ts): Codex programs started with the same model list
   // share it, and nobody's edit can be lost. With no model to give (a new Sink: no provider, not signed in yet) Codex
   // gets no list, since it doesn't start with an empty one, and without Codex nobody can log in to it either.
-  const catalogPath = slugs.length
-    ? await addCodexModelList(options.dataDir, getSinkGeneratedDir(options.dataDir), catalogJson)
-    : '';
+  // Built only when it is its turn to be added, so many starts at once never hold a list each.
+  let catalogHash = '';
+  let slugs: string[] = [];
+  const catalogPath = await addCodexModelList(
+    options.dataDir,
+    getSinkGeneratedDir(options.dataDir),
+    () => {
+      const built = buildCodexModelCatalog(
+        litellmConfig,
+        baseInstructions,
+        options?.extraModelSlugs ?? [],
+        signInModels,
+        options?.chosenModel,
+      );
+      ({ hash: catalogHash, slugs } = built);
+      return slugs.length ? built.json : null;
+    },
+  );
 
   const settings: Array<[string, string | boolean | number]> = [
     // Codex's own default when a session names none; full access when its sandbox can't start (codex/sandbox.ts).

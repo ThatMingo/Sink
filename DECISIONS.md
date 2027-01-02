@@ -4,6 +4,11 @@ Per `SINK-WEB.md` §7, every gap or macOS-to-web adaptation not explicitly decid
 
 **Don't read it whole: search it for your topic.** A decision that is replaced moves to [`docs/history/REPLACED-DECISIONS.md`](docs/history/REPLACED-DECISIONS.md), with what replaced it. Some older sections still tell of a way that later sections changed: the newer date wins.
 
+## Codex's model list is built one at a time, and all projects share one Codex when Sink looks for chats (2027-01-02)
+
+- **The list is built inside its turn** (`addCodexModelList` takes a function): it is over 20 MB in memory with 500 models, because Codex wants its own instructions next to each, and starts that waited each held one. More memory or a kept copy would only have moved the limit.
+- **Looking for chats shares one short-lived Codex** (`withSharedClient`), started in Codex's own folder. `thread/list` gets the project's folder with each question, so the program needs none; a running Codex of any project was already asked this way. Otherwise 40 projects would start 40 programs.
+
 ## The row of pictures and the large view (2027-01-02)
 
 From the owner's test of the pictures. Tried in Chromium, as a computer and as an iPhone 15; not on a real iPhone.

@@ -330,6 +330,8 @@ export function writeFakeCodex(
     notify?: Record<string, Array<{ id?: string; method: string; params: unknown }>>;
     /** How long it takes to answer `initialize` (a slow start). */
     initializeDelayMs?: number;
+    /** Codex's own instructions, which Sink puts next to each model in the list it gives Codex. */
+    instructions?: string;
     /** Keeps threads: a new or copied one gets an id of its own (`t1`, `t2`…), and each turn ends at once. */
     threads?: boolean;
     /** The provider a reopened thread says it has. */
@@ -350,7 +352,7 @@ import fs from 'node:fs';
 import readline from 'node:readline';
 fs.appendFileSync(${JSON.stringify(startsPath)}, JSON.stringify(process.argv.slice(2)) + '\\n');
 if (process.argv[2] === 'debug' && process.argv[3] === 'models') {
-  console.log(JSON.stringify({ models: [{ base_instructions: 'native codex instructions' }] }));
+  console.log(JSON.stringify({ models: [{ base_instructions: ${JSON.stringify(opts.instructions ?? 'native codex instructions')} }] }));
   process.exit(0);
 }
 // \`codex sandbox -- true\`: Sink asks whether Codex's own sandbox starts; this one does.

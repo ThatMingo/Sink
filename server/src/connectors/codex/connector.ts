@@ -521,7 +521,7 @@ export function createCodexConnectorObject(codex: CodexRuntime): HarnessConnecto
       }
 
       try {
-        return await codex.withOneShotClient(resolvedProject, dataDir, async (client) => {
+        return await codex.withSharedClient(dataDir, async (client) => {
           const res = await client.request<{ data?: CodexThread[] }>(
             'thread/list',
             {
