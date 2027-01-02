@@ -11,7 +11,7 @@ The design system "Sink — Design System" (claude.ai artifact `1f65aad0-391b-44
 - Every color, size, gap and corner in Sink comes from a token in this doc. A screen never uses a raw value.
 - A theme sets the value of every color role, and can set the text font, the code font and the corner style. Sizes and gaps are the same in every theme.
 - The corner style Rounded uses the corner tokens as listed. Soft uses each corner token at half its value, rounded up to a whole number. Square uses 2 for each corner token.
-- In every corner style, `radius-pill`, `radius-phone` and `radius-arrow` stay as listed, `radius-frame` stays `radius-26` plus 8, `radius-panel-frame` stays `radius-20` plus 6, and `radius-picture-frame` stays `radius-12` plus 12.
+- In every corner style, `radius-pill`, `radius-phone` and `radius-arrow` stay as listed, `radius-frame` stays `radius-26` plus 8, and `radius-panel-frame` stays `radius-20` plus 6.
 - Panels float on the window with gaps between them, rounded and flat, with no borders and no shadows.
 - A list that scrolls fades out over 20 at the top and bottom, only on a side with more to scroll. This holds for menus and dialogs too: the rows fade, the box around them doesn't. A page on the phone fades only at the bottom. Code, the Terminal, Preview, tables and what an approval shows keep plain edges, and so does everything while Reduce transparency is on (owner, 2026-12-28).
 - Things on a place use a higher surface step than the place: lighter in dark, darker in light.
@@ -95,6 +95,7 @@ The design system "Sink — Design System" (claude.ai artifact `1f65aad0-391b-44
 | `outline-focus` | rgba(237,237,237,0.6) | rgba(23,23,23,0.6) | 2-wide inner outline: the keyboard target, the current Find match, the Settings search hit, the chosen row in a preview. |
 | `outline-dash` | rgba(237,237,237,0.22) | rgba(23,23,23,0.22) | 2-wide dashes and the insertion markers in Edit Layout mode, the Spacer chip, "Add row", a dragged tab's ghost. |
 | `overlay-dim` | rgba(5,5,5,0.62) | rgba(0,0,0,0.30) | Over a window or Panel behind a dialog. |
+| `overlay-picture` | rgba(5,5,5,0.97) | rgba(5,5,5,0.97) | Behind a large picture on a computer, in every theme; its buttons and text have the dark theme's colors. On the phone: `surface-2`. |
 | `slider-stop-on-fill` | rgba(10,10,10,0.45) | rgba(255,255,255,0.55) | Stop dots on the filled part of a slider. |
 
 Each harness color is the user's choice. Its tint, hover, pressed and phone track follow from it: tint = the harness color 16% into `surface-2`; hover = white 12% into the harness color; pressed = black 12% into the harness color; phone track = the harness color 26% into `surface-2`.
@@ -170,7 +171,6 @@ The user picks one color per harness. In light, Sink uses the same hue made dark
 | `radius-pill` | 999px | Pills, round buttons, bars and markers with round ends. |
 | `radius-frame` | 34px | Composer frame (26 + 8 padding). |
 | `radius-panel-frame` | 26px | Frame round Panels: the Settings window, a Floating, a Panel shown as an icon (20 + 6 padding). |
-| `radius-picture-frame` | 24px | Frame round the large picture preview (12 + 12 padding). |
 | `radius-queued` | 18px | Queued message. |
 | `radius-match` | 4px | Find matches. |
 | `radius-phone` | 62px | Phone screen corners. |
@@ -199,6 +199,7 @@ The user picks one color per harness. In light, Sink uses the same hue made dark
 | `height-button-b` | 44px | Button B, slider L, one-line Settings row (50 with a second line), phone rows. |
 | `height-bar` | 48px | Top Bar, Bottom Bar. |
 | `height-attachment` | 56px | Attachments; popup item with a second line. |
+| `height-picture` | 180px | Small pictures in a chat (150 on the phone: `height-picture-phone`). |
 | `height-queued` | 58px | Queued message. |
 | `height-progress-m` | 6px | Progress bar M (S 4). |
 

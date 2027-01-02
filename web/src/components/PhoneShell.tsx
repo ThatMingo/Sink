@@ -496,7 +496,7 @@ export function PhoneShell() {
   );
 
   const agentPicture = useAgentPicture(phoneTurns);
-  const openAgentPicture = agentPicture.open;
+  const { open: openAgentPicture, openInProject } = agentPicture;
   const handleChatFile = useCallback(
     (href: string) => {
       if (!phoneProject) return;
@@ -509,9 +509,10 @@ export function PhoneShell() {
         });
         return;
       }
+      if (openInProject(phoneProject.id, path)) return;
       openFileScreen({ kind: 'preview', project: phoneProject, path });
     },
-    [phoneProject, openFileScreen, pushToast, openAgentPicture],
+    [phoneProject, openFileScreen, pushToast, openAgentPicture, openInProject],
   );
 
   const activeHarnessId = phoneSession?.harnessId ?? blankHarness;

@@ -4,6 +4,18 @@ Per `SINK-WEB.md` §7, every gap or macOS-to-web adaptation not explicitly decid
 
 **Don't read it whole: search it for your topic.** A decision that is replaced moves to [`docs/history/REPLACED-DECISIONS.md`](docs/history/REPLACED-DECISIONS.md), with what replaced it. Some older sections still tell of a way that later sections changed: the newer date wins.
 
+## The row of pictures and the large view (2027-01-02)
+
+From the owner's test of the pictures. Tried in Chromium, as a computer and as an iPhone 15; not on a real iPhone.
+
+- **All small pictures are equally tall** (180, on the phone 150) and as wide as they come, by one rule for every format. Before, the most width was in percent, so the browser made the button as wide as the file: that made the gaps, and a click in a gap opened the picture.
+- **The large view is a row too, with the browser's own scrolling** (scroll snap), so a swipe feels as everywhere on the phone. Only the picture shown and its two neighbors are fetched.
+- **Every picture is drawn as large as fits,** also a small one. An SVG often has no size of its own, and the same picture as PNG and SVG should look the same.
+- **Zoom with two fingers is Sink's own** (`web/src/lib/picture-zoom.ts`): the browser's would zoom the whole page.
+- **On a computer the view is black in every theme; on the phone it has the page's color,** so the phone's clock stays readable.
+- **On the phone a picture's name opens the same view,** with the file as it is now. In the phone's Files the file page stays, and on a computer the name still opens the Code Editor.
+- **No text recognition** (the button in Apple's own viewer): a web app can't have it, and the owner doesn't want it rebuilt.
+
 ## Pictures an agent made show under its reply (2027-01-01)
 
 - **Found once, when the turn ends,** and kept in the turn as a path and a time. So opening a chat asks for nothing, and the room for a picture is there before it loads. Turns from before have none.
