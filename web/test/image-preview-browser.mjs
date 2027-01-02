@@ -92,29 +92,22 @@ try {
     await dialog.waitFor({ timeout: 4000 }).catch(() => {});
     const img = dialog.getByRole('img', { name });
     await img.evaluate((el) => el.decode()).catch(() => {});
-    // The frame's corner is as round as the picture's plus the frame's width, in every corner style (DESIGN.md).
-    const corners = await img.evaluate((el) => {
-      const root = document.documentElement;
-      const before = root.getAttribute('data-corners');
-      const px = (node, what) => parseFloat(getComputedStyle(node)[what]);
-      const all = ['rounded', 'soft', 'square'].map((style) => {
-        root.setAttribute('data-corners', style);
-        const frame = el.parentElement;
-        return {
-          style,
-          frame: px(frame, 'borderBottomRightRadius'),
-          picture: px(el, 'borderBottomRightRadius'),
-          width: px(frame, 'paddingBottom'),
-        };
-      });
-      if (before === null) root.removeAttribute('data-corners');
-      else root.setAttribute('data-corners', before);
-      return all;
+    const at = await dialog.evaluate((el) => {
+      const box = el.querySelector('[aria-label="Close preview"]').getBoundingClientRect();
+      const fill = (node) => getComputedStyle(node).backgroundColor;
+      const frames = [];
+      for (let n = el.querySelector('img').parentElement; n !== el; n = n.parentElement)
+        frames.push(fill(n));
+      return {
+        right: innerWidth - box.right,
+        top: box.top,
+        frame: frames.some((color) => color !== 'rgba(0, 0, 0, 0)'),
+      };
     });
     check(
-      `${where}: ${name}'s frame fits the picture's corners`,
-      corners.every((c) => c.picture > 0 && c.frame === c.picture + c.width),
-      JSON.stringify(corners),
+      `${where}: ${name} has no frame, and the x is at the top right of the window`,
+      !at.frame && at.right >= 0 && at.right < 24 && at.top >= 0 && at.top < 24,
+      JSON.stringify(at),
     );
     const seen = await img
       .evaluate((el) => {

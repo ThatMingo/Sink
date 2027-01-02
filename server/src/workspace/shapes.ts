@@ -15,6 +15,7 @@ import {
   type WorkspaceHello,
   type WorkspaceList,
   type WorkspacePackages,
+  type WorkspacePictures,
   type WorkspacePorts,
   type WorkspaceProcesses,
   type WorkspaceProgram,
@@ -183,6 +184,16 @@ export function asRealPaths(value: unknown, asked: number): Array<string | null>
   });
   if (real.length !== asked) throw badAnswer('real paths: not one for each path');
   return real;
+}
+
+export function asPictures(value: unknown, asked: number): WorkspacePictures['pictures'] {
+  const pictures = list(obj(value, 'pictures').pictures, 'pictures', asked, (item, i) => {
+    if (item === null) return null;
+    const found = obj(item, `picture ${i}`);
+    return { size: count(found.size, 'size'), mtimeMs: num(found.mtimeMs, 'mtimeMs', { min: 0 }) };
+  });
+  if (pictures.length !== asked) throw badAnswer('pictures: not one for each path');
+  return pictures;
 }
 
 export function asRunnable(value: unknown, asked: number): boolean[] {

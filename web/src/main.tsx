@@ -4,6 +4,7 @@ import '@xterm/xterm/css/xterm.css';
 import './styles/fonts.css';
 import './styles/global.css';
 import './styles/over-text.css';
+import './styles/pictures.css';
 import './styles/title-strip.css';
 import './styles/soft-edges.css';
 import './styles/column-edge.css';

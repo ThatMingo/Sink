@@ -1,11 +1,11 @@
-import { useEffect, useRef, useState, type ImgHTMLAttributes } from 'react';
+import { useEffect, useMemo, useRef, useState, type ImgHTMLAttributes } from 'react';
 import { extOf } from '../lib/file-kinds';
-import { useSvgPicture } from '../lib/svg-picture';
+import { svgPicture } from '../lib/svg-picture';
 
 type FilePictureProps = Omit<ImgHTMLAttributes<HTMLImageElement>, 'src' | 'onError'> & {
   /** The file's address (`api.getFsRawUrl`). */
   src: string;
-  /** Its name says whether it is an SVG, which needs a way of its own (`useSvgPicture`). */
+  /** Its name says whether it is an SVG, which needs a way of its own (`svgPicture`). */
   fileName: string;
   onError?: () => void;
 };
@@ -13,8 +13,10 @@ type FilePictureProps = Omit<ImgHTMLAttributes<HTMLImageElement>, 'src' | 'onErr
 /** A picture file of a project. */
 export function FilePicture({ src, fileName, onError, ...img }: FilePictureProps) {
   const svg = extOf(fileName) === 'svg';
-  const [text, setText] = useState<string | null>(null);
-  const picture = useSvgPicture(text);
+  const [read, setRead] = useState<{ src: string; text: string } | null>(null);
+  // Only what was read for this file: another one's picture never stands under its name.
+  const text = svg && read?.src === src ? read.text : null;
+  const picture = useMemo(() => (text === null ? null : svgPicture(text)), [text]);
   const failed = useRef(onError);
   failed.current = onError;
   useEffect(() => {
@@ -24,7 +26,7 @@ export function FilePicture({ src, fileName, onError, ...img }: FilePictureProps
       .then((answer) => (answer.ok ? answer.text() : Promise.reject(new Error('No picture'))))
       .then(
         (found) => {
-          if (live) setText(found);
+          if (live) setRead({ src, text: found });
         },
         () => {
           if (live) failed.current?.();

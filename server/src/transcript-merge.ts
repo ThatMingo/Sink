@@ -52,6 +52,7 @@ function sinkRecord(turn: Turn): Partial<Turn> {
   // the saved copy so an open tab can distinguish it from a slow response.
   if (turn.liveRevision !== undefined) keep.liveRevision = turn.liveRevision + 1;
   if (turn.filesChanged) keep.filesChanged = turn.filesChanged;
+  if (turn.pictures) keep.pictures = turn.pictures;
   if (turn.canUndo !== undefined) keep.canUndo = turn.canUndo;
   if (turn.undone) keep.undone = true;
   if (turn.undoSkipped) keep.undoSkipped = turn.undoSkipped;
@@ -174,15 +175,12 @@ export function mergeImportedTurns(localTurns: Turn[], importedTurns: Turn[]): T
             (unknownId(local) && near(local.startedAt, imported.startedAt))) &&
           isSameMessage(local.userMessage, imported.userMessage.text),
       );
-    } else if (
-      matchAt < 0 &&
-      harnessTraits(imported.harnessId).transcriptMerge === 'restore-from-copy'
-    ) {
-      // Old copies of image-only Pi prompts have neither text nor a native ID.
+    } else if (matchAt < 0) {
+      // Old copies of messages with only a picture have neither text nor the harness's own id.
       matchAt = localTurns.findIndex(
         (local, i) =>
           i >= next &&
-          !local.externalTurnId &&
+          (!local.externalTurnId || unknownId(local)) &&
           local.userMessage.attachments.length > 0 &&
           isSameMessage(local.userMessage, imported.userMessage.text) &&
           Math.abs(Date.parse(local.startedAt) - Date.parse(imported.startedAt)) < 60_000,

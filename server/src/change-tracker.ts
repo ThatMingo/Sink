@@ -114,6 +114,12 @@ export function reverseDiff(diff: FileDiff, after: string): string | null {
   return crlf ? text.replace(/\n/g, '\r\n') : text;
 }
 
+/** What undoing several turns one after the other, the newest first, leaves behind (`previewUndo`). */
+export interface LeftByUndo {
+  files: Map<string, Copy>;
+  branches: Record<string, string>;
+}
+
 export class ChangeTracker {
   private readonly live = new Map<string, LiveTurn>();
 
@@ -573,9 +579,12 @@ export class ChangeTracker {
     record: TurnRecord,
     sessionId: string,
     f: FileRecord,
+    left?: LeftByUndo,
   ): Promise<string | null> {
     if (f.undone) return 'already undone';
-    const now = await this.present(record.projectPath, f.path);
+    const now = left?.files.has(f.path)
+      ? left.files.get(f.path)
+      : await this.present(record.projectPath, f.path);
     // Already as it was before the turn, such as after the harness's own undo.
     if (sameCopy(now, f.before)) return null;
     if (f.mixed) return 'something else changed it during the turn';
@@ -588,7 +597,12 @@ export class ChangeTracker {
     return null;
   }
 
-  async previewUndo(sessionId: string, turnId: string): Promise<UndoPreview | null> {
+  /** `left`: how the undo of the turns after this one leaves the files and branches; this one's is added to it. */
+  async previewUndo(
+    sessionId: string,
+    turnId: string,
+    left?: LeftByUndo,
+  ): Promise<UndoPreview | null> {
     const record = this.load(sessionId).find((r) => r.turnId === turnId);
     if (!record) return null;
     const out: UndoPreview = { files: [], skippedFiles: [], branches: [], skippedBranches: [] };
@@ -600,22 +614,28 @@ export class ChangeTracker {
       if (f.undone) continue;
       const reason = ignored.has(f.path)
         ? 'Git ignores it'
-        : await this.checkFile(record, sessionId, f);
+        : await this.checkFile(record, sessionId, f, left);
       if (reason) out.skippedFiles.push({ name: f.path, reason });
       else {
         const action = f.before === null ? 'remove' : f.after === null ? 'bring back' : 'restore';
         out.files.push({ name: f.path, action });
+        left?.files.set(f.path, f.before);
       }
     }
-    const now = record.branches.length > 0 ? await gitBranches(record.projectPath) : {};
+    const now = {
+      ...(record.branches.length > 0 ? await gitBranches(record.projectPath) : {}),
+      ...left?.branches,
+    };
     for (const b of record.branches) {
       if (now[b.name] !== b.after) {
         out.skippedBranches.push({ name: b.name, reason: 'moved again since the turn' });
         continue;
       }
       const commit = await runGit(record.projectPath, ['cat-file', '-e', `${b.before}^{commit}`]);
-      if (commit.ok) out.branches.push({ name: b.name, action: 'move back' });
-      else
+      if (commit.ok) {
+        out.branches.push({ name: b.name, action: 'move back' });
+        if (left) left.branches[b.name] = b.before;
+      } else
         out.skippedBranches.push({
           name: b.name,
           reason: 'its commit from before the turn no longer exists',

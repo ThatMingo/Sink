@@ -11,7 +11,8 @@ import type { Attachment } from '@sink/shared';
 import { countLines, HoldPlaceContext, sentWords, startOfLongPaste } from '../lib/pasted-text';
 import { formatBytes } from '../state/transfers';
 import { api } from '../state/api';
-import { ImagePreview } from './ImagePreview';
+import { ChatPicture } from './ChatPicture';
+import { usePicturePreview } from './ImagePreview';
 import { copyToClipboard } from './Markdown';
 import { SinkIcon, SinkIconButton } from './primitives';
 import { ReplyButton } from './ReplyTo';
@@ -105,51 +106,15 @@ function PastedWords({ attachment: att }: { attachment: Attachment }) {
   );
 }
 
-/** The most room a picture takes in a message. */
-const PICTURE_HEIGHT = 200;
-
-function SentAttachment({ attachment: att }: { attachment: Attachment }) {
-  const [open, setOpen] = useState(false);
-  const [arrived, setArrived] = useState(false);
-  if (att.kind === 'image' && att.url) {
-    return (
-      <>
-        <button
-          type="button"
-          title={att.name}
-          onClick={() => setOpen(true)}
-          style={{
-            display: 'block',
-            padding: 0,
-            border: 'none',
-            borderRadius: 'var(--radius-12)',
-            background: 'none',
-            cursor: 'pointer',
-          }}
-        >
-          <img
-            src={att.url}
-            alt={att.name}
-            // A chat can hold many full-size photos: each is fetched when it comes near the view. Until then it keeps its
-            // room, so the messages around it don't jump when it arrives.
-            loading="lazy"
-            decoding="async"
-            onLoad={() => setArrived(true)}
-            onError={() => setArrived(true)}
-            style={{
-              maxWidth: 260,
-              maxHeight: PICTURE_HEIGHT,
-              minHeight: arrived ? undefined : PICTURE_HEIGHT,
-              borderRadius: 'var(--radius-12)',
-              objectFit: 'contain',
-              display: 'block',
-            }}
-          />
-        </button>
-        {open ? <ImagePreview image={att} onClose={() => setOpen(false)} /> : null}
-      </>
-    );
-  }
+function SentAttachment({
+  attachment: att,
+  onOpen,
+}: {
+  attachment: Attachment;
+  onOpen: () => void;
+}) {
+  if (att.kind === 'image' && att.url)
+    return <ChatPicture url={att.url} name={att.name} onOpen={onOpen} />;
   return (
     <span style={CHIP}>
       <SinkIcon icon="file" size={14} color="var(--text-3)" />
@@ -227,6 +192,8 @@ export function SentMessage({
 }) {
   const pasted = attachments.filter((att) => att.kind === 'pasted_text');
   const files = attachments.filter((att) => att.kind !== 'pasted_text');
+  const photos = files.filter((att) => att.kind === 'image' && att.url);
+  const { open, preview } = usePicturePreview();
 
   return (
     <>
@@ -256,10 +223,15 @@ export function SentMessage({
         {files.length > 0 ? (
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
             {files.map((att) => (
-              <SentAttachment key={att.id} attachment={att} />
+              <SentAttachment
+                key={att.id}
+                attachment={att}
+                onOpen={() => open(photos, photos.indexOf(att))}
+              />
             ))}
           </div>
         ) : null}
+        {preview}
         {children}
         {pasted.map((att) => (
           <PastedWords key={att.id} attachment={att} />

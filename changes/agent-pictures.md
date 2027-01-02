@@ -1,0 +1,3 @@
+- New: pictures an agent makes show under its reply, also screenshots in `/tmp`. They stand in one row that scrolls sideways; a click makes one large, and arrows or a swipe go to the next.
+- New: when an agent looks at a picture or takes a screenshot, open that step to see it.
+- Changed: a large picture fills the window without a frame, also one you attached. On the phone it fills the screen, two fingers zoom it, and one button saves or shares it.

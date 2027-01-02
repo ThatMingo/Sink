@@ -1,7 +1,12 @@
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { parseUnifiedDiff, type ApprovalResolution } from '@sink/shared';
-import { dataAddressNote, embeddedFileOf } from '../embedded-files.js';
+import {
+  dataAddressNote,
+  embeddedFileOf,
+  viewedPictureNote,
+  withoutCutPictures,
+} from '../embedded-files.js';
 import {
   buildCodexQuestionForm,
   buildMcpElicitationForm,
@@ -324,7 +329,7 @@ function serializeMcpResult(
         'text' in block &&
         typeof (block as { text?: unknown }).text === 'string'
       ) {
-        parts.push((block as { text: string }).text);
+        parts.push(withoutCutPictures((block as { text: string }).text));
       } else {
         const file =
           block && typeof block === 'object'
@@ -564,6 +569,7 @@ export function mapCodexItemToStep(
         status: 'completed',
         startedAt: startedAtIso,
         input: { path: item.path },
+        output: viewedPictureNote(item.path),
       };
     }
 
@@ -576,6 +582,10 @@ export function mapCodexItemToStep(
         verb: 'Generated image',
         status: 'completed',
         startedAt: startedAtIso,
+        // Codex saves the picture in its own folder and says where, once it is done.
+        ...(typeof item.savedPath === 'string'
+          ? { input: { path: item.savedPath }, output: viewedPictureNote(item.savedPath) }
+          : {}),
       };
     }
 
@@ -599,6 +609,7 @@ export function mapCodexItemCompletionPatch(
   return {
     verb: mapped.verb,
     target: mapped.target,
+    ...(item.type === 'imageGeneration' ? { input: mapped.input } : {}),
     note: mapped.note,
     status: mapped.status === 'running' ? 'completed' : mapped.status,
     completedAt: completedAtIso,

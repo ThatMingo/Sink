@@ -571,6 +571,12 @@ export interface FilesChangedEntry {
   undone?: boolean;
 }
 
+/** A picture the agent made: its path, from the project's folder when it is inside, and when its file was written. */
+export interface TurnPicture {
+  path: string;
+  mtimeMs: number;
+}
+
 export interface LineCounts {
   additions: number;
   deletions: number;
@@ -779,6 +785,7 @@ export interface Turn {
   workItems: WorkBlockItem[];
   answerText: string;
   filesChanged?: FilesChangedEntry[];
+  pictures?: TurnPicture[];
   plan?: TurnPlanState | null;
   rateLimit?: RateLimitInfo | null;
   error?: string | null;

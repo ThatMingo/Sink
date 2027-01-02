@@ -25,7 +25,8 @@ export async function exportCodexChat(
       await exportFile(
         chat.path,
         files.length === 0 ? name : `${CODEX_BASIS_FOLDER}/${name}`,
-        codexHome,
+        // Not all of Codex's folder: its sign-in lies there too.
+        path.join(codexHome, chat.archived ? 'archived_sessions' : 'sessions'),
       ),
     );
     id = chat.meta.needsBasis ? chat.meta.forkedFrom : null;

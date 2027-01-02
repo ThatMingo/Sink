@@ -112,6 +112,14 @@ How the Chat shows a session, how the composer talks to the agent, and how Sink 
 - Text the user marks and copies in the Chat reads as it shows: a link stays in its line, without its icon.
 - **Copy** on a reply copies the whole reply as Markdown. **Copy** on a code block copies only the code.
 
+## Pictures from agents
+
+- A picture the agent made, such as a screenshot or an SVG, shows as a small preview under its reply. A click opens it large, as with an attached image (owner, 2027-01-01).
+- The pictures of a reply stand in one row, all equally tall, whatever their format. When they don't all fit, the row scrolls sideways and fades where there is more; on a computer, arrows show at its ends under the pointer (owner, 2027-01-02).
+- On the phone, a tap on a picture's name in the chat opens the picture large too (owner, 2027-01-02).
+- This also goes for pictures outside the project, such as screenshots in `/tmp`. Sink keeps no copy: when the file was changed or deleted since, the reply says so.
+- A picture the agent only looked at shows when its step is opened (owner, 2027-01-01).
+
 ## Links
 
 - Links in the Chat show in the harness's color, with an icon in front: a file icon for file links, a web icon for web links.
@@ -186,6 +194,8 @@ How the Chat shows a session, how the composer talks to the agent, and how Sink 
 - Each attachment can be removed before the message is sent.
 - A file dragged from File Explorer into the composer becomes a file reference, not an attachment.
 - Attached images show as small previews, in the composer and in a sent message. Clicking a preview enlarges the image, over the whole page. Escape, the x or a click beside the image closes it.
+- A large picture has no frame: its name stands at the top left, the x at the top right of the window. With several pictures in a message or reply, it also says which one it is ("3 of 24"); arrows, the arrow keys, or a swipe on the phone go through them (owner, 2027-01-02).
+- On the phone, two fingers zoom a large picture, and one button saves or shares it (owner, 2027-01-02).
 - In the composer, attached files and long pasted text show as cards with a name and one detail, such as the file type or the line count.
 - An attachment the harness or the model can't take is refused, with the reason.
 - Pasted text of more than 25 lines or 2,000 characters shows collapsed in the composer, as a card, and is sent in full. Shorter pasted text stays text that can be edited (owner, 2026-12-25).

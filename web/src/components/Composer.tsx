@@ -79,7 +79,7 @@ import { agentsBoxWait } from '../lib/agents-box-notice';
 import { resolveHarnessHex, SinkApprovalCard } from './ApprovalCard';
 import { useEditInComposer } from './EditMessage';
 import { useForkedComposer } from './ForkChat';
-import { ImagePreview } from './ImagePreview';
+import { usePicturePreview } from './ImagePreview';
 import { ComposerModelList } from './ComposerModelList';
 import { QueueEditField } from './QueueEditField';
 import { PhoneModelListHeader } from './PhoneBackButton';
@@ -239,7 +239,7 @@ function MessageBox({
     [setRefusedFor, targetKey],
   );
   const [hoveredAttachId, setHoveredAttachId] = useState<string | null>(null);
-  const [lightboxImage, setLightboxImage] = useState<Attachment | null>(null);
+  const { open: openPictures, preview: picturePreview } = usePicturePreview();
 
   // Blank-chat local prefs (before a session exists on server)
   const [blankModel, setBlankModel] = useState<string | undefined>(undefined);
@@ -1156,7 +1156,10 @@ function MessageBox({
                 >
                   <button
                     type="button"
-                    onClick={() => setLightboxImage(att)}
+                    onClick={() => {
+                      const photos = draft.attachments.filter((a) => a.kind === 'image');
+                      openPictures(photos, photos.indexOf(att));
+                    }}
                     title={att.name}
                     style={{
                       border: 'none',
@@ -1984,9 +1987,7 @@ function MessageBox({
       </div>
 
       {/* An attached picture, large */}
-      {lightboxImage ? (
-        <ImagePreview image={lightboxImage} onClose={() => setLightboxImage(null)} />
-      ) : null}
+      {picturePreview}
     </div>
   );
 

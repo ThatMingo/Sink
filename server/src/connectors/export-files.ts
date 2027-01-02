@@ -15,7 +15,10 @@ export async function exportFile(
   within: string,
 ): Promise<ChatExportFile> {
   const { client } = await workspaceHost();
-  const { size } = await client.stat(file, { within });
+  const { type, size } = await client.stat(file, { within });
+  // What a link leads to is not the chat's own file, and may be anything (`filesBelow` leaves links out too).
+  if (type !== 'file')
+    throw new Error(`${path.basename(file)} is ${type === 'symlink' ? 'a link' : 'no file'}`);
   if (size > WORKSPACE_HISTORY_MAX_BYTES)
     throw new Error(
       `it is bigger than another Sink takes in (${WORKSPACE_HISTORY_MAX_BYTES / 1024 / 1024} MB)`,

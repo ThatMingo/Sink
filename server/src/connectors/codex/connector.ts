@@ -36,6 +36,7 @@ import {
   resetCodexBaseInstructionsCache,
   resolveCodexBinary,
 } from '../codex-rpc.js';
+import { pictureFile, picturesInChat } from '../step-pictures.js';
 import type {
   DiscoveredExternalSession,
   HarnessConnector,
@@ -627,6 +628,24 @@ export function createCodexConnectorObject(codex: CodexRuntime): HarnessConnecto
       return exportCodexChat(getCodexHomeDir(opts.dataDir), threadId);
     },
 
+    async stepPictures(_projectPath, threadId, step) {
+      const id = step.toolCallId ?? step.id;
+      // A subagent's work is in a chat of its own.
+      for (const chat of new Set([threadId, step.subagentId ?? threadId])) {
+        const files = await exportCodexChat(getCodexHomeDir(opts.dataDir), chat);
+        const found = await picturesInChat(files, id, ({ payload }) => {
+          const item = payload as Record<string, unknown> | undefined;
+          return /_call_output$/.test(String(item?.type)) && item?.call_id === id
+            ? item.output
+            : null;
+        });
+        if (found.length > 0) return found;
+      }
+      const named = (step.input as { path?: unknown } | null | undefined)?.path;
+      const isPicture = step.toolName === 'imageView' || step.toolName === 'imageGeneration';
+      return isPicture && typeof named === 'string' ? pictureFile(named) : [];
+    },
+
     async importChats(projectPath, files) {
       const { dataDir } = opts;
       const cwd = path.resolve(projectPath);
@@ -647,7 +666,8 @@ export function createCodexConnectorObject(codex: CodexRuntime): HarnessConnecto
       });
     },
 
-    forkChat(projectPath, threadId, { last }, { model }) {
+    // async: a model whose login or provider is gone is a refusal like any other, not a throw in the face of the caller.
+    async forkChat(projectPath, threadId, { last }, { model }) {
       const cwd = path.resolve(projectPath);
       return forkCodexChat({
         cwd,

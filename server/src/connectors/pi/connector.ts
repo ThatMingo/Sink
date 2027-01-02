@@ -35,6 +35,7 @@ import {
   providerOfModel,
 } from '../harness-providers.js';
 import { PI_FORMATS, piModelsFileSinkNames } from '../pi-models-config.js';
+import { picturesInChat } from '../step-pictures.js';
 import type {
   DiscoveredExternalSession,
   HarnessConnector,
@@ -58,7 +59,7 @@ import {
 } from './install.js';
 import {
   buildPiPermissionModeGroups,
-  PI_FREEDOM,
+  piFreedom,
   type PiPermissionMode,
   resolvePiPermissionMode,
 } from './permissions.js';
@@ -651,6 +652,15 @@ export function createPiConnectorObject(pi: PiRuntime): HarnessConnector {
       return root ? [await exportFile(file, path.basename(file), root)] : [];
     },
 
+    async stepPictures(projectPath, externalSessionId, step, options) {
+      const files = await this.exportChat!(projectPath, externalSessionId, options);
+      const id = step.toolCallId ?? step.id;
+      return picturesInChat(files, id, (line) => {
+        const message = line.message as Record<string, unknown> | undefined;
+        return message?.role === 'toolResult' && message.toolCallId === id ? message.content : null;
+      });
+    },
+
     async importChats(projectPath, files) {
       const bin = await resolvePiBinary(dataDir, harnessesDir);
       if (!bin) throw new Error('Pi is not installed.');
@@ -1206,7 +1216,7 @@ export function createPiConnectorObject(pi: PiRuntime): HarnessConnector {
       return message ? { message, adopt: { piPermissions: 'rules' } } : null;
     },
 
-    freedom: PI_FREEDOM,
+    freedom: piFreedom(getPiAgentDir(dataDir)),
 
     async setPermissionModes(sessionId: string, modes: Record<string, string>): Promise<void> {
       const piMode = resolvePiPermissionMode(modes);

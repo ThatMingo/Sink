@@ -10,6 +10,7 @@ import {
   WORKSPACE_TOKEN_MIN_LENGTH,
   type WorkspaceHello,
 } from '@sink/shared';
+import { findPictures, readPicture } from './pictures.js';
 import {
   copyPath,
   deletePath,
@@ -107,6 +108,8 @@ export function createWorkspaceService(opts: WorkspaceServiceOptions): Workspace
     'POST /v1/fs/delete': async (req, res) => deletePath(roots, req, res),
     'POST /v1/fs/mkdir': async (req, res) => makeFolder(roots, req, res),
     'POST /v1/fs/realpath': async (req, res) => realPath(roots, req, res),
+    'POST /v1/fs/pictures': async (req, res) => findPictures(req, res),
+    'GET /v1/fs/picture': async (req, res, url) => readPicture(url, req, res),
     'GET /v1/fs/du': async (_req, res, url) => diskUsage(roots, url, res),
     'GET /v1/disk': async (_req, res, url) => diskSpace(roots, url, res),
     'GET /v1/processes': async (_req, res) => processes(res),

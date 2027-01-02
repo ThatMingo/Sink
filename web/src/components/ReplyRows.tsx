@@ -11,6 +11,7 @@ import { Markdown } from './Markdown';
 import { WritingMark } from './WritingMark';
 import { SinkChecklist } from './SinkChecklist';
 import { SteerRow } from './SteerRow';
+import { TurnPictures } from './TurnPictures';
 import { WorkBlock } from './WorkBlock';
 
 /** A harness notice, or one compaction as one row. */
@@ -143,6 +144,7 @@ export function ReplyRows({
       );
   }
   if (planRow && isWorking) replyRows.push(planRow);
+  if (!isWorking) replyRows.push(<TurnPictures key="pictures" turn={turn} />);
 
   return <>{replyRows}</>;
 }

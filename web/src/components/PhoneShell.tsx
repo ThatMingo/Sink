@@ -20,6 +20,7 @@ import { askedBy, askerOf } from '../lib/helper-links';
 import { blankChatHarness, missingForChat } from '../lib/shown-harnesses';
 import { ForkProvider } from './ForkChat';
 import { HelperLinksProvider } from './HelperLinks';
+import { useAgentPicture } from './AgentPictureLink';
 import { linkedProjectFile } from '../lib/code-editor-utils';
 import { PhoneBackButton } from './PhoneBackButton';
 import { PhoneFilesOverlay, type PhoneFileScreen } from './PhoneFiles';
@@ -494,20 +495,24 @@ export function PhoneShell() {
     [sessionId, sink],
   );
 
+  const agentPicture = useAgentPicture(phoneTurns);
+  const { open: openAgentPicture, openInProject } = agentPicture;
   const handleChatFile = useCallback(
     (href: string) => {
       if (!phoneProject) return;
       const path = linkedProjectFile(href, phoneProject.path)?.path;
       if (!path) {
+        if (openAgentPicture(href)) return;
         pushToast({
           tone: 'error',
           title: 'This file is outside the project or the link is invalid.',
         });
         return;
       }
+      if (openInProject(phoneProject.id, path)) return;
       openFileScreen({ kind: 'preview', project: phoneProject, path });
     },
-    [phoneProject, openFileScreen, pushToast],
+    [phoneProject, openFileScreen, pushToast, openAgentPicture, openInProject],
   );
 
   const activeHarnessId = phoneSession?.harnessId ?? blankHarness;
@@ -821,6 +826,7 @@ export function PhoneShell() {
           sink.dismissToast(id)
         }
       />
+      {agentPicture.preview}
     </div>
   );
   return (

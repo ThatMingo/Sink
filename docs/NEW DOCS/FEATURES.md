@@ -47,6 +47,7 @@ Every feature of Sink, one feature per line. Each line starts with the feature's
 - [S1] The Project–Sessions tree updates by itself when sessions change outside Sink.
 - [S1] A green or hollow harness dot shows whether a session's harness is on.
 - [S2] Pinned sessions show a pin.
+- [S2] Forked sessions show a branch.
 - [S1] Read-only sessions show dimmed, with a lock.
 - [S2] A project whose folder is missing shows dimmed, with a warning sign.
 
@@ -224,6 +225,7 @@ Every feature of Sink, one feature per line. Each line starts with the feature's
 - [S1] Markdown formatting in messages.
 - [S1] Syntax colors in code blocks.
 - [S2] Images in messages, shown inline.
+- [S2] Pictures an agent made, as small previews under its reply.
 - [S2] Find in the current conversation (⌘F).
 - [S1] Auto-scroll that follows new output only at the bottom.
 - [S1] Jump to latest.
